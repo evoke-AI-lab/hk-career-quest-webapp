@@ -1,0 +1,66 @@
+:root {
+  --bg-canvas: #f6f2eb;
+  --bg-surface: #fffdf9;
+  --bg-surface-subtle: #efeae1;
+  --bg-muted: #e9e2d7;
+  --bg-accent-soft: #eaf1fa;
+
+  --text-primary: #181c22;
+  --text-secondary: #55606e;
+  --text-on-primary: #ffffff;
+
+  --border-subtle: #dfd7ca;
+  --border-strong: #c9bfb0;
+
+  --brand-primary: #14539a;
+  --brand-primary-hover: #0e427c;
+
+  /* Harmonized Holland RIASEC Element Palette (high legibility on warm cream) */
+  --elem-r: #c4571e;
+  --elem-i: #14539a;
+  --elem-a: #b63268;
+  --elem-s: #0d7a5c;
+  --elem-e: #b56a0e;
+  --elem-c: #475569;
+
+  --shadow-card: 0 3px 10px rgba(24, 28, 34, 0.05), 0 1px 2px rgba(24, 28, 34, 0.04);
+  --shadow-card-hover: 0 14px 28px rgba(20, 32, 50, 0.11), 0 4px 10px rgba(20, 32, 50, 0.06);
+  --shadow-modal: 0 28px 64px rgba(14, 18, 26, 0.28);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --font-sans: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #13161b;
+  --bg-surface: #1c2028;
+  --bg-surface-subtle: #242933;
+  --bg-muted: #2a303c;
+  --bg-accent-soft: #1b2c43;
+
+  --text-primary: #f0eee9;
+  --text-secondary: #9aa5b5;
+  --text-on-primary: #0b121b;
+
+  --border-subtle: #2d3440;
+  --border-strong: #414a5b;
+
+  --brand-primary: #5d9bec;
+  --brand-primary-hover: #7bb0f4;
+
+  --elem-r: #eb854c;
+  --elem-i: #5d9bec;
+  --elem-a: #e2729e;
+  --elem-s: #37be96;
+  --elem-e: #e69d3c;
+  --elem-c: #93a3b8;
+
+  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 16px 32px rgba(0, 0, 0, 0.44);
+  --shadow-modal: 0 30px 72px rgba(0, 0, 0, 0.56);
+}

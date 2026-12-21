@@ -1,0 +1,20 @@
+{
+  "slug": "hk-career-quest-webapp",
+  "name": { "zh-HK": "香港職涯探索卡", "en": "HK Career Quest" },
+  "tagline": {
+    "zh-HK": "翻開 3D 職業收藏卡，配合在裝置上運作的職涯羅盤，探索香港的升學及就業路向",
+    "en": "Flip 3D collectible career cards and use an on-device career compass to explore Hong Kong study and career paths"
+  },
+  "description": {
+    "zh-HK": "香港職涯探索卡是一個開源的互動網頁應用程式，幫助香港中學生認識不同職業。學生可先完成職業興趣測驗（何倫 RIASEC 類型），再翻閱 3D 職業收藏卡：卡面有香港職業組別的入息中位數、2028 年人力需求增長及技能重點，翻到卡背可見日常工作任務、RIASEC 評分、相關的 DSE 選修科目及大學畢業生平均月薪。全套卡牌涵蓋 923 種職業，另有 64 張香港精選職業卡。學生亦可並排比較兩至三種職業，或把感興趣的卡收藏到自己的卡組。\n\n內置的離線職涯教練無需任何金鑰。學生如自行輸入 Google Gemini 或與 OpenAI 相容的 API 金鑰，可由瀏覽器直接連線該服務；此模式不使用平台的 AI 額度。\n\n數據來自 O*NET 31.1（美國勞工部，CC BY 4.0）、香港政府統計處及資料一線通（DATA.GOV.HK）的公開數據。測驗答案及卡組只保存在瀏覽器記憶體，重新載入頁面即會清除。網頁字型由 Google Fonts 載入。",
+    "en": "HK Career Quest is an open-source interactive web app that helps Hong Kong secondary students explore careers. Students take a career interest test (Holland RIASEC types), then browse 3D collectible career cards: the front shows the Hong Kong occupation group's median pay, the 2028 manpower growth rate and key skills; the back shows day-in-the-life tasks, the RIASEC profile, matching HKDSE electives and the average monthly pay of university graduates. The deck covers 923 occupations, with 64 featured Hong Kong career cards. Students can compare two or three careers side by side or save cards to their own deck.\n\nThe built-in offline career coach needs no key. A student who enters their own Google Gemini or OpenAI-compatible API key can connect to that service directly from the browser; this mode does not use the portal's AI credit.\n\nData come from O*NET 31.1 (U.S. Department of Labor, CC BY 4.0) and open data from the Census and Statistics Department and DATA.GOV.HK. Test answers and saved decks stay in the browser's memory and are cleared when the page is reloaded. The page loads its fonts from Google Fonts."
+  },
+  "audiences": ["student", "teacher"],
+  "subjects": ["cross"],
+  "levels": ["secondary"],
+  "usesAi": false,
+  "licence": "MIT",
+  "repoUrl": "https://github.com/evoke-AI-lab/hk-career-quest-webapp",
+  "author": "HK Career Quest Contributors",
+  "screenshots": []
+}

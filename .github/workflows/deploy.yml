@@ -1,0 +1,75 @@
+name: Deploy
+
+# Builds the app for the portal and deploys it to Azure App Service.
+# Needs (repository settings, never written here): secret AZURE_WEBAPP_PUBLISH_PROFILE; variables AZURE_WEBAPP_NAME and
+# PORTAL_URL. The web app itself must have the app setting PORTAL_URL (server.mjs reads it at start).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_URL: https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net
+      PORTAL_URL: ${{ vars.PORTAL_URL }}
+      SLUG: hk-career-quest-webapp
+    steps:
+      - name: Check the repository variables
+        env:
+          AZURE_WEBAPP_NAME: ${{ vars.AZURE_WEBAPP_NAME }}
+        run: |
+          [ -n "$AZURE_WEBAPP_NAME" ] || { echo "::error::Repository variable AZURE_WEBAPP_NAME is not set"; exit 1; }
+          [ -n "$PORTAL_URL" ] || { echo "::error::Repository variable PORTAL_URL is not set"; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build for the portal
+        run: npm run build:365
+      - name: Package dist/, server.mjs and package.json
+        run: node scripts/package-azure.mjs
+      - name: Deploy to Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: .deploy/app.zip
+      - name: Wait for the health check, then check the gate
+        run: |
+          health="$APP_URL/$SLUG/api/health"
+          expected="{\"ok\":true,\"slug\":\"$SLUG\"}"
+          ok=""
+          for attempt in $(seq 1 30); do
+            body="$(curl -sS --max-time 10 "$health" || true)"
+            if [ "$body" = "$expected" ]; then ok=1; break; fi
+            echo "Attempt $attempt: not healthy yet (${body:-no answer})"
+            sleep 10
+          done
+          [ -n "$ok" ] || { echo "::error::$health did not answer $expected within five minutes"; exit 1; }
+          echo "Healthy: $health"
+
+          # Without a token the app must refuse the page (401) and point back to this portal: that shows it runs in
+          # portal mode with the PORTAL_URL this repository expects.
+          page="$(mktemp)"
+          status="$(curl -sS --max-time 10 -o "$page" -w '%{http_code}' "$APP_URL/$SLUG/")"
+          [ "$status" = "401" ] || { echo "::error::$APP_URL/$SLUG/ answered $status without a token, expected 401"; exit 1; }
+          grep -qF "href=\"${PORTAL_URL%/}/$SLUG\"" "$page" || { echo "::error::The app's PORTAL_URL does not match the repository variable PORTAL_URL"; exit 1; }
+          echo "Gate OK: a request without a token is refused"

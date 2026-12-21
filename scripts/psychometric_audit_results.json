@@ -1,0 +1,313 @@
+{
+  "dataset": {
+    "n_occupations": 923,
+    "primary_counts": {
+      "R": 388,
+      "I": 112,
+      "A": 28,
+      "S": 129,
+      "E": 100,
+      "C": 166
+    },
+    "oip_means": {
+      "R": 4.572,
+      "I": 3.361,
+      "A": 1.936,
+      "S": 2.944,
+      "E": 2.825,
+      "C": 4.525
+    },
+    "oip_sds": {
+      "R": 1.929,
+      "I": 1.683,
+      "A": 1.201,
+      "S": 1.747,
+      "E": 1.612,
+      "C": 0.994
+    },
+    "oip_profile_sd_mean": 1.754,
+    "oip_profile_sd_min": 0.523,
+    "oip_profile_sd_max": 2.415,
+    "calculus_corr_adjacent": 0.091,
+    "calculus_corr_alternate": -0.172,
+    "calculus_corr_opposite": -0.405,
+    "oip_corr_matrix": [
+      [
+        1.0,
+        -0.155,
+        -0.333,
+        -0.591,
+        -0.685,
+        -0.316
+      ],
+      [
+        -0.155,
+        1.0,
+        0.128,
+        0.23,
+        -0.161,
+        -0.073
+      ],
+      [
+        -0.333,
+        0.128,
+        1.0,
+        0.321,
+        0.088,
+        -0.463
+      ],
+      [
+        -0.591,
+        0.23,
+        0.321,
+        1.0,
+        0.271,
+        -0.257
+      ],
+      [
+        -0.685,
+        -0.161,
+        0.088,
+        0.271,
+        1.0,
+        0.299
+      ],
+      [
+        -0.316,
+        -0.073,
+        -0.463,
+        -0.257,
+        0.299,
+        1.0
+      ]
+    ]
+  },
+  "simulation": {
+    "n_students": 5000,
+    "seed": 20261217,
+    "oracle_mean_true_r_top6": 0.861,
+    "models": [
+      {
+        "key": "legacy_12_cosine",
+        "label": "Legacy 12-Item (k=2) + Uncentered Cosine",
+        "items_total": 12,
+        "items_per_scale": 2,
+        "method": "cosine",
+        "cronbach_alpha_mean": 0.59,
+        "cronbach_alpha_min": 0.571,
+        "cronbach_alpha_max": 0.606,
+        "within_r_mean": 0.605,
+        "within_r_median": 0.697,
+        "code1_accuracy_pct": 44.9,
+        "code1_kappa": 0.34,
+        "code2_exact_pct": 30.5,
+        "code3_overlap_pct": 71.1,
+        "code1_tie_rate_pct": 33.4,
+        "flat_profile_rate_pct": 0.06,
+        "prec6_in_true10_pct": 17.9,
+        "prec6_in_true20_pct": 27.0,
+        "top10_overlap_pct": 15.6,
+        "median_rank_of_true_best": 47,
+        "mean_rank_of_true_best": 110.1,
+        "mean_true_r_of_rec_top6": 0.501,
+        "median_best_fit_cards": 23,
+        "median_good_fit_cards": 35,
+        "median_okay_fit_cards": 72,
+        "score_p05": 0.583,
+        "score_p50": 0.829,
+        "score_p95": 0.949
+      },
+      {
+        "key": "k2_12_pearson",
+        "label": "12-Item (k=2) + O*NET Pearson r",
+        "items_total": 12,
+        "items_per_scale": 2,
+        "method": "pearson",
+        "cronbach_alpha_mean": 0.59,
+        "cronbach_alpha_min": 0.571,
+        "cronbach_alpha_max": 0.606,
+        "within_r_mean": 0.605,
+        "within_r_median": 0.697,
+        "code1_accuracy_pct": 45.5,
+        "code1_kappa": 0.347,
+        "code2_exact_pct": 30.1,
+        "code3_overlap_pct": 71.1,
+        "code1_tie_rate_pct": 33.4,
+        "flat_profile_rate_pct": 0.06,
+        "prec6_in_true10_pct": 19.3,
+        "prec6_in_true20_pct": 28.7,
+        "top10_overlap_pct": 17.0,
+        "median_rank_of_true_best": 52,
+        "mean_rank_of_true_best": 136.6,
+        "mean_true_r_of_rec_top6": 0.528,
+        "median_best_fit_cards": 23,
+        "median_good_fit_cards": 35,
+        "median_okay_fit_cards": 72,
+        "score_p05": -0.758,
+        "score_p50": -0.021,
+        "score_p95": 0.737
+      },
+      {
+        "key": "quick_18_pearson",
+        "label": "Upgraded Quick 18-Item (k=3) + O*NET Pearson r",
+        "items_total": 18,
+        "items_per_scale": 3,
+        "method": "pearson_tie",
+        "cronbach_alpha_mean": 0.691,
+        "cronbach_alpha_min": 0.682,
+        "cronbach_alpha_max": 0.706,
+        "within_r_mean": 0.682,
+        "within_r_median": 0.766,
+        "code1_accuracy_pct": 50.7,
+        "code1_kappa": 0.408,
+        "code2_exact_pct": 35.6,
+        "code3_overlap_pct": 74.4,
+        "code1_tie_rate_pct": 25.7,
+        "flat_profile_rate_pct": 0.02,
+        "prec6_in_true10_pct": 24.3,
+        "prec6_in_true20_pct": 35.4,
+        "top10_overlap_pct": 21.2,
+        "median_rank_of_true_best": 34,
+        "mean_rank_of_true_best": 106.7,
+        "mean_true_r_of_rec_top6": 0.596,
+        "median_best_fit_cards": 24,
+        "median_good_fit_cards": 36,
+        "median_okay_fit_cards": 74,
+        "score_p05": -0.796,
+        "score_p50": -0.047,
+        "score_p95": 0.724
+      },
+      {
+        "key": "minip_30_pearson",
+        "label": "Official O*NET Mini-IP 30-Item (k=5) + Pearson r",
+        "items_total": 30,
+        "items_per_scale": 5,
+        "method": "pearson_tie",
+        "cronbach_alpha_mean": 0.789,
+        "cronbach_alpha_min": 0.782,
+        "cronbach_alpha_max": 0.793,
+        "within_r_mean": 0.77,
+        "within_r_median": 0.837,
+        "code1_accuracy_pct": 57.6,
+        "code1_kappa": 0.491,
+        "code2_exact_pct": 44.5,
+        "code3_overlap_pct": 78.6,
+        "code1_tie_rate_pct": 18.1,
+        "flat_profile_rate_pct": 0.02,
+        "prec6_in_true10_pct": 32.9,
+        "prec6_in_true20_pct": 45.9,
+        "top10_overlap_pct": 28.7,
+        "median_rank_of_true_best": 16,
+        "mean_rank_of_true_best": 68.5,
+        "mean_true_r_of_rec_top6": 0.669,
+        "median_best_fit_cards": 21,
+        "median_good_fit_cards": 33,
+        "median_okay_fit_cards": 70,
+        "score_p05": -0.814,
+        "score_p50": -0.067,
+        "score_p95": 0.728
+      },
+      {
+        "key": "shortip_60_pearson",
+        "label": "Reference O*NET Short-IP 60-Item (k=10) + Pearson r",
+        "items_total": 60,
+        "items_per_scale": 10,
+        "method": "pearson_tie",
+        "cronbach_alpha_mean": 0.883,
+        "cronbach_alpha_min": 0.882,
+        "cronbach_alpha_max": 0.885,
+        "within_r_mean": 0.861,
+        "within_r_median": 0.908,
+        "code1_accuracy_pct": 66.9,
+        "code1_kappa": 0.603,
+        "code2_exact_pct": 55.4,
+        "code3_overlap_pct": 84.0,
+        "code1_tie_rate_pct": 10.1,
+        "flat_profile_rate_pct": 0.0,
+        "prec6_in_true10_pct": 46.4,
+        "prec6_in_true20_pct": 61.5,
+        "top10_overlap_pct": 40.1,
+        "median_rank_of_true_best": 6,
+        "mean_rank_of_true_best": 34.3,
+        "mean_true_r_of_rec_top6": 0.745,
+        "median_best_fit_cards": 22,
+        "median_good_fit_cards": 34,
+        "median_okay_fit_cards": 72,
+        "score_p05": -0.822,
+        "score_p50": -0.073,
+        "score_p95": 0.751
+      }
+    ],
+    "spearman_brown_curve": [
+      {
+        "k": 1,
+        "total_items": 6,
+        "predicted_alpha": 0.41,
+        "discrete_levels_0_4": 5
+      },
+      {
+        "k": 2,
+        "total_items": 12,
+        "predicted_alpha": 0.582,
+        "discrete_levels_0_4": 9
+      },
+      {
+        "k": 3,
+        "total_items": 18,
+        "predicted_alpha": 0.676,
+        "discrete_levels_0_4": 13
+      },
+      {
+        "k": 4,
+        "total_items": 24,
+        "predicted_alpha": 0.735,
+        "discrete_levels_0_4": 17
+      },
+      {
+        "k": 5,
+        "total_items": 30,
+        "predicted_alpha": 0.777,
+        "discrete_levels_0_4": 21
+      },
+      {
+        "k": 6,
+        "total_items": 36,
+        "predicted_alpha": 0.807,
+        "discrete_levels_0_4": 25
+      },
+      {
+        "k": 8,
+        "total_items": 48,
+        "predicted_alpha": 0.848,
+        "discrete_levels_0_4": 33
+      },
+      {
+        "k": 10,
+        "total_items": 60,
+        "predicted_alpha": 0.874,
+        "discrete_levels_0_4": 41
+      }
+    ]
+  },
+  "stress_tests": {
+    "elevation_bias": {
+      "cosine_top10_overlap_pct": 50.0,
+      "pearson_top10_overlap_pct": 100.0,
+      "cosine_profile_score_corr": 0.9717,
+      "pearson_profile_score_corr": 1.0,
+      "cosine_low_top1": "Poets, Lyricists and Creative Writers",
+      "cosine_high_top1": "Music Therapists",
+      "pearson_low_top1": "Poets, Lyricists and Creative Writers",
+      "pearson_high_top1": "Poets, Lyricists and Creative Writers"
+    },
+    "flat_profile_all_neutral": {
+      "legacy_cosine_max_raw": 0.9916,
+      "legacy_cosine_median_raw": 0.8907,
+      "legacy_fake_riasec_pct_max": 99,
+      "legacy_fake_riasec_pct_median": 81,
+      "legacy_cards_above_80pct": 484,
+      "pearson_r_max": 0.0,
+      "validity_guard_flagged": true
+    }
+  }
+}
