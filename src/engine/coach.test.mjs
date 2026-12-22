@@ -55,3 +55,21 @@ test("a question to the pupil's own AI needs only the details of the career in f
   broken.pattern = null
   assert.match(await contextToSend(careers, focused, 'en'), /Alt Track: \S/)
 })
+
+test('a question that is tried again is still about the career it was asked about', async () => {
+  const { broken, careers, card } = await careersWithout(/details/)
+  const lawyer = card('lawyer')
+  const architect = card('architect')
+  const question = ask({ focusCard: lawyer })
+  await assert.rejects(offlineAnswer(careers, question, 'en'))
+  await assert.rejects(contextToSend(careers, question, 'en'))
+
+  // Another career is opened and asked about before the first question is tried again
+  broken.pattern = null
+  assert.ok((await offlineAnswer(careers, ask({ focusCard: architect }), 'en')).includes(architect.title_en))
+  for (const answer of [offlineAnswer, contextToSend]) {
+    const text = await answer(careers, question, 'en')
+    assert.ok(text.includes(lawyer.title_en))
+    assert.ok(!text.includes(architect.title_en))
+  }
+})
