@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import {
   Bookmark,
   Compass,
@@ -30,13 +30,14 @@ import { LicensePrivacyModal } from "./components/LicensePrivacyModal.tsx";
 import { QuizCompass } from "./components/QuizCompass.tsx";
 import { SavedDeckView } from "./components/SavedDeckView.tsx";
 import { ByokAdvisorDrawer } from "./components/ByokAdvisorDrawer.tsx";
+import { visitorLang } from "./utils/lang.ts";
 
 const DATA = rawData as unknown as CareerDataset;
 
 type AppView = "quiz" | "cards" | "compare" | "deck";
 
 export function App() {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useState<Lang>(() => visitorLang());
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [view, setView] = useState<AppView>("quiz");
 
@@ -67,7 +68,8 @@ export function App() {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  useEffect(() => {
+  // Before the paint, so the page never shows Chinese under index.html's lang="en" (fonts and screen readers go by it).
+  useLayoutEffect(() => {
     document.documentElement.lang = lang === "tc" ? "zh-HK" : "en";
   }, [lang]);
 

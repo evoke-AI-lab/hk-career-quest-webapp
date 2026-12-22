@@ -28,10 +28,14 @@ function makeDist(name, base, portal) {
   writeFileSync(join(dist, 'index.html'), `<!doctype html><title>Fixture App Page</title><script src="${base}assets/index-Ab12Cd34.js"></script>`)
   writeFileSync(join(dist, 'assets', 'index-Ab12Cd34.js'), 'console.log("app")')
   writeFileSync(join(dist, 'assets', 'index-Ef56Gh78.css'), 'body{}')
-  writeFileSync(join(dist, 'sw.js'), 'self.addEventListener("fetch",()=>{})')
-  writeFileSync(join(dist, 'manifest.webmanifest'), JSON.stringify({ start_url: base, scope: base }))
   writeFileSync(join(dist, 'cards', 'actors.webp'), Buffer.from('RIFF0000WEBPVP8 '))
-  if (portal) writeFileSync(join(dist, '365-build.json'), JSON.stringify({ builtForPortal: true, basePath: base }))
+  if (portal) {
+    writeFileSync(join(dist, '365-build.json'), JSON.stringify({ builtForPortal: true, basePath: base }))
+  } else {
+    // Only a standalone build has a service worker and a manifest (vite.config.ts).
+    writeFileSync(join(dist, 'sw.js'), 'self.addEventListener("fetch",()=>{})')
+    writeFileSync(join(dist, 'manifest.webmanifest'), JSON.stringify({ start_url: base, scope: base }))
+  }
   return dist
 }
 
@@ -299,10 +303,14 @@ describe('portal mode (PORTAL_URL set, portal build)', () => {
     const js = await request(origin, `${BASE}assets/index-Ab12Cd34.js`, withToken(token))
     assert.equal(js.status, 200)
     assert.equal(js.body, 'console.log("app")')
-    const sw = await request(origin, `${BASE}sw.js`, withToken(token))
-    assert.equal(sw.status, 200)
-    assert.equal(sw.headers['cache-control'], 'no-cache')
-    assert.equal(sw.headers['service-worker-allowed'], undefined)
+  })
+
+  test('there is no service worker or manifest: 404, not the page', async () => {
+    const token = await sign(keyA, claims())
+    for (const file of ['sw.js', 'manifest.webmanifest']) {
+      const r = await request(origin, BASE + file, withToken(token))
+      assert.equal(r.status, 404, file)
+    }
   })
 
   test('a token within the 30 s clock tolerance is accepted', async () => {
