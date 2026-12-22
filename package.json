@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "build:365": "BUILT_FOR_PORTAL=1 VITE_BASE_PATH=/hk-career-quest-webapp/ npm run build",
     "start": "node server.mjs",
+    "test": "node --test",
     "test:server": "node --test server.test.mjs"
   },
   "dependencies": {
