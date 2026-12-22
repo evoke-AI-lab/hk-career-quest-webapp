@@ -4650,3 +4650,67 @@ textarea:focus-visible {
     color: #000000;
   }
 }
+
+/* Something that is loading, or could not be loaded (LoadNotice.tsx) */
+.load-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.load-notice.is-failed {
+  flex-direction: column;
+  text-align: center;
+  white-space: normal;
+}
+
+.load-notice.is-failed p {
+  margin: 0;
+  max-width: 46ch;
+}
+
+.load-reload-btn {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--brand-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.load-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--brand-primary);
+  border-radius: 50%;
+  animation: load-spin 0.8s linear infinite;
+}
+
+@keyframes load-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.load-page {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* The two lines a card's text will take */
+.tcg-lore-hook.is-loading {
+  min-height: calc(2 * 1.38em);
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}

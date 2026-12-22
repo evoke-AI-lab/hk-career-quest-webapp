@@ -69,58 +69,76 @@ export interface UgcSalary {
   sub_mo_hkd: number;
 }
 
+/** What the lists, the filters and the test need of a career. The browser has it for every career from the start. */
 export interface CareerCard {
-  id: number;
   slug: string;
   soc: string;
   soc_group?: string;
   featured?: boolean;
   art_key?: string;
-  realm: string;
   title_en: string;
   title_tc: string;
   onet_title: string;
-  hook_en: string;
-  hook_tc: string;
-  quests_en: string[];
-  quests_tc: string[];
   hkqf: number;
   track: "degree" | "applied" | "both";
-  job_zone: number;
   riasec_top3: string;
   riasec: Record<RiasecKey, number>;
-  knowledge: WeightedItem[];
   skills: WeightedItem[];
-  tskills: WeightedItem[];
-  abilities: WeightedItem[];
-  work_styles: WorkStyleItem[];
-  software: SoftwareSkillItem[];
-  onet_edu: EduDistItem[];
   csd: CsdGroupMetrics;
   lwb: LwbProjection;
   ugc: UgcSalary;
   dse: string[];
-  dse_note_en: string;
-  dse_note_tc: string;
   study_en: string[];
   study_tc: string[];
+  ai_tier: "High" | "Hybrid" | "Evolving";
+  style: [number, number, number, number];
+}
+
+/** The line on a career's card and the words the search looks through. Loaded for every career at once. */
+export interface CareerTexts {
+  hook_en: string;
+  hook_tc: string;
+  tags: string[];
+}
+
+/** The rest of what the app shows. Loaded when a career is opened, turned over, compared or asked about. */
+export interface CareerDetails {
+  quests_en: string[];
+  quests_tc: string[];
+  knowledge: WeightedItem[];
+  abilities: WeightedItem[];
+  software: SoftwareSkillItem[];
+  dse_note_en: string;
+  dse_note_tc: string;
   alt_en: string;
   alt_tc: string;
   reg_en: string;
   reg_tc: string;
-  ai_tier: "High" | "Hybrid" | "Evolving";
   ai_note_en: string;
   ai_note_tc: string;
-  style: [number, number, number, number];
-  tags: string[];
   rel_deck: string[];
-  rel_ext: RelatedExtItem[];
   urls: {
     onet: string;
     jupas: string;
     vtc: string;
     hkqf: string;
   };
+}
+
+/** A career in a list, which may be on the screen before its texts are there. */
+export type ListedCard = CareerCard & Partial<CareerTexts>;
+export type SearchableCard = CareerCard & CareerTexts;
+export type DetailedCard = CareerCard & CareerDetails;
+
+/** A career in data/careers_oss.json. The fields below are in no file for the browser, because the app shows none. */
+export interface SourceCareer extends CareerCard, CareerTexts, CareerDetails {
+  id: number;
+  realm: string;
+  job_zone: number;
+  tskills: WeightedItem[];
+  work_styles: WorkStyleItem[];
+  onet_edu: EduDistItem[];
+  rel_ext: RelatedExtItem[];
 }
 
 export interface ElectiveMeta {
@@ -163,11 +181,11 @@ export interface DatasetMeta {
   };
 }
 
-export interface CareerDataset {
+export interface CareerDataset<Card = CareerCard> {
   meta: DatasetMeta;
   electives: ElectiveMeta[];
   soc_groups?: SocGroupMeta[];
-  cards: CareerCard[];
+  cards: Card[];
 }
 
 export interface SliderPrefs {
@@ -244,7 +262,7 @@ export interface MatchBreakdown {
 }
 
 export interface ScoredCareer {
-  card: CareerCard;
+  card: SearchableCard;
   totalPct: number;
   pearsonR: number;
   fitTier: OnetFitTier;
@@ -299,7 +317,7 @@ export interface AIAnalysisResult {
 }
 
 export interface ConversationalSearchHit {
-  card: CareerCard;
+  card: SearchableCard;
   score: number;
   matchedLabels: NlpLabel[];
   excludedByNegation: boolean;

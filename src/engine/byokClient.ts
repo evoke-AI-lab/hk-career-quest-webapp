@@ -3,6 +3,7 @@ import type {
   ByokConfig,
   CareerCard,
   ChatMessage,
+  DetailedCard,
   Lang,
   QuizInput,
 } from "../types/career.ts";
@@ -16,7 +17,7 @@ export function buildAnonymizedContext(
   lang: Lang,
   quiz: QuizInput,
   aiResult: AIAnalysisResult | null,
-  focusCard: CareerCard | null,
+  focusCard: DetailedCard | null,
   compareCards: CareerCard[]
 ): string {
   const lines: string[] = [

@@ -9,13 +9,15 @@ import {
   X,
 } from "lucide-react";
 import type {
-  CareerCard,
   CareerDataset,
   Lang,
+  ListedCard,
   RiasecKey,
 } from "../types/career.ts";
+import { quietly, useCareers, useDetails } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
 import { ELEM_COLORS, fmtSigned, getCardArtSrc } from "../utils/format.ts";
+import { LoadNotice } from "./LoadNotice.tsx";
 import {
   TcgCheckIcon,
   TcgDiamondPip,
@@ -24,7 +26,7 @@ import {
 } from "./TcgIcons.tsx";
 
 interface CardDetailModalProps {
-  card: CareerCard | null;
+  card: ListedCard | null;
   data: CareerDataset;
   lang: Lang;
   selectedElectives: string[];
@@ -70,6 +72,8 @@ export function CardDetailModal({
   onAskAi,
 }: CardDetailModalProps) {
   const [tab, setTab] = useState(0);
+  const { search } = useCareers();
+  const { detailed, state: detailsState, retry } = useDetails(card ? [card] : []);
 
   useEffect(() => {
     if (!card) return;
@@ -95,6 +99,19 @@ export function CardDetailModal({
   const bySlug = new Map(data.cards.map((c) => [c.slug, c]));
   const elecMap = new Map(data.electives.map((e) => [e.id, tc ? e.tc : e.en]));
   const aehs = data.meta.aehs_2025;
+
+  const details = detailed?.[0];
+  const hook = tc ? card.hook_tc : card.hook_en;
+  const notice = (
+    <LoadNotice
+      lang={lang}
+      state={details ? search.state : detailsState}
+      onRetry={() => {
+        retry();
+        quietly(search.load());
+      }}
+    />
+  );
 
   return (
     <div
@@ -210,15 +227,16 @@ export function CardDetailModal({
 
         <div className="modal-body">
           {/* TAB 0: OVERVIEW & TRAITS */}
-          {tab === 0 && (
+          {tab === 0 && (!details || hook === undefined) && notice}
+          {tab === 0 && details && hook !== undefined && (
             <div className="modal-stack">
-              <p className="modal-lead">{tc ? card.hook_tc : card.hook_en}</p>
+              <p className="modal-lead">{hook}</p>
 
               <div className="ksao-grid">
                 <div className="ksao-block">
                   <h4>{tc ? "日常會做什麼？" : "What You Do Day-to-Day"}</h4>
                   <ul className="clean-bullet-list">
-                    {(tc ? card.quests_tc : card.quests_en).map((q) => (
+                    {(tc ? details.quests_tc : details.quests_en).map((q) => (
                       <li key={q}>{q}</li>
                     ))}
                   </ul>
@@ -226,7 +244,7 @@ export function CardDetailModal({
                     <strong>
                       {tc ? `AI 抗代力（${card.ai_tier}）：` : `AI Resilience (${card.ai_tier}): `}
                     </strong>
-                    {tc ? card.ai_note_tc : card.ai_note_en}
+                    {tc ? details.ai_note_tc : details.ai_note_en}
                   </div>
                 </div>
 
@@ -299,7 +317,8 @@ export function CardDetailModal({
           )}
 
           {/* TAB 2: STUDY PATHS, SKILLS & RELATED CARDS */}
-          {tab === 2 && (
+          {tab === 2 && !details && notice}
+          {tab === 2 && details && (
             <div className="modal-stack">
               <div className="ksao-grid">
                 <div className="ksao-block">
@@ -327,7 +346,7 @@ export function CardDetailModal({
                       );
                     })}
                   </div>
-                  <p className="modal-note">{tc ? card.dse_note_tc : card.dse_note_en}</p>
+                  <p className="modal-note">{tc ? details.dse_note_tc : details.dse_note_en}</p>
                 </div>
 
                 <div className="ksao-block">
@@ -338,7 +357,7 @@ export function CardDetailModal({
                     ))}
                   </ul>
                   <p className="modal-note" style={{ marginTop: 8 }}>
-                    {tc ? card.alt_tc : card.alt_en}
+                    {tc ? details.alt_tc : details.alt_en}
                   </p>
                 </div>
 
@@ -358,9 +377,9 @@ export function CardDetailModal({
                       </div>
                     </div>
                   ))}
-                  {card.software.length > 0 && (
+                  {details.software.length > 0 && (
                     <div className="skill-chip-list" style={{ marginTop: 8 }}>
-                      {card.software.slice(0, 5).map((sw) => (
+                      {details.software.slice(0, 5).map((sw) => (
                         <span key={sw.name} className="skill-chip">
                           {sw.hot ? <TcgDiamondPip size={6} /> : null}
                           <span>{sw.name}</span>
@@ -371,13 +390,13 @@ export function CardDetailModal({
                 </div>
               </div>
 
-              {card.rel_deck.length > 0 && (
+              {details.rel_deck.length > 0 && (
                 <div className="ksao-block">
                   <h4>{tc ? "相似職業卡牌" : "Related Career Cards"}</h4>
                   <div className="rel-chip-grid">
-                    {card.rel_deck
+                    {details.rel_deck
                       .map((slug) => bySlug.get(slug))
-                      .filter((c): c is CareerCard => Boolean(c))
+                      .filter((c) => c !== undefined)
                       .map((rc) => (
                         <button
                           key={rc.slug}
@@ -396,16 +415,16 @@ export function CardDetailModal({
               )}
 
               <div className="modal-links-row">
-                <a className="pill-btn" href={card.urls.onet} target="_blank" rel="noopener noreferrer">
+                <a className="pill-btn" href={details.urls.onet} target="_blank" rel="noopener noreferrer">
                   O*NET <ExternalLink size={12} />
                 </a>
-                <a className="pill-btn" href={card.urls.jupas} target="_blank" rel="noopener noreferrer">
+                <a className="pill-btn" href={details.urls.jupas} target="_blank" rel="noopener noreferrer">
                   JUPAS <ExternalLink size={12} />
                 </a>
-                <a className="pill-btn" href={card.urls.vtc} target="_blank" rel="noopener noreferrer">
+                <a className="pill-btn" href={details.urls.vtc} target="_blank" rel="noopener noreferrer">
                   VTC <ExternalLink size={12} />
                 </a>
-                <a className="pill-btn" href={card.urls.hkqf} target="_blank" rel="noopener noreferrer">
+                <a className="pill-btn" href={details.urls.hkqf} target="_blank" rel="noopener noreferrer">
                   HKQF {card.hkqf} <ExternalLink size={12} />
                 </a>
               </div>

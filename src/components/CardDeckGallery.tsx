@@ -11,10 +11,14 @@ import type {
   AIAnalysisResult,
   CareerDataset,
   Lang,
+  ListedCard,
+  NlpLabel,
   RiasecKey,
 } from "../types/career.ts";
+import { quietly, useCareers } from "../data/useCareers.ts";
 import { conversationalSearch, RIASEC_KEYS } from "../engine/aiEngine.ts";
 import { CareerCard3D } from "./CareerCard3D.tsx";
+import { LoadNotice } from "./LoadNotice.tsx";
 import { TcgElementCrest } from "./TcgIcons.tsx";
 import { ELEM_COLORS } from "../utils/format.ts";
 
@@ -25,7 +29,7 @@ export type SortMode = "match" | "pay" | "growth" | "qf" | "alpha";
 const BATCH_SIZE = 24;
 
 interface CardDeckGalleryProps {
-  data: CareerDataset;
+  data: CareerDataset<ListedCard>;
   lang: Lang;
   selectedElectives: string[];
   aiResult: AIAnalysisResult | null;
@@ -99,7 +103,20 @@ export function CardDeckGallery({
     [data.cards, data.meta.featured_count]
   );
 
-  const searchRes = useMemo(() => conversationalSearch(data, query), [data, query]);
+  // All careers can be listed before their texts are there. A search needs the texts, so it waits for them rather than
+  // give an answer that leaves careers out.
+  const { search } = useCareers();
+  const searchable = search.value;
+  const searchWaits = !searchable && query.trim() !== "";
+  const searchRes: {
+    hits: { card: ListedCard; score: number; matchedLabels: NlpLabel[] }[];
+    positives: NlpLabel[];
+    negations: NlpLabel[];
+  } = useMemo(() => {
+    if (searchable) return conversationalSearch(searchable, query);
+    const listed = query.trim() ? [] : data.cards;
+    return { hits: listed.map((card) => ({ card, score: 0, matchedLabels: [] })), positives: [], negations: [] };
+  }, [searchable, data.cards, query]);
 
   const filtered = useMemo(() => {
     const list = searchRes.hits.filter(({ card }) => {
@@ -486,7 +503,9 @@ export function CardDeckGallery({
 
       <div id="gallery-results-anchor" className="results-bar">
         <span id="gallery-results-count" className="tnum">
-          {filtered.length > 0
+          {searchWaits
+            ? null
+            : filtered.length > 0
             ? tc
               ? `已顯示 ${shownCount} / ${filtered.length} 張卡牌（往下滑動自動載入）`
               : `Showing ${shownCount} of ${filtered.length} cards (scroll to load more)`
@@ -502,7 +521,11 @@ export function CardDeckGallery({
         ) : null}
       </div>
 
-      {visibleItems.length > 0 ? (
+      {!searchable && (searchWaits || search.state === "failed") ? (
+        <LoadNotice lang={lang} state={search.state} onRetry={() => quietly(search.load())} />
+      ) : null}
+
+      {searchWaits ? null : visibleItems.length > 0 ? (
         <div id="gallery-grid" className="card-grid">
           {visibleItems.map(({ card, matchedLabels }) => (
             <CareerCard3D

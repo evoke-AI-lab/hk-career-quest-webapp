@@ -7,8 +7,10 @@ import type {
   Lang,
   RiasecKey,
 } from "../types/career.ts";
+import { quietly, useCareers, useDetails } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
-import { fmtSigned } from "../utils/format.ts";
+import { fmtSigned, getCardArtSrc } from "../utils/format.ts";
+import { LoadNotice } from "./LoadNotice.tsx";
 import { RiasecRadar, type RadarSeries } from "./RiasecRadar.tsx";
 import { TcgElementCrest, TcgRarityGems } from "./TcgIcons.tsx";
 
@@ -85,19 +87,23 @@ export function CompareArena({
     () => compareSlugs.map((s) => bySlug.get(s)).filter((c): c is CareerCard => Boolean(c)),
     [compareSlugs, bySlug]
   );
+  const { detailed, state: detailsState, retry } = useDetails(picked);
 
+  // Which careers match depends on their search words too, so the picker waits for those.
+  const { search } = useCareers();
+  const searchable = search.value;
   const searchHits = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return [];
+    if (!q || !searchable) return [];
     const tokens = q.split(/\s+/).filter(Boolean);
-    return data.cards
+    return searchable.cards
       .filter((c) => {
         const hay = `${c.title_en} ${c.title_tc} ${c.riasec_top3} ${c.soc} ${c.tags.join(" ")}`.toLowerCase();
         return tokens.every((t) => hay.includes(t));
       })
       .sort((a, b) => Number(b.featured) - Number(a.featured) || b.csd.med_hkd - a.csd.med_hkd)
       .slice(0, 8);
-  }, [data.cards, query]);
+  }, [searchable, query]);
 
   const radarSeries: RadarSeries[] = useMemo(() => {
     const out: RadarSeries[] = picked.map((card, i) => {
@@ -236,7 +242,9 @@ export function CompareArena({
 
           {query.trim().length > 0 && (
             <div id="cmp-search-results" className="cmp-search-dropdown" role="listbox">
-              {searchHits.length === 0 ? (
+              {!searchable ? (
+                <LoadNotice lang={lang} state={search.state} onRetry={() => quietly(search.load())} />
+              ) : searchHits.length === 0 ? (
                 <div className="cmp-search-empty">
                   {tc ? "找不到相符職業，請試試其他關鍵字。" : "No matching occupations found."}
                 </div>
@@ -254,7 +262,7 @@ export function CompareArena({
                       }}
                     >
                       <img
-                        src={`${import.meta.env.BASE_URL}cards/${c.art_key || c.slug}.webp`}
+                        src={getCardArtSrc(c.art_key || c.slug)}
                         alt=""
                         width={64}
                         height={48}
@@ -336,7 +344,7 @@ export function CompareArena({
               >
                 <div className="cmp-slot-art-wrap">
                   <img
-                    src={`${import.meta.env.BASE_URL}cards/${card.art_key || card.slug}.webp`}
+                    src={getCardArtSrc(card.art_key || card.slug)}
                     alt={tc ? card.title_tc : card.title_en}
                     width={800}
                     height={600}
@@ -639,129 +647,140 @@ export function CompareArena({
                   })}
                 </tr>
 
-                {/* 6. AI Resilience */}
-                <tr>
-                  <th>{tc ? "AI 時代抗代力" : "AI Era Resilience"}</th>
-                  {picked.map((c) => (
-                    <td key={c.slug}>
-                      <span className={`cmp-ai-pill ai-${c.ai_tier.toLowerCase()}`}>
-                        {c.ai_tier}
-                      </span>
-                      <div className="cmp-cell-sub" style={{ marginTop: 4 }}>
-                        {tc ? c.ai_note_tc : c.ai_note_en}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
-
-                {/* 7. Suggested DSE Electives */}
-                <tr>
-                  <th>{tc ? "建議 HKDSE 選修" : "Suggested HKDSE Electives"}</th>
-                  {picked.map((c) => (
-                    <td key={c.slug}>
-                      <div className="cmp-chip-list">
-                        {c.dse.map((id) => (
-                          <span
-                            key={id}
-                            className={`cmp-mini-chip ${selectedElecSet.has(id) ? "is-match" : ""}`}
-                          >
-                            {elecMap.get(id) || id}
+                {/* 6 to 12 need the details of the careers */}
+                {detailed ? (
+                  <>
+                    {/* 6. AI Resilience */}
+                    <tr>
+                      <th>{tc ? "AI 時代抗代力" : "AI Era Resilience"}</th>
+                      {detailed.map((c) => (
+                        <td key={c.slug}>
+                          <span className={`cmp-ai-pill ai-${c.ai_tier.toLowerCase()}`}>
+                            {c.ai_tier}
                           </span>
-                        ))}
-                      </div>
-                      <div className="cmp-cell-sub" style={{ marginTop: 5 }}>
-                        {tc ? c.dse_note_tc : c.dse_note_en}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
-
-                {/* 8. University & Applied Pathways */}
-                <tr>
-                  <th>{tc ? "大學學位與多元進修" : "Degree & Applied Pathways"}</th>
-                  {picked.map((c) => (
-                    <td key={c.slug}>
-                      <ul className="cmp-mini-list">
-                        {(tc ? c.study_tc : c.study_en).slice(0, 3).map((st) => (
-                          <li key={st}>{st}</li>
-                        ))}
-                      </ul>
-                      <div className="cmp-cell-sub" style={{ marginTop: 5 }}>
-                        <strong>{tc ? "多元路徑：" : "Alt / VTC:"}</strong>{" "}
-                        {tc ? c.alt_tc : c.alt_en}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
-
-                {/* 9. Licensing & Registration */}
-                <tr>
-                  <th>{tc ? "香港專業註冊／牌照" : "HK Licensing & Regulation"}</th>
-                  {picked.map((c) => (
-                    <td key={c.slug}>{tc ? c.reg_tc : c.reg_en}</td>
-                  ))}
-                </tr>
-
-                {/* 10. Core Knowledge (O*NET 31.1) */}
-                <tr>
-                  <th>{tc ? "核心知識 (O*NET)" : "Core Knowledge (O*NET)"}</th>
-                  {picked.map((c) => (
-                    <td key={c.slug}>
-                      <div className="cmp-ksa-list">
-                        {c.knowledge.slice(0, 3).map((k) => (
-                          <div key={k.name} className="cmp-ksa-row">
-                            <span>{k.name}</span>
-                            <strong className="tnum">{k.score.toFixed(1)}</strong>
+                          <div className="cmp-cell-sub" style={{ marginTop: 4 }}>
+                            {tc ? c.ai_note_tc : c.ai_note_en}
                           </div>
-                        ))}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
+                        </td>
+                      ))}
+                    </tr>
 
-                {/* 11. Core Skills (O*NET 31.1) */}
-                <tr>
-                  <th>{tc ? "核心技能 (O*NET)" : "Core Skills (O*NET)"}</th>
-                  {picked.map((c) => (
-                    <td key={c.slug}>
-                      <div className="cmp-ksa-list">
-                        {c.skills.slice(0, 3).map((s) => (
-                          <div key={s.name} className="cmp-ksa-row">
-                            <span>{s.name}</span>
-                            <strong className="tnum">{s.score.toFixed(1)}</strong>
+                    {/* 7. Suggested DSE Electives */}
+                    <tr>
+                      <th>{tc ? "建議 HKDSE 選修" : "Suggested HKDSE Electives"}</th>
+                      {detailed.map((c) => (
+                        <td key={c.slug}>
+                          <div className="cmp-chip-list">
+                            {c.dse.map((id) => (
+                              <span
+                                key={id}
+                                className={`cmp-mini-chip ${selectedElecSet.has(id) ? "is-match" : ""}`}
+                              >
+                                {elecMap.get(id) || id}
+                              </span>
+                            ))}
                           </div>
-                        ))}
-                      </div>
-                    </td>
-                  ))}
-                </tr>
+                          <div className="cmp-cell-sub" style={{ marginTop: 5 }}>
+                            {tc ? c.dse_note_tc : c.dse_note_en}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
 
-                {/* 12. Abilities & Hot Tech Tools */}
-                <tr>
-                  <th>{tc ? "核心能力與熱門工具" : "Abilities & Hot Tech"}</th>
-                  {picked.map((c) => (
-                    <td key={c.slug}>
-                      <div className="cmp-ksa-list" style={{ marginBottom: 6 }}>
-                        {c.abilities.slice(0, 3).map((a) => (
-                          <div key={a.name} className="cmp-ksa-row">
-                            <span>{a.name}</span>
-                            <strong className="tnum">{a.score.toFixed(1)}</strong>
+                    {/* 8. University & Applied Pathways */}
+                    <tr>
+                      <th>{tc ? "大學學位與多元進修" : "Degree & Applied Pathways"}</th>
+                      {detailed.map((c) => (
+                        <td key={c.slug}>
+                          <ul className="cmp-mini-list">
+                            {(tc ? c.study_tc : c.study_en).slice(0, 3).map((st) => (
+                              <li key={st}>{st}</li>
+                            ))}
+                          </ul>
+                          <div className="cmp-cell-sub" style={{ marginTop: 5 }}>
+                            <strong>{tc ? "多元路徑：" : "Alt / VTC:"}</strong>{" "}
+                            {tc ? c.alt_tc : c.alt_en}
                           </div>
-                        ))}
-                      </div>
-                      <div className="cmp-chip-list">
-                        {c.software.slice(0, 4).map((sw) => (
-                          <span
-                            key={sw.name}
-                            className={`cmp-mini-chip ${sw.hot ? "is-hot-tech" : ""}`}
-                          >
-                            {sw.name}
-                          </span>
-                        ))}
-                      </div>
+                        </td>
+                      ))}
+                    </tr>
+
+                    {/* 9. Licensing & Registration */}
+                    <tr>
+                      <th>{tc ? "香港專業註冊／牌照" : "HK Licensing & Regulation"}</th>
+                      {detailed.map((c) => (
+                        <td key={c.slug}>{tc ? c.reg_tc : c.reg_en}</td>
+                      ))}
+                    </tr>
+
+                    {/* 10. Core Knowledge (O*NET 31.1) */}
+                    <tr>
+                      <th>{tc ? "核心知識 (O*NET)" : "Core Knowledge (O*NET)"}</th>
+                      {detailed.map((c) => (
+                        <td key={c.slug}>
+                          <div className="cmp-ksa-list">
+                            {c.knowledge.slice(0, 3).map((k) => (
+                              <div key={k.name} className="cmp-ksa-row">
+                                <span>{k.name}</span>
+                                <strong className="tnum">{k.score.toFixed(1)}</strong>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+
+                    {/* 11. Core Skills (O*NET 31.1) */}
+                    <tr>
+                      <th>{tc ? "核心技能 (O*NET)" : "Core Skills (O*NET)"}</th>
+                      {detailed.map((c) => (
+                        <td key={c.slug}>
+                          <div className="cmp-ksa-list">
+                            {c.skills.slice(0, 3).map((s) => (
+                              <div key={s.name} className="cmp-ksa-row">
+                                <span>{s.name}</span>
+                                <strong className="tnum">{s.score.toFixed(1)}</strong>
+                              </div>
+                            ))}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+
+                    {/* 12. Abilities & Hot Tech Tools */}
+                    <tr>
+                      <th>{tc ? "核心能力與熱門工具" : "Abilities & Hot Tech"}</th>
+                      {detailed.map((c) => (
+                        <td key={c.slug}>
+                          <div className="cmp-ksa-list" style={{ marginBottom: 6 }}>
+                            {c.abilities.slice(0, 3).map((a) => (
+                              <div key={a.name} className="cmp-ksa-row">
+                                <span>{a.name}</span>
+                                <strong className="tnum">{a.score.toFixed(1)}</strong>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="cmp-chip-list">
+                            {c.software.slice(0, 4).map((sw) => (
+                              <span
+                                key={sw.name}
+                                className={`cmp-mini-chip ${sw.hot ? "is-hot-tech" : ""}`}
+                              >
+                                {sw.name}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+                  </>
+                ) : (
+                  <tr>
+                    <td colSpan={picked.length + 1}>
+                      <LoadNotice lang={lang} state={detailsState} onRetry={retry} />
                     </td>
-                  ))}
-                </tr>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

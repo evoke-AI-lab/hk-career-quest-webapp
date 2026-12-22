@@ -9,11 +9,10 @@ import {
   Sparkles,
   Sun,
 } from "lucide-react";
-import rawData from "./data/careers_oss.json";
 import type {
-  AIAnalysisResult,
   ByokConfig,
   CareerDataset,
+  ListedCard,
   ChatMessage,
   Lang,
   QuizInput,
@@ -23,16 +22,13 @@ import {
   createDefaultQuizInput,
   DEMO_PRESETS,
 } from "./engine/aiEngine.ts";
-import { CardDeckGallery, type SortMode } from "./components/CardDeckGallery.tsx";
-import { CardDetailModal } from "./components/CardDetailModal.tsx";
-import { CompareArena } from "./components/CompareArena.tsx";
+import type { SortMode } from "./components/CardDeckGallery.tsx";
 import { LicensePrivacyModal } from "./components/LicensePrivacyModal.tsx";
+import { LoadNotice } from "./components/LoadNotice.tsx";
 import { QuizCompass } from "./components/QuizCompass.tsx";
-import { SavedDeckView } from "./components/SavedDeckView.tsx";
-import { ByokAdvisorDrawer } from "./components/ByokAdvisorDrawer.tsx";
+import { useViews, views } from "./components/useViews.ts";
+import { careers, quietly, useCareers } from "./data/useCareers.ts";
 import { visitorLang } from "./utils/lang.ts";
-
-const DATA = rawData as unknown as CareerDataset;
 
 type AppView = "quiz" | "cards" | "compare" | "deck";
 
@@ -43,7 +39,8 @@ export function App() {
 
   // Ephemeral RAM-only session state — zero disk persistence
   const [quiz, setQuiz] = useState<QuizInput>(() => createDefaultQuizInput());
-  const [aiResult, setAiResult] = useState<AIAnalysisResult | null>(null);
+  // The answers whose result is on the screen; null while the test is open.
+  const [analysed, setAnalysed] = useState<QuizInput | null>(null);
   const [flippedSlugs, setFlippedSlugs] = useState<Set<string>>(() => new Set());
   const [savedSlugs, setSavedSlugs] = useState<Set<string>>(() => new Set());
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
@@ -73,10 +70,27 @@ export function App() {
     document.documentElement.lang = lang === "tc" ? "zh-HK" : "en";
   }, [lang]);
 
-  const bySlug = useMemo(
-    () => new Map(DATA.cards.map((c) => [c.slug, c])),
-    []
+  const { search, cards, empty } = useCareers();
+  const data: CareerDataset<ListedCard> = search.value ?? cards.value ?? empty;
+  const { value: loadedViews, state: viewsState } = useViews();
+
+  // The first page needs neither the other views nor the careers' texts. They are loaded as soon as it is left, so they
+  // are there before the last question of the test.
+  const leftFirstPage = view !== "quiz" || quiz.step > 0 || advisorOpen;
+  const loadRest = useCallback(() => {
+    quietly(views.load());
+    quietly(careers.search.load());
+  }, []);
+  useEffect(() => {
+    if (leftFirstPage) loadRest();
+  }, [leftFirstPage, loadRest]);
+
+  const aiResult = useMemo(
+    () => (analysed && search.value ? analyzeStudent(search.value, analysed) : null),
+    [analysed, search.value]
   );
+
+  const bySlug = useMemo(() => new Map(data.cards.map((c) => [c.slug, c])), [data.cards]);
 
   const toggleFlip = useCallback((slug: string) => {
     setFlippedSlugs((prev) => {
@@ -116,8 +130,7 @@ export function App() {
   }, []);
 
   const runAnalysis = () => {
-    const res = analyzeStudent(DATA, quiz);
-    setAiResult(res);
+    setAnalysed(quiz);
     setSortMode("match");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -133,14 +146,14 @@ export function App() {
       step: totalSteps,
     };
     setQuiz(filled);
-    setAiResult(analyzeStudent(DATA, filled));
+    setAnalysed(filled);
     setSortMode("match");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const quickUpdateAndAnalyze = (nextQuiz: QuizInput) => {
     setQuiz(nextQuiz);
-    setAiResult(analyzeStudent(DATA, nextQuiz));
+    setAnalysed(nextQuiz);
     setSortMode("match");
   };
 
@@ -150,13 +163,13 @@ export function App() {
       mode: "minip30",
       step: 1,
     }));
-    setAiResult(null);
+    setAnalysed(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const wipeSession = () => {
     setQuiz(createDefaultQuizInput(quiz.mode));
-    setAiResult(null);
+    setAnalysed(null);
     setFlippedSlugs(new Set());
     setSavedSlugs(new Set());
     setCompareSlugs([]);
@@ -175,12 +188,12 @@ export function App() {
   const stepDetailCard = useCallback(
     (delta: -1 | 1) => {
       if (!detailSlug) return;
-      const idx = DATA.cards.findIndex((c) => c.slug === detailSlug);
+      const idx = data.cards.findIndex((c) => c.slug === detailSlug);
       if (idx < 0) return;
-      const next = DATA.cards[(idx + delta + DATA.cards.length) % DATA.cards.length];
+      const next = data.cards[(idx + delta + data.cards.length) % data.cards.length];
       setDetailSlug(next.slug);
     },
-    [detailSlug]
+    [detailSlug, data.cards]
   );
 
   const advisorFocusCard = advisorFocusSlug ? bySlug.get(advisorFocusSlug) || null : null;
@@ -189,6 +202,10 @@ export function App() {
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   const tc = lang === "tc";
+
+  // What the view on the screen still waits for: the result needs the careers' texts, the others only the careers.
+  const states = view === "quiz" ? (analysed ? [viewsState, search.state] : []) : [viewsState, cards.state];
+  const waitingFor = states.includes("failed") ? "failed" : states.some((state) => state !== "ready") ? "loading" : null;
 
   return (
     <>
@@ -225,7 +242,7 @@ export function App() {
               onClick={() => setView("cards")}
             >
               <Layers size={14} aria-hidden="true" />
-              {tc ? `${DATA.meta.card_count} 卡庫` : `${DATA.meta.card_count} Cards`}
+              {tc ? `${data.meta.card_count} 卡庫` : `${data.meta.card_count} Cards`}
             </button>
             <button
               type="button"
@@ -299,19 +316,39 @@ export function App() {
       </header>
 
       <main className="page-wrap">
-        {view === "quiz" && (
+        {view === "quiz" && !analysed && (
           <QuizCompass
-            data={DATA}
+            data={data}
+            lang={lang}
+            quiz={quiz}
+            onChangeQuiz={setQuiz}
+            onRunAnalysis={runAnalysis}
+            onApplyPreset={applyPreset}
+            onBrowseAllCards={() => setView("cards")}
+          />
+        )}
+
+        {waitingFor && (
+          <section className="load-page">
+            <LoadNotice lang={lang} state={waitingFor} onRetry={loadRest} />
+            {view === "quiz" && (
+              <button type="button" id="load-back-btn" className="btn-text-link" onClick={() => setAnalysed(null)}>
+                {tc ? "返回測驗" : "Back to the test"}
+              </button>
+            )}
+          </section>
+        )}
+
+        {view === "quiz" && aiResult && loadedViews && (
+          <loadedViews.QuizResult
+            data={data}
             lang={lang}
             quiz={quiz}
             aiResult={aiResult}
             flippedSlugs={flippedSlugs}
             savedSlugs={savedSlugs}
             compareSlugs={compareSlugs}
-            onChangeQuiz={setQuiz}
-            onRunAnalysis={runAnalysis}
             onQuickUpdateAndAnalyze={quickUpdateAndAnalyze}
-            onApplyPreset={applyPreset}
             onWipeSession={wipeSession}
             onSwitchToMiniIp={switchToMiniIp}
             onToggleFlip={toggleFlip}
@@ -323,13 +360,12 @@ export function App() {
               setSortMode("match");
               setView("cards");
             }}
-            onBrowseAllCards={() => setView("cards")}
           />
         )}
 
-        {view === "cards" && (
-          <CardDeckGallery
-            data={DATA}
+        {view === "cards" && !waitingFor && loadedViews && (
+          <loadedViews.CardDeckGallery
+            data={data}
             lang={lang}
             selectedElectives={quiz.electives}
             aiResult={aiResult}
@@ -347,9 +383,9 @@ export function App() {
           />
         )}
 
-        {view === "compare" && (
-          <CompareArena
-            data={DATA}
+        {view === "compare" && !waitingFor && loadedViews && (
+          <loadedViews.CompareArena
+            data={data}
             lang={lang}
             compareSlugs={compareSlugs}
             aiResult={aiResult}
@@ -362,9 +398,9 @@ export function App() {
           />
         )}
 
-        {view === "deck" && (
-          <SavedDeckView
-            data={DATA}
+        {view === "deck" && !waitingFor && loadedViews && (
+          <loadedViews.SavedDeckView
+            data={data}
             lang={lang}
             selectedElectives={quiz.electives}
             aiResult={aiResult}
@@ -442,24 +478,26 @@ export function App() {
         </button>
       </nav>
 
-      <CardDetailModal
-        key={detailCard?.slug || "closed"}
-        card={detailCard}
-        data={DATA}
-        lang={lang}
-        selectedElectives={quiz.electives}
-        isSaved={detailCard ? savedSlugs.has(detailCard.slug) : false}
-        isCompared={detailCard ? compareSlugs.includes(detailCard.slug) : false}
-        onClose={() => setDetailSlug(null)}
-        onSelectSlug={(slug) => setDetailSlug(slug)}
-        onStepCard={stepDetailCard}
-        onToggleSave={toggleSave}
-        onToggleCompare={toggleCompare}
-        onAskAi={(slug) => {
-          setDetailSlug(null);
-          openAdvisor(slug);
-        }}
-      />
+      {loadedViews && (
+        <loadedViews.CardDetailModal
+          key={detailCard?.slug || "closed"}
+          card={detailCard}
+          data={data}
+          lang={lang}
+          selectedElectives={quiz.electives}
+          isSaved={detailCard ? savedSlugs.has(detailCard.slug) : false}
+          isCompared={detailCard ? compareSlugs.includes(detailCard.slug) : false}
+          onClose={() => setDetailSlug(null)}
+          onSelectSlug={(slug) => setDetailSlug(slug)}
+          onStepCard={stepDetailCard}
+          onToggleSave={toggleSave}
+          onToggleCompare={toggleCompare}
+          onAskAi={(slug) => {
+            setDetailSlug(null);
+            openAdvisor(slug);
+          }}
+        />
+      )}
 
       <LicensePrivacyModal
         open={licenseOpen}
@@ -467,20 +505,32 @@ export function App() {
         onClose={() => setLicenseOpen(false)}
       />
 
-      <ByokAdvisorDrawer
-        open={advisorOpen}
-        lang={lang}
-        quiz={quiz}
-        aiResult={aiResult}
-        focusCard={advisorFocusCard}
-        compareCards={compareCards}
-        byok={byok}
-        messages={chatMessages}
-        onChangeByok={setByok}
-        onAppendMessage={(msg) => setChatMessages((prev) => [...prev, msg])}
-        onClearMessages={() => setChatMessages([])}
-        onClose={() => setAdvisorOpen(false)}
-      />
+      {loadedViews && (
+        <loadedViews.ByokAdvisorDrawer
+          open={advisorOpen}
+          lang={lang}
+          quiz={quiz}
+          aiResult={aiResult}
+          focusCard={advisorFocusCard}
+          compareCards={compareCards}
+          byok={byok}
+          messages={chatMessages}
+          onChangeByok={setByok}
+          onAppendMessage={(msg) => setChatMessages((prev) => [...prev, msg])}
+          onClearMessages={() => setChatMessages([])}
+          onClose={() => setAdvisorOpen(false)}
+        />
+      )}
+      {advisorOpen && !loadedViews && (
+        <div className="drawer-backdrop" role="dialog" aria-modal="true" aria-label={tc ? "AI 顧問" : "AI Coach"}>
+          <aside className="drawer-panel load-page">
+            <LoadNotice lang={lang} state={viewsState} onRetry={loadRest} />
+            <button type="button" className="btn-text-link" onClick={() => setAdvisorOpen(false)}>
+              {tc ? "關閉" : "Close"}
+            </button>
+          </aside>
+        </div>
+      )}
     </>
   );
 }

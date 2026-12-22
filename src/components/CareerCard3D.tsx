@@ -7,13 +7,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import type {
-  CareerCard,
   ElectiveMeta,
   Lang,
+  ListedCard,
   NlpLabel,
   RiasecKey,
   ScoredCareer,
 } from "../types/career.ts";
+import { useDetails } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
 import {
   ELEM_COLORS,
@@ -23,6 +24,7 @@ import {
   getRarityTier,
   TCG_SUITS,
 } from "../utils/format.ts";
+import { LoadNotice } from "./LoadNotice.tsx";
 import {
   TcgCheckIcon,
   TcgCoinIcon,
@@ -35,7 +37,7 @@ import {
 } from "./TcgIcons.tsx";
 
 interface CareerCard3DProps {
-  card: CareerCard;
+  card: ListedCard;
   cardIndex?: number;
   totalCards?: number;
   lang: Lang;
@@ -84,7 +86,9 @@ export function CareerCard3D({
   const suit = TCG_SUITS[primaryR] || TCG_SUITS.I;
   const rarity = getRarityTier(card.hkqf);
   const elecMap = new Map(electives.map((e) => [e.id, lang === "tc" ? e.tc : e.en]));
-  const quests = lang === "tc" ? card.quests_tc : card.quests_en;
+  // The back of a card needs its details, but only once it is turned over.
+  const { detailed, state: detailsState, retry } = useDetails(isFlipped ? [card] : []);
+  const details = detailed?.[0];
   const triCodes = card.riasec_top3
     .slice(0, 3)
     .split("")
@@ -240,7 +244,7 @@ export function CareerCard3D({
 
             {/* ZONE 4: RECESSED RULES / ABILITY PARCHMENT BOX */}
             <div className="tcg-textbox" onClick={() => onToggleFlip(card.slug)}>
-              <p className="tcg-lore-hook">{hook}</p>
+              <p className={`tcg-lore-hook ${hook === undefined ? "is-loading" : ""}`}>{hook}</p>
 
               <div className="tcg-ornament-rule" aria-hidden="true">
                 <span />
@@ -413,14 +417,18 @@ export function CareerCard3D({
                 <span className="tcg-back-label">
                   {lang === "tc" ? "一日工作微任務" : "Active Role Quests"}
                 </span>
-                <ul className="tcg-quest-list">
-                  {quests.map((q) => (
-                    <li key={q}>
-                      <TcgDiamondPip size={6} className="tcg-quest-pip" />
-                      <span>{q}</span>
-                    </li>
-                  ))}
-                </ul>
+                {details ? (
+                  <ul className="tcg-quest-list">
+                    {(lang === "tc" ? details.quests_tc : details.quests_en).map((q) => (
+                      <li key={q}>
+                        <TcgDiamondPip size={6} className="tcg-quest-pip" />
+                        <span>{q}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  isFlipped && <LoadNotice lang={lang} state={detailsState} onRetry={retry} />
+                )}
               </div>
 
               <div className="tcg-back-panel">

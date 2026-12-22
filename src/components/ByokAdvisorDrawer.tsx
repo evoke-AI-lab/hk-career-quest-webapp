@@ -8,11 +8,14 @@ import type {
   Lang,
   QuizInput,
 } from "../types/career.ts";
+import { careers, useDetails } from "../data/useCareers.ts";
 import {
+  advisorTargets,
   generateLocalAdvisorReply,
   type OfflineAdvisorTopic,
 } from "../engine/aiEngine.ts";
 import { buildAnonymizedContext, callByokAdvisor } from "../engine/byokClient.ts";
+import { LoadNotice } from "./LoadNotice.tsx";
 
 interface ByokAdvisorDrawerProps {
   open: boolean;
@@ -47,6 +50,12 @@ export function ByokAdvisorDrawer({
   const [loading, setLoading] = useState(false);
   const [showPayload, setShowPayload] = useState(false);
   const [copiedCtx, setCopiedCtx] = useState(false);
+  // A question that got no answer because the careers it is about could not be loaded.
+  const [unanswered, setUnanswered] = useState<{ topic: OfflineAdvisorTopic; history: ChatMessage[] } | null>(null);
+
+  const targets = advisorTargets({ aiResult, focusCard, compareCards });
+  useDetails(open ? targets : []); // loaded while the visitor picks a question
+  const focus = useDetails(open && focusCard ? [focusCard] : []);
 
   useEffect(() => {
     if (!open) return;
@@ -59,41 +68,51 @@ export function ByokAdvisorDrawer({
 
   if (!open) return null;
 
-  const anonymizedCtx = buildAnonymizedContext(
-    lang,
-    quiz,
-    aiResult,
-    focusCard,
-    compareCards
-  );
+  // Exactly what would be sent. Null until the details of the career in it are there.
+  const anonymizedCtx =
+    focus.detailed && buildAnonymizedContext(lang, quiz, aiResult, focus.detailed[0] ?? null, compareCards);
 
-  const runTopicOrQuestion = async (topic: OfflineAdvisorTopic, promptText: string) => {
+  const runTopicOrQuestion = (topic: OfflineAdvisorTopic, promptText: string) => {
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: "user",
       content: promptText,
     };
     onAppendMessage(userMsg);
+    setUnanswered(null);
+    return answer(topic, [...messages, userMsg]);
+  };
+
+  const answer = async (topic: OfflineAdvisorTopic, history: ChatMessage[]) => {
+    let about = careers.withDetails(targets);
+    let context = anonymizedCtx;
+    if (!about || context === null) {
+      setLoading(true);
+      try {
+        about = await careers.loadDetails(targets);
+        const [focused = null] = await careers.loadDetails(focusCard ? [focusCard] : []);
+        context = buildAnonymizedContext(lang, quiz, aiResult, focused, compareCards);
+      } catch {
+        setUnanswered({ topic, history });
+        return;
+      } finally {
+        setLoading(false);
+      }
+      setUnanswered(null);
+    }
 
     if (byok.mode === "offline") {
-      const reply = generateLocalAdvisorReply(lang, topic, {
-        aiResult,
-        focusCard,
-        compareCards,
-        customQuestion: promptText,
-      });
       onAppendMessage({
         id: `a-${Date.now() + 1}`,
         role: "assistant",
-        content: reply,
+        content: generateLocalAdvisorReply(lang, topic, about, history.at(-1)?.content),
         sourceLabel: lang === "tc" ? "本機離線 AI 教練" : "Offline On-Device Coach",
       });
       return;
     }
 
     setLoading(true);
-    const nextHistory = [...messages, userMsg];
-    const res = await callByokAdvisor(byok, anonymizedCtx, nextHistory, lang);
+    const res = await callByokAdvisor(byok, context, history, lang);
     setLoading(false);
 
     if (res.ok) {
@@ -137,7 +156,7 @@ export function ByokAdvisorDrawer({
   ];
 
   const copyPayload = () => {
-    if (navigator.clipboard?.writeText) {
+    if (anonymizedCtx !== null && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(anonymizedCtx).then(() => {
         setCopiedCtx(true);
         setTimeout(() => setCopiedCtx(false), 2200);
@@ -296,7 +315,10 @@ export function ByokAdvisorDrawer({
             )}
           </div>
 
-          {showPayload && (
+          {showPayload && anonymizedCtx === null && (
+            <LoadNotice lang={lang} state={focus.state} onRetry={focus.retry} />
+          )}
+          {showPayload && anonymizedCtx !== null && (
             <pre
               className="tnum"
               style={{
@@ -332,10 +354,23 @@ export function ByokAdvisorDrawer({
             </div>
           ))}
 
-          {loading ? (
+          {loading && !unanswered ? (
             <div className="chat-msg assistant">
-              {lang === "tc" ? "正在安全連線運算回覆..." : "Contacting your configured AI directly..."}
+              {byok.mode === "offline"
+                ? lang === "tc"
+                  ? "載入中…"
+                  : "Loading…"
+                : lang === "tc"
+                ? "正在安全連線運算回覆..."
+                : "Contacting your configured AI directly..."}
             </div>
+          ) : null}
+          {unanswered ? (
+            <LoadNotice
+              lang={lang}
+              state={loading ? "loading" : "failed"}
+              onRetry={() => void answer(unanswered.topic, unanswered.history)}
+            />
           ) : null}
         </div>
 
@@ -350,7 +385,7 @@ export function ByokAdvisorDrawer({
                   id={`advisor-quick-${topic}`}
                   className="filter-chip"
                   disabled={loading}
-                  onClick={() => runTopicOrQuestion(topic, txt)}
+                  onClick={() => void runTopicOrQuestion(topic, txt)}
                 >
                   {txt}
                 </button>
@@ -365,7 +400,7 @@ export function ByokAdvisorDrawer({
               const q = inputText.trim();
               if (!q || loading) return;
               setInputText("");
-              runTopicOrQuestion("custom", q);
+              void runTopicOrQuestion("custom", q);
             }}
           >
             <input

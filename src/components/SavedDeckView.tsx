@@ -1,16 +1,18 @@
 import { Printer, Trash2 } from "lucide-react";
 import type {
   AIAnalysisResult,
-  CareerCard,
   CareerDataset,
   Lang,
+  ListedCard,
   RiasecKey,
 } from "../types/career.ts";
+import { quietly, useCareers } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
 import { CareerCard3D } from "./CareerCard3D.tsx";
+import { LoadNotice } from "./LoadNotice.tsx";
 
 interface SavedDeckViewProps {
-  data: CareerDataset;
+  data: CareerDataset<ListedCard>;
   lang: Lang;
   selectedElectives: string[];
   aiResult: AIAnalysisResult | null;
@@ -42,10 +44,11 @@ export function SavedDeckView({
   onClearDeck,
   onGoCards,
 }: SavedDeckViewProps) {
+  const { search } = useCareers();
   const bySlug = new Map(data.cards.map((c) => [c.slug, c]));
   const savedCards = Array.from(savedSlugs)
     .map((s) => bySlug.get(s))
-    .filter((c): c is CareerCard => Boolean(c));
+    .filter((c) => c !== undefined);
 
   if (savedCards.length === 0) {
     return (
@@ -134,6 +137,10 @@ export function SavedDeckView({
           </button>
         </div>
       </div>
+
+      {search.state === "failed" ? (
+        <LoadNotice lang={lang} state={search.state} onRetry={() => quietly(search.load())} />
+      ) : null}
 
       <div className="card-grid">
         {savedCards.map((card) => (
