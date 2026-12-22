@@ -1,8 +1,11 @@
 name: Deploy
 
-# Builds the app for the portal and deploys it to Azure App Service.
-# Needs (repository settings, never written here): secret AZURE_WEBAPP_PUBLISH_PROFILE; variables AZURE_WEBAPP_NAME and
-# PORTAL_URL. The web app itself must have the app setting PORTAL_URL (server.mjs reads it at start).
+# Builds the app for the portal and deploys it to Azure App Service. Only main is ever deployed: what runs under the portal
+# is reviewed code.
+# Needs the secret AZURE_WEBAPP_PUBLISH_PROFILE in the environment `production`, which only main may use, and never at
+# repository level, where a run on any branch could read it; and the repository variables AZURE_WEBAPP_NAME and
+# PORTAL_URL. No value is written here. The web app itself must have the app setting PORTAL_URL (server.mjs reads it at
+# start).
 on:
   push:
     branches: [main]
@@ -11,8 +14,10 @@ on:
 permissions:
   contents: read
 
+# One deploy at a time; a newer one waits. Each branch has a queue of its own, because only one run can wait in each: a run
+# started by hand on another branch, which is only tested, would otherwise take the place of a waiting deploy of main.
 concurrency:
-  group: deploy
+  group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -21,6 +26,11 @@ jobs:
 
   deploy:
     needs: ci
+    # A run started by hand on another branch is only tested.
+    if: github.ref == 'refs/heads/main'
+    # Where the publish profile is. GitHub gives it to a run on main only. The line above could not see to that: a branch
+    # can change this file, and its run uses the branch's own copy.
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
