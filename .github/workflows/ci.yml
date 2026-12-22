@@ -27,5 +27,5 @@ jobs:
         run: npm run build
       - name: Build (under the portal)
         run: npm run build:365
-      - name: Server tests
-        run: node --test server.test.mjs
+      - name: Tests
+        run: npm test
