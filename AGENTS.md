@@ -1,0 +1,44 @@
+# HK Career Quest
+
+A Vite, React and TypeScript app that helps Hong Kong secondary students explore careers. It runs on any static host, or
+under the 365 portal behind `server.mjs`. `README.md` describes the app; `docs/365.md` the portal side.
+
+## Commands
+
+| Command | When |
+|---|---|
+| `npm run dev` | Development server, http://localhost:3005 |
+| `npm run lint` | Linter (oxlint) |
+| `node --test server.test.mjs` | One test file, while you work |
+| `npm test` | All tests |
+| `npm run build` | Build to run on its own, with the type check |
+| `npm run build:365` | Build for the portal, under `/hk-career-quest-webapp/` |
+
+Use npm here, not pnpm.
+
+## Done means
+
+- `npm run lint`, `npm test` and **both** builds pass.
+- New behaviour, or a fixed bug, has a test that failed before the change. For something only seen on screen, look at it
+  in a browser, in Chinese and in English.
+- You say plainly what you did not run or could not check.
+
+## Rules that are easy to break
+
+- **Students' answers stay on their device, in memory only.** No cookie, no browser storage, no analytics, no new outside
+  service. The app promises this to its users.
+- **A user's own AI key** lives in React state only, and goes only to the provider they chose. Never log or store it.
+- **`server.mjs` is the lock under the portal.** Keep it free of dependencies, and let no request except the health check
+  through without a valid identity token. Never log the token.
+- **No service worker or PWA manifest in the portal build.** The build that runs on its own keeps both.
+- **Figures and career data** come only from the sources in `DATA_LICENSE.md`. Never invent or guess a number, and keep the
+  required notices.
+- **Text on screen** is in English and Chinese. Chinese is written Chinese in Hong Kong wording, not spoken Cantonese.
+
+## Ask an owner first
+
+- **Merging.** A merge into `main` goes straight to production. Work on a branch and open a pull request; only an owner
+  merges, after a review.
+- Changing a setting on Azure or GitHub.
+
+Never commit a secret, a person's name or an email address.
