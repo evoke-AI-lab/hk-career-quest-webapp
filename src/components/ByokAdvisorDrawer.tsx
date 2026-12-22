@@ -223,7 +223,7 @@ export function ByokAdvisorDrawer({
 
           {byok.mode === "byok" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 7, marginTop: 4 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+              <div className="byok-model-row">
                 <select
                   id="byok-provider-select"
                   className="select-box"
@@ -269,8 +269,8 @@ export function ByokAdvisorDrawer({
                   onChange={(e) => onChangeByok({ ...byok, apiKey: e.target.value })}
                   placeholder={
                     lang === "tc"
-                      ? "輸入你的 API Key（僅存於 RAM，絕不上傳本公司伺服器）"
-                      : "Paste your API key (RAM only—never saved)"
+                      ? "API Key（僅存於 RAM，絕不儲存）"
+                      : "API key (RAM only, never saved)"
                   }
                 />
                 {byok.apiKey && (
@@ -410,8 +410,8 @@ export function ByokAdvisorDrawer({
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
                 lang === "tc"
-                  ? "問問 AI 任何選科、VTC 或行業發展問題..."
-                  : "Ask about electives, VTC pathways, or HK 2028..."
+                  ? "輸入你的問題"
+                  : "Ask your question"
               }
             />
             <button

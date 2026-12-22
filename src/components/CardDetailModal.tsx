@@ -140,7 +140,7 @@ export function CardDetailModal({
                   <span>QF{card.hkqf}</span>
                 </span>
               </div>
-              <div style={{ display: "flex", gap: 6 }}>
+              <div className="modal-actions">
                 <button
                   type="button"
                   id="modal-prev-btn"

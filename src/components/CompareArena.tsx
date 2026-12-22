@@ -223,8 +223,8 @@ export function CompareArena({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={
                 tc
-                  ? "即時搜尋 923 個職業加入對比（例：醫生、工程、律師、AI、心理、設計）..."
-                  : "Search all 923 occupations to add (e.g. doctor, engineer, lawyer, AI, design)..."
+                  ? "例：工程、律師"
+                  : "e.g. engineer"
               }
               aria-label={tc ? "搜尋職業加入對比" : "Search occupations to compare"}
             />
@@ -264,6 +264,7 @@ export function CompareArena({
                       <img
                         src={getCardArtSrc(c.art_key || c.slug)}
                         alt=""
+                        loading="lazy"
                         width={64}
                         height={48}
                         className="cmp-hit-thumb"
@@ -346,6 +347,7 @@ export function CompareArena({
                   <img
                     src={getCardArtSrc(card.art_key || card.slug)}
                     alt={tc ? card.title_tc : card.title_en}
+                    loading="lazy"
                     width={800}
                     height={600}
                     className="cmp-slot-art"

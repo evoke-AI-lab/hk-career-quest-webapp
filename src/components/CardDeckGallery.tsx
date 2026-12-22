@@ -252,9 +252,10 @@ export function CardDeckGallery({
               }}
               placeholder={
                 tc
-                  ? `搜尋 ${data.cards.length} 職業，例「設計不要生物」「外科」「寫code」...`
-                  : `Search ${data.cards.length} careers, e.g. "creative without biology"...`
+                  ? "例：設計不要生物"
+                  : "e.g. creative, no biology"
               }
+              aria-label={tc ? `搜尋 ${data.cards.length} 個職業` : `Search ${data.cards.length} careers`}
             />
           </div>
 
@@ -280,7 +281,7 @@ export function CardDeckGallery({
             title={tc ? "隨機抽卡" : "Mystery Draw"}
           >
             <Shuffle size={15} aria-hidden="true" />
-            <span className="hide-xs">{tc ? "抽卡" : "Draw"}</span>
+            <span>{tc ? "抽卡" : "Draw"}</span>
           </button>
         </div>
 
