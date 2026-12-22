@@ -9,6 +9,7 @@ import type {
 } from "../types/career.ts";
 import { quietly, useCareers, useDetails } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { isAwaited, type ResultState } from "../engine/testResult.ts";
 import { fmtSigned, getCardArtSrc } from "../utils/format.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
 import { RiasecRadar, type RadarSeries } from "./RiasecRadar.tsx";
@@ -19,6 +20,7 @@ interface CompareArenaProps {
   lang: Lang;
   compareSlugs: string[];
   aiResult: AIAnalysisResult | null;
+  resultState: ResultState;
   selectedElectives: string[];
   onToggleCompare: (slug: string) => void;
   onSetCompareSlugs: (slugs: string[]) => void;
@@ -66,6 +68,7 @@ export function CompareArena({
   lang,
   compareSlugs,
   aiResult,
+  resultState,
   selectedElectives,
   onToggleCompare,
   onSetCompareSlugs,
@@ -87,7 +90,7 @@ export function CompareArena({
     () => compareSlugs.map((s) => bySlug.get(s)).filter((c): c is CareerCard => Boolean(c)),
     [compareSlugs, bySlug]
   );
-  const { detailed, state: detailsState, retry } = useDetails(picked);
+  const { detailed, load: detailsLoad, retry } = useDetails(picked);
 
   // Which careers match depends on their search words too, so the picker waits for those.
   const { search } = useCareers();
@@ -243,7 +246,7 @@ export function CompareArena({
           {query.trim().length > 0 && (
             <div id="cmp-search-results" className="cmp-search-dropdown" role="listbox">
               {!searchable ? (
-                <LoadNotice lang={lang} state={search.state} onRetry={() => quietly(search.load())} />
+                <LoadNotice lang={lang} load={search} onRetry={() => quietly(search.load())} />
               ) : searchHits.length === 0 ? (
                 <div className="cmp-search-empty">
                   {tc ? "找不到相符職業，請試試其他關鍵字。" : "No matching occupations found."}
@@ -316,6 +319,11 @@ export function CompareArena({
             </button>
           ))}
         </div>
+
+        {/* While a search is open, its own notice says it */}
+        {isAwaited(resultState) && !query.trim() ? (
+          <LoadNotice lang={lang} load={search} isResult onRetry={() => quietly(search.load())} />
+        ) : null}
 
         {/* 3 VISUAL TCG ARTWORK SLOTS */}
         <div className="cmp-slots-grid">
@@ -776,16 +784,12 @@ export function CompareArena({
                       ))}
                     </tr>
                   </>
-                ) : (
-                  <tr>
-                    <td colSpan={picked.length + 1}>
-                      <LoadNotice lang={lang} state={detailsState} onRetry={retry} />
-                    </td>
-                  </tr>
-                )}
+                ) : null}
               </tbody>
             </table>
           </div>
+          {/* Below the table, not in it: on a phone the table is wider than the screen */}
+          {detailed ? null : <LoadNotice lang={lang} load={detailsLoad} onRetry={retry} />}
         </>
       )}
     </section>

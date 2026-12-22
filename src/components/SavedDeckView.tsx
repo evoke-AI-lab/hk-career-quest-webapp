@@ -8,6 +8,7 @@ import type {
 } from "../types/career.ts";
 import { quietly, useCareers } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { isAwaited, type ResultState } from "../engine/testResult.ts";
 import { CareerCard3D } from "./CareerCard3D.tsx";
 import { LoadNotice } from "./LoadNotice.tsx";
 
@@ -16,6 +17,7 @@ interface SavedDeckViewProps {
   lang: Lang;
   selectedElectives: string[];
   aiResult: AIAnalysisResult | null;
+  resultState: ResultState;
   flippedSlugs: Set<string>;
   savedSlugs: Set<string>;
   compareSlugs: string[];
@@ -33,6 +35,7 @@ export function SavedDeckView({
   lang,
   selectedElectives,
   aiResult,
+  resultState,
   flippedSlugs,
   savedSlugs,
   compareSlugs,
@@ -138,8 +141,13 @@ export function SavedDeckView({
         </div>
       </div>
 
-      {search.state === "failed" ? (
-        <LoadNotice lang={lang} state={search.state} onRetry={() => quietly(search.load())} />
+      {search.failures > 0 || isAwaited(resultState) ? (
+        <LoadNotice
+          lang={lang}
+          load={search}
+          isResult={isAwaited(resultState)}
+          onRetry={() => quietly(search.load())}
+        />
       ) : null}
 
       <div className="card-grid">

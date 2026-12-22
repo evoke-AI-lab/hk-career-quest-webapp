@@ -87,7 +87,7 @@ export function CareerCard3D({
   const rarity = getRarityTier(card.hkqf);
   const elecMap = new Map(electives.map((e) => [e.id, lang === "tc" ? e.tc : e.en]));
   // The back of a card needs its details, but only once it is turned over.
-  const { detailed, state: detailsState, retry } = useDetails(isFlipped ? [card] : []);
+  const { detailed, load, retry } = useDetails(isFlipped ? [card] : []);
   const details = detailed?.[0];
   const triCodes = card.riasec_top3
     .slice(0, 3)
@@ -427,7 +427,7 @@ export function CareerCard3D({
                     ))}
                   </ul>
                 ) : (
-                  isFlipped && <LoadNotice lang={lang} state={detailsState} onRetry={retry} />
+                  isFlipped && <LoadNotice lang={lang} load={load} onRetry={retry} />
                 )}
               </div>
 

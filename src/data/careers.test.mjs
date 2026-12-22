@@ -47,12 +47,12 @@ test('details come in the file of the career, and only once for careers that sha
   const careers = createCareers(addresses)
   const used = bySlug(await careers.cards.load(), 'medical_doctor', 'general_internal_medicine_physicians')
   assert.equal(careers.withDetails(used), null)
-  assert.equal(careers.detailsState(used), 'idle')
+  assert.equal(careers.detailsLoad(used).state, 'idle')
 
   const loading = careers.loadDetails(used)
-  assert.equal(careers.detailsState(used), 'loading')
+  assert.equal(careers.detailsLoad(used).state, 'loading')
   const [doctor] = await loading
-  assert.equal(careers.detailsState(used), 'ready')
+  assert.equal(careers.detailsLoad(used).state, 'ready')
   assert.deepEqual(doctor.quests_tc, source.cards[0].quests_tc)
   assert.equal(doctor.title_en, 'Medical Doctor')
   assert.equal(asked.length, 2)
@@ -60,7 +60,7 @@ test('details come in the file of the career, and only once for careers that sha
   const all = await careers.loadDetails(careers.cards.value.cards)
   assert.equal(all.length, 923)
   assert.equal(asked.length, 1 + addresses.details.length)
-  assert.equal(careers.detailsState([]), 'ready')
+  assert.equal(careers.detailsLoad([]).state, 'ready')
   assert.deepEqual(careers.withDetails([]), [])
 })
 
@@ -90,7 +90,7 @@ test('every failure can be tried again: no network, an error, and a page in plac
     const [card] = careers.cards.value.cards
     for (const address of addresses.details) broken.set(address, failure)
     await assert.rejects(careers.loadDetails([card]))
-    assert.equal(careers.detailsState([card]), 'failed')
+    assert.deepEqual(careers.detailsLoad([card]), { state: 'failed', failures: 1 })
     assert.equal(careers.withDetails([card]), null)
     broken.clear()
     assert.equal((await careers.loadDetails([card])).length, 1)

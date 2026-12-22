@@ -4,18 +4,15 @@
 // - details: the rest, in a few files of many careers each. Loaded for the careers that are used.
 import type { CareerCard, CareerDataset, CareerDetails, CareerTexts, DetailedCard, SearchableCard } from "../types/career.ts";
 import { unpack, type Packed } from "./columns.ts";
-import { createPart, createSignal, type LoadState, type Part } from "./part.ts";
+import { createPart, createSignal, together, type Load, type Part } from "./part.ts";
 import type { CareerFiles } from "./split.ts";
 
 /** A file's address, or in the single-file build what is in it. */
 export type CareerFile = string | Packed;
 
-/** A download that has not finished after this time counts as failed, so that the visitor can try again. */
-const TIMEOUT_MS = 60_000;
-
-async function read(file: CareerFile): Promise<unknown[]> {
+async function read(file: CareerFile, signal: AbortSignal): Promise<unknown[]> {
   if (typeof file !== "string") return unpack(file);
-  const res = await fetch(file, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetch(file, { signal });
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
   return unpack((await res.json()) as Packed);
 }
@@ -27,7 +24,7 @@ export interface Careers {
   search: Part<CareerDataset<SearchableCard>>;
   /** The careers with their details, or null while a file is missing. */
   withDetails: <Card extends CareerCard>(cards: readonly Card[]) => (Card & CareerDetails)[] | null;
-  detailsState: (cards: readonly CareerCard[]) => LoadState;
+  detailsLoad: (cards: readonly CareerCard[]) => Load;
   loadDetails: (cards: readonly CareerCard[]) => Promise<DetailedCard[]>;
   /** For React: `version` changes whenever a part does. */
   subscribe: (onChange: () => void) => () => void;
@@ -39,8 +36,8 @@ export function createCareers(files: CareerFiles<CareerFile>): Careers {
   const empty: CareerDataset = { ...files.core, cards: [] };
   const fileOf = new Map<string, number>();
 
-  const cards = createPart(async () => {
-    const list = (await read(files.cards)) as (CareerCard & { file: number })[];
+  const cards = createPart(async (signal) => {
+    const list = (await read(files.cards, signal)) as (CareerCard & { file: number })[];
     return {
       ...files.core,
       cards: list.map(({ file, ...card }): CareerCard => {
@@ -50,14 +47,14 @@ export function createCareers(files: CareerFiles<CareerFile>): Careers {
     };
   }, changed);
 
-  const search = createPart(async () => {
-    const [data, texts] = await Promise.all([cards.load(), read(files.texts) as Promise<CareerTexts[]>]);
+  const search = createPart(async (signal) => {
+    const [data, texts] = await Promise.all([cards.load(), read(files.texts, signal) as Promise<CareerTexts[]>]);
     return { ...data, cards: data.cards.map((card, n) => ({ ...card, ...texts[n] })) };
   }, changed);
 
   const details = files.details.map((file) =>
-    createPart(async () => {
-      const list = (await read(file)) as (CareerDetails & { slug: string })[];
+    createPart(async (signal) => {
+      const list = (await read(file, signal)) as (CareerDetails & { slug: string })[];
       return new Map(list.map((career) => [career.slug, career]));
     }, changed)
   );
@@ -76,10 +73,7 @@ export function createCareers(files: CareerFiles<CareerFile>): Careers {
     cards,
     search,
     withDetails,
-    detailsState: (used) => {
-      const states = partsFor(used).map((part) => part.state);
-      return (["failed", "loading", "idle"] as const).find((state) => states.includes(state)) ?? "ready";
-    },
+    detailsLoad: (used) => together(partsFor(used)),
     loadDetails: async (used) => {
       await Promise.all(partsFor(used).map((part) => part.load()));
       return withDetails(used)!;

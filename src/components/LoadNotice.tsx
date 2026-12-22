@@ -1,47 +1,80 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { RotateCw } from "lucide-react";
-import type { LoadState } from "../data/part.ts";
+import type { Load } from "../data/part.ts";
 import type { Lang } from "../types/career.ts";
 
 interface LoadNoticeProps {
   lang: Lang;
-  state: LoadState;
+  load: Load;
+  /** It is the result of the test that is missing, not just a part of the screen. */
+  isResult?: boolean;
   onRetry: () => void;
 }
 
-/** In the place of something that is not there yet: that it is loading, or that it failed, with a way to try again. */
-export function LoadNotice({ lang, state, onRetry }: LoadNoticeProps) {
-  const [tries, setTries] = useState(0);
-  const tc = lang === "tc";
+/** When the notice goes, a focus inside it goes to what is around it, not to the top of the page. */
+function useKeptFocus() {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const notice = box.current!;
+    return () => {
+      if (!notice.contains(document.activeElement)) return;
+      const around: HTMLElement[] = [];
+      for (let el = notice.parentElement; el; el = el.parentElement) around.push(el);
+      // Once React is done: what was around the notice may be gone as well, or be behind a dialog now.
+      queueMicrotask(() => {
+        const dialog = document.querySelector<HTMLElement>("[aria-modal=true]");
+        const target = around.find((el) => el.isConnected && (!dialog || dialog.contains(el))) ?? dialog;
+        if (!target) return;
+        if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      });
+    };
+  }, []);
+  return box;
+}
 
-  if (state !== "failed") {
+/** In the place of something that is not there yet: that it is loading, or that it failed, with a way to try again. */
+export function LoadNotice({ lang, load, isResult = false, onRetry }: LoadNoticeProps) {
+  const box = useKeptFocus();
+  const tc = lang === "tc";
+  const failed = load.state === "failed";
+  const loading = isResult
+    ? tc
+      ? "測驗結果載入中…"
+      : "Loading your test result…"
+    : tc
+    ? "載入中…"
+    : "Loading…";
+
+  if (load.failures === 0) {
     return (
-      <p className="load-notice" role="status">
+      <div ref={box} className="load-notice" role="status">
         <span className="load-spinner" aria-hidden="true" />
-        {tc ? "載入中…" : "Loading…"}
-      </p>
+        {loading}
+      </div>
     );
   }
   return (
-    <div className="load-notice is-failed" role="alert">
-      <p>
-        {tc
-          ? "未能載入這部分內容。請檢查網絡連線，然後再試一次。"
-          : "This part could not be loaded. Check your connection, then try again."}
+    <div ref={box} className="load-notice is-failed">
+      <p key={load.state} role={failed ? "alert" : "status"}>
+        {!failed
+          ? loading
+          : tc
+          ? `未能載入${isResult ? "測驗結果" : "這部分內容"}。請檢查網絡連線，然後再試一次。`
+          : `${isResult ? "Your test result" : "This part"} could not be loaded. Check your connection, then try again.`}
       </p>
+      {/* Not `disabled` while it is tried again: the button would lose the focus. */}
       <button
         type="button"
         className="btn-primary load-retry-btn"
-        onClick={() => {
-          setTries(tries + 1);
-          onRetry();
-        }}
+        aria-disabled={!failed}
+        onClick={failed ? onRetry : undefined}
       >
         <RotateCw size={15} aria-hidden="true" />
         {tc ? "再試一次" : "Try again"}
       </button>
       {/* The sign-in at the portal may have ended, or a new version replaced the files this page asks for. */}
-      {tries > 0 && (
+      {load.failures > 1 && (
         <p>
           {tc
             ? "仍然未能載入？重新載入頁面通常可以解決，但你的作答和收藏會被清除。"

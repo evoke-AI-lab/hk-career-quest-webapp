@@ -4691,6 +4691,11 @@ textarea:focus-visible {
   }
 }
 
+.load-retry-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .load-page {
   min-height: 50vh;
   display: flex;

@@ -73,7 +73,7 @@ export function CardDetailModal({
 }: CardDetailModalProps) {
   const [tab, setTab] = useState(0);
   const { search } = useCareers();
-  const { detailed, state: detailsState, retry } = useDetails(card ? [card] : []);
+  const { detailed, load: detailsLoad, retry } = useDetails(card ? [card] : []);
 
   useEffect(() => {
     if (!card) return;
@@ -105,7 +105,7 @@ export function CardDetailModal({
   const notice = (
     <LoadNotice
       lang={lang}
-      state={details ? search.state : detailsState}
+      load={details ? search : detailsLoad}
       onRetry={() => {
         retry();
         quietly(search.load());

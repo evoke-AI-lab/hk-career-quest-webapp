@@ -17,6 +17,8 @@ import type {
 } from "../types/career.ts";
 import { quietly, useCareers } from "../data/useCareers.ts";
 import { conversationalSearch, RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { compareByOrder, orderInUse, type SortMode } from "../engine/listOrder.ts";
+import { isAwaited, type ResultState } from "../engine/testResult.ts";
 import { CareerCard3D } from "./CareerCard3D.tsx";
 import { LoadNotice } from "./LoadNotice.tsx";
 import { TcgElementCrest } from "./TcgIcons.tsx";
@@ -24,7 +26,6 @@ import { ELEM_COLORS } from "../utils/format.ts";
 
 export type TrackFilter = "all" | "shortage" | "degree" | "applied";
 export type ScopeFilter = "all" | "featured";
-export type SortMode = "match" | "pay" | "growth" | "qf" | "alpha";
 
 const BATCH_SIZE = 24;
 
@@ -33,6 +34,7 @@ interface CardDeckGalleryProps {
   lang: Lang;
   selectedElectives: string[];
   aiResult: AIAnalysisResult | null;
+  resultState: ResultState;
   sortMode: SortMode;
   onChangeSort: (mode: SortMode) => void;
   flippedSlugs: Set<string>;
@@ -68,6 +70,7 @@ export function CardDeckGallery({
   lang,
   selectedElectives,
   aiResult,
+  resultState,
   sortMode,
   onChangeSort,
   flippedSlugs,
@@ -118,6 +121,7 @@ export function CardDeckGallery({
     return { hits: listed.map((card) => ({ card, score: 0, matchedLabels: [] })), positives: [], negations: [] };
   }, [searchable, data.cards, query]);
 
+  const order = orderInUse(sortMode, aiResult);
   const filtered = useMemo(() => {
     const list = searchRes.hits.filter(({ card }) => {
       if (scopeFilter === "featured" && !card.featured) return false;
@@ -131,38 +135,10 @@ export function CardDeckGallery({
       return true;
     });
 
-    const sorted = [...list];
-    sorted.sort((a, b) => {
-      if (query.trim() && b.score !== a.score) return b.score - a.score;
-      if (sortMode === "match" && aiResult) {
-        return (
-          (aiResult.bySlug[b.card.slug]?.totalPct || 0) -
-          (aiResult.bySlug[a.card.slug]?.totalPct || 0)
-        );
-      }
-      if (sortMode === "pay") {
-        return (
-          b.card.csd.med_hkd - a.card.csd.med_hkd ||
-          Number(Boolean(b.card.featured)) - Number(Boolean(a.card.featured)) ||
-          (b.card.lwb.annual_pct || 0) - (a.card.lwb.annual_pct || 0)
-        );
-      }
-      if (sortMode === "growth") {
-        return (
-          (b.card.lwb.annual_pct || -99) - (a.card.lwb.annual_pct || -99) ||
-          Number(Boolean(b.card.featured)) - Number(Boolean(a.card.featured))
-        );
-      }
-      if (sortMode === "qf") {
-        return (
-          b.card.hkqf - a.card.hkqf ||
-          Number(Boolean(b.card.featured)) - Number(Boolean(a.card.featured)) ||
-          b.card.csd.med_hkd - a.card.csd.med_hkd
-        );
-      }
-      return a.card.title_en.localeCompare(b.card.title_en);
-    });
-    return sorted;
+    const compare = compareByOrder(order, aiResult);
+    return list.sort((a, b) =>
+      query.trim() && b.score !== a.score ? b.score - a.score : compare(a.card, b.card)
+    );
   }, [
     searchRes,
     scopeFilter,
@@ -171,7 +147,7 @@ export function CardDeckGallery({
     electiveFilter,
     trackFilter,
     query,
-    sortMode,
+    order,
     aiResult,
   ]);
 
@@ -228,7 +204,7 @@ export function CardDeckGallery({
     setTrackFilter("all");
     setVisibleCount(BATCH_SIZE);
     setMysterySlug(null);
-    onChangeSort(aiResult ? "match" : "pay");
+    onChangeSort(resultState === "none" ? "pay" : "match");
   };
 
   const rNames = tc ? RIASEC_SHORT_TC : RIASEC_SHORT_EN;
@@ -391,7 +367,7 @@ export function CardDeckGallery({
               <select
                 id="gallery-sort-select"
                 className="select-box"
-                value={sortMode}
+                value={order}
                 onChange={(e) => {
                   onChangeSort(e.target.value as SortMode);
                   setVisibleCount(BATCH_SIZE);
@@ -522,8 +498,13 @@ export function CardDeckGallery({
         ) : null}
       </div>
 
-      {!searchable && (searchWaits || search.state === "failed") ? (
-        <LoadNotice lang={lang} state={search.state} onRetry={() => quietly(search.load())} />
+      {!searchable && (searchWaits || search.failures > 0 || isAwaited(resultState)) ? (
+        <LoadNotice
+          lang={lang}
+          load={search}
+          isResult={isAwaited(resultState)}
+          onRetry={() => quietly(search.load())}
+        />
       ) : null}
 
       {searchWaits ? null : visibleItems.length > 0 ? (

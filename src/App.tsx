@@ -22,13 +22,16 @@ import {
   createDefaultQuizInput,
   DEMO_PRESETS,
 } from "./engine/aiEngine.ts";
-import type { SortMode } from "./components/CardDeckGallery.tsx";
+import type { SortMode } from "./engine/listOrder.ts";
+import { resultState as stateOfResult } from "./engine/testResult.ts";
 import { LicensePrivacyModal } from "./components/LicensePrivacyModal.tsx";
 import { LoadNotice } from "./components/LoadNotice.tsx";
 import { QuizCompass } from "./components/QuizCompass.tsx";
 import { useViews, views } from "./components/useViews.ts";
+import { together } from "./data/part.ts";
 import { careers, quietly, useCareers } from "./data/useCareers.ts";
 import { visitorLang } from "./utils/lang.ts";
+import { useEscape } from "./utils/useEscape.ts";
 
 type AppView = "quiz" | "cards" | "compare" | "deck";
 
@@ -72,7 +75,8 @@ export function App() {
 
   const { search, cards, empty } = useCareers();
   const data: CareerDataset<ListedCard> = search.value ?? cards.value ?? empty;
-  const { value: loadedViews, state: viewsState } = useViews();
+  const loadingViews = useViews();
+  const loadedViews = loadingViews.value;
 
   // The first page needs neither the other views nor the careers' texts. They are loaded as soon as it is left, so they
   // are there before the last question of the test.
@@ -89,6 +93,7 @@ export function App() {
     () => (analysed && search.value ? analyzeStudent(search.value, analysed) : null),
     [analysed, search.value]
   );
+  const resultState = stateOfResult(analysed, aiResult, search.state);
 
   const bySlug = useMemo(() => new Map(data.cards.map((c) => [c.slug, c])), [data.cards]);
 
@@ -204,8 +209,11 @@ export function App() {
   const tc = lang === "tc";
 
   // What the view on the screen still waits for: the result needs the careers' texts, the others only the careers.
-  const states = view === "quiz" ? (analysed ? [viewsState, search.state] : []) : [viewsState, cards.state];
-  const waitingFor = states.includes("failed") ? "failed" : states.some((state) => state !== "ready") ? "loading" : null;
+  const viewLoad = together(view === "quiz" ? (analysed ? [loadingViews, search] : []) : [loadingViews, cards]);
+  const isWaiting = viewLoad.state !== "ready";
+
+  // The coach closes with Escape by itself; this is for its place while it is loading.
+  useEscape(advisorOpen && !loadedViews, () => setAdvisorOpen(false));
 
   return (
     <>
@@ -328,9 +336,9 @@ export function App() {
           />
         )}
 
-        {waitingFor && (
+        {isWaiting && (
           <section className="load-page">
-            <LoadNotice lang={lang} state={waitingFor} onRetry={loadRest} />
+            <LoadNotice lang={lang} load={viewLoad} isResult={view === "quiz"} onRetry={loadRest} />
             {view === "quiz" && (
               <button type="button" id="load-back-btn" className="btn-text-link" onClick={() => setAnalysed(null)}>
                 {tc ? "返回測驗" : "Back to the test"}
@@ -363,12 +371,13 @@ export function App() {
           />
         )}
 
-        {view === "cards" && !waitingFor && loadedViews && (
+        {view === "cards" && !isWaiting && loadedViews && (
           <loadedViews.CardDeckGallery
             data={data}
             lang={lang}
             selectedElectives={quiz.electives}
             aiResult={aiResult}
+            resultState={resultState}
             sortMode={sortMode}
             onChangeSort={setSortMode}
             flippedSlugs={flippedSlugs}
@@ -383,12 +392,13 @@ export function App() {
           />
         )}
 
-        {view === "compare" && !waitingFor && loadedViews && (
+        {view === "compare" && !isWaiting && loadedViews && (
           <loadedViews.CompareArena
             data={data}
             lang={lang}
             compareSlugs={compareSlugs}
             aiResult={aiResult}
+            resultState={resultState}
             selectedElectives={quiz.electives}
             onToggleCompare={toggleCompare}
             onSetCompareSlugs={(slugs) => setCompareSlugs(slugs.slice(0, 3))}
@@ -398,12 +408,13 @@ export function App() {
           />
         )}
 
-        {view === "deck" && !waitingFor && loadedViews && (
+        {view === "deck" && !isWaiting && loadedViews && (
           <loadedViews.SavedDeckView
             data={data}
             lang={lang}
             selectedElectives={quiz.electives}
             aiResult={aiResult}
+            resultState={resultState}
             flippedSlugs={flippedSlugs}
             savedSlugs={savedSlugs}
             compareSlugs={compareSlugs}
@@ -510,7 +521,9 @@ export function App() {
           open={advisorOpen}
           lang={lang}
           quiz={quiz}
+          analysed={analysed}
           aiResult={aiResult}
+          resultState={resultState}
           focusCard={advisorFocusCard}
           compareCards={compareCards}
           byok={byok}
@@ -524,7 +537,7 @@ export function App() {
       {advisorOpen && !loadedViews && (
         <div className="drawer-backdrop" role="dialog" aria-modal="true" aria-label={tc ? "AI 顧問" : "AI Coach"}>
           <aside className="drawer-panel load-page">
-            <LoadNotice lang={lang} state={viewsState} onRetry={loadRest} />
+            <LoadNotice lang={lang} load={loadingViews} onRetry={loadRest} />
             <button type="button" className="btn-text-link" onClick={() => setAdvisorOpen(false)}>
               {tc ? "關閉" : "Close"}
             </button>

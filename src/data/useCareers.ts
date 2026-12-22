@@ -2,7 +2,6 @@ import { useEffect, useSyncExternalStore } from "react";
 import files from "virtual:career-data";
 import type { CareerCard, CareerDetails } from "../types/career.ts";
 import { createCareers } from "./careers.ts";
-import type { LoadState } from "./part.ts";
 
 export const careers = createCareers(files);
 
@@ -22,12 +21,12 @@ export function useCareers() {
 export function useDetails<Card extends CareerCard>(cards: Card[]) {
   useCareers();
   const slugs = cards.map((card) => card.slug).join(" ");
-  const load = () => quietly(careers.loadDetails(cards));
+  const retry = () => quietly(careers.loadDetails(cards));
   // oxlint-disable-next-line react/exhaustive-deps -- `cards` is a new list on every render; its slugs say if it changed.
-  useEffect(load, [slugs]);
+  useEffect(retry, [slugs]);
   return {
     detailed: careers.withDetails(cards) as (Card & CareerDetails)[] | null,
-    state: careers.detailsState(cards) as LoadState,
-    retry: load,
+    load: careers.detailsLoad(cards),
+    retry,
   };
 }
