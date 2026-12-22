@@ -4790,9 +4790,19 @@ textarea:focus-visible {
     min-height: 44px;
   }
 
-  /* Safari gives a menu that it draws itself its own height, about 22 px. So the arrow is drawn here. */
+  /* An iPhone zooms the page into a field whose letters are smaller than 16 px */
+  .input-box,
+  .select-box,
+  .free-textarea,
+  .cmp-search-box input {
+    font-size: max(16px, 1rem);
+  }
+
+  /* Safari gives a menu that it draws itself its own height, about 22 px. So the arrow is drawn here. A long name in it
+     goes on in a second line. */
   .select-box {
     appearance: none;
+    white-space: normal;
     padding-right: 34px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237c8694' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
     background-position: right 12px center;
