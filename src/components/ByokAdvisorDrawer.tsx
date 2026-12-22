@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, Eraser, Eye, KeyRound, Send, Sparkles, X } from "lucide-react";
 import type {
   AIAnalysisResult,
@@ -15,6 +15,7 @@ import { buildAnonymizedContext, callByokAdvisor } from "../engine/byokClient.ts
 import { contextToSend, offlineAnswer, type CoachQuestion } from "../engine/coach.ts";
 import { isAwaited, type ResultState } from "../engine/testResult.ts";
 import { useEscape } from "../utils/useEscape.ts";
+import { useVisibleArea } from "../utils/useVisibleArea.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
 
 interface ByokAdvisorDrawerProps {
@@ -65,6 +66,18 @@ export function ByokAdvisorDrawer({
   const focus = useDetails(open && focusCard ? [focusCard] : []);
 
   useEscape(open, onClose);
+  const area = useVisibleArea(open);
+
+  // A new question goes to the top, so that its answer has the whole panel.
+  const head = useRef<HTMLDivElement>(null);
+  const lastQuestion = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const question = lastQuestion.current;
+    if (!question || !head.current) return;
+    // Below the head, which stays in place and is higher when the career in it has a long name
+    question.style.scrollMarginTop = `${head.current.offsetHeight + 10}px`;
+    question.scrollIntoView({ block: "start" });
+  }, [open, messages.length]);
 
   if (!open) return null;
 
@@ -161,11 +174,13 @@ export function ByokAdvisorDrawer({
     }
   };
 
+  const lastQuestionId = messages.findLast((msg) => msg.role === "user")?.id;
   // Not when the conversation it belongs to was cleared
   const openQuestion = unanswered && messages.includes(unanswered.question.history.at(-1)!) ? unanswered : null;
 
   return (
     <div
+      ref={area}
       id="byok-advisor-drawer"
       className="drawer-backdrop"
       role="dialog"
@@ -176,7 +191,7 @@ export function ByokAdvisorDrawer({
       }}
     >
       <aside className="drawer-panel">
-        <div className="drawer-head">
+        <div ref={head} className="drawer-head">
           <div>
             <h3
               id="drawer-title"
@@ -361,7 +376,11 @@ export function ByokAdvisorDrawer({
           ) : null}
 
           {messages.map((msg) => (
-            <div key={msg.id} className={`chat-msg ${msg.role}`}>
+            <div
+              key={msg.id}
+              ref={msg.id === lastQuestionId ? lastQuestion : undefined}
+              className={`chat-msg ${msg.role}`}
+            >
               {msg.sourceLabel ? <span className="chat-meta">{msg.sourceLabel}</span> : null}
               {msg.content}
             </div>
@@ -407,7 +426,7 @@ export function ByokAdvisorDrawer({
           </div>
 
           <form
-            style={{ display: "flex", gap: 7 }}
+            className="drawer-question"
             onSubmit={(e) => {
               e.preventDefault();
               const q = inputText.trim();

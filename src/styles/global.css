@@ -2390,11 +2390,16 @@ textarea:focus-visible {
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-end;
+  container: drawer / size;
 }
 
+/* The panel scrolls as a whole, so the answers get all the room between its head and the question field, however many
+   controls are above them. */
 .drawer-panel {
   width: min(490px, 100vw);
   height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bg-surface);
   color: var(--text-primary);
   border-left: 1px solid var(--border-subtle);
@@ -2403,7 +2408,15 @@ textarea:focus-visible {
   box-shadow: var(--shadow-modal);
 }
 
+.drawer-panel > * {
+  flex-shrink: 0;
+}
+
 .drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-surface);
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
@@ -2423,8 +2436,7 @@ textarea:focus-visible {
 }
 
 .drawer-messages {
-  flex: 1;
-  overflow-y: auto;
+  flex-grow: 1;
   padding: 14px 18px;
   display: flex;
   flex-direction: column;
@@ -2461,11 +2473,66 @@ textarea:focus-visible {
 }
 
 .drawer-compose {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--bg-surface);
   padding: 12px 18px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.drawer-question {
+  display: flex;
+  gap: 7px;
+}
+
+/* On a phone the four quick questions are one row that scrolls sideways */
+@container drawer (max-width: 480px) or (max-height: 480px) {
+  .drawer-compose .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+
+  .drawer-compose .filter-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* Above an on-screen keyboard only the question field stays in place */
+@container drawer (max-height: 480px) {
+  .drawer-head {
+    position: static;
+  }
+
+  .drawer-compose {
+    display: contents;
+  }
+
+  .drawer-compose .chip-row {
+    margin-inline: 0;
+    padding-block: 4px;
+  }
+
+  .drawer-question {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 8px 18px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* The head is not over it here, whatever height the script counted for it */
+  .drawer-messages .chat-msg {
+    scroll-margin-top: 10px !important;
+  }
 }
 
 /* Footer */
@@ -4721,6 +4788,15 @@ textarea:focus-visible {
   a.pill-btn {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  /* Safari gives a menu that it draws itself its own height, about 22 px. So the arrow is drawn here. */
+  .select-box {
+    appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237c8694' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
   }
 
   a.pill-btn,
