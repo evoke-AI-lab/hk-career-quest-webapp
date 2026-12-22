@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 // Where the app is served from: "/" by default; "/hk-career-quest-webapp/" under the portal (npm run build:365).
-// The PWA manifest's start_url and scope and the service worker's scope all follow it.
+// In a standalone build the PWA manifest's start_url and scope and the service worker's scope all follow it.
 const base = process.env.VITE_BASE_PATH || "/";
 if (!/^\/([A-Za-z0-9._~-]+\/)*$/.test(base)) {
   throw new Error(`VITE_BASE_PATH must start and end with "/", got ${JSON.stringify(base)}`);
@@ -33,6 +33,9 @@ export default defineConfig({
     react(),
     ...(builtForPortal ? [portalBuildMarker] : []),
     VitePWA({
+      // The portal refuses every app's service worker, because all apps share its address. So a build for it has none, and
+      // no manifest either: the app cannot be installed or used offline there.
+      disable: builtForPortal,
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "cards/*.webp", "icons/*.png"],
       manifest: {

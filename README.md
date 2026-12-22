@@ -33,7 +33,7 @@ Compatible with zero-config static deployment on **GitHub Pages**, **Vercel**, *
 
 ## Running under the portal
 
-This app can also be hosted under a sign-in portal at `/hk-career-quest-webapp/`, behind a small dependency-free Node server (`server.mjs`) that accepts only requests carrying the portal's signed identity token. The app itself is the same in both setups.
+This app can also be hosted under a sign-in portal at `/hk-career-quest-webapp/`, behind a small dependency-free Node server (`server.mjs`) that accepts only requests carrying the portal's signed identity token. The app itself is the same in both setups, except that a build for the portal has no service worker: there it cannot be installed or used offline.
 
 ```bash
 npm run build:365   # build for /hk-career-quest-webapp/ (npm run build stays the standalone build at /)
