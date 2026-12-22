@@ -4,9 +4,10 @@ import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import net from 'node:net'
-import { chmodSync, existsSync, fstatSync, mkdtempSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, fstatSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { brotliCompressSync, brotliDecompressSync, gunzipSync, gzipSync } from 'node:zlib'
 import { createServer } from './server.mjs'
 
 const SLUG = 'hk-career-quest-webapp'
@@ -29,6 +30,12 @@ function makeDist(name, base, portal) {
   writeFileSync(join(dist, 'assets', 'index-Ab12Cd34.js'), 'console.log("app")')
   writeFileSync(join(dist, 'assets', 'index-Ef56Gh78.css'), 'body{}')
   writeFileSync(join(dist, 'cards', 'actors.webp'), Buffer.from('RIFF0000WEBPVP8 '))
+  // What scripts/compress-dist.mjs adds. The stylesheet has no compressed copy.
+  for (const file of ['index.html', 'assets/index-Ab12Cd34.js']) {
+    const content = readFileSync(join(dist, file))
+    writeFileSync(join(dist, `${file}.br`), brotliCompressSync(content))
+    writeFileSync(join(dist, `${file}.gz`), gzipSync(content))
+  }
   if (portal) {
     writeFileSync(join(dist, '365-build.json'), JSON.stringify({ builtForPortal: true, basePath: base }))
   } else {
@@ -427,6 +434,107 @@ describe('portal mode (PORTAL_URL set, portal build)', () => {
     })
     const r = await request(origin, `${BASE}api/health`)
     assert.equal(r.status, 200)
+  })
+})
+
+describe('compressed files', () => {
+  const SCRIPT = 'assets/index-Ab12Cd34.js'
+  let origin
+  before(async () => {
+    origin = await start({ distDir: standaloneDist, env: {} })
+  })
+
+  /** The raw bytes of an answer: `request` reads them as text. */
+  const get = (path, acceptEncoding, { base = origin, headers = {}, method = 'GET' } = {}) =>
+    new Promise((resolve, reject) => {
+      const all = acceptEncoding === undefined ? headers : { ...headers, 'accept-encoding': acceptEncoding }
+      const req = http.request(`${base}${path}`, { method, headers: all }, (res) => {
+        const chunks = []
+        res.on('data', (c) => chunks.push(c))
+        res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) }))
+      })
+      req.on('error', reject)
+      req.end()
+    })
+
+  test('a browser gets Brotli, with the type and the cache rule of the file itself', async () => {
+    const res = await get(`/${SCRIPT}`, 'gzip, deflate, br, zstd')
+    assert.equal(res.status, 200)
+    assert.equal(res.headers['content-encoding'], 'br')
+    assert.equal(res.headers.vary, 'Accept-Encoding')
+    assert.equal(res.headers['content-type'], 'text/javascript; charset=utf-8')
+    assert.equal(res.headers['cache-control'], 'public, max-age=31536000, immutable')
+    assert.equal(res.headers['x-content-type-options'], 'nosniff')
+    assert.equal(Number(res.headers['content-length']), res.body.length)
+    assert.equal(brotliDecompressSync(res.body).toString(), 'console.log("app")')
+  })
+
+  test('the encoding is one the client accepts', async () => {
+    const cases = {
+      gzip: 'gzip',
+      'gzip, deflate': 'gzip',
+      'GZIP;q=0.8': 'gzip',
+      'br;q=0, gzip': 'gzip',
+      'gzip;q=1, br;q=0.5': 'gzip',
+      'gzip, br': 'br',
+      '*': 'br',
+      'br;q=0, *': 'gzip',
+      '': undefined,
+      identity: undefined,
+      'deflate, zstd': undefined,
+      'gzip;q=0, br;q=0.0': undefined,
+      '*;q=0': undefined,
+    }
+    for (const [accept, expected] of Object.entries(cases)) {
+      const res = await get(`/${SCRIPT}`, accept)
+      assert.equal(res.headers['content-encoding'], expected, accept)
+      assert.equal(res.headers.vary, 'Accept-Encoding', accept)
+      const plain = expected === 'br' ? brotliDecompressSync(res.body) : expected ? gunzipSync(res.body) : res.body
+      assert.equal(plain.toString(), 'console.log("app")', accept)
+    }
+    assert.equal((await get(`/${SCRIPT}`)).headers['content-encoding'], undefined)
+  })
+
+  test('the page is compressed under every address it answers to, and still not cached', async () => {
+    for (const path of ['/', '/index.html', '/some/route']) {
+      const res = await get(path, 'br')
+      assert.equal(res.headers['content-encoding'], 'br', path)
+      assert.equal(res.headers['cache-control'], 'no-cache', path)
+      assert.match(brotliDecompressSync(res.body).toString(), /Fixture App Page/, path)
+    }
+  })
+
+  test('a file without a compressed copy is sent as it is, and a picture does not vary', async () => {
+    const css = await get('/assets/index-Ef56Gh78.css', 'br')
+    assert.equal(css.headers['content-encoding'], undefined)
+    assert.equal(css.headers.vary, 'Accept-Encoding')
+    assert.equal(css.body.toString(), 'body{}')
+    const picture = await get('/cards/actors.webp', 'br')
+    assert.equal(picture.headers['content-encoding'], undefined)
+    assert.equal(picture.headers.vary, undefined)
+  })
+
+  test('HEAD answers as GET does, without the body', async () => {
+    const res = await get(`/${SCRIPT}`, 'br', { method: 'HEAD' })
+    assert.equal(res.headers['content-encoding'], 'br')
+    assert.ok(Number(res.headers['content-length']) > 0)
+    assert.equal(res.body.length, 0)
+  })
+
+  test('the copies have no address of their own', async () => {
+    for (const path of [`/${SCRIPT}.br`, `/${SCRIPT}.gz`, '/index.html.br']) assert.equal((await get(path, 'br')).status, 404, path)
+  })
+
+  test('under the portal the token comes first', async () => {
+    const base = await start({ distDir: portalDist, env: { PORTAL_URL: portalUrl } })
+    const refused = await get(`${BASE}${SCRIPT}`, 'br', { base })
+    assert.equal(refused.status, 401)
+    assert.equal(refused.headers['content-encoding'], undefined)
+    const headers = { 'x-365-identity': await sign(keyA, claims()) }
+    const allowed = await get(`${BASE}${SCRIPT}`, 'br', { base, headers })
+    assert.equal(allowed.status, 200)
+    assert.equal(allowed.headers['content-encoding'], 'br')
+    assert.equal((await get(`${BASE}365-build.json.br`, 'br', { base, headers })).status, 404)
   })
 })
 
