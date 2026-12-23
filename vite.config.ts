@@ -1,6 +1,8 @@
+import { basename } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { careerData } from "./scripts/vite-career-data.ts";
 
 // Where the app is served from: "/" by default; "/hk-career-quest-webapp/" under the portal (npm run build:365).
 // In a standalone build the PWA manifest's start_url and scope and the service worker's scope all follow it.
@@ -27,10 +29,25 @@ const portalBuildMarker: Plugin = {
   },
 };
 
+// Tells src/components/useViews.ts the name of the second script, which is known only when everything is built.
+const viewsFile: Plugin = {
+  name: "views-file",
+  apply: "build",
+  generateBundle(_options, bundle) {
+    const chunks = Object.values(bundle).filter((file) => file.type === "chunk");
+    const views = chunks.find((chunk) => chunk.name === "views");
+    const user = chunks.find((chunk) => chunk.code.includes("__VIEWS_FILE__"));
+    if (!views || !user) this.error("The script made from src/components/views.ts, or the place for its name, is missing");
+    user.code = user.code.replace("__VIEWS_FILE__", basename(views.fileName));
+  },
+};
+
 export default defineConfig({
   base,
   plugins: [
     react(),
+    careerData(),
+    viewsFile,
     ...(builtForPortal ? [portalBuildMarker] : []),
     VitePWA({
       // The portal refuses every app's service worker, because all apps share its address. So a build for it has none, and
@@ -64,7 +81,8 @@ export default defineConfig({
       },
       workbox: {
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
-        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}"],
+        // json: the careers (scripts/vite-career-data.ts), all of them, so that every card also opens offline.
+        globPatterns: ["**/*.{js,css,html,json,svg,png,webp,woff2}"],
       },
     }),
   ],

@@ -13,6 +13,7 @@ under the 365 portal behind `server.mjs`. `README.md` describes the app; `docs/3
 | `npm test` | All tests |
 | `npm run build` | Build to run on its own, with the type check |
 | `npm run build:365` | Build for the portal, under `/hk-career-quest-webapp/` |
+| `npm run build:singlefile` | One script with all the data, works without a server |
 
 Use npm here, not pnpm.
 
@@ -33,6 +34,8 @@ Use npm here, not pnpm.
 - **No service worker or PWA manifest in the portal build.** The build that runs on its own keeps both.
 - **Figures and career data** come only from the sources in `DATA_LICENSE.md`. Never invent or guess a number, and keep the
   required notices.
+- **The first page stays light.** `careers_oss.json` is never imported by the app: the build splits it, and what a screen
+  needs loads in parts (`src/data/careers.ts`). A new field of a career goes into a list in `src/data/split.ts`.
 - **Text on screen** is in English and Chinese. Chinese is written Chinese in Hong Kong wording, not spoken Cantonese.
 
 ## Ask an owner first

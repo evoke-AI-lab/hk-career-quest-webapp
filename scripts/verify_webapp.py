@@ -47,7 +47,8 @@ def main() -> None:
     gate("Legal hygiene: zero restricted source names, URLs, or JUPAS codes", len(legal_hits) == 0, "; ".join(legal_hits[:5]))
 
     # 2. Privacy & Network Hygiene
-    # Note: zero storage/cookie APIs anywhere in src/; fetch( permitted ONLY inside src/engine/byokClient.ts!
+    # Note: zero storage/cookie APIs anywhere in src/; fetch( permitted ONLY inside src/engine/byokClient.ts (the user's
+    # own AI key) and src/data/careers.ts (the app's own career files)!
     forbidden_storage = [
         re.compile(r"\blocalStorage\b"),
         re.compile(r"\bsessionStorage\b"),
@@ -70,11 +71,11 @@ def main() -> None:
                 if m:
                     storage_hits.append(f"{rel} -> {m.group(0)}")
             if re.search(r"\bfetch\s*\(", txt):
-                fetch_files.append(rel)
+                fetch_files.append(rel.replace(os.sep, "/"))
 
     gate(
-        "Privacy audit: zero persistent browser storage/cookies; opt-in fetch() strictly isolated to byokClient.ts",
-        len(storage_hits) == 0 and fetch_files == ["src/engine/byokClient.ts"],
+        "Privacy audit: zero persistent browser storage/cookies; fetch() only for the opt-in AI and the app's own career files",
+        len(storage_hits) == 0 and sorted(fetch_files) == ["src/data/careers.ts", "src/engine/byokClient.ts"],
         f"storage={storage_hits}, fetch_files={fetch_files}",
     )
 
@@ -264,11 +265,7 @@ for (const h of cs.hits) {
 }
 
 // Local Offline Advisor
-const adv = ai.generateLocalAdvisorReply("tc", "compare", {
-  aiResult: r1,
-  focusCard: r1.topMatches[0].card,
-  compareCards: []
-});
+const adv = ai.generateLocalAdvisorReply("tc", "compare", [r1.topMatches[0].card]);
 assert(adv.includes("HKD") && !adv.includes("undefined") && !adv.includes("NaN"));
 
 console.log(`ALL 923 CARDS 3-STAGE ADAPTIVE COMPASS + MAP BAYESIAN DUELS + O*NET r VERIFIED in ${dt.toFixed(1)}ms!`);

@@ -9,6 +9,7 @@
 //                  the health check is refused with 503, and the health check says "misconfigured". Never runs open.
 //
 // Environment: PORT [8080], HOST [0.0.0.0], PORTAL_URL (unset: standalone), APP_SLUG [hk-career-quest-webapp].
+// Text files are sent compressed: the copies are made at build time (scripts/compress-dist.mjs), not here.
 // The build marker dist/365-build.json is written by `npm run build:365` (BUILT_FOR_PORTAL=1).
 import http from 'node:http'
 import { createReadStream, readFileSync, realpathSync, statSync } from 'node:fs'
@@ -45,6 +46,10 @@ const CONTENT_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
 }
+
+/** The files that are worth compressing: text. scripts/compress-dist.mjs puts a `.br` and a `.gz` next to each. */
+export const TEXT_EXTENSIONS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg', '.txt', '.map'])
+const COMPRESSED = { br: '.br', gzip: '.gz' }
 
 // Files that must always be revalidated: the page, the service worker and the manifest.
 const NO_CACHE_FILES = new Set(['index.html', 'sw.js', 'manifest.webmanifest'])
@@ -274,12 +279,36 @@ function resolveFile(distRoot, rel) {
   }
 }
 
-function serveFile(req, res, file, rel) {
+/** The encodings of an `Accept-Encoding` header that this server has, the client's favourite first; Brotli wins a tie. */
+function acceptedEncodings(header) {
+  const quality = new Map()
+  for (const item of (header ?? '').toLowerCase().split(',')) {
+    const [name, ...params] = item.split(';').map((s) => s.trim())
+    const q = params.find((p) => p.startsWith('q='))
+    quality.set(name, q ? Number.parseFloat(q.slice(2)) || 0 : 1)
+  }
+  const of = (name) => quality.get(name) ?? quality.get('*') ?? 0
+  return Object.keys(COMPRESSED).filter((name) => of(name) > 0).sort((a, b) => of(b) - of(a))
+}
+
+function serveFile(req, res, distRoot, file, rel) {
+  const extension = extname(rel).toLowerCase()
+  const isText = TEXT_EXTENSIONS.has(extension)
+  let encoding
+  for (const name of isText ? acceptedEncodings(req.headers['accept-encoding']) : []) {
+    const compressed = resolveFile(distRoot, rel + COMPRESSED[name])
+    if (!compressed) continue
+    file = compressed
+    encoding = name
+    break
+  }
   res.writeHead(200, {
-    'content-type': CONTENT_TYPES[extname(rel).toLowerCase()] ?? 'application/octet-stream',
+    'content-type': CONTENT_TYPES[extension] ?? 'application/octet-stream',
     'content-length': file.size,
     'cache-control': cacheControl(rel),
     'x-content-type-options': 'nosniff',
+    ...(isText && { vary: 'Accept-Encoding' }),
+    ...(encoding && { 'content-encoding': encoding }),
   })
   if (req.method === 'HEAD') return res.end()
   // `pipeline`, not `pipe`: it closes the file however the response ends (sent in full, dropped by the client, or a
@@ -346,12 +375,14 @@ export function createServer({ distDir = join(dirname(fileURLToPath(import.meta.
     if (rel === null || rel === BUILD_MARKER) return sendNotFound(req, res, isApi)
     if (isApi) return sendNotFound(req, res, true) // this app has no API besides the health check
 
+    // The compressed copies are only sent in the place of their file.
+    if (Object.values(COMPRESSED).includes(posix.extname(rel))) return sendNotFound(req, res, false)
     const file = rel === '' ? resolveFile(distRoot, 'index.html') : resolveFile(distRoot, rel)
-    if (file) return serveFile(req, res, file, rel === '' ? 'index.html' : rel)
+    if (file) return serveFile(req, res, distRoot, file, rel === '' ? 'index.html' : rel)
     // A single-page app: an unknown path without a file extension is a client-side route.
     if (posix.extname(rel) === '') {
       const index = resolveFile(distRoot, 'index.html')
-      if (index) return serveFile(req, res, index, 'index.html')
+      if (index) return serveFile(req, res, distRoot, index, 'index.html')
     }
     return sendNotFound(req, res, false)
   }

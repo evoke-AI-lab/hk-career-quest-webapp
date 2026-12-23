@@ -5,6 +5,7 @@ import type {
   CloseRunnerUp,
   ConversationalSearchHit,
   ConversationalSearchResult,
+  DetailedCard,
   DuelPairSpec,
   Lang,
   NlpLabel,
@@ -14,6 +15,7 @@ import type {
   QuizMode,
   RiasecKey,
   ScoredCareer,
+  SearchableCard,
   TraitBreakdown,
 } from "../types/career.ts";
 
@@ -1088,7 +1090,7 @@ function pickArchetypeFromOrder(rankedKeys: RiasecKey[]) {
   };
 }
 
-export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>): AIAnalysisResult {
+export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Partial<QuizInput>): AIAnalysisResult {
   const cards = data.cards || [];
   const mode: QuizMode = rawInput.mode === "minip30" ? "minip30" : "adaptive18";
   const activeItems = getActiveQuizItems(mode);
@@ -1543,7 +1545,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
  * understands both natural interests AND negations ("without biology", "不想見血").
  */
 export function conversationalSearch(
-  data: CareerDataset,
+  data: CareerDataset<SearchableCard>,
   rawQuery: string
 ): ConversationalSearchResult {
   const q = rawQuery.trim().toLowerCase();
@@ -1620,26 +1622,24 @@ export function conversationalSearch(
 
 export type OfflineAdvisorTopic = "compare" | "portfolio" | "backup" | "aiproof" | "custom";
 
+/** The careers the offline coach talks about. Its reply needs their details. */
+export function advisorTargets(opts: {
+  aiResult: AIAnalysisResult | null;
+  focusCard: CareerCard | null;
+  compareCards: CareerCard[];
+}): CareerCard[] {
+  const { aiResult, focusCard, compareCards } = opts;
+  if (compareCards.length > 0) return compareCards;
+  if (focusCard) return [focusCard];
+  return aiResult ? aiResult.topMatches.slice(0, 3).map((m) => m.card) : [];
+}
+
 export function generateLocalAdvisorReply(
   lang: Lang,
   topic: OfflineAdvisorTopic,
-  opts: {
-    aiResult: AIAnalysisResult | null;
-    focusCard: CareerCard | null;
-    compareCards: CareerCard[];
-    customQuestion?: string;
-  }
+  targets: DetailedCard[],
+  customQuestion?: string
 ): string {
-  const { aiResult, focusCard, compareCards, customQuestion } = opts;
-  const targets: CareerCard[] =
-    compareCards.length > 0
-      ? compareCards
-      : focusCard
-      ? [focusCard]
-      : aiResult
-      ? aiResult.topMatches.slice(0, 3).map((m) => m.card)
-      : [];
-
   if (targets.length === 0) {
     return lang === "tc"
       ? "提示：請先完成上方「AI 快速測驗」配對，或點擊任何職業卡上的「詢問 AI」／加入「對比」，我便能即時根據香港最新統計處及 2028 人力推算數據為你分析！"

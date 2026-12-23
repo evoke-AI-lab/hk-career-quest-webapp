@@ -17,6 +17,8 @@ An open-source, commercial-safe, privacy-first **Vite + React + TypeScript + PWA
   - **Live BYOK Mode (Optional)**: Direct browser-to-API connection for Google Gemini or OpenAI-compatible keys stored strictly in React RAM with a full anonymized payload inspector before sending.
 - **Verified Commercial-Safe Provenance**: Strictly sourced from O*NET 31.1 (`CC BY 4.0`), HK C&SD Open Data, and `DATA.GOV.HK` (`B1050016` Manpower Projection & UGC Salaries), plus MIT-licensed code & newly authored original bilingual text. See [`DATA_LICENSE.md`](DATA_LICENSE.md).
 
+- **Light First Page**: the first page needs about 140 kB of compressed script and data. The texts and details of the 923 careers load when they are needed, with a message and "Try again" if that fails.
+
 ---
 
 ## Development & Deployment
@@ -24,8 +26,13 @@ An open-source, commercial-safe, privacy-first **Vite + React + TypeScript + PWA
 ```bash
 npm install
 npm run dev      # Start local Vite dev server on http://localhost:3005
-npm run build    # Type-check & generate PWA bundle under dist/
+npm run build    # Type-check & generate PWA bundle under dist/, with compressed copies of the text files
+npm run build:singlefile   # one script with all the data under dist-single/, works without a server
+npm start        # Serve dist/ on port 8080
+npm test         # All tests
 ```
+
+`src/data/careers_oss.json` is the one source of the career data. The build splits it into files that load in parts, and stops if the first page becomes too heavy: see [`docs/365.md`](docs/365.md#what-the-browser-loads-and-when).
 
 Compatible with zero-config static deployment on **GitHub Pages**, **Vercel**, **Cloudflare Pages**, or **Netlify** (`dist/` includes `manifest.webmanifest` and offline Service Worker `sw.js`).
 

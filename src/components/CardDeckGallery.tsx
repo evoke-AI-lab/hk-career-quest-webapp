@@ -11,24 +11,30 @@ import type {
   AIAnalysisResult,
   CareerDataset,
   Lang,
+  ListedCard,
+  NlpLabel,
   RiasecKey,
 } from "../types/career.ts";
+import { quietly, useCareers } from "../data/useCareers.ts";
 import { conversationalSearch, RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { compareByOrder, orderInUse, type SortMode } from "../engine/listOrder.ts";
+import { isAwaited, type ResultState } from "../engine/testResult.ts";
 import { CareerCard3D } from "./CareerCard3D.tsx";
+import { LoadNotice } from "./LoadNotice.tsx";
 import { TcgElementCrest } from "./TcgIcons.tsx";
 import { ELEM_COLORS } from "../utils/format.ts";
 
 export type TrackFilter = "all" | "shortage" | "degree" | "applied";
 export type ScopeFilter = "all" | "featured";
-export type SortMode = "match" | "pay" | "growth" | "qf" | "alpha";
 
 const BATCH_SIZE = 24;
 
 interface CardDeckGalleryProps {
-  data: CareerDataset;
+  data: CareerDataset<ListedCard>;
   lang: Lang;
   selectedElectives: string[];
   aiResult: AIAnalysisResult | null;
+  resultState: ResultState;
   sortMode: SortMode;
   onChangeSort: (mode: SortMode) => void;
   flippedSlugs: Set<string>;
@@ -64,6 +70,7 @@ export function CardDeckGallery({
   lang,
   selectedElectives,
   aiResult,
+  resultState,
   sortMode,
   onChangeSort,
   flippedSlugs,
@@ -99,8 +106,22 @@ export function CardDeckGallery({
     [data.cards, data.meta.featured_count]
   );
 
-  const searchRes = useMemo(() => conversationalSearch(data, query), [data, query]);
+  // All careers can be listed before their texts are there. A search needs the texts, so it waits for them rather than
+  // give an answer that leaves careers out.
+  const { search } = useCareers();
+  const searchable = search.value;
+  const searchWaits = !searchable && query.trim() !== "";
+  const searchRes: {
+    hits: { card: ListedCard; score: number; matchedLabels: NlpLabel[] }[];
+    positives: NlpLabel[];
+    negations: NlpLabel[];
+  } = useMemo(() => {
+    if (searchable) return conversationalSearch(searchable, query);
+    const listed = query.trim() ? [] : data.cards;
+    return { hits: listed.map((card) => ({ card, score: 0, matchedLabels: [] })), positives: [], negations: [] };
+  }, [searchable, data.cards, query]);
 
+  const order = orderInUse(sortMode, aiResult);
   const filtered = useMemo(() => {
     const list = searchRes.hits.filter(({ card }) => {
       if (scopeFilter === "featured" && !card.featured) return false;
@@ -114,38 +135,10 @@ export function CardDeckGallery({
       return true;
     });
 
-    const sorted = [...list];
-    sorted.sort((a, b) => {
-      if (query.trim() && b.score !== a.score) return b.score - a.score;
-      if (sortMode === "match" && aiResult) {
-        return (
-          (aiResult.bySlug[b.card.slug]?.totalPct || 0) -
-          (aiResult.bySlug[a.card.slug]?.totalPct || 0)
-        );
-      }
-      if (sortMode === "pay") {
-        return (
-          b.card.csd.med_hkd - a.card.csd.med_hkd ||
-          Number(Boolean(b.card.featured)) - Number(Boolean(a.card.featured)) ||
-          (b.card.lwb.annual_pct || 0) - (a.card.lwb.annual_pct || 0)
-        );
-      }
-      if (sortMode === "growth") {
-        return (
-          (b.card.lwb.annual_pct || -99) - (a.card.lwb.annual_pct || -99) ||
-          Number(Boolean(b.card.featured)) - Number(Boolean(a.card.featured))
-        );
-      }
-      if (sortMode === "qf") {
-        return (
-          b.card.hkqf - a.card.hkqf ||
-          Number(Boolean(b.card.featured)) - Number(Boolean(a.card.featured)) ||
-          b.card.csd.med_hkd - a.card.csd.med_hkd
-        );
-      }
-      return a.card.title_en.localeCompare(b.card.title_en);
-    });
-    return sorted;
+    const compare = compareByOrder(order, aiResult);
+    return list.sort((a, b) =>
+      query.trim() && b.score !== a.score ? b.score - a.score : compare(a.card, b.card)
+    );
   }, [
     searchRes,
     scopeFilter,
@@ -154,7 +147,7 @@ export function CardDeckGallery({
     electiveFilter,
     trackFilter,
     query,
-    sortMode,
+    order,
     aiResult,
   ]);
 
@@ -211,7 +204,7 @@ export function CardDeckGallery({
     setTrackFilter("all");
     setVisibleCount(BATCH_SIZE);
     setMysterySlug(null);
-    onChangeSort(aiResult ? "match" : "pay");
+    onChangeSort(resultState === "none" ? "pay" : "match");
   };
 
   const rNames = tc ? RIASEC_SHORT_TC : RIASEC_SHORT_EN;
@@ -235,9 +228,10 @@ export function CardDeckGallery({
               }}
               placeholder={
                 tc
-                  ? `搜尋 ${data.cards.length} 職業，例「設計不要生物」「外科」「寫code」...`
-                  : `Search ${data.cards.length} careers, e.g. "creative without biology"...`
+                  ? "例：設計不要生物"
+                  : "e.g. creative, no biology"
               }
+              aria-label={tc ? `搜尋 ${data.cards.length} 個職業` : `Search ${data.cards.length} careers`}
             />
           </div>
 
@@ -263,7 +257,7 @@ export function CardDeckGallery({
             title={tc ? "隨機抽卡" : "Mystery Draw"}
           >
             <Shuffle size={15} aria-hidden="true" />
-            <span className="hide-xs">{tc ? "抽卡" : "Draw"}</span>
+            <span>{tc ? "抽卡" : "Draw"}</span>
           </button>
         </div>
 
@@ -373,7 +367,7 @@ export function CardDeckGallery({
               <select
                 id="gallery-sort-select"
                 className="select-box"
-                value={sortMode}
+                value={order}
                 onChange={(e) => {
                   onChangeSort(e.target.value as SortMode);
                   setVisibleCount(BATCH_SIZE);
@@ -486,7 +480,9 @@ export function CardDeckGallery({
 
       <div id="gallery-results-anchor" className="results-bar">
         <span id="gallery-results-count" className="tnum">
-          {filtered.length > 0
+          {searchWaits
+            ? null
+            : filtered.length > 0
             ? tc
               ? `已顯示 ${shownCount} / ${filtered.length} 張卡牌（往下滑動自動載入）`
               : `Showing ${shownCount} of ${filtered.length} cards (scroll to load more)`
@@ -502,7 +498,16 @@ export function CardDeckGallery({
         ) : null}
       </div>
 
-      {visibleItems.length > 0 ? (
+      {!searchable && (searchWaits || search.failures > 0 || isAwaited(resultState)) ? (
+        <LoadNotice
+          lang={lang}
+          load={search}
+          isResult={isAwaited(resultState)}
+          onRetry={() => quietly(search.load())}
+        />
+      ) : null}
+
+      {searchWaits ? null : visibleItems.length > 0 ? (
         <div id="gallery-grid" className="card-grid">
           {visibleItems.map(({ card, matchedLabels }) => (
             <CareerCard3D

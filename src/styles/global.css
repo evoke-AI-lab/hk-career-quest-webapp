@@ -647,9 +647,7 @@ textarea:focus-visible {
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 
 .tcg-card-sub {
@@ -658,9 +656,6 @@ textarea:focus-visible {
   font-size: 0.67rem;
   font-weight: 600;
   color: #555c68;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 [data-theme="dark"] .tcg-card-sub {
@@ -916,10 +911,6 @@ textarea:focus-visible {
   font-size: 0.79rem;
   line-height: 1.38;
   color: #3f4654;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 [data-theme="dark"] .tcg-lore-hook {
@@ -1626,12 +1617,15 @@ textarea:focus-visible {
 
 .modal-banner {
   position: relative;
-  height: 205px;
+  display: grid;
+  min-height: 205px;
   background: var(--bg-muted);
   flex-shrink: 0;
 }
 
 .modal-banner img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1645,19 +1639,27 @@ textarea:focus-visible {
 }
 
 .modal-banner-content {
-  position: absolute;
-  inset: 14px 18px;
+  position: relative;
+  min-width: 0;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 12px;
   color: #ffffff;
 }
 
 .modal-top-bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 6px;
 }
 
 .modal-tabs {
@@ -1892,9 +1894,6 @@ textarea:focus-visible {
 
 .cmp-hit-meta strong {
   font-size: 0.86rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .cmp-hit-meta small {
@@ -2093,9 +2092,6 @@ textarea:focus-visible {
 .cmp-slot-sub {
   font-size: 0.74rem;
   color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .cmp-radar-panel {
@@ -2394,11 +2390,16 @@ textarea:focus-visible {
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-end;
+  container: drawer / size;
 }
 
+/* The panel scrolls as a whole, so the answers get all the room between its head and the question field, however many
+   controls are above them. */
 .drawer-panel {
   width: min(490px, 100vw);
   height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--bg-surface);
   color: var(--text-primary);
   border-left: 1px solid var(--border-subtle);
@@ -2407,7 +2408,15 @@ textarea:focus-visible {
   box-shadow: var(--shadow-modal);
 }
 
+.drawer-panel > * {
+  flex-shrink: 0;
+}
+
 .drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg-surface);
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
@@ -2427,8 +2436,7 @@ textarea:focus-visible {
 }
 
 .drawer-messages {
-  flex: 1;
-  overflow-y: auto;
+  flex-grow: 1;
   padding: 14px 18px;
   display: flex;
   flex-direction: column;
@@ -2465,11 +2473,66 @@ textarea:focus-visible {
 }
 
 .drawer-compose {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--bg-surface);
   padding: 12px 18px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.drawer-question {
+  display: flex;
+  gap: 7px;
+}
+
+/* On a phone the four quick questions are one row that scrolls sideways */
+@container drawer (max-width: 480px) or (max-height: 480px) {
+  .drawer-compose .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+
+  .drawer-compose .filter-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* Above an on-screen keyboard only the question field stays in place */
+@container drawer (max-height: 480px) {
+  .drawer-head {
+    position: static;
+  }
+
+  .drawer-compose {
+    display: contents;
+  }
+
+  .drawer-compose .chip-row {
+    margin-inline: 0;
+    padding-block: 4px;
+  }
+
+  .drawer-question {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: 8px 18px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* The head is not over it here, whatever height the script counted for it */
+  .drawer-messages .chat-msg {
+    scroll-margin-top: 10px !important;
+  }
 }
 
 /* Footer */
@@ -3025,7 +3088,7 @@ textarea:focus-visible {
 }
 
 .vibe-pill {
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 6px;
   border-radius: 10px;
   border: none;
@@ -3302,12 +3365,12 @@ textarea:focus-visible {
 }
 
 .vault-search-input {
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 999px;
 }
 
 .vault-act-btn {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
@@ -3548,10 +3611,6 @@ textarea:focus-visible {
 
   .filter-drawer-grid {
     grid-template-columns: 1fr;
-  }
-
-  .hide-xs {
-    display: none;
   }
 
   .modal-backdrop {
@@ -4648,5 +4707,143 @@ textarea:focus-visible {
   body {
     background: #ffffff;
     color: #000000;
+  }
+}
+
+/* Something that is loading, or could not be loaded (LoadNotice.tsx) */
+.load-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+.load-notice.is-failed {
+  flex-direction: column;
+  text-align: center;
+  white-space: normal;
+}
+
+.load-notice.is-failed p {
+  margin: 0;
+  max-width: 46ch;
+}
+
+.load-reload-btn {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--brand-primary);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.load-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-strong);
+  border-top-color: var(--brand-primary);
+  border-radius: 50%;
+  animation: load-spin 0.8s linear infinite;
+}
+
+@keyframes load-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.load-retry-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.load-page {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* The two lines a card's text will take */
+.tcg-lore-hook.is-loading {
+  min-height: calc(2 * 1.38em);
+  border-radius: 6px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+/* A finger needs 44 px. Links inside a sentence are the exception. */
+@media (pointer: coarse), (max-width: 1023px) {
+  button,
+  .duel-dot-pill,
+  .input-box,
+  .select-box,
+  a.pill-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* An iPhone zooms the page into a field whose letters are smaller than 16 px */
+  .input-box,
+  .select-box,
+  .free-textarea,
+  .cmp-search-box input {
+    font-size: max(16px, 1rem);
+  }
+
+  /* Safari gives a menu that it draws itself its own height, about 22 px. So the arrow is drawn here. A long name in it
+     goes on in a second line. */
+  .select-box {
+    appearance: none;
+    white-space: normal;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237c8694' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+  }
+
+  a.pill-btn,
+  .pill-btn {
+    justify-content: center;
+  }
+
+  .modal-banner-content {
+    padding-inline: 12px;
+  }
+}
+
+.byok-model-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 6px;
+}
+
+/* The search field has the row for itself; the six buttons of a career fit next to each other */
+@media (max-width: 480px) {
+  .vault-search-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .vault-search-row > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .vault-act-btn {
+    justify-content: center;
+  }
+
+  #modal-askai-btn {
+    padding-inline: 5px;
+  }
+
+  .modal-actions {
+    gap: 4px;
   }
 }
