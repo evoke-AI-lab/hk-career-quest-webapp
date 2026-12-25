@@ -1,0 +1,82 @@
+/* Keep the score visible on either face without covering the illustration. */
+.matched-card {
+  min-width: 0;
+  align-self: start;
+  scroll-margin-top: 82px;
+  container-type: inline-size;
+}
+.deferred-card {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 10%;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4.45cqw;
+  color: var(--text-secondary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  background: var(--bg-surface);
+}
+.match-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 9px;
+  font-size: .88rem;
+  font-weight: 750;
+}
+.match-rank {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  letter-spacing: -.035em;
+}
+.match-meter {
+  flex: 1;
+  overflow: hidden;
+  height: 7px;
+  background: var(--border-subtle);
+  border-radius: 10px;
+}
+.match-meter > span {height: 100%; display: block; border-radius: inherit; background: var(--brand-primary)}
+.match-value {display: flex; align-items: baseline; gap: 6px; color: var(--brand-primary)}
+.match-value strong {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  line-height: 1.17;
+  letter-spacing: -.065em;
+  font-size: clamp(1.75rem, 10.5cqw, 2.6rem);
+}
+.match-rank {white-space:nowrap; font-size:clamp(.82rem,4.1cqw,1rem); letter-spacing:0}
+.match-value {font-size:clamp(.79rem,3.85cqw,.93rem);line-height:1.16}
+.match-banner {gap:2.5cqw}
+.match-meter {min-width:0}
+#report-rankings {scroll-margin-top:var(--top-space)}
+#report-rankings .score-notice {text-wrap:pretty;max-width:62ch;color:var(--text-secondary);line-height:1.4;font-size:.92rem}
+@media(max-width:640px) {
+  #report-rankings {padding-top:7px}
+  #report-rankings #report-grid {margin-top:12px}
+  #report-rankings .report-heading {gap:6px}
+  #report-rankings .report-small {font-size:.85rem}
+  #report-rankings .report-search {max-width:100%}
+}
+.story-score:has(.story-meaning) {flex-wrap:wrap;row-gap:2px}
+.story-meaning {flex:1 0 100%;font-size:.92rem;font-weight:600;line-height:1.35;color:currentColor}
+/* Only delay hiding the outgoing face. The incoming keyboard target must
+   already be visible when React moves focus, including on a quick return. */
+.tcg-card .flip-inner:not(.is-flipped) .flip-front,
+.tcg-card .flip-inner.is-flipped .flip-back {transition-delay: 0s}
+.tcg-card .flip-face {cursor: pointer}
+.tcg-card .flip-face a, .tcg-card .flip-face button {cursor: pointer}
+.tcg-card .flip-face[inert] {pointer-events: none}
+@media screen and (pointer: coarse) {
+  .tcg-card[data-parallax] .flip-front .tcg-art-bezel {touch-action: pan-y pinch-zoom}
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-scene .flip-inner, .flip-scene .flip-face {transition: none}
+}
+@media print {
+  .matched-card {display: contents}
+  .match-banner {display: none}
+}

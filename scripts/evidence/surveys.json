@@ -1,0 +1,230 @@
+{
+  "electrical-and-mechanical-services": {
+    "en": "Electrical and Mechanical Services",
+    "tc": "機電工程業",
+    "date": "2025-09-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/27359/EM-MPS%20Report%202025.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/27359/EM-MPS%20Report%202025.pdf",
+    "sha256": "cba0b9186fd5baf502dfadabe528208afe29ce447143402570c5e840f11e9af3",
+    "ref": "1"
+  },
+  "banking-and-finance": {
+    "en": "Banking and Finance",
+    "tc": "銀行及金融業",
+    "date": "2025-03-03",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/25687/2025%20BF%20MPS%20Report%20-%20English.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/25687/2025%20BF%20MPS%20Report%20-%20Chinese.pdf",
+    "sha256": "8922c633885af71d1a62f7a0b62e33c909c74e7db771b94367583e4792cc64df",
+    "ref": "2",
+    "shaTc": "a6c333cbe21ec51bbfb92e3b4372f0df12734cb3cb47b3e190c7c35af2aa1f62"
+  },
+  "building-civil-engineering-and-built-environment": {
+    "en": "Building, Civil Engineering and Built Environment",
+    "tc": "建築、土木工程及建設環境業",
+    "date": "2025-09-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/27469/BCE-MPS%20Report%202025.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/27469/BCE-MPS%20Report%202025.pdf",
+    "sha256": "28bcb8de65ee0b81b1700016efd63902c35f2c94523e8d8001efdeb7a953964d",
+    "ref": "4"
+  },
+  "insurance": {
+    "en": "Insurance",
+    "tc": "保險業",
+    "date": "2025-03-03",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/26552/IN-MPS2025_Report%28E%29.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/26552/IN-MPS2025_Report%28C%29.pdf",
+    "sha256": "34394b441da8cb03f818f94bd771088ce7b11c0ebb8bca35e5166d6683c34eaf",
+    "ref": "5",
+    "shaTc": "dfdb2b980d95bd363ca5e252dca20305ba0a0f9aee80e2dd5c801a16b3792741"
+  },
+  "advanced-manufacturing": {
+    "en": "Advanced Manufacturing",
+    "tc": "先進製造業",
+    "date": "2022-07-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/15965/2022%20%E8%A3%BD%E9%80%A0%E7%A7%91%E6%8A%80%E6%A5%AD_%E4%BA%BA%E5%8A%9B%E8%AA%BF%E6%9F%A5%E5%A0%B1%E5%91%8A_%E8%8B%B1%E6%96%87_Full.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/15965/2022%20%E8%A3%BD%E9%80%A0%E7%A7%91%E6%8A%80%E6%A5%AD_%E4%BA%BA%E5%8A%9B%E8%AA%BF%E6%9F%A5%E5%A0%B1%E5%91%8A_%E4%B8%AD%E6%96%87_Full.pdf",
+    "sha256": "9e12d4a168ae8834422f93381027e51970bde1a86264e08b42d8c72f7b5a5816",
+    "ref": "6",
+    "shaTc": "694b3d99b5e57d4afaa2b69f21462613513f79032c02f443452cd2e102dc23dc"
+  },
+  "automobile": {
+    "en": "Automobile",
+    "tc": "汽車業",
+    "date": "2023-03-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/16994/2023%20MPS%20%28AU%29%20Report_Final_v2.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/16994/%28Translation%29%202023%20MPS%20%28AU%29_Final%20%283%29.pdf",
+    "sha256": "0329c4103de9c1322f950e7a8497e28bd545f5cab128eaf8f80f5b64d127b8c0",
+    "ref": "7",
+    "shaTc": "a8abb916dab453c6feceb0ab27009e3482479b6f9b3d7c31ccf2ece6ee523b77"
+  },
+  "beauty-care-and-hairdressing": {
+    "en": "Beauty Care and Hairdressing",
+    "tc": "美容及美髮業",
+    "date": "2024-03-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/20286/VTC%20MPS%20Report_BH%202024%20%28ENG%29.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/20286/VTC%20MPS%20Report_BH%202024%20%28CHI%29.pdf",
+    "sha256": "c621516b907f3144554cb927b4695942d18e2946099539962acbf94700ef8cdb",
+    "ref": "8",
+    "shaTc": "40475dc8d24f38ff91236a4e1e8b0e23f56c27b84098890158052395c965a4af"
+  },
+  "catering": {
+    "en": "Catering",
+    "tc": "飲食業",
+    "date": "2022-10-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/17014/2022%20Manpower%20Survey%20Report%20of%20Catering%20Industry.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/17014/VTC-CA-MPS2022_Report_Web_%28Chinese%29.pdf",
+    "sha256": "8590f85fd304d129e5b280734e02656bf1f62f0065deea940ec5f196f9ee317a",
+    "ref": "9",
+    "shaTc": "f5e0d9d2558148c6a891cf6fbc71151643db78aa02aab4b9c2c30a040637ba2e"
+  },
+  "electronics-and-telecommunications": {
+    "en": "Electronics and Telecommunications",
+    "tc": "電子及電訊業",
+    "date": "2024-06-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/23366/VTC%20MPS%20Report%202024%20Electronics%20and%20Telecommuniations%20Industries.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/23366/2024%20%E9%9B%BB%E5%AD%90%E5%8F%8A%E9%9B%BB%E8%A8%8A%E6%A5%AD%E4%BA%BA%E5%8A%9B%E8%AA%BF%E6%9F%A5%E5%A0%B1%E5%91%8A.pdf",
+    "sha256": "47812b175bc9328076ac086736ebeb0a2ae6d55f3efd2a46f90cff2f614fe62b",
+    "ref": "10",
+    "shaTc": "abd8c80c0ba13cd6f1c8a99f126849dbdafc643602fcf8b92952272023dddf59"
+  },
+  "fashion-and-textile": {
+    "en": "Fashion and Textile",
+    "tc": "時裝及紡織業",
+    "date": "2023-07-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/17228/FT_2023_Eng.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/17228/FT_2023_Chi.pdf",
+    "sha256": "e6e79558f23d64f9889c7633e63b10f8a16ee4a95d8fd80a9213c2fd8eea9b9b",
+    "ref": "11",
+    "shaTc": "ac56713d327de83420c3d85a92786886df7a94741213545f2049bd60d5501b18"
+  },
+  "healthcare-and-wellness": {
+    "en": "Healthcare and Wellness",
+    "tc": "健康護理及保健業",
+    "date": "2024-07-02",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/25683/2024-2025%20HW%20MPS%20Full%20Report%20v2_Final.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/25683/HW%20MPS%20Final%20Chi%20v1.pdf",
+    "sha256": "8713a940f80e95cab9d6ccd6aea1ec4ea0eafad5429987b0eb0c89622b6166d3",
+    "ref": "12",
+    "shaTc": "1effda32a24ac88f1046002c9505e31d250ea2ad93faf8d51cd75b6c900f9a27"
+  },
+  "hotel": {
+    "en": "Hotel",
+    "tc": "酒店業",
+    "date": "2022-10-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/17016/2022%20Manpower%20Survey%20Report%20of%20Hotel%20Industry.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/17016/VTC-HO-MPS2022_Report_Web_%28Chinese%29.pdf",
+    "sha256": "7e9c263f2b8fe5f5718cfdecbf85899f63ecec25d39a84bdced91ee9c5751490",
+    "ref": "13",
+    "shaTc": "07994681b4545a24c91669db7b28a7e4069a049d7b1304c7af8307a15f2ff1cc"
+  },
+  "innovation-and-technology": {
+    "en": "Innovation and Technology",
+    "tc": "創新及科技業",
+    "date": "2022-04-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/13887/Manpower%20Survey%20Report%20for%20Innovation%20and%20Technology%20Sector.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/13887/VTC-IT-MPS%202022_Chinese%20Versrion.pdf",
+    "sha256": "4e6ad1ec0253eab23db04ae651652c8b5b7ff32571c4a81f621318b6c54a59d3",
+    "ref": "14",
+    "shaTc": "64220e2a0279c7febc41e30012a05c02dd54c3c90cfdbce37792a09e72282f9d"
+  },
+  "jewellery-and-timepiece": {
+    "en": "Jewellery and Timepiece",
+    "tc": "珠寶及鐘錶業",
+    "date": "2024-05-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/20040/VTC%20MPS%20Report_JT%202024_Final%20%28English%29.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/20040/VTC%20MPS%20Report_JT%202024_Final%20%28Chinese%29.pdf",
+    "sha256": "e764ff3f0ddf113410214be157d12709da75cf09718b2b2291421118e576d901",
+    "ref": "15",
+    "shaTc": "22db105b03425581d498857a6f0c834140a2a1a5f782712df161feec56975f1d"
+  },
+  "maritime-services": {
+    "en": "Maritime Services",
+    "tc": "海事服務業",
+    "date": "2024-12-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/23364/MPS%20report_23.7.2025.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/23364/2025%20MS%20MPS_Full%20Version_CHI.pdf",
+    "sha256": "8a55140291b1494fdd088021d4605548bfba44a563f999fe09bb9eb0e8094793",
+    "ref": "16",
+    "shaTc": "140d0f1d0512e199c7693c8603c1666612d5a10197c60a3a803a8f2413f8f9af"
+  },
+  "media-and-communications": {
+    "en": "Media and Communications",
+    "tc": "媒體及傳訊業",
+    "date": "2023-10-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/19159/MCTB%202023%20Report_Eng.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/19159/MCTB%202023%20Report_Chi.pdf",
+    "sha256": "a214b222ac0d7973af26743df8cb85ef596b61ebde5127bb67580393225c18af",
+    "ref": "17",
+    "shaTc": "735e8d3fc6f351fe6b5fa169c44e12e0d69a63bf3d018d2c60ece38fedafdeac"
+  },
+  "merchandise-trading-and-e-commerce": {
+    "en": "Merchandise Trading and E-commerce",
+    "tc": "商品貿易及電商業",
+    "date": "2024-10-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/25443/VTC-MTE-MPS2024_English%20Report.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/25443/VTC-MTE-MPS2024_Chinese%20Report.pdf",
+    "sha256": "774a36de2cacaed273ed02e4b01461bf8ad822e233dac52c3820a1b559f79348",
+    "ref": "18",
+    "shaTc": "c86ad23c91096d660866c753782ba2eabd3d8ade7e9046a6754647e106c8931c"
+  },
+  "print-media-and-publishing": {
+    "en": "Print Media and Publishing",
+    "tc": "印刷媒體及出版業",
+    "date": "2025-01-02",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/24159/PP2025.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/24159/PP%202025Chi.pdf",
+    "sha256": "9118f4d91b6686110bfd71f2b27fbe692199b924b84148114fdbcf88df487bee",
+    "ref": "19",
+    "shaTc": "49028ed12ed063ff223fe5f633d000ac6ad14957d8d00b863287775985233c56"
+  },
+  "real-estates-services": {
+    "en": "Real Estate Services",
+    "tc": "房地產服務業",
+    "date": "2022-05-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/14993/Manpower%20Survey%20Report%20for%20Real%20Estates%20Services%20Industry.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/14993/2022%20%E5%B9%B4%E6%88%BF%E5%9C%B0%E7%94%A2%E6%9C%8D%E5%8B%99%E6%A5%AD%E4%BA%BA%E5%8A%9B%E8%AA%BF%E6%9F%A5%E5%A0%B1%E5%91%8A%E6%9B%B8.pdf",
+    "sha256": "72ff335fec87dfb1827fa416505d039508ea3e09f091cb4790f92b221ec1619b",
+    "ref": "20",
+    "shaTc": "ae2526ef05b8fd4338dc97f1126705f808d04b753dd0656740b98823a0444c1f"
+  },
+  "retail-trade": {
+    "en": "Retail Trade",
+    "tc": "零售業",
+    "date": "2024-04-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/19906/Retail_2024_Manpower%20Survey%20Report_Eng%20Ver.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/19906/Retail_2024_Manpower%20Survey%20Report_Chin%20Ver.pdf",
+    "sha256": "ec40d781976e1d9f2d7614f7a3bd7ef1a9e4ec048f2ea77aecd184b9387ee918",
+    "ref": "21",
+    "shaTc": "38a7dcbcdb9efed19e3a48182090921d57fbf3d67a16005c5c53e317a8b1089b"
+  },
+  "security-and-disciplined-services": {
+    "en": "Security and Disciplined Services",
+    "tc": "保安及紀律服務業",
+    "date": "2022-05-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/15000/Final%202023_%20Manpower%20Survey%20report_280308%20%28include%20Cover%29.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/15000/%28Translation%29%20Manpower%20Survey%20report_Chinese_19052023_final_r2.pdf",
+    "sha256": "7f388a828b69814247eeae052f82ecd7ba6752b263b206471a9a4487ed96b0f1",
+    "ref": "22",
+    "shaTc": "9de30ed3cf9d6f68948c01a4d320c4100fc8ac9e9d93e5f776c84089c525c48f"
+  },
+  "tourism": {
+    "en": "Tourism",
+    "tc": "旅遊業",
+    "date": "2023-08-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/19158/MPS%20Report%20%28TO%29_%28Eng%29_Web.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/19158/2023%20MPS%20Report%20%28TO%29_%28Chi%29_Web.pdf",
+    "sha256": "789a67eb6832361ad98e4611c9d754052b899201f7afaca2f85e7bd6283762cf",
+    "ref": "23",
+    "shaTc": "396330ad96650c449705d3c4ece613de3196c7baa8b80ac066d10374a27f4d61"
+  },
+  "transport-and-logistics": {
+    "en": "Transport and Logistics",
+    "tc": "運輸及物流業",
+    "date": "2022-09-01",
+    "report": "https://manpower-survey.vtc.edu.hk/f/publication/16401/20230706%20TLTB%20MPS%20report_v2.pdf",
+    "reportTc": "https://manpower-survey.vtc.edu.hk/f/publication/16401/20230822%20TLTB%20MPS%20report_v8%20%28Chi%29.pdf",
+    "sha256": "c6735c303ced5cb6b58fbcf7b832f0c24261ea45d46018a497b61cc2c69e6802",
+    "ref": "24",
+    "shaTc": "57e4224b60cda1920458463df8b97fa0b30811a48db14cdabb1a535d8a4ce35a"
+  }
+}

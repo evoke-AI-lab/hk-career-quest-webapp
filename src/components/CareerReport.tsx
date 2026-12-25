@@ -1,0 +1,218 @@
+import { openMessage } from "../utils/profileMessage.ts";
+import { ui } from "../../lib/i18n";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { hasMiniIp, RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { careerStep, explorationPicks, pastSchool, skillAreas, stages, verbs } from "../engine/pathways.ts";
+import type { AIAnalysisResult, RiasecKey } from "../types/career.ts";
+import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
+import { getArtProps } from "../utils/layeredArt.ts";
+import { hollandCode } from "../utils/education.ts";
+import { careerTitle, STORY_LENGTH } from "../utils/storyTitles.ts";
+import { CareerStory, type ReportProps } from "./CareerStory.tsx";
+import { RankedCareers } from "./RankedCareers.tsx";
+import { ProjectChoice } from "./ProjectChoice.tsx";
+import { RiasecRadar } from "./RiasecRadar.tsx";
+import type { QuizCompassProps } from "./QuizCompass.tsx";
+import { ActivityRecord, HybridMethod, OpenIdeas } from "./HybridEvidence.tsx";
+import { journeyFor } from "../engine/quizJourney.ts";
+import "./careerReport.css";
+
+export function CareerReport(props: QuizCompassProps & { aiResult: AIAnalysisResult }) {
+  const discoveries = useMemo(() => explorationPicks(props.aiResult.allScored), [props.aiResult]);
+  return props.storyPage < STORY_LENGTH
+    ? <CareerStory {...props} discoveries={discoveries} />
+    : <FullReport {...props} discoveries={discoveries} />;
+}
+
+const ink = (key: RiasecKey) => ({ "--ink": `var(--hk-${key.toLowerCase()})` } as CSSProperties);
+
+function Interests({ report }: {report: ReportProps}) {
+  const { quiz, lang, aiResult: result } = report;
+  const tc = lang === "tc";
+  const flat = result.validity.status === "flat";
+  const e = result.evidence;
+  const [selected, setSelected] = useState(0);
+  const match = result.allScored[selected];
+  const values = Object.fromEntries(RIASEC_KEYS.map(k => [k, match.card.riasec[k] / 7 * 100])) as Record<RiasecKey, number>;
+  const signals = pastSchool(quiz.form)
+    ? skillAreas.filter(s => quiz.skillFocus?.includes(s.id)).map(s => s[lang])
+    : report.data.electives.filter(s => quiz.electives.includes(s.id)).map(s => s[lang]);
+  const needs = [
+    { label: tc ? "自評強項" : "Your strengths", items: quiz.strengthTraits.map(k => verbs[k][lang]) },
+    { label: pastSchool(quiz.form) ? (tc ? "想運用的技能" : "Skills to use") : (tc ? "選修科目" : "Electives"), items: signals },
+    { label: tc ? "想探索" : "Interests in your notes", items: result.detectedInterests.map(d => d[lang]) },
+    { label: tc ? "希望避開" : "Prefer to avoid", items: result.detectedAvoidances.map(d => d[lang]) },
+  ].filter(item => item.items.length);
+  return (
+    <section className="report-section report-profile">
+      <div className="profile-list">
+        <span className="report-small">{e ? (tc ? `暖身 ${result.itemCount} 題 · 比較 ${e.core + e.extra} 次` : `${result.itemCount} warm-ups · ${e.core + e.extra} pairs`) : tc ? `${result.itemCount} 項活動 · ${result.duelsCompleted} 次二選一` : `${result.itemCount} activities · ${result.duelsCompleted} head-to-head choices`}</span>
+        <h2>{tc ? "六項興趣分布" : "Your six interests"}</h2>
+        <p>{flat ? (tc ? "點開各項回顧你的選擇。這次不會顯示配對百分比。" : "Open each area to revisit your choices. This time we’re leaving match percentages out.")
+          : e ? (tc ? "點開各項回顧你選過的活動。數字表示你在這六項中較偏好甚麼，與能力無關。" : "Tap an interest to see your choices. Scores compare your preferences across the six areas. They don’t measure ability.")
+          : tc ? "點開各項，查看哪些活動影響了分數。分數反映興趣，與能力無關。" : "Open each area to see what shaped it. Scores reflect your interest in activities, independent of ability."}</p>
+        <div className="report-bars" data-unranked={flat || undefined}>
+          {result.traitBreakdown.map(t => {
+            const drivers = tc ? t.driversTc : t.driversEn;
+            return (
+              <details key={t.key} style={ink(t.key)}>
+                <summary>
+                  <b className="interest-coin" data-letter={t.key}>{t.key}</b>
+                  <strong>{interestLabels[t.key][lang]}</strong>
+                  {!flat && <><span className="interest-bar"><i style={{width: t.pct + "%"}} /></span>
+                  <span className="tnum">{t.pct}</span></>}
+                </summary>
+                <div className="bar-evidence">
+                  {e ? <ActivityRecord area={t.key} lang={lang} result={result}/> : <>
+                  {drivers.length > 0 && <div>{tc ? "喜歡的活動　" : "Activities you liked · "}{drivers.join(tc ? "、" : ", ")}</div>}
+                  {tc ? `活動評分 ${t.rawScore} / ${t.maxRaw}　對決中選了 ${t.duelWins} 次` : `Activity ratings ${t.rawScore} / ${t.maxRaw} · Picked in ${t.duelWins} head-to-head choices`}</>}
+                  {t.isStrength && <div>{tc ? "你也選了這方面作為強項。" : "You also picked this as a strength."}</div>}
+                </div>
+              </details>
+            );
+          })}
+        </div>
+        {e && <p className="report-fine">{tc ? `有所偏好 ${e.directional} 次 · 一樣 ${e.equal} 次 · 略過 ${e.skipped} 次` : `Preferred one ${e.directional} · Equal ${e.equal} · Skipped ${e.skipped}`}</p>}
+        {!flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。超過 50 表示你相對較常選這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
+        {needs.map(item => <div className="report-need" key={item.label}><b>{item.label}</b><span>{item.items.join(tc ? "、" : ", ")}</span></div>)}
+      </div>
+      {flat ? <OpenIdeas result={result} lang={lang} onDetail={report.onOpenDetail}/> :
+      <div className="profile-radar">
+        <label htmlFor="report-compare">{tc ? "與職業的興趣分布比較" : "Compare interest patterns"}</label>
+        <select id="report-compare" value={selected} onChange={e => setSelected(Number(e.target.value))}>
+          {result.allScored.map((m, i) => <option value={i} key={m.card.slug}>{ui(lang)("prefRank", {n:String(m.rank)})} · {careerTitle(m, lang)}</option>)}
+        </select>
+        <RiasecRadar lang={lang} series={[
+          {label: tc ? "職業" : "Career", color: "#ce6c24", values, dashed: true, fillOpacity: .08},
+          {label: tc ? "你" : "You", color: "var(--brand-primary)", values: result.studentRiasec, fillOpacity: .15},
+        ]}/>
+        <div className="profile-key"><span>{tc ? "你" : "You"}</span><span>{tc ? "職業" : "Career"}</span></div>
+        <button type="button" className="report-btn" onClick={() => report.onOpenDetail(match.card.slug)}>
+          {ui(lang)("similarity") + ` · ${match.totalPct}%`}
+        </button>
+      </div>}
+    </section>
+  );
+}
+
+function NextSteps({ report }: {report: ReportProps}) {
+  const { quiz, lang, aiResult: result, discoveries } = report;
+  const tc = lang === "tc";
+  const lead = result.allScored[0];
+  return (
+    <section className="report-section discovery-section">
+      <span className="report-small">{tc ? "從興趣到行動" : "From interest to action"}</span>
+      <h2>{quiz.form === "university" ? (tc ? "試找一份實習" : "Your internship search")
+        : quiz.form === "adult" ? (tc ? "找出可轉移的經驗" : "Experience you can bring")
+        : (tc ? "下一次職涯體驗" : "Your next experiment")}</h2>
+      <p>{careerStep(lead.card, quiz.form, quiz.skillFocus ?? [], lang)}</p>
+      {discoveries.length > 0 && <>
+        <h3>{tc ? "探索其他範疇" : "What else could you try?"}</h3>
+        <p>{tc ? `這些工作與「${careerTitle(lead, lang)}」有相近的技能或興趣。`
+          : `These jobs share a skill or interest with ${careerTitle(lead, lang)}.`}</p>
+        <div className="discovery-jobs">
+          {discoveries.map(({match, sharedSkill}) => (
+            <button type="button" key={match.card.slug} onClick={() => report.onOpenDetail(match.card.slug)}>
+              <img src={getArtProps(match.card.art_key || match.card.slug).src} alt="" width={160} height={120} loading="lazy"/>
+              <span><b>{match.totalPct}%</b><strong>{careerTitle(match, lang)}</strong><small>{sharedSkill ? skillLabel(sharedSkill, tc) : interestLabels[lead.card.riasec_top3[0] as RiasecKey][lang]}</small></span>
+            </button>
+          ))}
+        </div>
+      </>}
+    </section>
+  );
+}
+
+function FullReport(props: ReportProps) {
+  const { lang, quiz, aiResult: result, isSample } = props;
+  const tc = lang === "tc";
+  const { status } = result.validity;
+  const flat = status === "flat";
+  const [checked, setChecked] = useState(false);
+  const [clipboard, setClipboard] = useState<{ text: string; ok: boolean }>();
+  const verify = result.closeRunnerUp;
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const prompt = tc ? [
+    `我在香港，現階段是${stages[quiz.form].tc}。`,
+    flat ? "這次的結果未能顯示明確的喜好次序，請提供不同方向讓我嘗試。" : `按${hollandCode.tc}，我較有興趣的方向包括 ${result.archetype.topCode.split("").join("、")}。`,
+    flat ? "" : `六項相對興趣指數為 ${result.traitBreakdown.map(t => t.key + " " + t.pct).join("、")}。`,
+    quiz.skillFocus?.length ? `我想運用的技能包括${skillAreas.filter(a => quiz.skillFocus?.includes(a.id)).map(a => a.tc).join("、")}。` : "",
+    quiz.electives.length ? `我的選修科目包括${props.data.electives.filter(e => quiz.electives.includes(e.id)).map(e => e.tc).join("、")}。` : "",
+    result.detectedInterests.length ? `我想探索${result.detectedInterests.map(x => x.tc).join("、")}。` : "",
+    result.detectedAvoidances.length ? `我想避開${result.detectedAvoidances.map(x => x.tc).join("、")}。` : "",
+    `請比較以下職業的日常工作和技能要求，並解釋哪些方面可能符合我的興趣。${result.allScored.slice(0, 4).map(m => careerTitle(m, lang)).join("、")}。`,
+    quiz.form === "adult" ? "請建議我如何運用已有經驗，並設計一個轉職前可做的小實驗。"
+      : quiz.form === "university" ? "請建議我如何透過實習及課程專題，了解這些工作是否適合自己。"
+      : "請按我的年級建議可嘗試的活動和升學方向。",
+    "請以香港繁體中文回答。"
+  ].filter(Boolean).join("\n") : result.externalPrompt;
+  const copied = clipboard?.text === prompt && clipboard.ok;
+  const manual = clipboard?.text === prompt && !clipboard.ok;
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    titleRef.current?.focus({preventScroll:true});
+  }, []);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setClipboard({ text: prompt, ok: true });
+    } catch {
+      setClipboard({ text: prompt, ok: false });
+    }
+  }
+  return (
+    <div className="career-report" id="view-quiz">
+      <header className="report-intro">
+        <div>
+          <span className="report-small">{stages[quiz.form][lang]} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "完整報告" : "Full report")}</span>
+          <h1 tabIndex={-1} ref={titleRef}>{tc ? "職涯興趣報告" : "Your career report"}</h1>
+          <div className="report-code"><span>{hollandCode[lang]}</span>
+            {flat ? <strong>{tc ? "尚未分明" : "Still open"}</strong> : result.traitBreakdown.slice(0, result.archetype.topCode.length).map(({key}) => (
+              <b key={key} className="interest-coin" style={ink(key)} data-letter={key}>{key}</b>))}
+          </div>
+        </div>
+        <div className="report-tools">
+          <button type="button" className="report-btn filled" id="report-jump" onClick={() => document.getElementById("report-rankings")?.scrollIntoView()}>{tc ? `查看 ${result.allScored.length} 個職業` : `See all ${result.allScored.length} careers`}</button>
+          <button type="button" className="report-btn" id="report-replay" onClick={() => props.onStoryPage(0)}>{tc ? "重溫故事" : "Replay story"}</button>
+          <button type="button" className="report-btn" id="report-edit" onClick={()=>props.onEditAnswers()}>{tc ? "修改答案" : "Edit answers"}</button>
+          <button type="button" className="report-btn" id="report-restart" onClick={props.onRestartTest}>
+            {isSample ? (tc ? "自己試做" : "Take the test") : (tc ? "重做測驗" : "New test")}
+          </button>
+        </div>
+      </header>
+      {status !== "valid" && <div className="report-guidance" role="note"><p>{flat
+        ? openMessage(result,lang)
+        : (tc ? "幾項興趣的分數相近，先比較工作內容，再考慮排名。" : "Several interests are close. Compare the daily work before relying on the order.")}</p>
+        {flat && result.evidence && !isSample && <button type="button" className="report-btn" id="review-pairs"
+          onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
+          {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}
+      </div>}
+      <Interests report={props}/>
+      {verify && !checked && <details className="report-section report-optional">
+        <summary>{tc ? "兩項興趣接近。再選一次，微調結果" : "Two interests are close. Try one more choice"}</summary>
+        <p>{tc ? "你會選哪個項目？選擇後會立即更新報告。" : "Which project would you choose? Your report will update with your choice."}</p>
+        <ProjectChoice pair={[verify.letterA, verify.letterB]} lang={lang} scene={2} prefix="verify" onPick={k => {
+          setChecked(true);
+          setClipboard(undefined);
+          props.onQuickUpdateAndAnalyze({...quiz, duelAnswers: {...quiz.duelAnswers, [verify.id]: k}});
+        }} />
+      </details>}
+      {checked && <p className="report-guidance" role="status">{tc ? "已按你的選擇更新報告及排名。" : "Report and rankings updated with your choice."}</p>}
+      {!flat && <NextSteps report={props}/>}
+      <div className="report-tools report-support">
+        <button type="button" className="report-btn" onClick={() => props.onOpenAdvisor()}>{tc ? "詢問 AI 顧問" : "Ask the AI coach"}</button>
+        <button type="button" className="report-btn" onClick={copy}>{copied ? (tc ? "已複製" : "Copied") : (tc ? "複製職涯提問" : "Copy coaching prompt")}</button>
+        {hasMiniIp && quiz.mode !== "minip30" && <button type="button" className="report-btn" onClick={props.onSwitchToMiniIp}>{tc ? "試做 30 題版" : "Try 30 questions"}</button>}
+      </div>
+      {manual && <textarea aria-label={tc ? "職涯提問" : "Coaching prompt"} readOnly rows={5} onFocus={e => e.target.select()} value={prompt} />}
+      {result.evidence ? <HybridMethod lang={lang}/> : <details className="report-section report-optional report-method">
+        <summary>{tc ? "如何理解配對百分比？" : "How do match percentages work?"}</summary>
+        <p>{tc ? "這是探索職業的參考分數。它反映你與工作特點的相似程度，無法預測受聘機會或工作表現。" : "This is an exploration score. It shows how your preferences line up with a role. It cannot predict hiring or performance."}</p>
+        <p>{ui(lang)("scoreMethod")} {ui(lang)("electiveMethod")}</p>
+        <p>{tc ? "比重是興趣 70、工作模式 15、科目興趣或技能偏好 15。只用有資料和已選擇的項目計算加權平均，四捨五入至整數。初中不計科目分數。" : "Weights are 70 for interests, 15 for work preferences and 15 for subjects or skills. We average only the available, selected components and round to the nearest point. Subjects are omitted for S1–S3."}</p>
+        <p>{tc ? "自評強項吻合首兩項興趣可加 3 分。個人備註中的關鍵詞最多加 13 分或減 28 分。總分限於 0 至 100。薪酬、行業需求及學歷取向不影響分數。" : "Matching a self-rated strength to either of the first two interests adds 3 points. Keywords in notes can add up to 13 or subtract up to 28. Scores stay between 0 and 100. Pay, labour demand and study routes do not affect your score."}</p>
+      </details>}
+      <RankedCareers report={props} />
+    </div>
+  );
+}

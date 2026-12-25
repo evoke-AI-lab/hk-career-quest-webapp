@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { careerData } from "./scripts/vite-career-data.ts";
 
 export default defineConfig({
+  base: "./",
   plugins: [react(), careerData({ inline: true })],
   define: {
     "process.env.NODE_ENV": JSON.stringify("production"),

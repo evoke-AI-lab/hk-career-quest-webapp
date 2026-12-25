@@ -1,26 +1,29 @@
+import { useDetails } from "../data/useCareers.ts";
+import { LoadNotice } from "./LoadNotice.tsx";
+import { ui } from "../../lib/i18n";
+import { useCareerStage } from "./careerContext.ts";
+import { cardSkills, careerStep, skillNames } from "../engine/pathways.ts";
+import { skillLabel } from "../utils/cardCopy.ts";
+import { hollandCode } from "../utils/education.ts";
+import { getArtProps } from "../utils/layeredArt.ts";
 import { useMemo, useState } from "react";
 import { ArrowUpRight, Check, Plus, Search, Sparkles, Trash2, X } from "lucide-react";
 import type {
-  AIAnalysisResult,
   CareerCard,
   CareerDataset,
   Lang,
   RiasecKey,
 } from "../types/career.ts";
-import { quietly, useCareers, useDetails } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
-import { isAwaited, type ResultState } from "../engine/testResult.ts";
-import { fmtSigned, getCardArtSrc } from "../utils/format.ts";
-import { LoadNotice } from "./LoadNotice.tsx";
+import { scaleRange, ngoScaleURL, bandLabel, payScope, surveyGroup, surveyURL, hkFacts, indexURL, localLinks, money, persons, signed, table } from "../utils/hongKong.ts";
+import { SourceLink } from "./HongKongPanel";
 import { RiasecRadar, type RadarSeries } from "./RiasecRadar.tsx";
-import { TcgElementCrest, TcgRarityGems } from "./TcgIcons.tsx";
+import { TcgElementCrest } from "./TcgIcons.tsx";
 
 interface CompareArenaProps {
   data: CareerDataset;
   lang: Lang;
   compareSlugs: string[];
-  aiResult: AIAnalysisResult | null;
-  resultState: ResultState;
   selectedElectives: string[];
   onToggleCompare: (slug: string) => void;
   onSetCompareSlugs: (slugs: string[]) => void;
@@ -39,8 +42,8 @@ const COMPARE_PRESETS: Array<{
 }> = [
   {
     id: "tech",
-    en: "AI Eng vs Cyber vs UX/UI",
-    tc: "AI 工程 vs 網安 vs UX/UI",
+    en: "Software vs Security vs UX/UI",
+    tc: "軟件開發 vs 網安 vs UX/UI",
     slugs: ["ai_software_eng", "cybersecurity_analyst", "ux_ui_designer"],
   },
   {
@@ -51,8 +54,8 @@ const COMPARE_PRESETS: Array<{
   },
   {
     id: "finlaw",
-    en: "Lawyer vs Quant vs CPA",
-    tc: "律師 vs 計量金融 vs 會計師",
+    en: "Law vs Finance vs Accounting",
+    tc: "法律 vs 計量金融 vs 會計",
     slugs: ["lawyer", "quant_fintech", "cpa_accountant"],
   },
   {
@@ -67,8 +70,6 @@ export function CompareArena({
   data,
   lang,
   compareSlugs,
-  aiResult,
-  resultState,
   selectedElectives,
   onToggleCompare,
   onSetCompareSlugs,
@@ -78,6 +79,7 @@ export function CompareArena({
 }: CompareArenaProps) {
   const [query, setQuery] = useState("");
   const tc = lang === "tc";
+  const { form, skillFocus, postSchool } = useCareerStage();
 
   const bySlug = useMemo(() => new Map(data.cards.map((c) => [c.slug, c])), [data.cards]);
   const elecMap = useMemo(
@@ -90,23 +92,20 @@ export function CompareArena({
     () => compareSlugs.map((s) => bySlug.get(s)).filter((c): c is CareerCard => Boolean(c)),
     [compareSlugs, bySlug]
   );
-  const { detailed, load: detailsLoad, retry } = useDetails(picked);
 
-  // Which careers match depends on their search words too, so the picker waits for those.
-  const { search } = useCareers();
-  const searchable = search.value;
+  const { detailed, load, retry } = useDetails(picked);
   const searchHits = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q || !searchable) return [];
+    if (!q) return [];
     const tokens = q.split(/\s+/).filter(Boolean);
-    return searchable.cards
+    return data.cards
       .filter((c) => {
-        const hay = `${c.title_en} ${c.title_tc} ${c.riasec_top3} ${c.soc} ${c.tags.join(" ")}`.toLowerCase();
+        const hay = `HKHC ${String(c.id).padStart(3, "0")} ${c.onet_title} ${c.title_en} ${c.title_tc} ${c.riasec_top3} ${c.soc} ${c.tags.join(" ")}`.toLowerCase();
         return tokens.every((t) => hay.includes(t));
       })
-      .sort((a, b) => Number(b.featured) - Number(a.featured) || b.csd.med_hkd - a.csd.med_hkd)
+      .sort((a, b) => Number(b.featured) - Number(a.featured) || a.id - b.id)
       .slice(0, 8);
-  }, [searchable, query]);
+  }, [data.cards, query]);
 
   const radarSeries: RadarSeries[] = useMemo(() => {
     const out: RadarSeries[] = picked.map((card, i) => {
@@ -119,56 +118,25 @@ export function CompareArena({
         values: vals,
       };
     });
-    if (aiResult && picked.length > 0) {
-      out.push({
-        label: "student_profile",
-        color: "var(--elem-a)",
-        fillOpacity: 0.06,
-        dashed: true,
-        values: aiResult.studentRiasec,
-      });
-    }
     return out;
-  }, [picked, aiResult]);
-
-  // Auto-computed winner insights when >= 2 occupations are compared
-  const maxPay = picked.length ? Math.max(...picked.map((c) => c.csd.med_hkd)) : 1;
-  const minPay = picked.length ? Math.min(...picked.map((c) => c.csd.med_hkd)) : 0;
-  const maxUgc = picked.length ? Math.max(...picked.map((c) => c.ugc.deg_mo_hkd)) : 1;
-  const minHours = picked.length ? Math.min(...picked.map((c) => c.csd.hours_wk)) : 0;
-  const maxGrowth = picked.length
-    ? Math.max(...picked.map((c) => c.lwb.annual_pct ?? -99))
-    : 0;
-
-  const payWinner = picked.length >= 2 ? picked.find((c) => c.csd.med_hkd === maxPay) || null : null;
-  const growthWinner =
-    picked.length >= 2
-      ? picked.find((c) => (c.lwb.annual_pct ?? -99) === maxGrowth) || null
-      : null;
-  const hoursWinner =
-    picked.length >= 2 ? picked.find((c) => c.csd.hours_wk === minHours) || null : null;
-
-  const bestFitWinner = useMemo(() => {
-    if (!aiResult || picked.length < 2) return null;
-    let best: { card: CareerCard; score: number } | null = null;
-    for (const c of picked) {
-      const m = aiResult.bySlug[c.slug];
-      if (m && (!best || m.totalPct > best.score)) best = { card: c, score: m.totalPct };
-    }
-    return best;
-  }, [aiResult, picked]);
-
-  const sharedElectives = useMemo(() => {
-    if (picked.length < 2) return [];
-    const first = picked[0].dse;
-    return first.filter((id) => picked.every((c) => c.dse.includes(id)));
   }, [picked]);
 
-  const loadTop3FromQuiz = () => {
-    if (!aiResult) return;
-    onSetCompareSlugs(aiResult.topMatches.slice(0, 3).map((m) => m.card.slug));
-    setQuery("");
-  };
+  const common = picked.length > 1
+    ? RIASEC_KEYS.filter(k => picked.every(c => c.riasec_top3.includes(k))) : [];
+  const groupCodes = new Set(picked.map(c => hkFacts(c).family?.group).filter(Boolean));
+  const groupRepeated = groupCodes.size < picked.filter(c => c.hk.family).length;
+  const missing = tc ? "暫無資料" : "Unavailable";
+  const any = (field: keyof CareerCard["hk"]) => picked.some(c => c.hk[field]);
+
+  const sharedItems = useMemo(() => {
+    if (picked.length < 2) return [];
+    if (postSchool) {
+      const skills = picked.map(c => [...c.skills, ...c.tskills].filter(x => x.score >= 3));
+      return skills[0].filter(s => skills.every(row => row.some(x => x.name === s.name))).slice(0, 4).map(s => s.name);
+    }
+    const first = picked[0].dse;
+    return first.filter((id) => picked.every((c) => c.dse.includes(id)));
+  }, [picked, postSchool]);
 
   return (
     <section id="view-compare" className="cmp-arena">
@@ -177,13 +145,11 @@ export function CompareArena({
         <div className="cmp-hub-head">
           <div>
             <h2 className="cmp-title">
-              {tc ? "職業對比競技場" : "Occupation Compare Arena"}
+              {tc ? "職業對比" : "Compare occupations"}
               <span className="cmp-slot-pill tnum">{picked.length} / 3</span>
             </h2>
             <p className="cmp-sub">
-              {tc
-                ? "直接搜尋全部 923 個職業或點選熱門組合，並排比較 RIASEC 雷達、統計處月入、2028 人力、DSE 選修、升學及 O*NET 技能。"
-                : "Search any of the 923 occupations or load a HK student matchup to compare RIASEC profiles, HK wages, 2028 outlook, DSE electives, pathways, and O*NET skills side-by-side."}
+              {ui(lang)("compareInfo")}
             </p>
           </div>
           <div className="cmp-hub-actions">
@@ -210,7 +176,7 @@ export function CompareArena({
               </>
             )}
             <button type="button" id="cmp-go-cards-btn" className="pill-btn" onClick={onGoCards}>
-              {tc ? "瀏覽 923 卡庫" : "Browse 923 Vault"}
+              {tc ? "瀏覽 923 張卡" : "Browse 923 cards"}
             </button>
           </div>
         </div>
@@ -224,11 +190,7 @@ export function CompareArena({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                tc
-                  ? "例：工程、律師"
-                  : "e.g. engineer"
-              }
+              placeholder={ui(lang)("compareSearch")}
               aria-label={tc ? "搜尋職業加入對比" : "Search occupations to compare"}
             />
             {query && (
@@ -245,9 +207,7 @@ export function CompareArena({
 
           {query.trim().length > 0 && (
             <div id="cmp-search-results" className="cmp-search-dropdown" role="listbox">
-              {!searchable ? (
-                <LoadNotice lang={lang} load={search} onRetry={() => quietly(search.load())} />
-              ) : searchHits.length === 0 ? (
+              {searchHits.length === 0 ? (
                 <div className="cmp-search-empty">
                   {tc ? "找不到相符職業，請試試其他關鍵字。" : "No matching occupations found."}
                 </div>
@@ -265,9 +225,8 @@ export function CompareArena({
                       }}
                     >
                       <img
-                        src={getCardArtSrc(c.art_key || c.slug)}
+                        {...getArtProps(c.art_key || c.slug, c.riasec_top3)}
                         alt=""
-                        loading="lazy"
                         width={64}
                         height={48}
                         className="cmp-hit-thumb"
@@ -275,7 +234,7 @@ export function CompareArena({
                       <span className="cmp-hit-meta">
                         <strong>{tc ? c.title_tc : c.title_en}</strong>
                         <small className="tnum">
-                          {c.riasec_top3} · QF{c.hkqf} · HKD {c.csd.med_hkd.toLocaleString()}/mo
+                          {c.riasec_top3} · HKHC {String(c.id).padStart(3, "0")}
                         </small>
                       </span>
                       <span className="cmp-hit-act">
@@ -292,18 +251,7 @@ export function CompareArena({
 
         {/* 1-CLICK QUICK PRESETS & TOP-3 QUIZ LOADER */}
         <div className="cmp-presets-row">
-          <span className="cmp-presets-lbl">{tc ? "一鍵載入：" : "Quick Load:"}</span>
-          {aiResult && (
-            <button
-              type="button"
-              id="cmp-load-top3-btn"
-              className="cmp-preset-chip is-accent"
-              onClick={loadTop3FromQuiz}
-            >
-              <Sparkles size={12} />
-              {tc ? "我的測驗 Top 3" : "My Top 3 Matches"}
-            </button>
-          )}
+          <span className="cmp-presets-lbl">{tc ? "快速對比" : "Quick picks"}</span>
           {COMPARE_PRESETS.map((p) => (
             <button
               key={p.id}
@@ -319,11 +267,6 @@ export function CompareArena({
             </button>
           ))}
         </div>
-
-        {/* While a search is open, its own notice says it */}
-        {isAwaited(resultState) && !query.trim() ? (
-          <LoadNotice lang={lang} load={search} isResult onRetry={() => quietly(search.load())} />
-        ) : null}
 
         {/* 3 VISUAL TCG ARTWORK SLOTS */}
         <div className="cmp-slots-grid">
@@ -343,7 +286,6 @@ export function CompareArena({
                 </div>
               );
             }
-            const match = aiResult?.bySlug[card.slug] || null;
             const suit = (card.riasec_top3[0] || "I") as RiasecKey;
             return (
               <div
@@ -353,9 +295,8 @@ export function CompareArena({
               >
                 <div className="cmp-slot-art-wrap">
                   <img
-                    src={getCardArtSrc(card.art_key || card.slug)}
+                    {...getArtProps(card.art_key || card.slug, card.riasec_top3)}
                     alt={tc ? card.title_tc : card.title_en}
-                    loading="lazy"
                     width={800}
                     height={600}
                     className="cmp-slot-art"
@@ -369,11 +310,6 @@ export function CompareArena({
                   >
                     <X size={13} />
                   </button>
-                  {match && (
-                    <span className="cmp-slot-fit tnum">
-                      {match.totalPct}% · {match.fitTier}
-                    </span>
-                  )}
                 </div>
                 <div className="cmp-slot-body">
                   <div className="cmp-slot-head">
@@ -384,8 +320,8 @@ export function CompareArena({
                     />
                     <TcgElementCrest code={suit} size={13} />
                     <span className="tnum cmp-slot-code">{card.riasec_top3}</span>
-                    <TcgRarityGems level={card.hkqf} size={9} />
-                    <span className="tnum cmp-slot-qf">QF{card.hkqf}</span>
+
+                    <span className="tnum cmp-slot-qf">HKHC {String(card.id).padStart(3, "0")}</span>
                   </div>
                   <button
                     type="button"
@@ -403,14 +339,14 @@ export function CompareArena({
         </div>
       </div>
 
-      {/* ONLY RENDER RADAR, VERDICT STRIP & 12-DIMENSION MATRIX WHEN >= 1 CARD PICKED */}
+      {/* COMPARE SELECTED CARDS */}
       {picked.length > 0 && (
         <>
-          {/* OVERLAID RIASEC RADAR + KEY DIFFERENCE WINNERS */}
+          {/* INTEREST PROFILES */}
           <div className="quiz-shell cmp-radar-panel">
             <div className="cmp-radar-info">
               <h3 className="cmp-section-title">
-                {tc ? "重疊 RIASEC 性格雷達與核心優勢" : "Overlaid RIASEC Radar & Key Winners"}
+                {hollandCode[lang]}
               </h3>
               <div className="cmp-legend-list">
                 {picked.map((c, i) => (
@@ -426,100 +362,45 @@ export function CompareArena({
                     </span>
                   </span>
                 ))}
-                {aiResult && (
-                  <span className="cmp-legend-item">
-                    <span className="cmp-legend-swatch is-dashed" aria-hidden="true" />
-                    <strong>{tc ? "你的測驗輪廓" : "Your Profile"}</strong>
-                    <span className="tnum" style={{ opacity: 0.75 }}>
-                      ({aiResult.archetype.topCode})
-                    </span>
-                  </span>
-                )}
               </div>
 
               {picked.length >= 2 ? (
                 <div className="cmp-winners-grid">
-                  {payWinner && (
-                    <div className="cmp-winner-card">
-                      <span className="cmp-win-k">{tc ? "最高組別月入" : "Highest C&SD Pay"}</span>
-                      <strong>{tc ? payWinner.title_tc : payWinner.title_en}</strong>
-                      <small className="tnum">
-                        HKD {payWinner.csd.med_hkd.toLocaleString()}/mo
-                        {maxPay > minPay
-                          ? ` (+${(maxPay - minPay).toLocaleString()})`
-                          : tc
-                          ? "（相同）"
-                          : " (tied)"}
-                      </small>
-                    </div>
-                  )}
-                  {growthWinner && (
-                    <div className="cmp-winner-card">
-                      <span className="cmp-win-k">{tc ? "最快 2028 增長" : "Fastest 2028 Growth"}</span>
-                      <strong>{tc ? growthWinner.title_tc : growthWinner.title_en}</strong>
-                      <small className="tnum">
-                        {fmtSigned(growthWinner.lwb.annual_pct, "%/yr")} ·{" "}
-                        {tc ? growthWinner.lwb.bal_2028_tc : growthWinner.lwb.bal_2028_en}
-                      </small>
-                    </div>
-                  )}
-                  {hoursWinner && (
-                    <div className="cmp-winner-card">
-                      <span className="cmp-win-k">{tc ? "較佳工時平衡" : "Lowest Weekly Hours"}</span>
-                      <strong>{tc ? hoursWinner.title_tc : hoursWinner.title_en}</strong>
-                      <small className="tnum">
-                        {hoursWinner.csd.hours_wk} {tc ? "小時／週" : "hrs/wk"}
-                      </small>
-                    </div>
-                  )}
-                  {bestFitWinner ? (
-                    <div className="cmp-winner-card">
-                      <span className="cmp-win-k">{tc ? "最切合你的性格" : "Closest to Your Profile"}</span>
-                      <strong>{tc ? bestFitWinner.card.title_tc : bestFitWinner.card.title_en}</strong>
-                      <small className="tnum">{bestFitWinner.score}% AI Match</small>
-                    </div>
-                  ) : (
-                    <div className="cmp-winner-card">
-                      <span className="cmp-win-k">{tc ? "共通 DSE 選修科" : "Shared DSE Electives"}</span>
-                      <strong>
-                        {sharedElectives.length > 0
-                          ? sharedElectives.map((id) => elecMap.get(id) || id).join(" · ")
-                          : tc
-                          ? "選修方向各有側重"
-                          : "Distinct subject tracks"}
-                      </strong>
-                      <small>
-                        {sharedElectives.length > 0
-                          ? tc
-                            ? "選讀這些科目可同時保留以上出路"
-                            : "Keeps all compared pathways open"
-                          : tc
-                          ? "可參閱下方選科細項"
-                          : "Check DSE row below"}
-                      </small>
-                    </div>
-                  )}
+                  <div className="cmp-winner-card">
+                    <span className="cmp-win-k">{tc ? "前三項中的共同興趣" : "Shared top-three interests"}</span>
+                    <strong>{common.join(" · ") || (tc ? "沒有共同代碼" : "No shared letters")}</strong>
+                    <small>{tc ? "美國 O*NET 31.1 · 量表 1 至 7 分" : "US O*NET 31.1 · scale of 1–7"}</small>
+                  </div>
+                  <div className="cmp-winner-card">
+                    <span className="cmp-win-k">{postSchool ? (tc ? "共通技能" : "Shared skills") : tc ? "共通科目靈感" : "Shared subject ideas"}</span>
+                    <strong>{sharedItems.map(id => postSchool ? skillLabel(id, tc) : elecMap.get(id)).join(" · ") || (tc ? "未找到共同項目" : "No common items identified")}</strong>
+                    <small>{postSchool ? tc ? "各項重要程度均達 3/5" : "Importance ≥ 3/5 in every role" : tc ? "只供探索興趣" : "Ideas for exploration"}</small>
+                  </div>
                 </div>
-              ) : (
-                <p className="cmp-one-hint">
-                  {tc
-                    ? "再加入 1 至 2 個職業，即可解鎖薪酬差額、增長優勝及共通 DSE 選修對比分析！"
-                    : "Add 1 or 2 more occupations above to unlock salary delta, growth leader, and shared DSE elective comparisons!"}
-                </p>
-              )}
+              ) : <p className="cmp-one-hint">{tc ? "可再加入一至兩個職業作比較。" : "Add one or two more occupations to compare."}</p>}
             </div>
-
             <div className="cmp-radar-box">
               <RiasecRadar id="compare-arena-radar" series={radarSeries} lang={lang} />
             </div>
           </div>
-
-          {/* FULL 12-DIMENSION SIDE-BY-SIDE MATRIX */}
-          <div className="compare-table-wrap">
+          <div className="hk-context">
+            <strong>{tc ? "如何比較香港數據" : "Reading the Hong Kong figures"}</strong>
+            <p className="hk-note">
+              {groupRepeated && (tc ? "部分職業屬同一大組別，所以會顯示相同的組別數字。" : "Some cards share a group, so you will see the same figures for them. ")}
+              {tc ? "組別數據涵蓋一整類職業，不包括外籍家庭傭工。個別職位的薪酬及工時可能有別。請留意行業、日期和日薪或月薪的分別。"
+                : "Group figures cover a broad occupation group and exclude foreign domestic helpers. Individual pay and hours vary. Check the industry, period and unit before comparing figures."}
+            </p>
+            <div className="hk-links">
+              <SourceLink href={table("210-06317A",lang)} label={tc ? "政府統計處 · 每月就業收入" : "C&SD · Monthly earnings"} />
+              <SourceLink href={table("210-06312A",lang)} label={tc ? "工作時數" : "Hours worked"} />
+              <SourceLink href={table("210-06308A",lang)} label={tc ? "就業人數" : "Employment"} />
+            </div>
+          </div>
+          <div className="compare-table-wrap" tabIndex={0}>
             <table className="compare-table">
               <thead>
                 <tr>
-                  <th>{tc ? "比較維度 (12 項)" : "Dimension (12 Metrics)"}</th>
+                  <th>{tc ? "比較項目" : "Compare"}</th>
                   {picked.map((c, i) => (
                     <th key={c.slug} className="cmp-col-head">
                       <span
@@ -535,261 +416,155 @@ export function CompareArena({
                         {tc ? c.title_tc : c.title_en}
                       </button>
                       <div className="cmp-th-meta tnum">
-                        {c.riasec_top3} · HKQF {c.hkqf} · {c.soc}
+                        {c.riasec_top3} · SOC · {c.soc}
                       </div>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {/* 1. Personal AI Match & O*NET Pearson r */}
-                {aiResult && (
+                <tr>
+                  <th>{tc ? "香港參考分類" : "HK comparison family"}</th>
+                  {picked.map(c => {
+                    const { family } = hkFacts(c);
+                    return <td key={c.slug}>
+                      {family ? <SourceLink href={`${indexURL}#page=${family.page}`} label={`${c.hk.family} · ${family[lang]}`} /> : tc ? "未配對本地分類" : "No local comparison"}
+                      <div className="cmp-cell-sub">{tc ? "由編輯按職務配對" : "Editorial match by duties"}</div>
+                    </td>;
+                  })}
+                </tr>
+                {(any("monthly") || any("daily")) && <tr>
+                  <th>{tc ? "指定職位例子" : "Selected trade examples"}</th>
+                  {picked.map(c => {
+                    const { monthly, daily } = hkFacts(c);
+                    return <td key={c.slug}>{monthly ? <>
+                      <strong>{money(monthly.amount)} {tc ? "平均月薪" : "mean / month"}</strong>
+                      <div className="cmp-cell-sub">{monthly[lang]} · {tc ? monthly.industryTc : monthly.industryEn}</div>
+                      <SourceLink href={table("220-19013",lang)} label={tc ? "統計處 · 2026 年 6 月" : "C&SD · June 2026"}/>
+                    </> : daily ? <>
+                      <strong>{money(daily.amount)} {tc ? "平均日薪" : "mean / day"}</strong>
+                      <div className="cmp-cell-sub">{daily[lang]} · {tc ? "公共部門建築工程" : "Public sector construction"}</div>
+                      <SourceLink href={table("220-20001",lang)} label={tc ? "統計處 · 2026 年 9 月" : "C&SD · September 2026"}/>
+                    </> : missing}</td>;
+                  })}
+                </tr>}
+                {any("survey") && <tr>
+                  <th>{tc ? "職訓局職務組別及最常見薪酬組別" : "VTC job group and most common pay band"}</th>
+                  {picked.map(c => {
+                    const {job,survey} = hkFacts(c);
+                    return <td key={c.slug}>{job && survey ? <>
+                      <strong>{surveyGroup(job,lang)}</strong>
+                      <div className="cmp-cell-sub">{survey[lang]} · {survey.date}</div>
+                      {job.levelEn && <div className="cmp-cell-sub">{tc ? job.levelTc : job.levelEn}</div>}
+                      {job.band ? <div>
+                        <SourceLink href={tc ? survey.reportTc + "#page=" + job.band.pdfPageTc : survey.report + "#page=" + job.band.pdfPage} label={bandLabel(job.band) + (job.band.unit === "day" ? tc ? " / 日" : " / day" : tc ? " / 月" : " / mo")} />
+                        <div className="cmp-cell-sub">{payScope(job,lang)} · {job.band.share}%</div>
+                      </div> : <div className="cmp-cell-sub">{tc ? "本卡未提供薪酬組別" : "No pay band shown"}</div>}
+                      <SourceLink href={surveyURL(job,lang)} label={tc ? "職訓局調查" : "VTC survey"} />
+                    </> : missing}</td>;
+                  })}
+                </tr>}
+                {any("rank") && <tr>
+                  <th>{tc ? "非政府機構薪級例子" : "NGO pay scale example"}</th>
+                  {picked.map(c => {
+                    const {rank} = hkFacts(c);
+                    return <td key={c.slug}>{rank ? <>
+                      <strong>{scaleRange(rank)} {tc ? "每月" : "/ mo"}</strong>
+                      <div className="cmp-cell-sub">{rank[lang]} · {rank.scale} {rank.points[0]}–{rank.points[2]}</div>
+                      <div className="cmp-cell-sub">{tc ? "整筆撥款機構僅供參考" : "Indicative only under the Lump Sum Grant"}</div>
+                      <SourceLink href={ngoScaleURL(lang,rank.page)} label={tc ? "社會福利署 · 2026 年 4 月" : "SWD · Apr 2026"} />
+                    </> : missing}</td>;
+                  })}
+                </tr>}
+                {any("post") && <tr>
+                  <th>{tc ? "政府招聘存檔例子" : "Archived government post"}</th>
+                  {picked.map(c => {
+                    const {post} = hkFacts(c);
+                    return <td key={c.slug}>{post ? <>
+                      <strong>{money(post.amount)} {tc ? "該次月薪下限" : "min / month in this ad"}</strong>
+                      <div className="cmp-cell-sub">{post[lang]} · {tc ? post.deptTc : post.deptEn}</div>
+                      <SourceLink href={tc ? post.archiveTc : post.archiveEn} label={post.date + " · #" + c.hk.post} />
+                    </> : missing}</td>;
+                  })}
+                </tr>}
+                <tr>
+                  <th>{tc ? "組別月入中位數" : "Group median per month"}<br/>2026 Q3</th>
+                  {picked.map(c => {
+                    const { group } = hkFacts(c);
+                    return <td key={c.slug}>{group ? <>
+                      <strong>{money(group.amount)}</strong>
+                      <div className="cmp-cell-sub">{group[lang]}</div>
+                      <div className="cmp-cell-sub">{tc ? "五年名義變動" : "5-year nominal change"} · {signed(group.change)}</div>
+                    </> : missing}</td>;
+                  })}
+                </tr>
+                <tr>
+                  <th>{tc ? "組別工時中位數及就業人數" : "Group median hours and employment"}<br/>2026 Q3</th>
+                  {picked.map(c => {
+                    const { group } = hkFacts(c);
+                    return <td key={c.slug}>{group ? <>
+                      <strong>{group.hours}{tc ? " 小時" : " h"}</strong> {tc ? " · 受訪前七天" : " · previous seven days"}
+                      <div className="cmp-cell-sub">{tc ? "就業人數約 " : "Employed ≈ "}{persons(group.employedK)}</div>
+                    </> : missing}</td>;
+                  })}
+                </tr>
+
+                {postSchool ? (
                   <tr>
-                    <th>{tc ? "你的 AI 配對度" : "Your AI Fit (O*NET r)"}</th>
-                    {picked.map((c) => {
-                      const m = aiResult.bySlug[c.slug];
-                      return (
-                        <td key={c.slug} className="tnum">
-                          {m ? (
-                            <>
-                              <strong>{m.totalPct}%</strong>{" "}
-                              <span className={`cmp-tier-pill tier-${m.fitTier.toLowerCase()}`}>
-                                {m.fitTier} Fit
-                              </span>
-                              <div className="cmp-cell-sub">
-                                Pearson r = {m.pearsonR.toFixed(2)}
-                              </div>
-                            </>
-                          ) : (
-                            "—"
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                )}
-
-                {/* 2. C&SD Median Salary + Visual Bar */}
-                <tr>
-                  <th>{tc ? "統計處職業組別月入" : "C&SD Group Median"}</th>
-                  {picked.map((c) => {
-                    const pct = Math.max(12, Math.round((c.csd.med_hkd / maxPay) * 100));
-                    const isTop = picked.length >= 2 && c.csd.med_hkd === maxPay;
-                    return (
-                      <td key={c.slug} className="tnum">
-                        <div className="cmp-val-line">
-                          <strong>HKD {c.csd.med_hkd.toLocaleString()}</strong>/mo
-                          {isTop && <span className="cmp-win-badge">{tc ? "最高" : "Top"}</span>}
-                        </div>
-                        <div className="cmp-bar-track" aria-hidden="true">
-                          <div className="cmp-bar-fill" style={{ width: `${pct}%` }} />
-                        </div>
-                        <div className="cmp-cell-sub">
-                          5Y {fmtSigned(c.csd.growth_5y_pct, "%")} ·{" "}
-                          {tc ? c.csd.mocc_tc : c.csd.mocc_en}
-                        </div>
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                {/* 3. Work Hours & Sector Size */}
-                <tr>
-                  <th>{tc ? "每週工時與就業人數" : "Work Hours & HK Workforce"}</th>
-                  {picked.map((c) => {
-                    const isBest = picked.length >= 2 && c.csd.hours_wk === minHours;
-                    return (
-                      <td key={c.slug} className="tnum">
-                        <div className="cmp-val-line">
-                          <strong>{c.csd.hours_wk}h</strong> / {tc ? "週" : "wk"}
-                          {isBest && (
-                            <span className="cmp-win-badge">{tc ? "較輕鬆" : "Lowest"}</span>
-                          )}
-                        </div>
-                        <div className="cmp-cell-sub">
-                          {c.csd.employed_k.toLocaleString()}k {tc ? "香港從業員" : "employed in HK"}{" "}
-                          (5Y {fmtSigned(c.csd.emp_5y_pct, "%")})
-                        </div>
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                {/* 4. UGC Graduate Avg */}
-                <tr>
-                  <th>{tc ? "UGC 學士畢業平均" : "UGC Degree Grad Avg"}</th>
-                  {picked.map((c) => {
-                    const pct = Math.max(12, Math.round((c.ugc.deg_mo_hkd / maxUgc) * 100));
-                    return (
-                      <td key={c.slug} className="tnum">
-                        <strong>HKD {c.ugc.deg_mo_hkd.toLocaleString()}</strong>/mo
-                        <div className="cmp-bar-track" aria-hidden="true">
-                          <div className="cmp-bar-fill is-teal" style={{ width: `${pct}%` }} />
-                        </div>
-                        <div className="cmp-cell-sub">
-                          {tc ? c.ugc.cat_tc : c.ugc.cat_en} ({c.ugc.year})
-                        </div>
-                      </td>
-                    );
-                  })}
-                </tr>
-
-                {/* 5. 2028 HK Manpower Outlook */}
-                <tr>
-                  <th>{tc ? "2028 香港人力趨勢" : "2028 HK Outlook (LWB)"}</th>
-                  {picked.map((c) => {
-                    const isShortage =
-                      c.lwb.bal_2028_en.toLowerCase().includes("shortage") ||
-                      c.lwb.bal_2028_tc.includes("短缺");
-                    return (
+                    <th>{tc ? "可轉移技能與下一步" : "Transferable skills and next steps"}</th>
+                    {picked.map(c => (
                       <td key={c.slug}>
-                        <div className="cmp-val-line tnum">
-                          <strong>{fmtSigned(c.lwb.annual_pct, "%/yr")}</strong>
-                          <span className={`cmp-status-pill ${isShortage ? "is-hot" : ""}`}>
-                            {tc ? c.lwb.bal_2028_tc : c.lwb.bal_2028_en}
-                          </span>
-                        </div>
-                        <div className="cmp-cell-sub">
-                          {tc ? c.lwb.industry_tc : c.lwb.industry_en}
-                        </div>
+                        <div className="cmp-chip-list">{skillNames(c, skillFocus, tc).slice(0, 3).map(name =>
+                          <span className="cmp-mini-chip" key={name}>{name}</span>)}</div>
+                        <div className="cmp-cell-sub">{careerStep(c, form, skillFocus, lang)}</div>
                       </td>
-                    );
-                  })}
-                </tr>
-
-                {/* 6 to 12 need the details of the careers */}
-                {detailed ? (
-                  <>
-                    {/* 6. AI Resilience */}
-                    <tr>
-                      <th>{tc ? "AI 時代抗代力" : "AI Era Resilience"}</th>
-                      {detailed.map((c) => (
-                        <td key={c.slug}>
-                          <span className={`cmp-ai-pill ai-${c.ai_tier.toLowerCase()}`}>
-                            {c.ai_tier}
+                    ))}
+                  </tr>
+                ) : <tr>
+                  <th>{tc ? "文憑試科目靈感" : "HKDSE ideas"}</th>
+                  {picked.map((c) => (
+                    <td key={c.slug}>
+                      <div className="cmp-chip-list">
+                        {c.dse.map((id) => (
+                          <span
+                            key={id}
+                            className={`cmp-mini-chip ${selectedElecSet.has(id) ? "is-match" : ""}`}
+                          >
+                            {elecMap.get(id) || id}
                           </span>
-                          <div className="cmp-cell-sub" style={{ marginTop: 4 }}>
-                            {tc ? c.ai_note_tc : c.ai_note_en}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
+                        ))}
+                      </div>
+                      <div className="cmp-cell-sub" style={{ marginTop: 5 }}>
+                        {c.dse.length ? tc ? "供探索興趣，入學要求以院校公佈為準。" : "Check admission rules with each institution." : missing}
+                      </div>
+                    </td>
+                  ))}
+                </tr>}
 
-                    {/* 7. Suggested DSE Electives */}
-                    <tr>
-                      <th>{tc ? "建議 HKDSE 選修" : "Suggested HKDSE Electives"}</th>
-                      {detailed.map((c) => (
-                        <td key={c.slug}>
-                          <div className="cmp-chip-list">
-                            {c.dse.map((id) => (
-                              <span
-                                key={id}
-                                className={`cmp-mini-chip ${selectedElecSet.has(id) ? "is-match" : ""}`}
-                              >
-                                {elecMap.get(id) || id}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="cmp-cell-sub" style={{ marginTop: 5 }}>
-                            {tc ? c.dse_note_tc : c.dse_note_en}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* 8. University & Applied Pathways */}
-                    <tr>
-                      <th>{tc ? "大學學位與多元進修" : "Degree & Applied Pathways"}</th>
-                      {detailed.map((c) => (
-                        <td key={c.slug}>
-                          <ul className="cmp-mini-list">
-                            {(tc ? c.study_tc : c.study_en).slice(0, 3).map((st) => (
-                              <li key={st}>{st}</li>
-                            ))}
-                          </ul>
-                          <div className="cmp-cell-sub" style={{ marginTop: 5 }}>
-                            <strong>{tc ? "多元路徑：" : "Alt / VTC:"}</strong>{" "}
-                            {tc ? c.alt_tc : c.alt_en}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* 9. Licensing & Registration */}
-                    <tr>
-                      <th>{tc ? "香港專業註冊／牌照" : "HK Licensing & Regulation"}</th>
-                      {detailed.map((c) => (
-                        <td key={c.slug}>{tc ? c.reg_tc : c.reg_en}</td>
-                      ))}
-                    </tr>
-
-                    {/* 10. Core Knowledge (O*NET 31.1) */}
-                    <tr>
-                      <th>{tc ? "核心知識 (O*NET)" : "Core Knowledge (O*NET)"}</th>
-                      {detailed.map((c) => (
-                        <td key={c.slug}>
-                          <div className="cmp-ksa-list">
-                            {c.knowledge.slice(0, 3).map((k) => (
-                              <div key={k.name} className="cmp-ksa-row">
-                                <span>{k.name}</span>
-                                <strong className="tnum">{k.score.toFixed(1)}</strong>
-                              </div>
-                            ))}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* 11. Core Skills (O*NET 31.1) */}
-                    <tr>
-                      <th>{tc ? "核心技能 (O*NET)" : "Core Skills (O*NET)"}</th>
-                      {detailed.map((c) => (
-                        <td key={c.slug}>
-                          <div className="cmp-ksa-list">
-                            {c.skills.slice(0, 3).map((s) => (
-                              <div key={s.name} className="cmp-ksa-row">
-                                <span>{s.name}</span>
-                                <strong className="tnum">{s.score.toFixed(1)}</strong>
-                              </div>
-                            ))}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-
-                    {/* 12. Abilities & Hot Tech Tools */}
-                    <tr>
-                      <th>{tc ? "核心能力與熱門工具" : "Abilities & Hot Tech"}</th>
-                      {detailed.map((c) => (
-                        <td key={c.slug}>
-                          <div className="cmp-ksa-list" style={{ marginBottom: 6 }}>
-                            {c.abilities.slice(0, 3).map((a) => (
-                              <div key={a.name} className="cmp-ksa-row">
-                                <span>{a.name}</span>
-                                <strong className="tnum">{a.score.toFixed(1)}</strong>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="cmp-chip-list">
-                            {c.software.slice(0, 4).map((sw) => (
-                              <span
-                                key={sw.name}
-                                className={`cmp-mini-chip ${sw.hot ? "is-hot-tech" : ""}`}
-                              >
-                                {sw.name}
-                              </span>
-                            ))}
-                          </div>
-                        </td>
-                      ))}
-                    </tr>
-                  </>
-                ) : null}
+                {!detailed ? <tr><td colSpan={picked.length + 1}>
+                  <LoadNotice lang={lang} load={load} onRetry={retry} />
+                </td></tr> : (["skills","knowledge","abilities"] as const).map(key => <tr key={key}>
+                  <th>{{skills: tc ? "技能" : "Skills", knowledge: tc ? "知識" : "Knowledge", abilities: tc ? "能力" : "Abilities"}[key]}<br/>{tc ? "重要程度 · 1 至 5" : "Importance · 1–5"}</th>
+                  {detailed.map(c => {
+                    const rows = key === "skills" ? cardSkills(c) : c[key];
+                    return <td key={c.slug}>
+                      <div className="cmp-ksa-list">{rows.length ? rows.slice(0, 4).map(k =>
+                        <div key={k.name} className="cmp-ksa-row">
+                          <span>{skillLabel(k.name, tc)}</span>
+                          <strong className="tnum">{k.score.toFixed(2)}</strong>
+                        </div>) : missing}</div>
+                    </td>;
+                  })}
+                </tr>)}
+                <tr><th>{tc ? "資料來源" : "Original records"}</th>
+                  {picked.map(c => <td key={c.slug}>
+                    {localLinks(c, lang).map(l => <div key={l.url}><SourceLink href={l.url} label={l.label}/></div>)}
+                    <SourceLink href={c.urls.onet} label={`US O*NET · ${c.soc}`} />
+                  </td>)}
+                </tr>
               </tbody>
             </table>
           </div>
-          {/* Below the table, not in it: on a phone the table is wider than the screen */}
-          {detailed ? null : <LoadNotice lang={lang} load={detailsLoad} onRetry={retry} />}
         </>
       )}
     </section>

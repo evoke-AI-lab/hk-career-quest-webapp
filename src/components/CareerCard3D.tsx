@@ -1,43 +1,66 @@
+import { quietly, useDetails } from "../data/useCareers.ts";
+import { LoadNotice } from "./LoadNotice.tsx";
+import { Flourish, Harbour, Insignia } from "./CardInsignia";
+import { useViews } from "./useViews.ts";
+import { cardSkills, skillNames, verbs } from "../engine/pathways.ts";
+import { useContext, type MouseEvent } from "react";
+import { ui } from "../../lib/i18n";
+import { CardMotion } from "../utils/useArtBackground";
+import "./matchCards.css";
+import { useCareerStage } from "./careerContext.ts";
+import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
+import { creator, hollandCode, reprint } from "../utils/education.ts";
+import { ReliefArt, type Depth } from "./ReliefArt.tsx";
+import { tiltHandlers } from "../utils/tilt.ts";
+import type { CSSProperties } from "react";
+import { getArtProps, initialArtPack, usesStillArt, type ArtPack } from "../utils/layeredArt.ts";
 import {
-  ArrowLeftRight,
-  Bookmark,
-  ChevronRight,
-  Radar,
-  RotateCw,
+
+  Bookmark, Columns2,
+  BookOpen, ChartNoAxesColumn, Layers, PanelsTopLeft, GraduationCap, MapPin, Zap,
+  ClipboardCheck,
+  Ear, Eye, Lightbulb, MessageCircle, PenLine, Radio, Puzzle, Wrench,
+  Calculator, CodeXml, Handshake, FlaskConical, Network, Settings2, Timer, Users,
+  type LucideIcon,
   Sparkles,
 } from "lucide-react";
 import type {
+  CareerCard,
   ElectiveMeta,
   Lang,
-  ListedCard,
-  NlpLabel,
   RiasecKey,
   ScoredCareer,
 } from "../types/career.ts";
-import { useDetails } from "../data/useCareers.ts";
-import { RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import {
-  ELEM_COLORS,
   fmtCardNo,
-  fmtSigned,
-  getCardArtSrc,
-  getRarityTier,
   TCG_SUITS,
 } from "../utils/format.ts";
-import { LoadNotice } from "./LoadNotice.tsx";
 import {
   TcgCheckIcon,
-  TcgCoinIcon,
-  TcgDemandBoltIcon,
-  TcgDiamondPip,
   TcgElementCrest,
-  TcgRarityGems,
-  TcgShieldIcon,
-  TcgTrendIcon,
 } from "./TcgIcons.tsx";
 
+const skillIcons: Record<string, LucideIcon> = {
+  "Active Listening": Ear, "Reading Comprehension": BookOpen, Writing: PenLine,
+  "Critical Thinking": Lightbulb, "Social Perceptiveness": Users,
+  "Judgment and Decision Making": Network, Speaking: MessageCircle, Monitoring: Eye,
+  Science: FlaskConical, "Operations Monitoring": Radio, Programming: CodeXml,
+  Negotiation: Handshake, Instructing: GraduationCap, Coordination: Network,
+  "Equipment Maintenance": Wrench, Troubleshooting: Puzzle, Mathematics: Calculator,
+  "Quality Control Analysis": ClipboardCheck, Repairing: Wrench, "Active Learning": BookOpen,
+  "Learning Strategies": GraduationCap, "Management of Personnel Resources": Users,
+  "Time Management": Timer, "Complex Problem Solving": Puzzle, "Service Orientation": Handshake,
+  "Systems Analysis": Network, "Operations Analysis": ChartNoAxesColumn, Persuasion: MessageCircle,
+  "Operation and Control": Settings2, Installation: Wrench,
+};
+
 interface CareerCard3DProps {
-  card: ListedCard;
+  card: CareerCard;
+  idSuffix?: string;
+  nanoPlay?: boolean;
+  depth?: Depth;
+  artPack?: ArtPack;
   cardIndex?: number;
   totalCards?: number;
   lang: Lang;
@@ -47,19 +70,19 @@ interface CareerCard3DProps {
   isSaved: boolean;
   isCompared: boolean;
   matchObj?: ScoredCareer | null;
-  showMatchExplain?: boolean;
-  searchMatchedLabels?: NlpLabel[];
-  isRadarFocused?: boolean;
   onToggleFlip: (slug: string) => void;
   onToggleSave: (slug: string) => void;
   onToggleCompare: (slug: string) => void;
   onOpenDetail: (slug: string) => void;
   onAskAi: (slug: string) => void;
-  onFocusRadar?: (slug: string) => void;
 }
 
-export function CareerCard3D({
+function CardFaces({
   card,
+  idSuffix = "",
+  nanoPlay = false,
+  depth = usesStillArt ? "framed" : 1,
+  artPack = initialArtPack,
   cardIndex,
   totalCards = 923,
   lang,
@@ -68,392 +91,239 @@ export function CareerCard3D({
   isFlipped,
   isSaved,
   isCompared,
-  matchObj,
-  showMatchExplain,
-  searchMatchedLabels,
-  isRadarFocused,
   onToggleFlip,
   onToggleSave,
   onToggleCompare,
   onOpenDetail,
   onAskAi,
-  onFocusRadar,
 }: CareerCard3DProps) {
-  const primaryTitle = lang === "tc" ? card.title_tc : card.title_en;
-  const secondaryTitle = lang === "tc" ? card.title_en : card.title_tc;
-  const hook = lang === "tc" ? card.hook_tc : card.hook_en;
+  const { form, skillFocus, postSchool } = useCareerStage();
+  const tc = lang === "tc";
+  const label = ui(lang);
+  const parallax = useContext(CardMotion);
+  const instanceId = card.slug + idSuffix;
+  const art = getArtProps(card.art_key || card.slug, card.riasec_top3);
+  const relief = Boolean(art.style && depth !== 1);
+  const primaryTitle = tc ? card.title_tc : card.title_en;
+  const secondaryTitle = tc ? card.title_en : card.title_tc;
+  const hook = tc ? card.hook_tc : card.hook_en;
   const primaryR = (card.riasec_top3[0] as RiasecKey) || "I";
   const suit = TCG_SUITS[primaryR] || TCG_SUITS.I;
-  const rarity = getRarityTier(card.hkqf);
-  const elecMap = new Map(electives.map((e) => [e.id, lang === "tc" ? e.tc : e.en]));
-  // The back of a card needs its details, but only once it is turned over.
-  const { detailed, load, retry } = useDetails(isFlipped ? [card] : []);
-  const details = detailed?.[0];
+  const elecMap = new Map(electives.map((e) => [e.id, tc ? e.tc : e.en]));
+  const skills = cardSkills(card);
+  const shortSkills: Record<string,string> = {
+    "Management of Personnel Resources": label("staffSkill"),
+    "Judgment and Decision Making": label("decisionSkill"),
+    "Quality Control Analysis": label("qualitySkill"),
+  };
+  const transferable = postSchool ? skillNames(card, skillFocus, tc).slice(0, 2) : [];
+  const active = isFlipped || previewBacks;
+  const { detailed, load, retry } = useDetails([card], active);
+  const later = useViews(active);
+  const local = later.value;
+  const info = detailed?.[0];
+  const quests = info ? (tc ? info.quests_tc : info.quests_en) : [];
   const triCodes = card.riasec_top3
     .slice(0, 3)
     .split("")
     .filter((k): k is RiasecKey => k in TCG_SUITS);
-  const collectorNo = cardIndex !== undefined ? fmtCardNo(cardIndex, totalCards) : `SOC ${card.soc}`;
+  const [outer = primaryR, middle = outer, inner = middle] = triCodes;
+  const titleLength = card.title_en.length;
+  const taskLength = quests.join("").length;
+  // The HKDSE subjects share the reverse with the tasks. Longer subject
+  // names may need an extra line even when the tasks themselves are short.
+  const subjectLength = (postSchool ? transferable : card.dse.map(id => elecMap.get(id) || id)).join("").length;
+  const longTasks = taskLength > (tc ? 113 : 250);
+  const mediumTasks = taskLength >= (tc ? 86 : 150) || subjectLength > (tc ? 23 : 48);
+  const frame = {
+    "--frame-outer": `var(--hk-${TCG_SUITS[outer].cssSuit})`,
+    "--frame-middle": `var(--hk-${TCG_SUITS[middle].cssSuit})`,
+    "--frame-inner": `var(--hk-${TCG_SUITS[inner].cssSuit})`,
+    "--tc-title-length": Math.max(1, card.title_tc.length),
+  } as CSSProperties;
+  const collectorNo = fmtCardNo(cardIndex ?? card.id - 1, totalCards);
 
+  const flip = () => onToggleFlip(card.slug);
+  const onFaceClick = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (event.defaultPrevented || target.closest("button, a, input, select, textarea, [role=button]")) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && selection.anchorNode && event.currentTarget.contains(selection.anchorNode)) return;
+    flip();
+  };
   return (
     <article
-      id={`career-card-${card.slug}`}
-      className={`flip-scene tcg-card tcg-suit-${suit.cssSuit} tcg-rarity-${rarity.code}`}
+      id={`career-card-${instanceId}`}
+      className={`flip-scene tcg-card tcg-suit-${suit.cssSuit}`}
+      lang={tc ? "zh-HK" : "en"}
       data-slug={card.slug}
+      data-art-pack={relief ? artPack : undefined}
+      data-depth={relief ? depth : undefined}
+      data-still={usesStillArt && relief || undefined}
+      data-parallax={parallax && relief || undefined}
+      {...(relief && !usesStillArt ? tiltHandlers : {})}
+      style={frame}
       data-suit={primaryR}
+      data-title-size={titleLength > 75 ? "xl" : titleLength > 46 ? "long" : titleLength > 27 ? "medium" : titleLength > 18 ? "regular" : undefined}
+      data-copy-size={hook.length >= (tc ? 21 : 70) ? "long" : undefined}
+      data-caption={card.title_tc.length >= 9 || titleLength >= 32 ? "dense" : undefined}
+      data-quest-size={longTasks ? "long" : mediumTasks ? "medium" : undefined}
+      data-layered={art.style ? true : undefined}
     >
+      {/* One keyboard action stays focused across both faces. Pointer users tap the face. */}
+      <button type="button" id={`btn-flip-${instanceId}`} className="card-turn"
+        aria-label={label(isFlipped ? "flipToFront" : "flipToBack", {title:primaryTitle})}
+        onClick={flip} onKeyDown={e => {
+          if (e.key === "Escape" && isFlipped) { e.preventDefault(); flip(); }
+        }} />
       <div className={`flip-inner ${isFlipped ? "is-flipped" : ""}`}>
-        {/* ================= FRONT FACE — AUTHENTIC COLLECTIBLE TCG CARD ================= */}
-        <div className="flip-face flip-front tcg-shell">
+        {/* Card front */}
+        <div className="flip-face flip-front tcg-shell" onClick={onFaceClick} inert={isFlipped}>
           <div className="tcg-plate">
             {/* Subtle collector foil shimmer layer */}
             <div className="tcg-foil-sheen" aria-hidden="true" />
 
-            {/* ZONE 1: TCG TOP NAMEPLATE BAR */}
-            <header className="tcg-nameplate">
-              <div className="tcg-crest-medallion" title={`${suit.suitEn} (${primaryR})`}>
-                <TcgElementCrest code={primaryR} size={17} />
-              </div>
-
-              <div className="tcg-title-stack">
-                <h3 className="tcg-card-name" title={primaryTitle}>
-                  {primaryTitle}
-                </h3>
-                <span className="tcg-card-sub" title={secondaryTitle}>
-                  {secondaryTitle}
-                </span>
-              </div>
-
-              <div className="tcg-mana-corner">
-                {matchObj ? (
-                  <span
-                    className="tcg-affinity-seal tnum"
-                    title={lang === "tc" ? "AI 配對契合度" : "AI Match Affinity"}
-                  >
-                    {matchObj.totalPct}%
-                  </span>
-                ) : (
-                  <span
-                    className="tcg-mana-pips"
-                    title={`RIASEC ${card.riasec_top3}`}
-                    aria-label={`RIASEC ${card.riasec_top3}`}
-                  >
-                    {triCodes.map((k, idx) => (
-                      <span
-                        key={`${k}-${idx}`}
-                        className={`tcg-mana-pip tcg-pip-${k.toLowerCase()}`}
-                      >
-                        {k}
-                      </span>
-                    ))}
-                  </span>
-                )}
-              </div>
-            </header>
-
-            {/* ZONE 2: SACRED RECESSED 4:3 ARTWORK FRAME (100% UNOBSTRUCTED) */}
+            {/* Keep the entire 4:3 illustration clear of labels and controls. */}
             <div
               className="tcg-art-bezel"
-              role="button"
-              tabIndex={0}
-              aria-label={
-                lang === "tc"
-                  ? `翻開 ${primaryTitle} 卡背`
-                  : `Flip ${primaryTitle} card to view quests and stats`
-              }
-              onClick={() => onToggleFlip(card.slug)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onToggleFlip(card.slug);
-                }
-              }}
+              {...(parallax && relief ? tiltHandlers : {})}
             >
-              <div className="tcg-art-window">
-                <img
-                  src={getCardArtSrc(card.art_key || card.slug)}
-                  alt={primaryTitle}
-                  loading="lazy"
-                  width={800}
-                  height={600}
-                />
-                <div className="tcg-art-vignette" aria-hidden="true" />
+              <div className="tcg-art-window" data-riasec-art={art["data-riasec-art"]} style={art.style}>
+                {relief ? (
+                  <ReliefArt artKey={card.art_key || card.slug} src={art.src} title={primaryTitle} depth={depth} pack={artPack} nanoPlay={nanoPlay && !isFlipped} />
+                ) : (
+                  <img src={art.src} alt={primaryTitle} loading="lazy" width={800} height={600} />
+                )}
+                {!art.style && <div className="tcg-art-vignette" aria-hidden="true" />}
               </div>
             </div>
 
-            {/* ZONE 3: ICONIC TCG TYPE-LINE BAR & INTEGRATED SVG MICRO-TOOLS */}
-            <div className="tcg-typeline">
-              <div className="tcg-type-meta">
-                <span className="tcg-type-code tnum">{card.riasec_top3}</span>
-                <span className="tcg-type-sep" aria-hidden="true" />
-                <TcgRarityGems level={card.hkqf} size={10} />
-                <span className="tcg-qf-tag tnum">QF{card.hkqf}</span>
-                {card.lwb.shortage ? (
-                  <span
-                    className="tcg-shortage-seal"
-                    title={lang === "tc" ? "2028 人力短缺產業" : "2028 HK Shortage Sector"}
-                  >
-                    <TcgDemandBoltIcon size={10} />
-                    <span>{lang === "tc" ? "短缺" : "HOT"}</span>
+            <div className="tcg-readout">
+              <header className="tcg-nameplate">
+                <div className="tcg-title-stack">
+                  <h3 className="tcg-card-name" title={tc ? card.title_tc : card.title_en}>{primaryTitle}</h3>
+                  <span className="tcg-card-sub" lang={tc ? "en" : "zh-HK"} title={tc ? card.title_en : card.title_tc}>
+                    {secondaryTitle}
                   </span>
-                ) : null}
-              </div>
+                </div>
+                <Insignia code={primaryR} />
+              </header>
+              <div className="tcg-textbox">
+                <p className="tcg-lore-hook" title={hook}><span>{hook}</span></p>
 
-              <div className="tcg-bar-tools">
-                <button
-                  type="button"
-                  id={`btn-flip-front-${card.slug}`}
-                  className="tcg-tool-btn"
-                  title={lang === "tc" ? "翻轉卡牌" : "Flip Card"}
-                  aria-label={lang === "tc" ? "翻轉卡牌" : "Flip Card"}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleFlip(card.slug);
-                  }}
-                >
-                  <RotateCw size={12} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  id={`btn-save-${card.slug}`}
-                  className={`tcg-tool-btn ${isSaved ? "active-save" : ""}`}
-                  title={lang === "tc" ? "收藏到牌組" : "Save to Deck"}
-                  aria-label={lang === "tc" ? "收藏到牌組" : "Save to Deck"}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleSave(card.slug);
-                  }}
-                >
-                  <Bookmark size={12} fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  id={`btn-compare-${card.slug}`}
-                  className={`tcg-tool-btn ${isCompared ? "active-cmp" : ""}`}
-                  title={lang === "tc" ? "加入對比 (最多3張)" : "Add to Compare (max 3)"}
-                  aria-label={lang === "tc" ? "加入對比" : "Add to Compare"}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onToggleCompare(card.slug);
-                  }}
-                >
-                  <ArrowLeftRight size={12} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            {/* ZONE 4: RECESSED RULES / ABILITY PARCHMENT BOX */}
-            <div className="tcg-textbox" onClick={() => onToggleFlip(card.slug)}>
-              <p className={`tcg-lore-hook ${hook === undefined ? "is-loading" : ""}`}>{hook}</p>
-
-              <div className="tcg-ornament-rule" aria-hidden="true">
-                <span />
-                <TcgDiamondPip size={7} />
-                <span />
-              </div>
-
-              {/* Signature Abilities styled like TCG Card Moves */}
-              <div className="tcg-ability-list">
-                {card.skills.slice(0, 2).map((sk) => {
-                  const pct = Math.min(100, Math.round((sk.score / 5) * 100));
-                  return (
-                    <div key={sk.name} className="tcg-ability-row">
-                      <span className="tcg-ability-name">
-                        <TcgDiamondPip size={6} className="tcg-ability-pip" />
-                        <span>{sk.name}</span>
-                      </span>
-                      <span className="tcg-ability-gauge">
-                        <span className="tcg-gauge-track">
-                          <span className="tcg-gauge-fill" style={{ width: `${pct}%` }} />
-                        </span>
-                        <strong className="tnum">{sk.score.toFixed(1)}</strong>
-                      </span>
+                <div className="tcg-interests" data-reference={card.urls.onet}>
+                  <div className="tcg-code-label"><Flourish />{hollandCode[lang]}</div>
+                  <ol className="tcg-interest-list" aria-label={`${hollandCode[lang]} · ${card.riasec_top3}`}>
+                    {triCodes.map(k => (
+                      <li key={k} className={`tcg-pip-${k.toLowerCase()}`} title={verbs[k][lang]}>
+                        <span className={`tcg-mana-pip tcg-pip-${k.toLowerCase()}`}>{k}</span>
+                        <span>{interestLabels[k][lang]}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <div className="tcg-ability-list" role="group" aria-label={label("skillsScale")} data-reference={card.urls.onet}>
+                  {!skills.length && (
+                    <div className="tcg-skill-prompt">
+                      {tc ? "做這份工作，你會用到哪些技能？" : "Which skills would you use here?"}
+                      <small>{tc ? "O*NET 暫未提供這個職業的技能評分。" : "O*NET has no skill ratings for this occupation."}</small>
                     </div>
-                  );
-                })}
-              </div>
-
-              {searchMatchedLabels && searchMatchedLabels.length > 0 ? (
-                <div className="token-row" style={{ marginTop: 4 }}>
-                  {searchMatchedLabels.slice(0, 2).map((lbl) => (
-                    <span key={lbl.id} className="token-pos">
-                      + {lang === "tc" ? lbl.tc : lbl.en}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              {showMatchExplain && matchObj ? (
-                <div className="tcg-ai-callout">
-                  <div className="tcg-ai-callout-top">
-                    <span className="tcg-ai-tag-group">
-                      <span className={`fit-tier-tag is-${matchObj.fitTier.toLowerCase()}`}>
-                        {matchObj.fitTier === "Best"
-                          ? lang === "tc"
-                            ? "O*NET 最佳"
-                            : "Best Fit"
-                          : matchObj.fitTier === "Good"
-                          ? lang === "tc"
-                            ? "O*NET 良好"
-                            : "Good Fit"
-                          : matchObj.fitTier === "Okay"
-                          ? lang === "tc"
-                            ? "O*NET 參考"
-                            : "Okay Fit"
-                          : lang === "tc"
-                          ? "探索"
-                          : "Explore"}
-                      </span>
-                      {matchObj.competenceTag === "sweet_spot" ? (
-                        <span className="comp-tag is-sweet">
-                          {lang === "tc" ? "優勢契合" : "Sweet Spot"}
+                  )}
+                  {skills.slice(0, 2).map((sk) => {
+                    const Skill = skillIcons[sk.name] ?? Zap;
+                    const pct = Math.min(100, Math.round((sk.score / 5) * 100));
+                    return (
+                      <div key={sk.name} className="tcg-ability-row">
+                        <span className="tcg-ability-name">
+                          <Skill className="quest-skill-icon" aria-hidden="true" />
+                          <span title={skillLabel(sk.name, tc)} aria-label={skillLabel(sk.name, tc)}>
+                            {tc ? skillLabel(sk.name,true) : shortSkills[sk.name] || sk.name}
+                          </span>
                         </span>
-                      ) : matchObj.competenceTag === "growth_path" ? (
-                        <span className="comp-tag is-growth">
-                          {lang === "tc" ? "潛力成長" : "Growth Path"}
+                        <span className="tcg-ability-gauge" title={tc ? "美國 O*NET 技能重要程度（1 至 5 分）" : "US O*NET skill importance, 1 to 5"}>
+                          <span className="tcg-gauge-track">
+                            <span className="tcg-gauge-fill" style={{ width: `${pct}%` }} />
+                          </span>
+                          <strong>{sk.score.toFixed(1)}<small>/5</small></strong>
                         </span>
-                      ) : null}
-                    </span>
-                    <span className="tnum tcg-ai-r">r={matchObj.pearsonR.toFixed(2)}</span>
-                  </div>
-                  <div>{lang === "tc" ? matchObj.aiNotes.whyTc : matchObj.aiNotes.whyEn}</div>
-                </div>
-              ) : null}
-
-              {/* ZONE 5: ENGRAVED TCG STAT PLAQUE (PAY / TREND / AI SHIELD) */}
-              <div className="tcg-stat-ribbon">
-                <div className="tcg-stat-cell">
-                  <span className="tcg-stat-lbl">
-                    <TcgCoinIcon size={11} />
-                    {lang === "tc" ? "月入" : "PAY"}
-                  </span>
-                  <strong className="tnum">HKD {(card.csd.med_hkd / 1000).toFixed(1)}k</strong>
-                </div>
-                <div className="tcg-stat-cell">
-                  <span className="tcg-stat-lbl">
-                    <TcgTrendIcon size={11} />
-                    {lang === "tc" ? "2028" : "2028"}
-                  </span>
-                  <strong className={`tnum ${(card.lwb.annual_pct ?? 0) > 0 ? "is-up" : ""}`}>
-                    {fmtSigned(card.lwb.annual_pct, "%")}
-                  </strong>
-                </div>
-                <div className="tcg-stat-cell">
-                  <span className="tcg-stat-lbl">
-                    <TcgShieldIcon size={11} />
-                    {lang === "tc" ? "AI抗代" : "AI"}
-                  </span>
-                  <strong>{card.ai_tier}</strong>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* COLLECTOR FOOTER RIM (DARK OUTER BORDER STRIP) */}
-          <footer className="tcg-collector-rim">
-            <span className="tcg-collector-id tnum">
-              {collectorNo} · {suit.suitEn}
-            </span>
-            <div className="tcg-rim-actions">
-              {onFocusRadar ? (
-                <button
-                  type="button"
-                  className={`tcg-rim-btn ${isRadarFocused ? "is-active" : ""}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onFocusRadar(card.slug);
-                  }}
-                >
-                  <Radar size={11} aria-hidden="true" />
-                  <span>{lang === "tc" ? "雷達" : "Radar"}</span>
-                </button>
-              ) : null}
-              <button
-                type="button"
-                id={`btn-detail-front-${card.slug}`}
-                className="tcg-rim-btn tcg-rim-primary"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpenDetail(card.slug);
-                }}
-              >
-                <span>{lang === "tc" ? "詳情" : "Details"}</span>
-                <ChevronRight size={12} aria-hidden="true" />
-              </button>
-            </div>
-          </footer>
+          <div className="card-imprint" aria-hidden="true"><span>{collectorNo}</span><span>{creator[lang]}</span></div>
         </div>
 
-        {/* ================= BACK FACE — COLLECTOR DOSSIER REVERSE ================= */}
-        <div className="flip-face flip-back tcg-shell tcg-shell-back">
+        {/* Card back */}
+        <div className="flip-face flip-back tcg-shell tcg-shell-back" onClick={onFaceClick} inert={!isFlipped}>
           <div className="tcg-plate tcg-plate-back">
             <div className="tcg-back-ornament" aria-hidden="true" />
 
             <header className="tcg-nameplate">
+              <Insignia code={primaryR} />
               <div className="tcg-crest-medallion">
                 <TcgElementCrest code={primaryR} size={17} />
               </div>
               <div className="tcg-title-stack">
                 <h3 className="tcg-card-name">{primaryTitle}</h3>
                 <span className="tcg-card-sub">
-                  {card.riasec_top3} · {lang === "tc" ? rarity.tc : rarity.en} ·{" "}
-                  {lang === "tc" ? card.ugc.cat_tc : card.ugc.cat_en}
+                  {card.riasec_top3} · O*NET 31.1
                 </span>
               </div>
-              <button
-                type="button"
-                id={`btn-flip-back-${card.slug}`}
-                className="tcg-tool-btn tcg-tool-wide"
-                aria-label={lang === "tc" ? "翻回正面" : "Flip back to front"}
-                onClick={() => onToggleFlip(card.slug)}
-              >
-                <RotateCw size={12} aria-hidden="true" />
-                <span>{lang === "tc" ? "正面" : "Front"}</span>
-              </button>
             </header>
 
             <div className="tcg-back-scroll">
-              <div className="tcg-back-panel">
+              <div className="tcg-back-panel quest-work">
                 <span className="tcg-back-label">
-                  {lang === "tc" ? "一日工作微任務" : "Active Role Quests"}
+                  <ClipboardCheck aria-hidden="true" />{tc ? "工作例子" : "Example tasks"}
                 </span>
-                {details ? (
-                  <ul className="tcg-quest-list">
-                    {(lang === "tc" ? details.quests_tc : details.quests_en).map((q) => (
-                      <li key={q}>
-                        <TcgDiamondPip size={6} className="tcg-quest-pip" />
-                        <span>{q}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  isFlipped && <LoadNotice lang={lang} load={load} onRetry={retry} />
-                )}
+                {!info ? (isFlipped && <LoadNotice lang={lang} load={load} onRetry={retry} />) :
+                <ul className="tcg-quest-list">
+                  {!quests.length && <li><span className="tcg-step">i</span><span>{tc ? "未有活動評分。可在詳情查閱美國職業描述。" : "No activity ratings. See the US role description in Details."}</span></li>}
+                  {quests.map((q, i) => (
+                    <li key={q}>
+                      <span className="tcg-step" aria-hidden="true">{i + 1}</span>
+                      <span>{q}</span>
+                    </li>
+                  ))}
+                </ul>}
               </div>
 
-              <div className="tcg-back-panel">
-                <span className="tcg-back-label">O*NET 31.1 RIASEC (1.0–7.0)</span>
+              <div className="tcg-back-panel quest-profile">
+                <span className="tcg-back-label">
+                  <ChartNoAxesColumn aria-hidden="true" />{hollandCode[lang]} <small>{tc ? "1–7 分" : "1–7"}</small>
+                </span>
                 <div className="tcg-riasec-hex-row">
                   {RIASEC_KEYS.map((k) => (
-                    <div key={k} className="tcg-hex-cell">
-                      <span style={{ color: ELEM_COLORS[k] }} className="tcg-hex-crest">
-                        <TcgElementCrest code={k} size={13} />
+                    <div key={k} className={`tcg-hex-cell tcg-pip-${k.toLowerCase()}`} title={interestLabels[k][lang]}>
+                      <span className="quest-graph" aria-hidden="true">
+                        <span style={{ width: `${card.riasec[k] / 7 * 100}%` }} />
                       </span>
-                      <span className="tcg-hex-letter" style={{ color: ELEM_COLORS[k] }}>
+                      <span className={`tcg-hex-letter tcg-pip-${k.toLowerCase()}`}>
                         {k}
                       </span>
-                      <strong className="tnum">{card.riasec[k].toFixed(1)}</strong>
+                      <span className="tcg-interest-name">{interestLabels[k][lang]}</span>
+                      <strong>{card.riasec[k].toFixed(1)}</strong>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="tcg-back-panel">
+              <div className="tcg-back-panel quest-study">
                 <span className="tcg-back-label">
-                  {lang === "tc" ? "HKDSE 選修符文與畢業起薪" : "HKDSE Runes & UGC Starting Pay"}
+                  {postSchool ? <Layers aria-hidden="true" /> : <GraduationCap aria-hidden="true" />}
+                  {postSchool
+                    ? form === "university" ? tc ? "實習可練習的技能" : "Skills to practise" : tc ? "可轉移技能" : "Transferable skills"
+                    : tc ? "可探索的科目（非入學要求）" : "Subject ideas · optional"}
                 </span>
                 <div className="tcg-rune-list">
-                  {card.dse.map((id) => {
+                  {!(postSchool ? transferable : card.dse).length && <span className="hk-missing">{tc ? "未有足夠資料作配對。" : "No suggestion from the available ratings."}</span>}
+                  {postSchool ? transferable.map(skill => (
+                    <span key={skill} className="tcg-rune">{skill}</span>
+                  )) : card.dse.map((id) => {
                     const hit = selectedElectives.includes(id);
                     return (
                       <span key={id} className={`tcg-rune ${hit ? "is-hit" : ""}`}>
@@ -463,53 +333,75 @@ export function CareerCard3D({
                     );
                   })}
                 </div>
-                <div className="tcg-ugc-line tnum">
-                  {lang === "tc" ? "UGC 學士初薪平均：" : "UGC Undergrad Avg:"} HKD{" "}
-                  {card.ugc.deg_mo_hkd.toLocaleString()}/mo ({card.ugc.year})
-                </div>
+              </div>
+
+              <div className="tcg-back-panel tcg-local">
+                <span className="tcg-back-label">
+                  {card.hk.family ? <><Harbour /><MapPin aria-hidden="true" /></> : <BookOpen aria-hidden="true" />}
+                  {card.hk.family ? tc ? "香港參考資料" : "Hong Kong context" : tc ? "職業資料來源" : "Reference sources"}
+                </span>
+                {local ? <>
+                  <local.LocalHighlight card={card} lang={lang} />
+                  <local.GroupReference card={card} lang={lang} />
+                </> : active && <LoadNotice lang={lang} load={later} onRetry={() => quietly(later.load())} />}
               </div>
             </div>
 
-            <div className="tcg-back-footer-actions">
-              <button
-                type="button"
-                id={`btn-detail-back-${card.slug}`}
-                className="btn-primary tcg-back-btn"
-                onClick={() => onOpenDetail(card.slug)}
-              >
-                <span>{lang === "tc" ? "5頁完整檔案" : "Full Dossier"}</span>
-                <ChevronRight size={13} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                id={`btn-askai-back-${card.slug}`}
-                className="btn-secondary tcg-back-btn"
-                onClick={() => onAskAi(card.slug)}
-              >
-                <Sparkles size={13} aria-hidden="true" />
-                <span>{lang === "tc" ? "問 AI" : "Ask AI"}</span>
-              </button>
-              <button
-                type="button"
-                id={`btn-compare-back-${card.slug}`}
-                className={`tcg-tool-btn tcg-back-cmp ${isCompared ? "active-cmp" : ""}`}
-                onClick={() => onToggleCompare(card.slug)}
-                title={lang === "tc" ? "對比" : "Compare"}
-                aria-label={lang === "tc" ? "對比" : "Compare"}
-              >
-                <ArrowLeftRight size={13} aria-hidden="true" />
-              </button>
-            </div>
           </div>
-
-          <footer className="tcg-collector-rim">
-            <span className="tcg-collector-id tnum">
-              {collectorNo} · O*NET {card.soc}
-            </span>
-            <span className="tcg-collector-id">{lang === "tc" ? "香港生涯探索牌組" : "HK CAREER TCG"}</span>
-          </footer>
+          <div className="card-imprint" aria-hidden="true">
+            <span>{collectorNo}<br/>SOC {card.soc}</span>
+            <span>{creator[lang]}<br/>{reprint[lang]}</span>
+          </div>
         </div>
       </div>
+      <footer className="tcg-collector-rim card-actions">
+        <span className="serial-number" aria-label={collectorNo} title={collectorNo}>
+          <span>HKHC</span> <b>{String(card.id).padStart(3,"0")}</b>
+        </span>
+        <button type="button" id={`btn-save-${instanceId}`} aria-pressed={isSaved}
+          title={label(isSaved?"unsave":"save")} onClick={() => onToggleSave(card.slug)}>
+          <Bookmark fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
+          <span>{label("save")}</span>
+        </button>
+        <button type="button" id={`btn-compare-${instanceId}`} aria-pressed={isCompared}
+          title={label(isCompared?"dropCompare":"addCompare")} onClick={() => onToggleCompare(card.slug)}>
+          <Columns2 aria-hidden="true" /><span>{label("compare")}</span>
+        </button>
+        <button type="button" id={`btn-askai-${instanceId}`} aria-haspopup="dialog" onClick={() => onAskAi(card.slug)}>
+          <Sparkles aria-hidden="true" /><span>{label("askCard")}</span>
+        </button>
+        <button type="button" id={`btn-detail-${instanceId}`} aria-haspopup="dialog" onClick={() => onOpenDetail(card.slug)}>
+          <PanelsTopLeft aria-hidden="true" /><span>{label("details")}</span>
+        </button>
+      </footer>
     </article>
+  );
+}
+
+// Keep the rank visible whichever way the card is turned. In the long report,
+// distant cards retain their title and exact dimensions while their two faces
+// are outside the render window.
+// A short classroom pack can include both sides for immediate printing.
+const previewBacks = new URLSearchParams(window.location.search).has("cards");
+
+export function CareerCard3D(props: CareerCard3DProps & { deferFaces?: boolean }) {
+  const { matchObj, lang, card, deferFaces } = props;
+  const face = <CardFaces {...props} />;
+  if (!matchObj) return face;
+  const tc = lang === "tc";
+  const primaryTitle = tc ? card.title_tc : card.title_en;
+  return (
+    <div className="matched-card" data-rank={matchObj.rank}>
+      <div className="match-banner" aria-label={`${primaryTitle} · ${ui(lang)("similarity")} ${matchObj.totalPct}%`}>
+        <span className="match-rank tnum">{ui(lang)("prefRank",{n:String(matchObj.rank)})}</span>
+        <span className="match-meter" aria-hidden="true"><span style={{ width: matchObj.totalPct + "%" }} /></span>
+        <span className="match-value"><strong className="tnum">{matchObj.totalPct}%</strong>{ui(lang)("similarity")}</span>
+      </div>
+      {deferFaces ? (
+        <article className="deferred-card" data-slug={card.slug}>
+          <span tabIndex={0}>{primaryTitle}</span>
+        </article>
+      ) : face}
+    </div>
   );
 }

@@ -1,73 +1,11 @@
-import type {
-  AIAnalysisResult,
-  ByokConfig,
-  CareerCard,
-  ChatMessage,
-  DetailedCard,
-  Lang,
-  QuizInput,
-} from "../types/career.ts";
-import { RIASEC_KEYS } from "./aiEngine.ts";
-
-/**
- * Constructs a strictly anonymized, PII-free Hong Kong career context block.
- * Displayed transparently to students before any optional BYOK request runs.
- */
-export function buildAnonymizedContext(
-  lang: Lang,
-  quiz: QuizInput,
-  aiResult: AIAnalysisResult | null,
-  focusCard: DetailedCard | null,
-  compareCards: CareerCard[]
-): string {
-  const lines: string[] = [
-    "CONTEXT: Hong Kong Secondary Student Career & Life Planning (Anonymized, Zero PII).",
-    `UI Language Preference: ${lang === "tc" ? "Traditional Chinese (繁體中文 - HK)" : "English"}`,
-    `Student Stage: ${quiz.form.toUpperCase()} | Track Preference: ${quiz.track}`,
-    `Selected HKDSE Electives (IDs): ${quiz.electives.length ? quiz.electives.join(", ") : "Undecided / None yet"}`,
-  ];
-
-  if (aiResult) {
-    lines.push(
-      `O*NET RIASEC Student Vector (0-100): ${RIASEC_KEYS.map((k) => `${k}:${aiResult.studentRiasec[k]}`).join(" ")}`,
-      `Matched Archetype: ${aiResult.archetype.topCode} - ${aiResult.archetype.title_en}`,
-      `Top 5 Career Matches: ${aiResult.topMatches
-        .slice(0, 5)
-        .map(
-          (m) =>
-            `${m.card.title_en} (${m.totalPct}%, C&SD HKD ${m.card.csd.med_hkd}/mo, 2028 ${m.card.lwb.annual_pct ?? 0}%/yr)`
-        )
-        .join("; ")}`
-    );
-    if (aiResult.detectedAvoidances.length > 0) {
-      lines.push(
-        `Topics Student Wants to Avoid: ${aiResult.detectedAvoidances.map((a) => a.en).join(", ")}`
-      );
-    }
-  }
-
-  if (focusCard) {
-    lines.push(
-      `Focused Card: ${focusCard.title_en} (${focusCard.title_tc}) | SOC ${focusCard.soc} | RIASEC ${focusCard.riasec_top3} | HKQF ${focusCard.hkqf} | 2028 Industry: ${focusCard.lwb.industry_en} (${focusCard.lwb.bal_2028_en}) | Alt Track: ${focusCard.alt_en}`
-    );
-  }
-
-  if (compareCards.length > 0) {
-    lines.push(
-      `Comparing Cards: ${compareCards
-        .map((c) => `${c.title_en} (QF${c.hkqf}, HKD ${c.csd.med_hkd}, ${c.ai_tier} AI resilience)`)
-        .join(" vs ")}`
-    );
-  }
-
-  return lines.join("\n");
-}
+import type { ByokConfig, ChatMessage, Lang } from "../types/career.ts";
 
 export async function callByokAdvisor(
   config: ByokConfig,
   anonymizedContext: string,
   history: ChatMessage[],
-  lang: Lang
+  lang: Lang,
+  signal?: AbortSignal
 ): Promise<{ ok: true; reply: string } | { ok: false; error: string }> {
   const key = config.apiKey.trim();
   if (!key) {
@@ -80,11 +18,28 @@ export async function callByokAdvisor(
     };
   }
 
+  const tc = lang === "tc";
+  const failed = (status: number) => ({
+    ok: false as const,
+    error: tc
+      ? `AI 服務未能處理請求（HTTP ${status}）。請檢查金鑰、模型及用量限制。`
+      : `The AI service could not process the request (HTTP ${status}). Check the key, model and usage limits.`,
+  });
+  const empty = {
+    ok: false as const,
+    error: tc ? "AI 服務未有回覆，請稍後再試。" : "The AI service gave no answer. Please try again later.",
+  };
+  const options: RequestInit = {
+    method: "POST", signal, credentials: "omit", referrerPolicy: "no-referrer",
+    redirect: "error", cache: "no-store",
+  };
+
   const systemPrompt = [
-    "You are a warm, practical Hong Kong Secondary School Career & Life Planning Advisor.",
-    "Ground advice strictly in the anonymized O*NET RIASEC, C&SD 2026, LWB 2028 manpower, and HKQF/HKDSE facts supplied below.",
-    "Never invent fake JUPAS admission scores or specific JSxxxx programme codes; focus on realistic study areas, VTC/applied pathways, SLP portfolio projects, and actionable steps.",
-    "Never ask the student for their name, school, phone number, HKID, or personal identifiers.",
+    "You are a practical Hong Kong career adviser. Tailor your advice to the given life stage.",
+    "Use only the supplied information for factual claims. Distinguish group statistics from individual salaries.",
+    "Report only the supplied figures with period, unit, population and source. Never equate government advertisements, pay groups or US ratings with local occupation salaries, demand or AI risk. If unknown, say so.",
+    "Suggest a feasible next step. Do not invent admissions scores, employer openings or qualifications.",
+    "Do not assign ranks or fit percentages. Never ask for identifiers such as a name, school, employer, phone number or HKID.",
     `Respond clearly and concisely in ${lang === "tc" ? "Traditional Chinese (繁體中文，香港用語)" : "English"}.`,
     "",
     anonymizedContext,
@@ -100,7 +55,7 @@ export async function callByokAdvisor(
       }));
 
       const resp = await fetch(url, {
-        method: "POST",
+        ...options,
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": key,
@@ -112,33 +67,33 @@ export async function callByokAdvisor(
         }),
       });
 
+      if (!resp.ok) return failed(resp.status);
       const body = (await resp.json()) as {
-        error?: { message?: string };
         candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
       };
 
-      if (!resp.ok) {
-        return {
-          ok: false,
-          error: body.error?.message || `Gemini API returned HTTP ${resp.status}`,
-        };
-      }
       const text =
         body.candidates?.[0]?.content?.parts
           ?.map((p) => p.text || "")
           .join("")
           .trim() || "";
-      if (!text) {
-        return { ok: false, error: "Gemini API returned an empty response." };
-      }
+      if (!text) return empty;
       return { ok: true, reply: text };
     }
 
     // OpenAI / OpenAI-Compatible endpoint
-    const base = (config.openaiBaseUrl || "https://api.openai.com/v1").replace(/\/+$/, "");
+    const endpoint = new URL(config.openaiBaseUrl || "https://api.openai.com/v1");
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(endpoint.hostname);
+    if ((endpoint.protocol !== "https:" && !(local && endpoint.protocol === "http:"))
+      || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+      return { ok: false, error: tc
+        ? "請使用可信的 HTTPS 服務網址，並在金鑰欄輸入金鑰。"
+        : "Use a trusted HTTPS service URL and enter the key in the key field." };
+    }
+    const base = endpoint.href.replace(/\/+$/, "");
     const model = (config.model || "gpt-4o-mini").trim();
     const resp = await fetch(`${base}/chat/completions`, {
-      method: "POST",
+      ...options,
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${key}`,
@@ -154,29 +109,18 @@ export async function callByokAdvisor(
       }),
     });
 
+    if (!resp.ok) return failed(resp.status);
     const body = (await resp.json()) as {
-      error?: { message?: string };
       choices?: Array<{ message?: { content?: string } }>;
     };
 
-    if (!resp.ok) {
-      return {
-        ok: false,
-        error: body.error?.message || `API returned HTTP ${resp.status}`,
-      };
-    }
     const text = body.choices?.[0]?.message?.content?.trim() || "";
-    if (!text) {
-      return { ok: false, error: "API returned an empty response." };
-    }
+    if (!text) return empty;
     return { ok: true, reply: text };
-  } catch (err) {
-    return {
-      ok: false,
-      error:
-        err instanceof Error
-          ? `${err.message} (Check network/CORS or API endpoint settings)`
-          : "Network request failed.",
-    };
+  } catch {
+    // Provider errors may include the request itself. Keep the transcript safe to share.
+    return { ok: false, error: tc
+      ? "無法連接 AI 服務，請檢查網絡及服務網址。"
+      : "Could not reach the AI service. Check your connection and service URL." };
   }
 }

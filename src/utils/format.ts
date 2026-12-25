@@ -31,28 +31,16 @@ export const TCG_SUITS: Record<RiasecKey, TcgSuitMeta> = {
   C: { code: "C", suitEn: "AEGIS", suitTc: "聖盾·常規", cssSuit: "c" },
 };
 
-export function getRarityTier(hkqf: number): {
-  code: "uncommon" | "rare" | "mythic";
-  en: string;
-  tc: string;
-} {
-  if (hkqf >= 6) return { code: "mythic", en: "MYTHIC · QF6", tc: "傳奇 · QF6" };
-  if (hkqf === 5) return { code: "rare", en: "RARE · QF5", tc: "稀有 · QF5" };
-  if (hkqf === 4) return { code: "uncommon", en: "APPLIED · QF4", tc: "精鑄 · QF4" };
-  if (hkqf === 3) return { code: "uncommon", en: "CRAFT · QF3", tc: "匠藝 · QF3" };
-  return { code: "uncommon", en: `ENTRY · QF${Math.max(1, hkqf)}`, tc: `初階 · QF${Math.max(1, hkqf)}` };
-}
-
 export function fmtSigned(num: number | null | undefined, suffix = ""): string {
   if (num === null || num === undefined || !Number.isFinite(num)) return "—";
   return `${num >= 0 ? "+" : ""}${num}${suffix}`;
 }
 
 export function getCardArtSrc(artKey: string): string {
-  return window.__EMBEDDED_CARD_ART__?.[artKey] || `${import.meta.env.BASE_URL}cards/${artKey}.webp`;
+  return window.__EMBEDDED_CARD_ART__?.[artKey] || (location.protocol === "file:" ? "./" : import.meta.env.BASE_URL) + "cards/" + artKey + ".webp";
 }
 
 export function fmtCardNo(indexZeroBased: number, total = 923): string {
   const n = Math.max(1, indexZeroBased + 1);
-  return `HK·${String(n).padStart(3, "0")}/${String(total).padStart(3, "0")}`;
+  return `HKHC ${String(n).padStart(3, "0")}/${String(total).padStart(3, "0")}`;
 }

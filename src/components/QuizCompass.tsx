@@ -1,843 +1,287 @@
-import { useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  Award,
-  Layers,
-  ShieldCheck,
-  Swords,
-} from "lucide-react";
-import type {
-  CareerDataset,
-  Lang,
-  QuizInput,
-  QuizMode,
-  RiasecKey,
-  SecondaryForm,
-  TrackPref,
-} from "../types/career.ts";
-import {
-  analyzeStudent,
-  computeAdaptiveDuels,
-  DEMO_PRESETS,
-  DUEL_SCENARIOS,
-  getActiveQuizItems,
-  RIASEC_KEYS,
-  STYLE_SLIDERS,
-} from "../engine/aiEngine.ts";
-import { ELEM_COLORS, getCardArtSrc } from "../utils/format.ts";
-import { RIASEC_PLAIN_EN, RIASEC_PLAIN_TC, RIASEC_SHORT_EN, RIASEC_SHORT_TC } from "../utils/riasec.ts";
-import { TcgCheckIcon, TcgElementCrest, TcgMoodIcon } from "./TcgIcons.tsx";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Check, Dices, Layers, Pause, Play, Sparkles, Undo2 } from "lucide-react";
+import { getArtProps } from "../utils/layeredArt.ts";
+import { changeStage } from "../engine/pathways.ts";
+import { createDefaultQuizInput, DEMO_PRESETS, hasMiniIp } from "../engine/aiEngine.ts";
+import { activityPictures, journeyFor } from "../engine/quizJourney.ts";
+import type { AIAnalysisResult, CareerDataset, Lang, QuizInput, RiasecKey } from "../types/career.ts";
+import { StagePicker } from "./StagePicker.tsx";
+import { ActivityPair, Practice } from "./ActivityPair.tsx";
+import { onRoute, scaleAnswer } from "../engine/choiceScoring.ts";
+import { ProjectChoice } from "./ProjectChoice.tsx";
+import { CareerReport } from "./CareerReport.tsx";
+import { QuizPreferences } from "./QuizPreferences.tsx";
+import { ActivityScene, FirstHand, HarbourScene } from "./QuestArt.tsx";
+import "./choices.css";
 
-interface QuizCompassProps {
+export interface QuizCompassProps {
+  storyPage: number;
+  onStoryPage: (page: number) => void;
+  onEditAnswers: (at?: number) => void;
+  isSample: boolean;
   data: CareerDataset;
   lang: Lang;
   quiz: QuizInput;
+  aiResult: AIAnalysisResult | null;
+  flippedSlugs: Set<string>;
+  savedSlugs: Set<string>;
+  compareSlugs: string[];
   onChangeQuiz: (next: QuizInput) => void;
   onRunAnalysis: () => void;
+  onQuickUpdateAndAnalyze: (next: QuizInput) => void;
   onApplyPreset: (key: keyof typeof DEMO_PRESETS) => void;
+  onRestartTest: () => void;
+  onSwitchToMiniIp: () => void;
+  onToggleFlip: (slug: string) => void;
+  onToggleSave: (slug: string) => void;
+  onToggleCompare: (slug: string) => void;
+  onOpenDetail: (slug: string) => void;
+  onOpenAdvisor: (focusSlug?: string) => void;
   onBrowseAllCards: () => void;
 }
 
-const LIKERT_OPTIONS: ReadonlyArray<{
-  val: 0 | 1 | 2 | 3 | 4;
-  tone: string;
-  shortEn: string;
-  shortTc: string;
-  ariaEn: string;
-  ariaTc: string;
-}> = [
-  { val: 0, tone: "d2", shortEn: "No way", shortTc: "完全不想", ariaEn: "Strongly Dislike", ariaTc: "非常不喜歡" },
-  { val: 1, tone: "d1", shortEn: "Not really", shortTc: "不太想", ariaEn: "Dislike", ariaTc: "不太喜歡" },
-  { val: 2, tone: "n0", shortEn: "Meh", shortTc: "一般", ariaEn: "Neutral / Unsure", ariaTc: "一般或不確定" },
-  { val: 3, tone: "a1", shortEn: "Sounds fun", shortTc: "有興趣", ariaEn: "Like", ariaTc: "有點喜歡" },
-  { val: 4, tone: "a2", shortEn: "Love it!", shortTc: "很想做", ariaEn: "Strongly Like", ariaTc: "非常喜歡" },
-];
+const feelings = [
+  {tc:"完全不想", en:"No way", path:"M10 26q8-10 16 0"},
+  {tc:"不太想", en:"Not keen", path:"M11 25q7-5 14 0"},
+  {tc:"一般", en:"Neutral", path:"M12 23h12"},
+  {tc:"有點想", en:"Yes", path:"M10 21q8 9 16 0"},
+  {tc:"很想", en:"Love it", path:"M9 20h18a9 9 0 0 1-18 0Z"},
+] as const;
 
-export function QuizCompass({
-  data,
-  lang,
-  quiz,
-  onChangeQuiz,
-  onRunAnalysis,
-  onApplyPreset,
-  onBrowseAllCards,
-}: QuizCompassProps) {
-  const [showMissingAlert, setShowMissingAlert] = useState(false);
-  const [duelCursor, setDuelCursor] = useState(0);
+function Expression({value}:{value: number}) {
+  return <svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+    {value===4 ? <path d="M7 15q4-7 8 0m6 0q4-7 8 0"/> : <path d="M11 13v2m14-2v2" strokeWidth="3.9"/>}
+    <path d={feelings[value].path} fill={value===4?"currentColor":"none"}/>
+  </svg>;
+}
 
+function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCards}:QuizCompassProps) {
+  const tc=lang==="tc";
+  const [confirm,setConfirm] = useState(false);
+  const resume=quiz.resumeAt;
+  const extended=hasMiniIp && quiz.mode==="minip30";
+  const reset=()=> {
+    onChangeQuiz(changeStage(createDefaultQuizInput(quiz.mode),quiz.form));
+    setConfirm(false);
+  };
+  return <section id="view-quiz" className="journey-launch" data-quiz-phase="start">
+    <HarbourScene/>
+    <div className="launch-rail">
+      <FirstHand data={data} lang={lang} />
+      <div className="launch-copy">
+        <h1 id="hero-main-heading">{tc ? <>你會喜歡<br/><em>哪種工作？</em></> : <>What would you <br/><em>love to do?</em></>}</h1>
+        <p>{resume ? (tc ? "進度會保留至你重新整理或關閉分頁。" : "Your answers stay here until you refresh or close this tab.")
+          : extended ? (tc ? "30 題改編自 O*NET® Mini-IP，另有二選一活動。" : "30 activities adapted from O*NET® Mini-IP, plus a few comparisons.")
+          : tc ? "先用 6 題暖身，再看圖選你較想做的事。" : "Rate six activities, then choose between picture pairs."}</p>
+      </div>
+      <div className="launch-options">
+        {hasMiniIp && !resume && <div className="journey-mode" role="group" aria-label={tc ? "活動版本" : "Question set"}>
+          {(["hybrid","minip30"] as const).map(mode=><button type="button" id={"quiz-mode-"+mode} key={mode}
+            aria-pressed={mode===quiz.mode}
+            onClick={()=>onChangeQuiz(changeStage(createDefaultQuizInput(mode),quiz.form))}>
+            {mode==="hybrid" ? (tc?"圖像二選一":"Picture pairs") : tc?"30 題改編版":"30 adapted activities"}
+          </button>)}
+        </div>}
+        {!resume && <StagePicker quiz={quiz} lang={lang} onChange={onChangeQuiz} compact />}
+        <button type="button" id="hero-start-quiz-btn" className="journey-primary"
+          onClick={()=>onChangeQuiz({...quiz,step:resume || 1,resumeAt:undefined,mirror:resume ? quiz.mirror : Math.random()<.5})}>
+          {resume ? <Play size={20} aria-hidden="true"/> : <Sparkles size={21} aria-hidden="true" />}
+          {resume ? tc ? "繼續探索" : "Resume" : tc ? "開始探索" : "Start exploring"}
+        </button>
+        <div className="start-secondary">
+          {!resume && !extended ? <button id="practice-pair" type="button" onClick={()=>onChangeQuiz({...quiz,step:1,practice:true})}>
+            <Layers size={17} aria-hidden="true"/>{tc?"試玩 A/B":"Try an A/B choice"}</button> :
+          <button type="button" id="hero-browse-cards-btn" onClick={onBrowseAllCards}><Layers size={17} aria-hidden="true"/>{tc ? `瀏覽 ${data.cards.length} 張卡` : `Browse ${data.cards.length} cards`}</button>}
+          {resume ? <button type="button" onClick={()=>setConfirm(true)}>{tc?"重新開始":"Start over"}</button>
+          : <details className="launch-samples">
+            <summary><Dices size={17} aria-hidden="true"/>{tc?"示範報告":"Sample story"}</summary>
+            <div>
+              {([["tech","創科編程","AI & tech"],["healthNoBlood","關懷他人","Helping people"],["creative","創意設計","Design"],["applied","航空工程","Aviation"]] as const).map(([key,zh,en])=>
+                <button type="button" id={"demo-preset-"+key} key={key} onClick={()=>onApplyPreset(key)}>{tc?zh:en}</button>)}
+            </div>
+          </details>}
+        </div>
+        {resume && confirm && <div className="launch-reset" role="group" aria-label={tc?"清除本次答案":"Reset activity"}>
+          <p>{tc?"清除這次的答案？":"Clear these answers?"}</p>
+          <button type="button" onClick={()=>setConfirm(false)}>{tc?"保留":"Keep"}</button>
+          <button type="button" onClick={reset}>{tc?"清除":"Clear"}</button>
+        </div>}
+      </div>
+    </div>
+  </section>;
+}
+
+function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: finish}: QuizCompassProps) {
   const tc = lang === "tc";
-
-  const activeMode: QuizMode = quiz.mode === "minip30" ? "minip30" : "adaptive18";
-  const activeItems = useMemo(() => getActiveQuizItems(activeMode), [activeMode]);
-  const likertPages = activeItems.length / 6; // 3 for adaptive18, 5 for minip30
-  const duelStep = likertPages + 1; // 4 for adaptive18, 6 for minip30
-  const contextStep = likertPages + 2; // 5 for adaptive18, 7 for minip30
-  const totalSteps = contextStep;
-
-  const adaptiveDuels = useMemo(
-    () => computeAdaptiveDuels(activeMode, quiz.riasecAnswers),
-    [activeMode, quiz.riasecAnswers]
-  );
-
-  // Lightweight <0.1ms preliminary Top-3 computation for Stage 3 Strength Check
-  const prelimBreakdown = useMemo(() => {
-    if (quiz.step !== contextStep) return [];
-    const lite = analyzeStudent({ ...data, cards: [] }, quiz);
-    return lite.traitBreakdown;
-  }, [quiz, contextStep, data]);
-
-  const setStep = (step: number) => {
-    setShowMissingAlert(false);
-    if (step === duelStep) setDuelCursor(0);
-    onChangeQuiz({ ...quiz, step });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const toggleElective = (id: string) => {
-    const exists = quiz.electives.includes(id);
-    const electives = exists
-      ? quiz.electives.filter((e) => e !== id)
-      : [...quiz.electives, id];
-    onChangeQuiz({ ...quiz, electives });
-  };
-
-  const toggleStrengthTrait = (k: RiasecKey) => {
-    const cur = quiz.strengthTraits || [];
-    const nextTraits = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
-    onChangeQuiz({ ...quiz, strengthTraits: nextTraits });
-  };
-
-  const setSparkVal = (id: string, val: number) => {
-    setShowMissingAlert(false);
-    onChangeQuiz({
-      ...quiz,
-      riasecAnswers: { ...quiz.riasecAnswers, [id]: val },
-    });
-  };
-
-  const setDuelChoice = (pairId: string, choice: RiasecKey | "tie") => {
-    const nextAnswers = { ...quiz.duelAnswers, [pairId]: choice };
-    onChangeQuiz({
-      ...quiz,
-      duelAnswers: nextAnswers,
-    });
-    if (duelCursor < adaptiveDuels.length - 1) {
-      setDuelCursor(duelCursor + 1);
+  const {step, phase, index, count, questions, legacy, pairs, preference, firstChoice, firstPreference,
+    firstOptional, section, sections} = journeyFor(quiz);
+  const rating = phase === "ratings";
+  const choice = phase === "choice" || phase === "refine";
+  const item = questions[index];
+  const pair = legacy[index];
+  const scene = choice ? pairs[step-firstChoice] : undefined;
+  const ready = phase === "ready";
+  const [locked,lock] = useState(false);
+  const gate = useRef<ReturnType<typeof window.setTimeout> | null>(null);
+  const current = useRef<HTMLElement>(null);
+  const hasAnswers = questions.every(q=>quiz.riasecAnswers[q.id] !== undefined);
+  const missingPair = pairs.findIndex(p => quiz.pairs?.[p.id] == null);
+  const titles:Record<string,string> = tc
+    ? { ratings:"暖身", choice:"選擇", refine:"再試試", style:"工作偏好", ready:"完成", optional:"補充資料" }
+    : { ratings:"Warm-up", choice:"Choices", refine:"More pairs", style:"Style", ready:"Done", optional:"Extras" };
+  const progress = ((index + 1) / count)*100;
+  const stages = phase==="optional" ? [sections[section]] : sections.slice(0,-2);
+  const active = rating ? quiz.riasecAnswers[item.id] : undefined;
+  const go = (next: QuizInput, position: number) => update({...next,step:position,resumeAt:undefined});
+  const pause = () => update({...quiz,step:0,resumeAt:step});
+  const previous = () => {
+    if (step === 1) return hasAnswers || active !== undefined ? pause() : go(quiz, 0);
+    if (step === firstPreference && quiz.skippedChoiceAt != null) {
+      return go({ ...quiz, skippedChoiceAt: undefined }, quiz.skippedChoiceAt);
     }
+    go(quiz, step - 1);
   };
-
-  const setSliderVal = (key: keyof QuizInput["sliders"], val: number) => {
-    onChangeQuiz({
-      ...quiz,
-      sliders: { ...quiz.sliders, [key]: val },
-    });
+  const advance = (next: QuizInput) => {
+    if (gate.current !== null) return;
+    // Show a single, deliberate selection before moving. Store the answer
+    // immediately, so switching language or leaving never loses the tap.
+    update(next);
+    lock(true);
+    gate.current = window.setTimeout(()=>{
+      gate.current=null;
+      lock(false);
+      go(next,step+1);
+    },window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 100 : 260);
   };
+  useEffect(()=>()=>{if(gate.current!==null) window.clearTimeout(gate.current);},[]);
+  useLayoutEffect(()=>{
+    window.scrollTo({top:0,behavior:"instant"});
+    current.current?.querySelector<HTMLElement>("#quest-prompt")?.focus({preventScroll:true});
+  },[step]);
+  useEffect(()=>{
+    const upcoming = step < firstChoice-1 ? [activityPictures[questions[index+1].id]] :
+      pairs[step+1-firstChoice] ? [pairs[step+1-firstChoice].a.art,pairs[step+1-firstChoice].b.art] : [];
+    for (const art of upcoming) new Image().src=getArtProps(art).src;
+  },[step,firstChoice,index,questions,pairs]);
 
-  const appendNoteChip = (snippet: string) => {
-    const cur = quiz.freeText.trim();
-    if (cur.toLowerCase().includes(snippet.toLowerCase())) return;
-    onChangeQuiz({
-      ...quiz,
-      freeText: cur ? `${cur}, ${snippet}` : snippet,
-    });
+  const answer = (v: number) => {
+    const next = { ...quiz, riasecAnswers:{...quiz.riasecAnswers,[item.id]:v},
+      duelAnswers:active===v ? quiz.duelAnswers : {}, skippedChoiceAt:undefined };
+    advance(quiz.mode==="hybrid" ? onRoute(next) : next);
   };
-
-  // ==================== 1. WELCOMING LAUNCH SCREEN (Step 0) ====================
-  if (quiz.step === 0) {
-    return (
-      <section id="view-quiz" className="app-flow-wrap">
-        <div className="welcome-stage">
-          <span className="welcome-trust-pill">
-            <ShieldCheck size={14} aria-hidden="true" />
-            {tc
-              ? "3 階段適性鎖碼 · O*NET 統計引擎 · 零私隱儲存"
-              : "3-Stage Adaptive Code-Lock · O*NET r · Zero Data Stored"}
-          </span>
-
-          <h1 id="hero-main-heading" className="welcome-title">
-            {tc
-              ? "找出並鎖定你的香港職涯密碼"
-              : "Discover & Lock Your HK Career Code"}
-          </h1>
-
-          <p className="welcome-sub">
-            {activeMode === "minip30"
-              ? tc
-                ? `官方 30 題 O*NET Mini-IP + 視覺對決，以精準相關統計配對全部 ${data.meta.card_count} 張香港職業卡牌。`
-                : `Official 30-item O*NET Mini-IP + visual tie-breakers matching all ${data.meta.card_count} HK career cards.`
-              : tc
-              ? `約 68 秒三階段精準羅盤：18 題香港現代興趣 + 2–5 場視覺二選一對決 + 密碼解碼，即時配對 ${data.meta.card_count} 張卡牌。`
-              : `~68s 3-Stage Precision Compass: 18 modern HK interest sparks + 2–5 visual duels + live Code-Lock across ${data.meta.card_count} cards.`}
-          </p>
-
-          {/* Visual 3-Card Collectible Booster Fan */}
-          <div className="welcome-card-fan" aria-hidden="true">
-            <div className="fan-card fan-left">
-              <img src={getCardArtSrc("architect")} alt="" width={280} height={210} />
-            </div>
-            <div className="fan-card fan-center">
-              <img src={getCardArtSrc("ai_software_eng")} alt="" width={280} height={210} />
-            </div>
-            <div className="fan-card fan-right">
-              <img src={getCardArtSrc("medical_doctor")} alt="" width={280} height={210} />
-            </div>
-          </div>
-
-          {/* Clean Dual-Mode Selector: 3-Stage Adaptive Compass vs Official O*NET Mini-IP 30 */}
-          <div className="mode-switch-pill" role="radiogroup" aria-label={tc ? "測驗模式" : "Test Mode"}>
-            <button
-              type="button"
-              id="quiz-mode-adaptive18"
-              role="radio"
-              aria-checked={activeMode === "adaptive18"}
-              className={`mode-switch-btn ${activeMode === "adaptive18" ? "active" : ""}`}
-              onClick={() => onChangeQuiz({ ...quiz, mode: "adaptive18" })}
-            >
-              <strong>{tc ? "精準適性 · ~68秒" : "Adaptive · ~68s"}</strong>
-              <span>{tc ? "18 題 + 視覺對決 · 推薦" : "18 Qs + Duels · Best"}</span>
-            </button>
-            <button
-              type="button"
-              id="quiz-mode-minip30"
-              role="radio"
-              aria-checked={activeMode === "minip30"}
-              className={`mode-switch-btn ${activeMode === "minip30" ? "active" : ""}`}
-              onClick={() => onChangeQuiz({ ...quiz, mode: "minip30" })}
-            >
-              <strong>{tc ? "官方 O*NET 30 題" : "O*NET Mini-IP · 30 Qs"}</strong>
-              <span>{tc ? "~2 分鐘 · 標準輔導版" : "~2 min · Counseling"}</span>
-            </button>
-          </div>
-
-          <div className="welcome-cta-stack">
-            <button
-              type="button"
-              id="hero-start-quiz-btn"
-              className="btn-start-hero"
-              onClick={() => setStep(1)}
-            >
-              <span>
-                {activeMode === "minip30"
-                  ? tc
-                    ? "開始 30 題 O*NET 標準測驗"
-                    : "Start 30-Item O*NET Test"
-                  : tc
-                  ? "開始 68 秒精準職涯羅盤"
-                  : "Start 68s Adaptive Compass"}
-              </span>
-              <ArrowRight size={18} aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              id="hero-browse-cards-btn"
-              className="btn-text-link"
-              onClick={onBrowseAllCards}
-            >
-              <Layers size={15} aria-hidden="true" />
-              <span>
-                {tc
-                  ? `直接瀏覽全部 ${data.meta.card_count} 張職業卡牌`
-                  : `Or explore all ${data.meta.card_count} career cards`}
-              </span>
-            </button>
-          </div>
-
-          {/* Subtle Sample Personas for Instant Preview */}
-          <div className="welcome-samples">
-            <span className="welcome-samples-lbl">
-              {tc ? "或一鍵預覽範例結果：" : "Or preview an instant sample:"}
-            </span>
-            <div className="welcome-samples-row">
-              <button
-                type="button"
-                id="demo-preset-tech"
-                className="sample-chip"
-                onClick={() => onApplyPreset("tech")}
-              >
-                {tc ? "創科編程" : "AI & Tech"}
-              </button>
-              <button
-                type="button"
-                id="demo-preset-healthNoBlood"
-                className="sample-chip"
-                onClick={() => onApplyPreset("healthNoBlood")}
-              >
-                {tc ? "助人（不要血/生物）" : "Helper (No Bio/Blood)"}
-              </button>
-              <button
-                type="button"
-                id="demo-preset-creative"
-                className="sample-chip"
-                onClick={() => onApplyPreset("creative")}
-              >
-                {tc ? "設計與 3D" : "3D & UX Creator"}
-              </button>
-              <button
-                type="button"
-                id="demo-preset-applied"
-                className="sample-chip"
-                onClick={() => onApplyPreset("applied")}
-              >
-                {tc ? "VTC 實務航空" : "Hands-On VTC"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
-  // ==================== 2. GUIDED INTEREST-FIRST 3-STAGE QUESTIONNAIRE ====================
-  const safeStep = Math.max(1, Math.min(totalSteps, quiz.step));
-  const progressPct = Math.round((safeStep / totalSteps) * 100);
-  const isLikertStep = safeStep >= 1 && safeStep <= likertPages;
-  const isDuelStep = safeStep === duelStep;
-  const isContextStep = safeStep === contextStep;
-
-  const likertPageIdx = safeStep - 1; // 0..2 (adaptive18) or 0..4 (minip30)
-  const stepSparks = isLikertStep
-    ? activeItems.slice(likertPageIdx * 6, (likertPageIdx + 1) * 6)
-    : [];
-  const answeredOnPage = stepSparks.filter(
-    (sp) => typeof quiz.riasecAnswers[sp.id] === "number"
-  ).length;
-  const unansweredOnPage = stepSparks.filter(
-    (sp) => typeof quiz.riasecAnswers[sp.id] !== "number"
-  );
-
-  const stageLabel = isLikertStep
-    ? tc
-      ? `階段 1 / 3 · 興趣火花 (${likertPageIdx + 1}/${likertPages})`
-      : `STAGE 1 OF 3 · INTERESTS (${likertPageIdx + 1}/${likertPages})`
-    : isDuelStep
-    ? tc
-      ? "階段 2 / 3 · 視覺二選一對決"
-      : "STAGE 2 OF 3 · VISUAL SHOWDOWN"
-    : tc
-    ? "階段 3 / 3 · 強項與香港背景"
-    : "STAGE 3 OF 3 · STRENGTHS & HK PATH";
-
-  const clampedDuelIdx = Math.max(0, Math.min(adaptiveDuels.length - 1, duelCursor));
-  const curDuel = adaptiveDuels[clampedDuelIdx] || null;
-  const duelsAnsweredCount = adaptiveDuels.filter((d) => Boolean(quiz.duelAnswers[d.id])).length;
-
-  const handleContinueClick = () => {
-    if (isLikertStep && unansweredOnPage.length > 0) {
-      setShowMissingAlert(true);
-      const firstId = unansweredOnPage[0]?.id;
-      if (firstId) {
-        document
-          .getElementById(`likert-row-${firstId}`)
-          ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-      return;
+  const graded = (v: ReturnType<typeof scaleAnswer>) => {
+    if (scene) advance(onRoute({...quiz, pairs:{...quiz.pairs,[scene.id]:v}}));
+  };
+  // A tap on a non-interactive illustration can move focus to the page.
+  // Keep numeric shortcuts working in that case, without making the art a control.
+  useEffect(() => {
+    if (!scene || locked) return;
+    function onPageKey(e: KeyboardEvent) {
+      if (e.target !== document.body || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey ||
+        e.shiftKey || e.defaultPrevented || !/^[1-5]$/.test(e.key) ||
+        document.querySelector('dialog[open], [aria-modal=true]')) return;
+      const option = current.current?.querySelector<HTMLButtonElement>("#prefer-" + e.key);
+      if (option) { e.preventDefault(); option.click(); }
     }
-    if (safeStep < totalSteps) setStep(safeStep + 1);
-    else onRunAnalysis();
-  };
-
-  const fillRemainingNeutralAndContinue = () => {
-    const nextAnswers = { ...quiz.riasecAnswers };
-    for (const sp of unansweredOnPage) {
-      nextAnswers[sp.id] = 2;
-    }
-    setShowMissingAlert(false);
-    const nextStep = Math.min(totalSteps, safeStep + 1);
-    if (nextStep === duelStep) setDuelCursor(0);
-    onChangeQuiz({
-      ...quiz,
-      riasecAnswers: nextAnswers,
-      step: nextStep,
-    });
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  return (
-    <section id="view-quiz" className="app-flow-wrap">
-      <div className="step-shell">
-        {/* Clean Sticky Mobile Progress Header */}
-        <div className="step-progress-head">
-          <button
-            type="button"
-            id="quiz-prev-btn"
-            className="step-back-btn"
-            onClick={() => setStep(Math.max(0, safeStep - 1))}
-            aria-label={tc ? "返回上一步" : "Go back"}
-          >
-            <ArrowLeft size={17} aria-hidden="true" />
-            <span>{tc ? "返回" : "Back"}</span>
-          </button>
-
-          <span className="step-counter tnum">
-            {tc ? `第 ${safeStep} / ${totalSteps} 步` : `Step ${safeStep} of ${totalSteps}`}
-          </span>
-
-          <span className="step-pct tnum">{progressPct}%</span>
+    document.addEventListener("keydown", onPageKey);
+    return () => document.removeEventListener("keydown", onPageKey);
+  }, [locked, scene]);
+  const pick = (v: RiasecKey|"tie") => advance({...quiz,duelAnswers:{...quiz.duelAnswers,[pair.id]:v}});
+  const afterSchool = quiz.form==="adult" || quiz.form==="university";
+  const isAdapted = quiz.mode==="minip30" && hasMiniIp;
+  const label = ready ? titles.ready : tc ? `${titles[phase]}第 ${index+1} 題，共 ${count} 題`
+    : `${titles[phase]}, ${index+1} of ${count}`;
+  return <section id="view-quiz" className="journey-frame" data-quiz-phase={phase} ref={current}
+    onKeyDown={e=>{
+      if(e.repeat && ["Enter"," "].includes(e.key)) e.preventDefault();
+      if(e.repeat || locked || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.nativeEvent.isComposing || e.target instanceof HTMLTextAreaElement) return;
+      if(rating && /^[1-5]$/.test(e.key)) { e.preventDefault(); answer(Number(e.key)-1); }
+      else if(scene && /^[1-5]$/.test(e.key)) { e.preventDefault(); graded(scaleAnswer(scene,!!quiz.mirror,Number(e.key)-1)); }
+      else if(e.key==="Escape") { e.preventDefault();pause(); }
+    }}>
+    <HarbourScene/>
+    <div className="journey-column" data-busy={locked || undefined} aria-busy={locked || undefined}>
+      <div className="journey-current">
+        <button type="button" id="quiz-prev-btn" onClick={previous} disabled={locked}><Undo2 aria-hidden="true"/>{tc?"返回":"Back"}</button>
+        <div className="journey-count" id={rating?"likert-answered-counter":choice?"duel-answered-counter":"pref-counter"}>
+          <span>{titles[phase]}</span>{!ready && <><strong>{index+1}</strong><span>/ {count}</span></>}
         </div>
-
-        <div
-          className="step-progress-track"
-          role="progressbar"
-          aria-valuenow={progressPct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className="step-progress-fill" style={{ width: `${progressPct}%` }} />
-        </div>
-
-        <div className="stage-eyebrow-row">
-          <span className="stage-eyebrow-pill">{stageLabel}</span>
-          {isLikertStep ? (
-            <span className="stage-count-pill tnum" id="likert-answered-counter">
-              {tc ? `已答 ${answeredOnPage} / ${stepSparks.length}` : `${answeredOnPage} / ${stepSparks.length} answered`}
-            </span>
-          ) : isDuelStep ? (
-            <span className="stage-count-pill tnum" id="duel-answered-counter">
-              {tc
-                ? `對決 ${duelsAnsweredCount} / ${adaptiveDuels.length}`
-                : `${duelsAnsweredCount} / ${adaptiveDuels.length} duels`}
-            </span>
-          ) : null}
-        </div>
-
-        {/* ==================== STAGE 1: ALL-POINT LABELED LIKERT STEPS ==================== */}
-        {isLikertStep && (
-          <div className="step-body">
-            <h1 className="step-question">
-              {tc ? "如果這是你日常會做的事，你有多想做？" : "Would you enjoy doing this activity?"}
-            </h1>
-            <p className="step-hint">
-              {tc
-                ? "先別想成績或人工，單憑直覺點選 5 個選項之一。"
-                : "Ignore grades & pay for now — tap the option that matches your gut feeling."}
-            </p>
-
-            <div className="likert-list">
-              {stepSparks.map((sp) => {
-                const rawVal = quiz.riasecAnswers[sp.id];
-                const isAnswered = typeof rawVal === "number";
-                const isMissing = showMissingAlert && !isAnswered;
-                return (
-                  <div
-                    key={sp.id}
-                    id={`likert-row-${sp.id}`}
-                    className={`likert-item likert-card-row ${isMissing ? "is-missing" : ""} ${
-                      isAnswered ? "is-answered" : ""
-                    }`}
-                  >
-                    <div className="likert-q-head">
-                      <span className="likert-facet-tag">{tc ? sp.facet_tc : sp.facet_en}</span>
-                      {isMissing ? (
-                        <span className="likert-missing-tag">
-                          {tc ? "請點選" : "Tap one"}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="likert-statement">{tc ? sp.tc : sp.en}</p>
-                    <div
-                      className="likert-tile-row"
-                      role="radiogroup"
-                      aria-label={tc ? sp.tc : sp.en}
-                    >
-                      {LIKERT_OPTIONS.map((opt) => {
-                        const active = isAnswered && rawVal === opt.val;
-                        return (
-                          <button
-                            key={opt.val}
-                            type="button"
-                            id={`likert-${sp.id}-${opt.val}`}
-                            role="radio"
-                            aria-checked={active}
-                            aria-label={tc ? opt.ariaTc : opt.ariaEn}
-                            className={`likert-tile tone-${opt.tone} ${active ? "selected" : ""}`}
-                            onClick={() => setSparkVal(sp.id, opt.val)}
-                          >
-                            <TcgMoodIcon level={opt.val} size={20} className="likert-tile-ico" />
-                            <span className="likert-tile-lbl">
-                              {tc ? opt.shortTc : opt.shortEn}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+        <button type="button" id="quiz-pause-btn" disabled={locked} onClick={pause}><Pause aria-hidden="true"/>{tc?"暫停":"Pause"}</button>
+      </div>
+      <div aria-label={titles[phase]} className="journey-progress" role="progressbar" aria-valuemin={0} aria-valuemax={count} aria-valuenow={index+1} aria-valuetext={label}>
+        {stages.map(({count:size,phase:name}, i) => (
+          <div key={i} style={{flexGrow:name==="refine"?4:size}} aria-hidden="true">
+            <i style={{width:(phase==="optional"?progress:i<section?100:i===section?progress:0)+"%"}}/>
           </div>
-        )}
-
-        {/* ==================== STAGE 2: ADAPTIVE VISUAL HEAD-TO-HEAD DUELS ==================== */}
-        {isDuelStep && curDuel && (
-          <div className="step-body">
-            <h1 className="step-question">
-              {tc
-                ? "星期六早上只能選一個實戰項目，你會選哪張？"
-                : "If you had a free Saturday project, which would you pick?"}
+        ))}
+      </div>
+      <div className="journey-layout">
+        <div className="journey-page" key={phase+index}>
+          {rating ? <>
+            <ActivityScene picture={activityPictures[item.id]}/>
+            <div className="journey-reply">
+              {isAdapted && <p className="adapted-intro">{tc?"你有多想試試？":"How much would you enjoy this?"}</p>}
+              <h1 className="journey-question" id="quest-prompt" tabIndex={-1}>
+                <span className="reader-only">{label}{tc?"。":". "}</span>
+                {tc && item.phrases_tc ? <span className="prompt-phrases">
+                  <span>{item.phrases_tc[0]}</span><span>{item.phrases_tc[1]}</span>
+                </span> : item[lang]}
+              </h1>
+              <div className="feelings" role="group" aria-labelledby="quest-prompt" id={"activity-row-"+index}>
+                {feelings.map((f,n)=><button type="button" className="feeling" key={n} id={`activity-${index}-${n}`}
+                  aria-pressed={active===n} aria-keyshortcuts={String(n+1)} onClick={()=>answer(n)}>
+                  <span className="expression">{active===n?<Check strokeWidth={3} aria-hidden="true"/>:<Expression value={n}/>}</span>
+                  <span>{f[lang]}</span>
+                </button>)}
+              </div>
+            </div>
+          </> : scene ? <ActivityPair scene={scene} lang={lang} progress={label}
+            mirror={quiz.mirror} answer={quiz.pairs?.[scene.id]} onAnswer={graded}/>
+          : choice ? <div className="journey-pair">
+            <h1 className="journey-question" id="quest-prompt" tabIndex={-1}>
+              <span className="reader-only">{label}{tc?"。":". "}</span>{tc?"你會先試哪一項？":"Which would you try first?"}
             </h1>
-            <p className="step-hint">
-              {tc
-                ? `系統針對你分數最接近的範疇挑選了 ${adaptiveDuels.length} 場對決，幫你零同分鎖定主密碼。`
-                : `We picked ${adaptiveDuels.length} head-to-head matchups from your closest traits to eliminate ties.`}
-            </p>
-
-            {/* Duel Progress Switcher Dots */}
-            <div className="duel-progress-bar" role="tablist" aria-label="Duel matchups">
-              {adaptiveDuels.map((d, idx) => {
-                const picked = quiz.duelAnswers[d.id];
-                return (
-                  <button
-                    key={d.id}
-                    type="button"
-                    id={`duel-dot-${idx}`}
-                    className={`duel-dot-pill tnum ${idx === clampedDuelIdx ? "is-current" : ""} ${
-                      picked ? "is-done" : ""
-                    }`}
-                    onClick={() => setDuelCursor(idx)}
-                  >
-                    {picked ? <TcgCheckIcon size={10} /> : null}
-                    <span>{idx + 1}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {(() => {
-              const scenA = DUEL_SCENARIOS[curDuel.a][curDuel.scenarioIdx % 3];
-              const scenB = DUEL_SCENARIOS[curDuel.b][curDuel.scenarioIdx % 3];
-              const curPick = quiz.duelAnswers[curDuel.id];
-              return (
-                <div className="duel-arena" id="duel-arena-stage">
-                  <div className="duel-grid">
-                    <button
-                      type="button"
-                      id="duel-pick-a"
-                      className={`duel-card ${curPick === curDuel.a ? "selected" : ""}`}
-                      onClick={() => setDuelChoice(curDuel.id, curDuel.a)}
-                    >
-                      <div className="duel-art-frame">
-                        <img
-                          src={getCardArtSrc(scenA.artKey)}
-                          alt={tc ? scenA.title_tc : scenA.title_en}
-                          width={800}
-                          height={600}
-                        />
-                        {curPick === curDuel.a ? (
-                          <span className="duel-picked-badge">
-                            <TcgCheckIcon size={12} />
-                            {tc ? "已選" : "Picked"}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="duel-card-body">
-                        <span className="duel-suit-tag" style={{ color: ELEM_COLORS[curDuel.a] }}>
-                          <TcgElementCrest code={curDuel.a} size={14} />
-                          <span>{tc ? RIASEC_SHORT_TC[curDuel.a] : RIASEC_SHORT_EN[curDuel.a]}</span>
-                        </span>
-                        <strong className="duel-card-title">
-                          {tc ? scenA.title_tc : scenA.title_en}
-                        </strong>
-                        <p className="duel-card-hook">
-                          {tc ? scenA.hook_tc : scenA.hook_en}
-                        </p>
-                      </div>
-                    </button>
-
-                    <div className="duel-vs-badge" aria-hidden="true">
-                      <Swords size={15} />
-                      <span>VS</span>
-                    </div>
-
-                    <button
-                      type="button"
-                      id="duel-pick-b"
-                      className={`duel-card ${curPick === curDuel.b ? "selected" : ""}`}
-                      onClick={() => setDuelChoice(curDuel.id, curDuel.b)}
-                    >
-                      <div className="duel-art-frame">
-                        <img
-                          src={getCardArtSrc(scenB.artKey)}
-                          alt={tc ? scenB.title_tc : scenB.title_en}
-                          width={800}
-                          height={600}
-                        />
-                        {curPick === curDuel.b ? (
-                          <span className="duel-picked-badge">
-                            <TcgCheckIcon size={12} />
-                            {tc ? "已選" : "Picked"}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="duel-card-body">
-                        <span className="duel-suit-tag" style={{ color: ELEM_COLORS[curDuel.b] }}>
-                          <TcgElementCrest code={curDuel.b} size={14} />
-                          <span>{tc ? RIASEC_SHORT_TC[curDuel.b] : RIASEC_SHORT_EN[curDuel.b]}</span>
-                        </span>
-                        <strong className="duel-card-title">
-                          {tc ? scenB.title_tc : scenB.title_en}
-                        </strong>
-                        <p className="duel-card-hook">
-                          {tc ? scenB.hook_tc : scenB.hook_en}
-                        </p>
-                      </div>
-                    </button>
-                  </div>
-
-                  <div className="duel-skip-row">
-                    <button
-                      type="button"
-                      id="duel-tie-btn"
-                      className={`duel-tie-btn ${curPick === "tie" ? "selected" : ""}`}
-                      onClick={() => setDuelChoice(curDuel.id, "tie")}
-                    >
-                      {tc ? "兩者同樣吸引，略過這一場" : "Equally torn — skip this pair"}
-                    </button>
-                  </div>
-                </div>
-              );
-            })()}
-          </div>
-        )}
-
-        {/* ==================== STAGE 3: HK STRENGTH CHECK + CONTEXT + VIBE ==================== */}
-        {isContextStep && (
-          <div className="step-body">
-            <h1 className="step-question">
-              {tc ? "最後一步！鎖定強項與香港背景" : "Final step — your strengths & HK context"}
-            </h1>
-            <p className="step-hint">
-              {tc
-                ? "標示你有信心的範疇與 DSE 選修科，系統會區分「優勢契合」與「潛力成長」路線。"
-                : "Optional — tag what you're confident at & your HKDSE subjects to personalize every route."}
-            </p>
-
-            {/* HK Competence / Strength Quick-Tag (Leung & Hou, 2005/2014) */}
-            <div className="choice-group strength-check-card">
-              <span className="choice-group-lbl">
-                <Award size={15} aria-hidden="true" style={{ verticalAlign: "-2px", marginRight: 6 }} />
-                {tc
-                  ? "你最有信心做得好的 1–2 項能力？（根據你的前四興趣）"
-                  : "Which of your top areas do you feel confident doing well? (Pick 1–2)"}
-              </span>
-              <div className="strength-grid">
-                {(prelimBreakdown.length > 0
-                  ? prelimBreakdown.slice(0, 4).map((x) => x.key)
-                  : RIASEC_KEYS.slice(0, 4)
-                ).map((k) => {
-                  const selected = (quiz.strengthTraits || []).includes(k);
-                  return (
-                    <button
-                      key={k}
-                      type="button"
-                      id={`quiz-strength-${k}`}
-                      className={`strength-pick-btn ${selected ? "selected" : ""}`}
-                      onClick={() => toggleStrengthTrait(k)}
-                    >
-                      <span className="strength-pick-top">
-                        <span style={{ color: ELEM_COLORS[k], display: "inline-flex" }}>
-                          <TcgElementCrest code={k} size={16} />
-                        </span>
-                        <strong>{tc ? RIASEC_SHORT_TC[k] : RIASEC_SHORT_EN[k]}</strong>
-                        {selected ? <TcgCheckIcon size={13} /> : null}
-                      </span>
-                      <span className="strength-pick-sub">
-                        {tc ? RIASEC_PLAIN_TC[k] : RIASEC_PLAIN_EN[k]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="choice-group">
-              <span className="choice-group-lbl">{tc ? "你現時就讀？" : "Which form are you in?"}</span>
-              <div className="big-choice-grid">
-                {(
-                  [
-                    ["s13", tc ? "中一至中三" : "S1–S3", tc ? "探索興趣階段" : "Exploring options"],
-                    ["s45", tc ? "中四至中五" : "S4–S5", tc ? "DSE 選科備戰" : "HKDSE track"],
-                    ["s6", tc ? "中六" : "S6", tc ? "籌劃升學出路" : "Finalizing path"],
-                  ] as Array<[SecondaryForm, string, string]>
-                ).map(([id, title, sub]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    id={`quiz-form-${id}`}
-                    className={`big-choice-card ${quiz.form === id ? "selected" : ""}`}
-                    onClick={() => onChangeQuiz({ ...quiz, form: id })}
-                  >
-                    <strong>{title}</strong>
-                    <span>{sub}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="choice-group">
-              <span className="choice-group-lbl">{tc ? "升學或入行方向？" : "Preferred direction?"}</span>
-              <div className="big-choice-grid">
-                {(
-                  [
-                    ["unsure", tc ? "開放探索" : "Open to All", tc ? "大學及職專皆可" : "Show every route"],
-                    ["degree", tc ? "大學學士" : "University", tc ? "學位專業路線" : "Degree pathways"],
-                    ["applied", tc ? "應用 / VTC" : "Hands-On / VTC", tc ? "較快實務入行" : "Faster skill entry"],
-                  ] as Array<[TrackPref, string, string]>
-                ).map(([id, title, sub]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    id={`quiz-track-${id}`}
-                    className={`big-choice-card ${quiz.track === id ? "selected" : ""}`}
-                    onClick={() => onChangeQuiz({ ...quiz, track: id })}
-                  >
-                    <strong>{title}</strong>
-                    <span>{sub}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="choice-group">
-              <span className="choice-group-lbl">
-                {tc ? "HKDSE 選修科（可多選或留空）" : "HKDSE electives you take or enjoy (Optional)"}
-              </span>
-              <div className="elec-pill-grid">
-                {data.electives.map((el) => {
-                  const selected = quiz.electives.includes(el.id);
-                  return (
-                    <button
-                      key={el.id}
-                      type="button"
-                      id={`quiz-elec-${el.id}`}
-                      className={`elec-pill-btn ${selected ? "selected" : ""}`}
-                      onClick={() => toggleElective(el.id)}
-                    >
-                      <span>{tc ? el.tc : el.en}</span>
-                      {selected ? <TcgCheckIcon size={13} /> : <span className="elec-plus">+</span>}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="choice-group">
-              <span className="choice-group-lbl">{tc ? "理想工作節奏" : "Work vibe"}</span>
-              <div className="vibe-list">
-                {STYLE_SLIDERS.map((sl) => {
-                  const v = quiz.sliders[sl.id];
-                  const activeIdx = v <= 33 ? 0 : v >= 67 ? 2 : 1;
-                  return (
-                    <div key={sl.id} className="vibe-row">
-                      {[
-                        { idx: 0, target: 15, lbl: tc ? sl.left_tc : sl.left_en },
-                        { idx: 1, target: 50, lbl: tc ? "兩者皆可" : "Balanced" },
-                        { idx: 2, target: 85, lbl: tc ? sl.right_tc : sl.right_en },
-                      ].map((opt) => (
-                        <button
-                          key={opt.idx}
-                          type="button"
-                          className={`vibe-pill ${activeIdx === opt.idx ? "active" : ""}`}
-                          onClick={() => setSliderVal(sl.id, opt.target)}
-                        >
-                          {opt.lbl}
-                        </button>
-                      ))}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="note-box">
-              <label htmlFor="quiz-freetext-input" className="choice-group-lbl">
-                {tc
-                  ? "有沒有特別喜歡或想避開的事？（可留空）"
-                  : "Anything you love or want to avoid? (Optional)"}
-              </label>
-              <div className="quick-note-chips">
-                {(tc
-                  ? ["喜歡寫 code", "討厭生物和血", "喜歡設計與 3D", "想讀 VTC 實務"]
-                  : ["Love coding", "No blood or biology", "Art & 3D design", "Hands-on VTC"]
-                ).map((chip) => (
-                  <button
-                    key={chip}
-                    type="button"
-                    className="sample-chip"
-                    onClick={() => appendNoteChip(chip)}
-                  >
-                    + {chip}
-                  </button>
-                ))}
-              </div>
-              <textarea
-                id="quiz-freetext-input"
-                className="free-textarea"
-                value={quiz.freeText}
-                onChange={(e) => onChangeQuiz({ ...quiz, freeText: e.target.value })}
-                placeholder={
-                  tc
-                    ? "例：「喜歡幫人但怕見血」或「想砌機械人」…"
-                    : 'e.g. "Love helping people, no blood" or "Python & robotics"...'
-                }
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Unanswered Guard Prompt (Non-blocking escape for undecided users) */}
-        {isLikertStep && showMissingAlert && unansweredOnPage.length > 0 ? (
-          <div id="quiz-missing-alert" className="missing-prompt">
-            <div className="missing-prompt-text">
-              <AlertTriangle size={15} aria-hidden="true" />
-              <span>
-                {tc
-                  ? `本頁尚有 ${unansweredOnPage.length} 題未選，憑直覺點選會最準確！`
-                  : `${unansweredOnPage.length} item${unansweredOnPage.length > 1 ? "s" : ""} left on this page — rating each gives the sharpest code!`}
-              </span>
-            </div>
-            <button
-              type="button"
-              id="quiz-fill-neutral-btn"
-              className="missing-escape-btn"
-              onClick={fillRemainingNeutralAndContinue}
-            >
-              {tc ? "其餘設為「一般」並繼續" : "Mark remaining as Meh & continue"}
+            <ProjectChoice pair={[pair.a,pair.b]} scene={pair.scenarioIdx} lang={lang} choice={quiz.duelAnswers[pair.id]} onPick={pick} short/>
+          </div> : ready ? <div className="choice-ready">
+            <FirstHand data={data} lang={lang}/>
+            <h1 className="journey-question" id="quest-prompt" tabIndex={-1}>{tc?"你的職涯故事準備好了！":"Your career story is ready"}</h1>
+            <button className="journey-primary" id="view-story" type="button" onClick={finish}>
+              <Sparkles aria-hidden="true" size={21}/>{tc?"看我的職涯故事":"See my career story"}
             </button>
-          </div>
-        ) : null}
-
-        {/* STICKY BIG MOBILE-FRIENDLY FOOTER CTA */}
-        <div className="step-footer-cta">
-          <button
-            type="button"
-            id="quiz-next-btn"
-            className="btn-start-hero"
-            onClick={handleContinueClick}
-          >
-            <span>
-              {isContextStep
-                ? tc
-                  ? "揭曉並鎖定我的職涯密碼"
-                  : "Unlock My Career Code"
-                : isDuelStep
-                ? duelsAnsweredCount >= adaptiveDuels.length
-                  ? tc
-                    ? "完成對決，前往最後一步"
-                    : "Continue to Final Step"
-                  : tc
-                  ? "略過其餘對決並繼續"
-                  : "Continue to Final Step"
-                : tc
-                ? "繼續下一步"
-                : "Continue"}
-            </span>
-            <ArrowRight size={17} aria-hidden="true" />
-          </button>
+            <button id="add-context" type="button" onClick={()=>go(quiz,firstOptional)}>
+              {afterSchool ? tc ? "選填強項和技能" : "Add strengths and skills" : tc ? "選填強項和學習興趣" : "Add strengths and study interests"}
+            </button>
+          </div> : <QuizPreferences page={preference} data={data} lang={lang} quiz={quiz} onUpdate={update} onAdvance={next => advance({
+            ...next, answeredPreferences: [...new Set([...(next.answeredPreferences ?? []), preference])],
+          })} onFinish={finish}/>}
         </div>
       </div>
-    </section>
-  );
+      <div className="journey-exit">
+        {rating && !quiz.editing && <p className="journey-hint">{tc?"跟著直覺選，不用考慮經驗。":"Go with your gut. No experience needed."}</p>}
+        {choice && !scene && <button type="button" className="quiet-action" id="quiz-next-btn" disabled={locked} onClick={()=>go({...quiz,skippedChoiceAt:step},firstPreference)}>{tc?"略過餘下回合":"Skip remaining choices"}</button>}
+        {!rating && !choice && !ready && preference!=="note" && <button type="button" className="quiet-action" id="quiz-skip-preferences" disabled={locked} onClick={finish}>
+          {tc?"略過餘下偏好，查看結果":"Skip the rest and see results"}
+        </button>}
+        {quiz.editing && hasAnswers && (rating || choice) && <div className="edit-jumps">
+          {rating && <button type="button" disabled={locked} onClick={()=>go(quiz,firstChoice)}>{titles.choice}</button>}
+          {missingPair >= 0
+            ? <button type="button" disabled={locked} id="review-next" onClick={()=>go(quiz,firstChoice+missingPair)}>
+                {tc?"回答新配對":"See new pairs"}
+              </button>
+            : <>
+              <button type="button" disabled={locked} onClick={()=>go({...quiz,skippedChoiceAt:step},firstPreference)}>{titles.style}</button>
+              <button type="button" disabled={locked} onClick={finish}>{tc?"更新報告":"Update report"}</button>
+            </>}
+        </div>}
+      </div>
+    </div>
+  </section>;
+}
+
+export function QuizCompass(props: QuizCompassProps) {
+  if(props.aiResult) return <CareerReport {...props} aiResult={props.aiResult}/>;
+  if (props.quiz.practice) return <Practice lang={props.lang} onClose={start=>{
+    props.onChangeQuiz({...props.quiz,practice:false,step:start?1:0,mirror:Math.random()<.5});
+  }}/>;
+  return props.quiz.step===0 ? <FirstPage {...props}/> : <OneAtATime {...props}/>;
 }

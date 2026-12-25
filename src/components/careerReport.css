@@ -1,0 +1,189 @@
+.career-report {display: grid; gap: 18px; grid-template-columns: minmax(0,1fr)}
+.report-intro,.report-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 34px);
+}
+.report-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #241c59;
+  color: #fffdf5;
+  border-color: #241c59;
+}
+.report-small {display: block; color: var(--brand-primary); font-size: .92rem; font-weight: 780; letter-spacing: .02em}
+.report-intro .report-small {color: #d9fd64}
+.report-intro h1, .story-copy h1[tabindex] {outline: none}
+.report-intro h1 {margin: .16em 0 .32em; font-size: clamp(2.2rem, 4.6vw, 4rem); letter-spacing: -.05em; line-height: 1.16}
+.report-code {display: flex; align-items: center; font-weight: 700; flex-wrap: wrap; gap: 6px}
+.report-code span {margin-right: 6px}
+.interest-coin {display: inline-grid; place-items: center; border-radius: 50%; width: 2rem; aspect-ratio: 1; background: var(--ink); color: #060815; font-weight: 800}
+.interest-coin[data-letter=C]{color: #fff}
+.report-tools,.report-heading,.report-end {display: flex; align-items: center; gap: 10px; flex-wrap: wrap}
+.report-intro .report-tools {display: grid; grid-template-columns: repeat(2,minmax(max-content,1fr))}
+.report-btn {
+  border-radius: 50px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--border-strong);
+  font-weight: 700;
+  font-size: .94rem;
+  padding: 9px 16px;
+  min-height: 44px;
+}
+.report-btn:hover {background: color-mix(in srgb, currentColor 9%, transparent)}
+.report-intro .report-btn {--border-strong: #928bbb}
+.report-intro .report-btn:focus-visible {outline-color: #fff}
+.report-btn.filled {background: #d9fd64; border-color: transparent; color: #241c59}
+.report-btn.filled:hover {background: #ecfea4}
+.report-profile {display: grid; grid-template-columns: 1.14fr 1fr; gap: 5%; align-items: center}
+.profile-list,.profile-radar,.ranked-entry {min-width: 0}
+.report-section h2,.report-heading h2 {
+  margin: .24em 0 .4em;
+  line-height: 1.14;
+  font-size: clamp(1.6rem, 2.68vw, 2.28rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.career-report :is(h1,h2):lang(zh) {letter-spacing: -.01em; line-height: 1.28}
+.report-section p,.ranked-careers > p,.match-more p {
+  font-size: 1rem;
+  margin: .45rem 0 0;
+  line-height: 1.57;
+  color: var(--text-secondary);
+}
+.report-guidance {padding: 1rem 1.2rem; border-radius: 14px; background: var(--bg-accent-soft); margin: 0}
+.report-bars {margin-block: 16px}
+.report-bars details {border-bottom: 1px solid var(--border-subtle)}
+.report-bars summary,.match-more summary,.report-optional summary {list-style: none; cursor: pointer; font-weight: 750}
+.career-report summary::-webkit-details-marker {display: none}
+.report-bars summary {display: grid; grid-template-columns: auto 7.9em 1fr 2.1em 12px; align-items: center; gap: 10px; padding-block: 7px}
+.report-bars summary:lang(zh) {grid-template-columns: auto 3.8em 1fr 2.1em 12px}
+.report-bars summary .tnum {text-align: right}
+.report-bars summary::after,.match-more summary::after,.report-optional summary::after {
+  display: block;
+  content: "";
+  border-bottom: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  width: 8px; height: 8px;
+  margin: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.career-report details[open] > summary::after {transform: rotate(225deg); margin-bottom: -2px}
+.interest-bar {height: 12px; border-radius: 12px; background: var(--bg-muted); overflow: hidden}
+.interest-bar i {display: block; height: 100%; border-radius: inherit; background: var(--ink); box-shadow: inset 0 0 0 1px #13112615}
+.bar-evidence {padding: 0 0 12px 42px; line-height: 1.65; font-size: .93rem; color: var(--text-secondary)}
+.report-need {margin-top: .65rem; display: flex; gap: 4px 12px; flex-wrap: wrap}
+.report-need span {color: var(--text-secondary)}
+.profile-list .report-fine {font-size: .9rem}
+.profile-radar {text-align: center; padding: 20px; border-radius: 18px; background: var(--bg-canvas)}
+.profile-radar label {font-weight: 800; font-size: 1.12rem; display: block; margin-bottom: 12px}
+.profile-radar select {
+  padding: 9px 10px;
+  min-height: 44px;
+  width: 100%;
+  max-width: 380px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  font: inherit;
+  background: var(--bg-surface);
+  color: inherit;
+  text-overflow: ellipsis;
+}
+.profile-radar .radar-svg {display: block; margin: 0 auto; max-width: 340px; width: 100%; height: auto}
+.profile-key {display: flex; justify-content: center; gap: 22px; margin: 0 auto 14px}
+.profile-key span {display: inline-flex; align-items: center; gap: 6px; font-weight: 700}
+.profile-key span::before {content:""; display: block; width: 25px; border-top: 3px solid var(--brand-primary)}
+.profile-key span:first-child + span::before {border-top: 3px dashed #ce6c24}
+.report-optional {padding-block: 16px}
+.report-optional summary,.match-more summary {display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px}
+.report-optional summary::after {flex-shrink: 0}
+.report-optional p {max-width: 83ch}
+.report-optional .blind-projects {margin: 20px auto 0; max-width: 760px}
+.report-support {margin: 0 4px}
+.career-report textarea {max-width: 100%; background: var(--bg-surface); color: inherit; font: inherit; padding: 10px}
+.discovery-section h3 {margin: 22px 0 6px; font-size: 1.22rem; line-height: 1.25}
+.discovery-jobs {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 18px}
+.discovery-jobs button {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  display: grid;
+  grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+  text-align: left;
+  align-items: stretch;
+}
+.discovery-jobs button:hover {border-color: var(--brand-primary)}
+.discovery-jobs img {width: 100%; height: 100%; min-height: 122px; object-fit: cover; object-position: center; background: #ffe29a}
+.discovery-jobs button:nth-child(2) img {background: #cfbaff}
+.discovery-jobs button:nth-child(3) img {background: #8be5c5}
+.discovery-jobs span {align-self: center; padding: 12px; display: grid; gap: 5px; line-height: 1.28; overflow-wrap: anywhere}
+.discovery-jobs b {font-size: 1.68rem; letter-spacing: -.04em; color: var(--brand-primary)}
+.discovery-jobs small {font-size: .88rem; color: var(--text-secondary)}
+.report-heading {justify-content: space-between; gap: 8px}
+.ranked-careers {padding-top: 12px}
+.report-heading h2 {margin-bottom: 0}
+#report-grid {margin-top: 22px; row-gap: 26px}
+.match-more {margin: 6px auto 0; border-radius: 14px; color: var(--text-secondary)}
+.match-more summary {font-size: .93rem; padding: 5px 6px; min-height: 40px}
+.match-more[open] {background: var(--bg-surface); padding: 5px 12px 15px; color: var(--text-primary)}
+.match-more[open] summary {padding-inline: 0}
+.match-more dl {margin: 5px 0; font-size: .94rem}
+.match-more dl div {display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px}
+.match-more dd {font-weight: 750}
+.match-more p {font-size: .94rem}
+.report-end {justify-content: center; margin: 24px auto 8px}
+@media (max-width: 1060px) {
+  .discovery-jobs button {grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr}
+  .discovery-jobs span {align-self: start}
+  .discovery-jobs img {height: auto; aspect-ratio: 4/3; min-height: 0}
+  .report-profile {gap: 22px}
+}
+@media (max-width: 860px) {
+  .report-profile {grid-template-columns: minmax(0,1fr)}
+  .report-intro {align-items: start; flex-direction: column}
+  .report-intro .report-tools {display: flex}
+  .profile-radar {padding: 18px 12px}
+}
+@media (max-width: 640px) {
+  .career-report {gap: 12px}
+  .report-intro .report-tools {display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px}
+  .report-btn {padding-inline: 10px; font-size: .89rem}
+  .report-code span {flex: 0 0 100%}
+  .report-bars summary {gap: 6px; font-size: .94rem}
+  .bar-evidence {padding-left: 0}
+  .discovery-jobs {grid-template-columns: 1fr; gap: 10px}
+  .discovery-jobs button {grid-template-columns: minmax(0,.75fr) minmax(0,1.25fr); grid-template-rows: auto}
+  .discovery-jobs img {height: 100%; object-fit: contain; object-position: center bottom}
+  .report-end .tnum {width: 100%; text-align: center}
+}
+
+/* The open report shows activities in place of a numeric ranking. */
+.report-guidance p {margin: 0; line-height: 1.5}
+.report-guidance .report-btn {margin-top: .7rem}
+.report-bars[data-unranked] summary {grid-template-columns: auto minmax(0,1fr) 12px}
+.choice-record {display: flex; align-items: center; gap: .8rem; margin: .5rem 0 .7rem}
+.choice-record img {flex: none; border-radius: 12px; background: var(--bg-muted); object-fit: contain; object-position: bottom}
+.choice-record strong {display: block; color: var(--text-primary)}
+.chosen-examples {margin: .35rem 0; padding-inline-start: 1.1rem; list-style: disc}
+.chosen-examples li::marker {color: color-mix(in srgb,var(--ink) 70%,currentColor)}
+.open-ideas {width: 100%; min-width: 0}
+.open-ideas > div {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 14px}
+.open-ideas button {display: flex; flex-direction: column; gap: 3px; align-items: center; background: var(--bg-canvas); color: inherit; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 0 0 .7rem; overflow: hidden}
+.open-ideas button:hover {border-color: var(--brand-primary)}
+.open-ideas img {display: block; width: 100%; height: auto; background: #e7e4fa; aspect-ratio: 4 / 3; object-fit: contain; object-position: bottom}
+.open-ideas small {font-weight: 760; color: var(--brand-primary); margin: .3rem 0 0; font-size: .8rem}
+.open-ideas strong {font-size: .95rem; line-height: 1.3; padding-inline: .35rem; overflow-wrap: anywhere}
+.report-method a {color: var(--brand-primary); text-decoration: underline; text-underline-offset: .2em}
+.report-method h3 {margin: 1.3rem 0 0}
+@media (max-width: 510px), (min-width: 769px) and (max-width: 1050px) {
+  .open-ideas > div {grid-template-columns: repeat(2,minmax(0,1fr))}
+}
+@media (max-width: 480px) {
+  .bar-evidence {padding-inline-start: 0}
+}

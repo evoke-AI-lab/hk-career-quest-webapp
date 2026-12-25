@@ -1,0 +1,3 @@
+# Use Python 3.12 with curl and Poppler pdftotext on PATH.
+openpyxl==3.1.5
+lxml==6.1.1

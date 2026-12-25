@@ -44,6 +44,14 @@ const viewsFile: Plugin = {
 
 export default defineConfig({
   base,
+  build: {
+    rolldownOptions: {
+      output: {
+        // This reference publication is independent of UI changes. Cache it separately.
+        codeSplitting: { groups: [{ name: "hk-references", test: /[\\/]data[\\/]hk\.json$/ }] },
+      },
+    },
+  },
   plugins: [
     react(),
     careerData(),
@@ -54,12 +62,12 @@ export default defineConfig({
       // no manifest either: the app cannot be installed or used offline there.
       disable: builtForPortal,
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "cards/*.webp", "icons/*.png"],
+      includeAssets: ["favicon.svg", "icons/*.png"],
       manifest: {
         name: "HK Career Quest — 香港職涯探索卡",
         short_name: "HK Career Quest",
         description:
-          "100% open-source, commercial-safe Hong Kong career collectible cards and privacy-first hybrid client-side AI compass.",
+          "Explore 923 careers through illustrated cards and a private interest questionnaire in English and Traditional Chinese.",
         theme_color: "#14539a",
         background_color: "#f6f2eb",
         display: "standalone",
@@ -82,6 +90,8 @@ export default defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // json: the careers (scripts/vite-career-data.ts), all of them, so that every card also opens offline.
+        // Keep the full classroom downloads optional, including the large demo galleries.
+        globIgnores: ["education/Five-Cards.html", "education/Six-Colours.html", "education/downloads.json"],
         globPatterns: ["**/*.{js,css,html,json,svg,png,webp,woff2}"],
       },
     }),

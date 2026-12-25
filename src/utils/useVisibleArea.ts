@@ -12,8 +12,8 @@ export function visibleArea(
 }
 
 /** Keeps something that fills the screen to the part of it that can be seen: above the on-screen keyboard. */
-export function useVisibleArea(isOpen: boolean) {
-  const box = useRef<HTMLDivElement>(null);
+export function useVisibleArea<T extends HTMLElement = HTMLDivElement>(isOpen: boolean) {
+  const box = useRef<T>(null);
   useEffect(() => {
     const visible = window.visualViewport;
     if (!isOpen || !visible) return;

@@ -1,0 +1,2130 @@
+{
+  "1.html#nav-career-1": {
+    "en": "Retail Buyer",
+    "tc": "採購員"
+  },
+  "1.html#nav-career-2": {
+    "en": "Warehouse Storekeeper",
+    "tc": "倉務員"
+  },
+  "1.html#nav-career-263": {
+    "en": "Assistant Surveyor of Ships / Surveyor of Ships (Engineer and Ship / Nautical / Ship)",
+    "tc": "海事處 - 助理驗船主任 / 驗船主任 (輪機及船舶 / 航海 / 船舶)"
+  },
+  "1.html#nav-career-3": {
+    "en": "Cargo Co-ordinator",
+    "tc": "貨運服務員"
+  },
+  "1.html#nav-career-308": {
+    "en": "Supply Chain Executive",
+    "tc": "供應鏈主管"
+  },
+  "1.html#nav-career-4": {
+    "en": "Truck Driver",
+    "tc": "貨車司機"
+  },
+  "1.html#nav-career-5": {
+    "en": "Courier",
+    "tc": "速遞員"
+  },
+  "10.html#nav-career-280": {
+    "en": "Brand Ambassador",
+    "tc": "品牌形象大使"
+  },
+  "10.html#nav-career-77": {
+    "en": "Public Relations",
+    "tc": "公關"
+  },
+  "10.html#nav-career-78": {
+    "en": "Event Coordinator",
+    "tc": "活動統籌員"
+  },
+  "10.html#nav-career-80": {
+    "en": "Sales and Marketing Officer",
+    "tc": "市場推廣及營銷員"
+  },
+  "10.html#nav-career-81": {
+    "en": "Digital Marketing",
+    "tc": "數碼營銷員"
+  },
+  "11.html#nav-career-347": {
+    "en": "Judicial Clerk",
+    "tc": "司法書記"
+  },
+  "11.html#nav-career-348": {
+    "en": "Law Clerk",
+    "tc": "律政書記"
+  },
+  "11.html#nav-career-82": {
+    "en": "Solicitors",
+    "tc": "事務律師(律師)"
+  },
+  "11.html#nav-career-83": {
+    "en": "Legal Executive",
+    "tc": "法律行政人員"
+  },
+  "11.html#nav-career-84": {
+    "en": "Judge",
+    "tc": "法官"
+  },
+  "12.html#nav-career-242": {
+    "en": "Web Designer",
+    "tc": "網頁設計師"
+  },
+  "12.html#nav-career-85": {
+    "en": "Graphic Designer",
+    "tc": "平面設計師"
+  },
+  "12.html#nav-career-86": {
+    "en": "Fashion Designer",
+    "tc": "時裝設計師"
+  },
+  "12.html#nav-career-87": {
+    "en": "Interior Designer",
+    "tc": "室內設計師"
+  },
+  "12.html#nav-career-88": {
+    "en": "Product Designer",
+    "tc": "產品設計師"
+  },
+  "12.html#nav-career-90": {
+    "en": "Tailor",
+    "tc": "裁縫"
+  },
+  "13.html#nav-career-93": {
+    "en": "Secretary and Personal Assistant",
+    "tc": "秘書及私人助理"
+  },
+  "13.html#nav-career-94": {
+    "en": "Human Resources",
+    "tc": "人力資源"
+  },
+  "13.html#nav-career-95": {
+    "en": "Office Clerk / Assistant",
+    "tc": "辦公室文員/助理"
+  },
+  "13.html#nav-career-97": {
+    "en": "Project Manager",
+    "tc": "項目經理"
+  },
+  "14.html#nav-career-100": {
+    "en": "Travel Consultant",
+    "tc": "旅遊顧問"
+  },
+  "14.html#nav-career-270": {
+    "en": "Docent",
+    "tc": "導賞員"
+  },
+  "14.html#nav-career-98": {
+    "en": "Tour Guide",
+    "tc": "導遊"
+  },
+  "14.html#nav-career-99": {
+    "en": "Tour Escort",
+    "tc": "領隊"
+  },
+  "15.html#nav-career-101": {
+    "en": "Police Force - Police Constable and Inspector",
+    "tc": "警務處 - 警員/督察"
+  },
+  "15.html#nav-career-102": {
+    "en": "Fire Services Department - Fireman / Firewoman",
+    "tc": "消防處 - 消防員"
+  },
+  "15.html#nav-career-103": {
+    "en": "Fire Services Department - Ambulanceman / Ambulancewoman / Ambulance Officer",
+    "tc": "消防處 - 救護員 / 救護主任"
+  },
+  "15.html#nav-career-105": {
+    "en": "Customs Officer/ Customs Inspector",
+    "tc": "香港海關 – 海關關員/海關督察"
+  },
+  "15.html#nav-career-106": {
+    "en": "Assistant Officer / Officer of the Correctional Services Department",
+    "tc": "懲教署 – 懲教助理 / 懲教主任"
+  },
+  "15.html#nav-career-108": {
+    "en": "Government Flying Service - Pilot",
+    "tc": "政府飛行服務隊 - 行動機師"
+  },
+  "15.html#nav-career-112": {
+    "en": "Assistant Clerical Officer",
+    "tc": "助理文書主任"
+  },
+  "15.html#nav-career-217": {
+    "en": "Agriculture, Fisheries and Conservation Department – Associate Veterinary Technologist",
+    "tc": "漁農自然護理署 – 獸醫科技師"
+  },
+  "15.html#nav-career-218": {
+    "en": "Leisure and Cultural Services Department - Assistant Leisure Services Manager",
+    "tc": "康樂及文化事務署 - 助理康樂事務經理"
+  },
+  "15.html#nav-career-252": {
+    "en": "Leisure and Cultural Services Department - Amenities Assistant",
+    "tc": "康樂及文化事務署 - 康樂助理員"
+  },
+  "15.html#nav-career-254": {
+    "en": "Water Supplies Department - Meter Reader",
+    "tc": "水務署 – 抄錶員"
+  },
+  "15.html#nav-career-255": {
+    "en": "Agriculture, Fisheries and Conservation Department – Field Assistant",
+    "tc": "漁農自然護理署 – 農林助理員"
+  },
+  "15.html#nav-career-260": {
+    "en": "Agriculture, Fisheries and Conservation Department - Assistant Forestry Officer",
+    "tc": "漁農自然護理署 -助理林務主任"
+  },
+  "15.html#nav-career-262": {
+    "en": "Leisure and Cultural Services Department – Museum Trainee (Film)",
+    "tc": "康樂及文化事務署- 博物館見習員（電影）"
+  },
+  "15.html#nav-career-266": {
+    "en": "Hong Kong Observatory – Scientific Officer",
+    "tc": "香港天文台 - 科學主任"
+  },
+  "15.html#nav-career-281": {
+    "en": "Police Force - Traffic Warden",
+    "tc": "警務處 - 交通督導員"
+  },
+  "15.html#nav-career-284": {
+    "en": "Logistics Department – Printing Technician",
+    "tc": "物流服務署 - 印刷技術員"
+  },
+  "15.html#nav-career-313": {
+    "en": "Digital Policy Office - Management Services Officer",
+    "tc": "數字政策辦公室 - 管理參議主任"
+  },
+  "15.html#nav-career-314": {
+    "en": "Inland Revenue Department - Assistant Taxation Officer",
+    "tc": "稅務局 - 助理稅務主任"
+  },
+  "15.html#nav-career-319": {
+    "en": "Education Bureau - Laboratory Technician",
+    "tc": "教育局 - 實驗室技術員"
+  },
+  "15.html#nav-career-323": {
+    "en": "Census and Statistics Department – Statistical Officer",
+    "tc": "政府統計處 - 統計主任"
+  },
+  "15.html#nav-career-324": {
+    "en": "Environmental Protection Department - Outreaching Coordinator (Waste Reduction and Recycling)",
+    "tc": "環境保護署 -外展統籌員 (減廢及回收)"
+  },
+  "15.html#nav-career-366": {
+    "en": "Clerical Assistant",
+    "tc": "文書助理"
+  },
+  "16.html#nav-career-113": {
+    "en": "Kindergarten Teacher",
+    "tc": "幼稚園教師"
+  },
+  "16.html#nav-career-114": {
+    "en": "Primary School Teacher",
+    "tc": "小學教師"
+  },
+  "16.html#nav-career-115": {
+    "en": "Secondary School Teacher",
+    "tc": "中學教師"
+  },
+  "16.html#nav-career-116": {
+    "en": "Teaching assistant",
+    "tc": "教學助理"
+  },
+  "16.html#nav-career-117": {
+    "en": "University Professor",
+    "tc": "大學教授"
+  },
+  "16.html#nav-career-119": {
+    "en": "Tutor",
+    "tc": "補習導師"
+  },
+  "16.html#nav-career-228": {
+    "en": "Educational Psychologist",
+    "tc": "教育心理學家"
+  },
+  "16.html#nav-career-307": {
+    "en": "Child Care Worker",
+    "tc": "幼兒工作員 / 特殊幼兒工作員"
+  },
+  "17.html#nav-career-120": {
+    "en": "Registered Social Worker",
+    "tc": "註冊社工"
+  },
+  "17.html#nav-career-121": {
+    "en": "Welfare Worker",
+    "tc": "福利工作員"
+  },
+  "17.html#nav-career-122": {
+    "en": "Counsellor",
+    "tc": "輔導員"
+  },
+  "17.html#nav-career-123": {
+    "en": "Hong Kong Post Office - Postman",
+    "tc": "香港郵政局-郵差"
+  },
+  "17.html#nav-career-124": {
+    "en": "Hong Kong Post Office - Postal Officer",
+    "tc": "香港郵政局-郵務員"
+  },
+  "17.html#nav-career-125": {
+    "en": "Lifeguard",
+    "tc": "救生員"
+  },
+  "17.html#nav-career-126": {
+    "en": "Librarian",
+    "tc": "圖書館館長"
+  },
+  "17.html#nav-career-250": {
+    "en": "Social Welfare Department - Social Security Assistant",
+    "tc": "社會福利署-社會保障助理"
+  },
+  "17.html#nav-career-288": {
+    "en": "Physical and Mental Health Instructor",
+    "tc": "身心健康指導員"
+  },
+  "18.html#nav-career-128": {
+    "en": "Doctor",
+    "tc": "醫生"
+  },
+  "18.html#nav-career-129": {
+    "en": "Registered Nurse",
+    "tc": "註冊護士"
+  },
+  "18.html#nav-career-131": {
+    "en": "Midwife",
+    "tc": "註冊助產士"
+  },
+  "18.html#nav-career-132": {
+    "en": "Chinese Medicine Practitioner",
+    "tc": "中醫師"
+  },
+  "18.html#nav-career-133": {
+    "en": "Dentist",
+    "tc": "牙醫"
+  },
+  "18.html#nav-career-134": {
+    "en": "Physiotherapist",
+    "tc": "物理治療師"
+  },
+  "18.html#nav-career-135": {
+    "en": "Occupational Therapist",
+    "tc": "職業治療師"
+  },
+  "18.html#nav-career-136": {
+    "en": "Speech Therapist",
+    "tc": "言語治療師"
+  },
+  "18.html#nav-career-137": {
+    "en": "Pharmacist",
+    "tc": "藥劑師"
+  },
+  "18.html#nav-career-138": {
+    "en": "Dietitian",
+    "tc": "營養師"
+  },
+  "18.html#nav-career-139": {
+    "en": "Optometrist",
+    "tc": "眼科視光師"
+  },
+  "18.html#nav-career-140": {
+    "en": "Clinical Psychologist",
+    "tc": "臨床心理學家"
+  },
+  "18.html#nav-career-141": {
+    "en": "Medical Laboratory Technologist",
+    "tc": "醫務化驗師"
+  },
+  "18.html#nav-career-142": {
+    "en": "Health Worker",
+    "tc": "保健員"
+  },
+  "18.html#nav-career-143": {
+    "en": "Rehabilitation Assistant",
+    "tc": "復康助理"
+  },
+  "18.html#nav-career-144": {
+    "en": "Medical Assistant",
+    "tc": "診所助護"
+  },
+  "18.html#nav-career-145": {
+    "en": "Personal Care Worker",
+    "tc": "個人護理員"
+  },
+  "18.html#nav-career-146": {
+    "en": "Veterinarian",
+    "tc": "獸醫師"
+  },
+  "18.html#nav-career-147": {
+    "en": "Veterinary Assistant",
+    "tc": "獸醫師助理"
+  },
+  "18.html#nav-career-225": {
+    "en": "Psychiatrist",
+    "tc": "精神科醫生"
+  },
+  "18.html#nav-career-227": {
+    "en": "Physiotherapy Assistant",
+    "tc": "物理治療助理"
+  },
+  "18.html#nav-career-233": {
+    "en": "Orthodontist",
+    "tc": "牙齒矯型醫生"
+  },
+  "18.html#nav-career-234": {
+    "en": "Audiologist",
+    "tc": "聽力學家"
+  },
+  "18.html#nav-career-236": {
+    "en": "Electrical and Mechanical Services Department - Biomedical Engineer",
+    "tc": "機電工程署 - 生物醫學工程師"
+  },
+  "18.html#nav-career-247": {
+    "en": "Dental Assistant",
+    "tc": "牙醫助護"
+  },
+  "18.html#nav-career-249": {
+    "en": "Medical Center Customer Service Staff",
+    "tc": "醫療中心客戶服務員"
+  },
+  "18.html#nav-career-299": {
+    "en": "Radiographer",
+    "tc": "放射技師"
+  },
+  "18.html#nav-career-312": {
+    "en": "Department of Health - Dental Hygienist",
+    "tc": "衞生署 - 牙齒衞生員"
+  },
+  "18.html#nav-career-363": {
+    "en": "Podiatrist",
+    "tc": "足病診療師"
+  },
+  "18.html#nav-career-364": {
+    "en": "Orthoptist",
+    "tc": "視覺矯正師"
+  },
+  "19.html#nav-career-149": {
+    "en": "Director",
+    "tc": "導演"
+  },
+  "19.html#nav-career-151": {
+    "en": "Actor/ Actress",
+    "tc": "演員"
+  },
+  "19.html#nav-career-152": {
+    "en": "Dancer",
+    "tc": "舞蹈員"
+  },
+  "19.html#nav-career-153": {
+    "en": "Stage Designer",
+    "tc": "舞台設計師"
+  },
+  "19.html#nav-career-155": {
+    "en": "Singer and Songwriter",
+    "tc": "創作歌手"
+  },
+  "19.html#nav-career-156": {
+    "en": "Fashion Model",
+    "tc": "時裝模特兒"
+  },
+  "19.html#nav-career-157": {
+    "en": "Celebrity Agent",
+    "tc": "藝人經理人"
+  },
+  "19.html#nav-career-158": {
+    "en": "Disc Jockey",
+    "tc": "唱片騎師"
+  },
+  "19.html#nav-career-159": {
+    "en": "Video Editor",
+    "tc": "剪接師"
+  },
+  "19.html#nav-career-165": {
+    "en": "Athlete",
+    "tc": "運動員"
+  },
+  "19.html#nav-career-168": {
+    "en": "Piano Tuner Technician",
+    "tc": "鋼琴調音師"
+  },
+  "19.html#nav-career-169": {
+    "en": "Photographer",
+    "tc": "攝影師"
+  },
+  "19.html#nav-career-171": {
+    "en": "Illustrators",
+    "tc": "插畫家"
+  },
+  "19.html#nav-career-173": {
+    "en": "Piano Tutor",
+    "tc": "鋼琴導師"
+  },
+  "19.html#nav-career-219": {
+    "en": "Lighting Designer",
+    "tc": "燈光設計師"
+  },
+  "19.html#nav-career-224": {
+    "en": "Basketball Coach",
+    "tc": "籃球教練"
+  },
+  "19.html#nav-career-292": {
+    "en": "Music Producer",
+    "tc": "音樂製作人"
+  },
+  "19.html#nav-career-342": {
+    "en": "Choreographer",
+    "tc": "排舞師"
+  },
+  "2.html#nav-career-10": {
+    "en": "Deck Officer (Seagoing Vessels)",
+    "tc": "遠洋船(甲板部)高級船員"
+  },
+  "2.html#nav-career-11": {
+    "en": "Marine Engineer Officer (Seagoing Vessels)",
+    "tc": "遠洋船(輪機部)高級船員"
+  },
+  "2.html#nav-career-14": {
+    "en": "Taxi Driver",
+    "tc": "的士司機"
+  },
+  "2.html#nav-career-231": {
+    "en": "School Bus Driver",
+    "tc": "校車司機"
+  },
+  "2.html#nav-career-322": {
+    "en": "Deck Crew (Local Vessels) Coxswain",
+    "tc": "本地船(甲板部)船長"
+  },
+  "2.html#nav-career-8": {
+    "en": "MTR Train Captain",
+    "tc": "港鐵列車車長"
+  },
+  "2.html#nav-career-9": {
+    "en": "Bus Captain",
+    "tc": "巴士車長"
+  },
+  "20.html#nav-career-177": {
+    "en": "Beautician",
+    "tc": "美容師"
+  },
+  "20.html#nav-career-178": {
+    "en": "Hairstylist",
+    "tc": "髮型師"
+  },
+  "20.html#nav-career-179": {
+    "en": "Makeup Artist",
+    "tc": "化妝師"
+  },
+  "20.html#nav-career-180": {
+    "en": "Nail Artist",
+    "tc": "美甲師"
+  },
+  "20.html#nav-career-183": {
+    "en": "Chef",
+    "tc": "廚師"
+  },
+  "20.html#nav-career-184": {
+    "en": "Patisserie Chef",
+    "tc": "甜品師"
+  },
+  "20.html#nav-career-185": {
+    "en": "Bartender",
+    "tc": "調酒師"
+  },
+  "20.html#nav-career-186": {
+    "en": "Waiter",
+    "tc": "侍應生"
+  },
+  "20.html#nav-career-187": {
+    "en": "Hotel Receptionist",
+    "tc": "酒店接待員"
+  },
+  "20.html#nav-career-188": {
+    "en": "Hotel Room Attendant",
+    "tc": "酒店房務員"
+  },
+  "20.html#nav-career-190": {
+    "en": "Barista",
+    "tc": "咖啡師"
+  },
+  "20.html#nav-career-193": {
+    "en": "Shop Assistant / Salesperson",
+    "tc": "店務員/售貨員"
+  },
+  "20.html#nav-career-194": {
+    "en": "Watch Technician",
+    "tc": "鐘錶維修技術員"
+  },
+  "20.html#nav-career-195": {
+    "en": "Stone Assorter",
+    "tc": "珠寶配石員"
+  },
+  "20.html#nav-career-196": {
+    "en": "Jewellery Appraiser",
+    "tc": "珠寶鑑定師"
+  },
+  "20.html#nav-career-198": {
+    "en": "Optician",
+    "tc": "配鏡師"
+  },
+  "20.html#nav-career-200": {
+    "en": "Cashier",
+    "tc": "收銀員"
+  },
+  "20.html#nav-career-201": {
+    "en": "Animal Trainer",
+    "tc": "動物訓練員"
+  },
+  "20.html#nav-career-279": {
+    "en": "Food Factory Assistant",
+    "tc": "食品工場助理"
+  },
+  "20.html#nav-career-328": {
+    "en": "Visual Merchandiser",
+    "tc": "視覺營銷主任"
+  },
+  "21.html#nav-career-170": {
+    "en": "Arborist",
+    "tc": "樹藝師"
+  },
+  "21.html#nav-career-276": {
+    "en": "Florist",
+    "tc": "花藝師"
+  },
+  "21.html#nav-career-289": {
+    "en": "Laboratory Assistant",
+    "tc": "實驗室助理"
+  },
+  "21.html#nav-career-320": {
+    "en": "Expressive Arts Therapist",
+    "tc": "表達藝術治療師"
+  },
+  "3.html#nav-career-15": {
+    "en": "Flight Attendant",
+    "tc": "機艙服務員"
+  },
+  "3.html#nav-career-16": {
+    "en": "Airline Ground Crew",
+    "tc": "地勤人員"
+  },
+  "3.html#nav-career-17": {
+    "en": "Pilot",
+    "tc": "飛機師"
+  },
+  "3.html#nav-career-18": {
+    "en": "Aircraft Maintenance Engineer",
+    "tc": "飛機維修員"
+  },
+  "3.html#nav-career-295": {
+    "en": "Government Flying Service - Aircraft Technician (Avionics)",
+    "tc": "政府飛行服務隊 - 飛機技術員(航空電子)"
+  },
+  "3.html#nav-career-350": {
+    "en": "Air Traffic Control Officer",
+    "tc": "航空交通管制主任"
+  },
+  "4.html#nav-career-20": {
+    "en": "IT Technician",
+    "tc": "資訊科技技術員"
+  },
+  "4.html#nav-career-22": {
+    "en": "Web Administrator",
+    "tc": "網絡管理員"
+  },
+  "4.html#nav-career-23": {
+    "en": "Systems Administrator",
+    "tc": "系統管理員"
+  },
+  "4.html#nav-career-238": {
+    "en": "Data Scientist",
+    "tc": "資料科學家"
+  },
+  "4.html#nav-career-239": {
+    "en": "Blockchain Engineer",
+    "tc": "區塊鏈工程師"
+  },
+  "4.html#nav-career-24": {
+    "en": "Programmer",
+    "tc": "程式員"
+  },
+  "4.html#nav-career-243": {
+    "en": "Computer Hardware Designer",
+    "tc": "電腦硬件工程師"
+  },
+  "4.html#nav-career-26": {
+    "en": "Software Designer",
+    "tc": "軟件設計員"
+  },
+  "4.html#nav-career-27": {
+    "en": "Artificial Intelligence Specialist",
+    "tc": "人工智能專家"
+  },
+  "4.html#nav-career-28": {
+    "en": "Technical writer",
+    "tc": "技術文件撰寫人"
+  },
+  "4.html#nav-career-29": {
+    "en": "Data Entry Clerk",
+    "tc": "資料輸入員"
+  },
+  "4.html#nav-career-302": {
+    "en": "Digital Policy Office - Analyst/Programmer",
+    "tc": "數字政策辦公室 - 系統分析／程序編製主任"
+  },
+  "4.html#nav-career-327": {
+    "en": "Information Security Analyst",
+    "tc": "信息安全分析師"
+  },
+  "4.html#nav-career-343": {
+    "en": "Data Analyst",
+    "tc": "數據分析師"
+  },
+  "4.html#nav-career-345": {
+    "en": "Radio Frequency Identification Product Engineer",
+    "tc": "射頻識別產品工程師"
+  },
+  "4.html#nav-career-361": {
+    "en": "Service Robot Technicians",
+    "tc": "服務機器人應用技術員"
+  },
+  "5.html#nav-career-285": {
+    "en": "Videographer",
+    "tc": "攝像師"
+  },
+  "5.html#nav-career-30": {
+    "en": "Journalist",
+    "tc": "新聞記者"
+  },
+  "5.html#nav-career-31": {
+    "en": "Copywriter",
+    "tc": "撰稿員"
+  },
+  "5.html#nav-career-32": {
+    "en": "Radio Announcer",
+    "tc": "電台廣播員"
+  },
+  "5.html#nav-career-33": {
+    "en": "Translator",
+    "tc": "翻譯員"
+  },
+  "5.html#nav-career-34": {
+    "en": "Typesetter",
+    "tc": "排版員"
+  },
+  "6.html#nav-career-356": {
+    "en": "Environmental, Social, Governance (ESG) Analyst",
+    "tc": "環境、社會及管治分析師"
+  },
+  "6.html#nav-career-40": {
+    "en": "Bank Teller",
+    "tc": "銀行櫃檯員"
+  },
+  "6.html#nav-career-41": {
+    "en": "Financial Advisor",
+    "tc": "理財顧問"
+  },
+  "6.html#nav-career-42": {
+    "en": "Securities and Futures Intermediary",
+    "tc": "證券及期貨從業員"
+  },
+  "6.html#nav-career-44": {
+    "en": "Analyst",
+    "tc": "分析員"
+  },
+  "6.html#nav-career-45": {
+    "en": "Investment Consultant",
+    "tc": "投資顧問"
+  },
+  "6.html#nav-career-47": {
+    "en": "Actuarial Analyst",
+    "tc": "精算師"
+  },
+  "6.html#nav-career-48": {
+    "en": "Insurance Agent",
+    "tc": "保險代理員"
+  },
+  "6.html#nav-career-49": {
+    "en": "Economist",
+    "tc": "經濟研究員"
+  },
+  "7.html#nav-career-51": {
+    "en": "Building Attendant",
+    "tc": "物業管理員"
+  },
+  "7.html#nav-career-52": {
+    "en": "Estate Agent",
+    "tc": "地產代理"
+  },
+  "8.html#nav-career-54": {
+    "en": "Accounting Clerk",
+    "tc": "會計文員"
+  },
+  "8.html#nav-career-55": {
+    "en": "Corporate Accountant",
+    "tc": "企業會計師"
+  },
+  "9.html#nav-career-283": {
+    "en": "Planning Department - Assistant Town Planner",
+    "tc": "規劃署 - 助理城市規劃師"
+  },
+  "9.html#nav-career-300": {
+    "en": "Rating and Valuation Department - Valuation Surveyor",
+    "tc": "差餉物業估價署 - 物業估價測量師"
+  },
+  "9.html#nav-career-309": {
+    "en": "Assistant Safety Officer",
+    "tc": "助理安全主任"
+  },
+  "9.html#nav-career-330": {
+    "en": "Electrical and Mechanical Service Department – Technician Trainee (Electrical / Mechanical / Vehicle / Air-conditioning / Electronics / Building Services discipline)",
+    "tc": "機電工程署 – 見習技術員 (電氣、機械、汽車、空氣調節、電子或屋宇裝備行業)"
+  },
+  "9.html#nav-career-355": {
+    "en": "Renewable Energy Engineer",
+    "tc": "可再生能源工程師"
+  },
+  "9.html#nav-career-359": {
+    "en": "Security System Engineer",
+    "tc": "保安系統工程師"
+  },
+  "9.html#nav-career-360": {
+    "en": "Engineering Geology Graduate",
+    "tc": "見習工程地質師"
+  },
+  "9.html#nav-career-57": {
+    "en": "Construction Supervisor (Foreman)",
+    "tc": "建造業監工(管工)"
+  },
+  "9.html#nav-career-58": {
+    "en": "Architect",
+    "tc": "建築師"
+  },
+  "9.html#nav-career-60": {
+    "en": "Landscape Architect",
+    "tc": "園境師"
+  },
+  "9.html#nav-career-62": {
+    "en": "Shotfirer",
+    "tc": "爆石工"
+  },
+  "9.html#nav-career-63": {
+    "en": "Civil Engineer",
+    "tc": "土木工程師"
+  },
+  "9.html#nav-career-65": {
+    "en": "Environmental Engineer",
+    "tc": "環境工程師"
+  },
+  "9.html#nav-career-66": {
+    "en": "Mechanical Engineer",
+    "tc": "機械工程師"
+  },
+  "9.html#nav-career-67": {
+    "en": "Electrical Engineer",
+    "tc": "電機工程師"
+  },
+  "9.html#nav-career-68": {
+    "en": "Land Surveyor",
+    "tc": "土地測量師"
+  },
+  "9.html#nav-career-71": {
+    "en": "Lift / Escalator Engineer",
+    "tc": "升降機 / 自動梯工程師"
+  },
+  "9.html#nav-career-73": {
+    "en": "Automobile Repairman / Mechanic",
+    "tc": "汽車維修員"
+  },
+  "9.html#nav-career-76": {
+    "en": "Renovation Worker",
+    "tc": "房屋裝修工"
+  },
+  "accountants": {
+    "en": "Accountants",
+    "tc": "會計師"
+  },
+  "accounting-clerks": {
+    "en": "Accounting Clerks",
+    "tc": "會計文員"
+  },
+  "actors": {
+    "en": "Actors",
+    "tc": "演員"
+  },
+  "actuarial-supervisors": {
+    "en": "Actuarial Supervisors",
+    "tc": "精算主任"
+  },
+  "administrative-assistants": {
+    "en": "Administrative Assistants",
+    "tc": "行政助理"
+  },
+  "advertising-art-directors": {
+    "en": "Advertising Art Directors",
+    "tc": "廣告美術總監"
+  },
+  "advertising-promotion-consultants": {
+    "en": "Advertising & Promotion Consultants",
+    "tc": "廣告及宣傳顧問"
+  },
+  "advertising-promotion-managers": {
+    "en": "Advertising & Promotion Managers",
+    "tc": "廣告及宣傳經理"
+  },
+  "agricultural-forestry-professionals": {
+    "en": "Agricultural & Forestry Professionals",
+    "tc": "農林業專家"
+  },
+  "agricultural-forestry-technicians": {
+    "en": "Agricultural & Forestry Technicians",
+    "tc": "農林業技術員"
+  },
+  "ai-robotics-technician": {
+    "en": "AI/Robotics Technician",
+    "tc": "人工智能/機器人技術員"
+  },
+  "air-traffic-officers": {
+    "en": "Air Traffic Officers",
+    "tc": "航空交通主任"
+  },
+  "aircraft-maintenance-engineers": {
+    "en": "Aircraft Maintenance Engineers",
+    "tc": "飛機維修工程師"
+  },
+  "aircraft-maintenance-technicians": {
+    "en": "Aircraft Maintenance Technicians",
+    "tc": "飛機維修技術員"
+  },
+  "aircraft-pilots": {
+    "en": "Aircraft Pilots",
+    "tc": "飛機師"
+  },
+  "airport-passenger-services-officers": {
+    "en": "Airport Passenger Services Officers",
+    "tc": "機場客運服務主任"
+  },
+  "architects": {
+    "en": "Architects",
+    "tc": "建築師"
+  },
+  "arts-tech-designers": {
+    "en": "Arts-Tech Designers",
+    "tc": "藝術科技設計師"
+  },
+  "assistant-correctional-officers-ii": {
+    "en": "Assistant Correctional Officers II",
+    "tc": "二級懲教助理"
+  },
+  "assistant-librarians": {
+    "en": "Assistant Librarians",
+    "tc": "助理圖書館主任"
+  },
+  "assistant-safety-officers-safety-supervisors": {
+    "en": "Assistant Safety Officers / Safety Supervisors",
+    "tc": "助理安全主任/安全督導員"
+  },
+  "athletes": {
+    "en": "Athletes",
+    "tc": "運動員"
+  },
+  "bakers-pastry-chef": {
+    "en": "Bakers / Pastry Chef",
+    "tc": "麵包 / 糕餅師傅"
+  },
+  "bank-tellers": {
+    "en": "Bank Tellers",
+    "tc": "銀行櫃員"
+  },
+  "bar-benders-and-fixers": {
+    "en": "Bar Benders and Fixers",
+    "tc": "鋼筋屈紮工"
+  },
+  "barbers": {
+    "en": "Barbers",
+    "tc": "男士理髮師"
+  },
+  "bartenders": {
+    "en": "Bartenders",
+    "tc": "調酒員"
+  },
+  "beauticians": {
+    "en": "Beauticians",
+    "tc": "美容師"
+  },
+  "bioinformatics-technicians": {
+    "en": "Bioinformatics Technicians",
+    "tc": "生物資訊技術員"
+  },
+  "body-therapists": {
+    "en": "Body Therapists",
+    "tc": "身體護理師"
+  },
+  "bookbinders": {
+    "en": "Bookbinders",
+    "tc": "裝訂技工"
+  },
+  "bricklayers": {
+    "en": "Bricklayers",
+    "tc": "砌磚工"
+  },
+  "broadcasting-technicians": {
+    "en": "Broadcasting Technicians",
+    "tc": "廣播技術員"
+  },
+  "building-services-engineers": {
+    "en": "Building Services Engineers",
+    "tc": "屋宇裝備工程師"
+  },
+  "building-services-mechanics": {
+    "en": "Building Services Mechanics",
+    "tc": "屋宇設備技工"
+  },
+  "building-services-technicians": {
+    "en": "Building Services Technicians",
+    "tc": "屋宇裝備技術員"
+  },
+  "bus-captains": {
+    "en": "Bus Captains",
+    "tc": "巴士車長"
+  },
+  "business-management-consultants": {
+    "en": "Business & Management Consultants",
+    "tc": "商業及管理顧問"
+  },
+  "business-support-managers": {
+    "en": "Business Support Managers",
+    "tc": "業務支援經理"
+  },
+  "cable-jointers": {
+    "en": "Cable Jointers",
+    "tc": "電纜接駁技工"
+  },
+  "cad-technicians": {
+    "en": "CAD Technicians",
+    "tc": "電腦輔助設計技術員"
+  },
+  "canteen-cooks": {
+    "en": "Canteen Cooks",
+    "tc": "廚師 – 福食"
+  },
+  "captains-supervisors": {
+    "en": "Captains/ Supervisors",
+    "tc": "樓面部部長"
+  },
+  "car-detailing-workers": {
+    "en": "Car Detailing Workers",
+    "tc": "汽車美容工"
+  },
+  "cargo-handling-supervisors-airline": {
+    "en": "Cargo Handling Supervisors (Airline)",
+    "tc": "貨運主任 (航空公司)"
+  },
+  "carpenters-joiners": {
+    "en": "Carpenters & Joiners",
+    "tc": "木匠及細木工"
+  },
+  "chemical-engineers": {
+    "en": "Chemical Engineers",
+    "tc": "化學工程師"
+  },
+  "chemists": {
+    "en": "Chemists",
+    "tc": "化學師"
+  },
+  "chief-butchers": {
+    "en": "Chief Butchers",
+    "tc": "砧板"
+  },
+  "child-care-centre-managers": {
+    "en": "Child Care Centre Managers",
+    "tc": "幼兒中心主管"
+  },
+  "child-care-workers": {
+    "en": "Child Care Workers",
+    "tc": "幼兒工作員"
+  },
+  "chinese-medicine-practitioners": {
+    "en": "Chinese Medicine Practitioners",
+    "tc": "中醫"
+  },
+  "civil-engineering-technicians": {
+    "en": "Civil Engineering Technicians",
+    "tc": "土木工程技術員"
+  },
+  "civil-engineers": {
+    "en": "Civil Engineers",
+    "tc": "土木工程師"
+  },
+  "claims-supervisors": {
+    "en": "Claims Supervisors",
+    "tc": "賠償主任"
+  },
+  "club-house-officers": {
+    "en": "Club House Officers",
+    "tc": "會所主任"
+  },
+  "compliance-managers": {
+    "en": "Compliance Managers",
+    "tc": "合規經理"
+  },
+  "compliance-officers": {
+    "en": "Compliance Officers",
+    "tc": "合規主任"
+  },
+  "concretors": {
+    "en": "Concretors",
+    "tc": "混凝土工"
+  },
+  "construction-managers": {
+    "en": "Construction Managers",
+    "tc": "營造師"
+  },
+  "construction-plant-and-equipment-operators": {
+    "en": "Construction Plant and Equipment Operators",
+    "tc": "建造機械設備操作工"
+  },
+  "construction-plant-technicians": {
+    "en": "Construction Plant Technicians",
+    "tc": "建造機械技術員"
+  },
+  "cooks": {
+    "en": "Cooks",
+    "tc": "廚師"
+  },
+  "correctional-officers": {
+    "en": "Correctional Officers",
+    "tc": "懲教主任"
+  },
+  "cost-estimators": {
+    "en": "Cost Estimators",
+    "tc": "成本估算員"
+  },
+  "costume-assistants-attractions-theme-park": {
+    "en": "Costume Assistants (Attractions/Theme Park)",
+    "tc": "服裝助理 (景點/主題公園)"
+  },
+  "coxswains-hong-kong-waters-maritime": {
+    "en": "Coxswains (Hong Kong Waters) (Maritime)",
+    "tc": "船長 (香港海域) (海事)"
+  },
+  "crane-operators": {
+    "en": "Crane Operators",
+    "tc": "起重機操作員"
+  },
+  "credit-analysts": {
+    "en": "Credit Analysts",
+    "tc": "信用分析員"
+  },
+  "credit-officers": {
+    "en": "Credit Officers",
+    "tc": "信貸主任"
+  },
+  "curators-cultural-managers": {
+    "en": "Curators & Cultural Managers",
+    "tc": "文化及藝術博物館館長"
+  },
+  "customer-relationship-management-crm-executive": {
+    "en": "Customer Relationship Management (CRM) Executives",
+    "tc": "客戶關係管理主任"
+  },
+  "customs-excise-officers": {
+    "en": "Customs & Excise Officers",
+    "tc": "海關關員"
+  },
+  "cybersecurity-specialists": {
+    "en": "Cybersecurity Specialists",
+    "tc": "網絡安全專家"
+  },
+  "dancers": {
+    "en": "Dancers",
+    "tc": "舞蹈員"
+  },
+  "data-business-analysts": {
+    "en": "Data Business Analysts",
+    "tc": "數據業務分析師"
+  },
+  "data-entry-clerks": {
+    "en": "Data Entry Clerks",
+    "tc": "資料輸入員"
+  },
+  "data-scientists": {
+    "en": "Data Scientists",
+    "tc": "數據科學家"
+  },
+  "database-administrators": {
+    "en": "Database Administrators",
+    "tc": "數據資料管理員"
+  },
+  "dealing-assistants": {
+    "en": "Dealing Assistants",
+    "tc": "交易助理"
+  },
+  "dental-hygienists": {
+    "en": "Dental Hygienists",
+    "tc": "牙科衞生員"
+  },
+  "dental-technicians": {
+    "en": "Dental Technicians",
+    "tc": "牙科技術員"
+  },
+  "dentists": {
+    "en": "Dentists",
+    "tc": "牙醫"
+  },
+  "desktop-publishing-dtp-e-publishing-technicians": {
+    "en": "Desktop Publishing (DTP)/ E-Publishing Technicians",
+    "tc": "桌面排版 / 電子出版操作員"
+  },
+  "dietitians": {
+    "en": "Dietitians",
+    "tc": "營養師"
+  },
+  "digital-marketing-analysts": {
+    "en": "Digital Marketing Analysts",
+    "tc": "數碼市場分析師"
+  },
+  "dispensers": {
+    "en": "Dispensers",
+    "tc": "配藥員"
+  },
+  "divers-construction": {
+    "en": "Divers (Construction)",
+    "tc": "潛水員 (建造工程)"
+  },
+  "draughtsmen": {
+    "en": "Draughtsmen",
+    "tc": "繪圖員"
+  },
+  "e-commerce-officers": {
+    "en": "E-commerce Officers",
+    "tc": "電子商務主任"
+  },
+  "economists": {
+    "en": "Economists",
+    "tc": "經濟研究員"
+  },
+  "editors": {
+    "en": "Editors",
+    "tc": "編輯"
+  },
+  "education-institution-managers": {
+    "en": "Education Institution Managers",
+    "tc": "教育機構主管"
+  },
+  "education-school-administrators": {
+    "en": "Education & School Administrators",
+    "tc": "教育及學校行政主任"
+  },
+  "electrical-appliances-mechanics": {
+    "en": "Electrical Appliances Mechanics",
+    "tc": "電器用具服務技工"
+  },
+  "electrical-engineering-technicians": {
+    "en": "Electrical Engineering Technicians",
+    "tc": "電機工程技術員"
+  },
+  "electrical-engineers": {
+    "en": "Electrical Engineers",
+    "tc": "電機工程師"
+  },
+  "electrical-fitters": {
+    "en": "Electrical Fitters",
+    "tc": "電氣打磨裝配工"
+  },
+  "electricians": {
+    "en": "Electricians",
+    "tc": "電工"
+  },
+  "electronics-engineering-technicians": {
+    "en": "Electronics Engineering Technicians",
+    "tc": "電子工程技術員"
+  },
+  "electronics-engineers": {
+    "en": "Electronics Engineers",
+    "tc": "電子工程師"
+  },
+  "electronics-operators": {
+    "en": "Electronics Operators",
+    "tc": "電子操作員"
+  },
+  "engineer-cadets-maritime": {
+    "en": "Engineer Cadets (Maritime)",
+    "tc": "輪機實習生 (海事)"
+  },
+  "environmental-engineers": {
+    "en": "Environmental Engineers",
+    "tc": "環境工程師"
+  },
+  "environmental-professionals": {
+    "en": "Environmental Professionals",
+    "tc": "環保專家"
+  },
+  "environmental-protection-inspectors": {
+    "en": "Environmental Protection Inspectors",
+    "tc": "環保保護督察"
+  },
+  "environmental-technicians": {
+    "en": "Environmental Technicians",
+    "tc": "環保技術員"
+  },
+  "estate-property-managers": {
+    "en": "Estate & Property Managers",
+    "tc": "地產及物業管理經理"
+  },
+  "event-co-ordinators": {
+    "en": "Event Co-ordinators",
+    "tc": "宴會營業及統籌主任"
+  },
+  "executive-chefs": {
+    "en": "Executive Chefs",
+    "tc": "行政總廚師"
+  },
+  "facilities-managers": {
+    "en": "Facilities Managers",
+    "tc": "設施經理"
+  },
+  "fashion-designers": {
+    "en": "Fashion Designers",
+    "tc": "時裝設計師"
+  },
+  "fashion-models": {
+    "en": "Fashion Models",
+    "tc": "時裝模特兒"
+  },
+  "field-support-engineer-automobile": {
+    "en": "Field Support Engineer (Automobile)",
+    "tc": "外勤支援工程師 (汽車)"
+  },
+  "financial-adviser-representatives": {
+    "en": "Financial Adviser Representatives",
+    "tc": "財務顧問代表"
+  },
+  "financial-controllers": {
+    "en": "Financial Controllers",
+    "tc": "財務總監"
+  },
+  "fire-services-engineers": {
+    "en": "Fire Services Engineers",
+    "tc": "消防設備工程師"
+  },
+  "fire-station-officers": {
+    "en": "Fire Station Officers",
+    "tc": "消防隊長"
+  },
+  "firemen": {
+    "en": "Firemen",
+    "tc": "消防員"
+  },
+  "flight-attendants-pursers": {
+    "en": "Flight Attendants & Pursers",
+    "tc": "機艙服務員"
+  },
+  "floor-layers": {
+    "en": "Floor Layers",
+    "tc": "鋪地板工"
+  },
+  "front-desk-agents": {
+    "en": "Front Desk Agents",
+    "tc": "前堂服務員"
+  },
+  "front-office-managers": {
+    "en": "Front Office Managers",
+    "tc": "客務部經理"
+  },
+  "fumigators-pest-control-workers": {
+    "en": "Fumigators & Pest Control Workers",
+    "tc": "消毒及滅蟲工"
+  },
+  "game-designers": {
+    "en": "Game Designers",
+    "tc": "遊戲設計師"
+  },
+  "gemstone-cutters-polishers": {
+    "en": "Gemstone Cutters/ Polishers",
+    "tc": "寶石割切 / 打磨工"
+  },
+  "geographic-information-system-technicians": {
+    "en": "Geographic Information System Technicians",
+    "tc": "地理信息系統(GIS)技術員"
+  },
+  "geotechnical-engineering-technicians": {
+    "en": "Geotechnical Engineering Technicians",
+    "tc": "土力工程技術員"
+  },
+  "geotechnical-engineers": {
+    "en": "Geotechnical Engineers",
+    "tc": "土力工程師"
+  },
+  "glaziers": {
+    "en": "Glaziers",
+    "tc": "玻璃工"
+  },
+  "graphic-media-designers": {
+    "en": "Graphic & Media Designers",
+    "tc": "平面及媒體設計師"
+  },
+  "ground-operation-officers-airline": {
+    "en": "Ground Operation Officers (Airline)",
+    "tc": "地勤營運主任 (航空公司)"
+  },
+  "hairdressers": {
+    "en": "Hairdressers",
+    "tc": "美髮師"
+  },
+  "health-club-managers": {
+    "en": "Health Club Managers",
+    "tc": "健康中心經理"
+  },
+  "health-services-managers": {
+    "en": "Health Services Managers",
+    "tc": "醫療保健服務主管"
+  },
+  "health-workers": {
+    "en": "Health Workers",
+    "tc": "保健員"
+  },
+  "heavy-truck-drivers": {
+    "en": "Heavy Truck Drivers",
+    "tc": "重型貨車司機"
+  },
+  "hospital-clinic-assistants": {
+    "en": "Hospital & Clinic Assistants",
+    "tc": "醫院及診所助理"
+  },
+  "human-resources-consultants": {
+    "en": "Human Resources Consultants",
+    "tc": "人事管理顧問"
+  },
+  "human-resources-managers": {
+    "en": "Human Resources Managers",
+    "tc": "人力資源經理"
+  },
+  "information-communications-managers": {
+    "en": "Information & Communications Managers",
+    "tc": "資訊及通訊經理"
+  },
+  "information-security-specialists": {
+    "en": "Information Security Specialists",
+    "tc": "信息安全專家"
+  },
+  "information-systems-user-support": {
+    "en": "Information Systems User Support",
+    "tc": "資訊系統用戶支援"
+  },
+  "inspectors-of-works": {
+    "en": "Inspectors of Works",
+    "tc": "工程檢查員"
+  },
+  "insurance-agents": {
+    "en": "Insurance Agents",
+    "tc": "保險代理人"
+  },
+  "interior-designers": {
+    "en": "Interior Designers",
+    "tc": "室內設計師"
+  },
+  "interpreters": {
+    "en": "Interpreters",
+    "tc": "傳譯員"
+  },
+  "investment-advisory-services-managers": {
+    "en": "Investment Advisory Services Managers",
+    "tc": "投資諮詢服務經理"
+  },
+  "investment-analysts": {
+    "en": "Investment Analysts",
+    "tc": "投資分析員"
+  },
+  "investment-services-dealers": {
+    "en": "Investment Services Dealers",
+    "tc": "投資服務交易員"
+  },
+  "iot-solution-specialists": {
+    "en": "IoT Solution Specialists",
+    "tc": "物聯網方案專家"
+  },
+  "jewellery-workers": {
+    "en": "Jewellery Workers",
+    "tc": "珠寶工"
+  },
+  "judges": {
+    "en": "Judges",
+    "tc": "法官"
+  },
+  "kindergarten-teachers": {
+    "en": "Kindergarten Teachers",
+    "tc": "幼稚園教師"
+  },
+  "laboratory-technicians": {
+    "en": "Laboratory Technicians",
+    "tc": "實驗室技術員"
+  },
+  "labour-officers": {
+    "en": "Labour Officers",
+    "tc": "勞工事務主任"
+  },
+  "land-surveyors": {
+    "en": "Land Surveyors",
+    "tc": "土地測量師"
+  },
+  "landscape-architects": {
+    "en": "Landscape Architects",
+    "tc": "園境師"
+  },
+  "landscape-technicians": {
+    "en": "Landscape Technicians",
+    "tc": "園境技術員"
+  },
+  "lawyers": {
+    "en": "Lawyers",
+    "tc": "律師"
+  },
+  "lecturers-professors": {
+    "en": "Lecturers/ Professors",
+    "tc": "講師 / 教授"
+  },
+  "legal-compliance-managers": {
+    "en": "Legal & Compliance Managers",
+    "tc": "法律及法規事務經理"
+  },
+  "legal-officers-paralegals": {
+    "en": "Legal Officers & Paralegals",
+    "tc": "法律主任"
+  },
+  "librarians": {
+    "en": "Librarians",
+    "tc": "圖書館管理主任"
+  },
+  "lift-escalator-technicians": {
+    "en": "Lift/ Escalator Technicians",
+    "tc": "升降機 / 自動梯技術員"
+  },
+  "logistics-warehouse-managers": {
+    "en": "Logistics & Warehouse Managers",
+    "tc": "物流及貨倉經理"
+  },
+  "make-up-artists": {
+    "en": "Make-up Artists",
+    "tc": "化妝師"
+  },
+  "managers-agriculture-fishery": {
+    "en": "Managers - Agriculture & Fishery",
+    "tc": "漁農業經理"
+  },
+  "managing-directors": {
+    "en": "Managing Directors",
+    "tc": "董事總經理"
+  },
+  "manicurists-pedicurists": {
+    "en": "Manicurists/ Pedicurists",
+    "tc": "修甲師 (指甲 / 趾甲)"
+  },
+  "manufacturing-engineers": {
+    "en": "Manufacturing Engineers",
+    "tc": "製造工程師"
+  },
+  "manufacturing-foremen-supervisors": {
+    "en": "Manufacturing Foremen/ Supervisors",
+    "tc": "製造業監督 / 管工"
+  },
+  "manufacturing-managers": {
+    "en": "Manufacturing Managers",
+    "tc": "製造經理"
+  },
+  "manufacturing-technicians": {
+    "en": "Manufacturing Technicians",
+    "tc": "生産技術員"
+  },
+  "marine-construction-plant-operators": {
+    "en": "Marine Construction Plant Operators",
+    "tc": "海面建造機械操作工"
+  },
+  "marketing-managers": {
+    "en": "Marketing Managers",
+    "tc": "市場推廣經理"
+  },
+  "masons": {
+    "en": "Masons",
+    "tc": "砌石工"
+  },
+  "materials-testing-specialist": {
+    "en": "Materials Testing Specialist",
+    "tc": "物料測試專員"
+  },
+  "mechanical-engineering-technicians": {
+    "en": "Mechanical Engineering Technicians",
+    "tc": "機械工程技術員"
+  },
+  "mechanical-engineers": {
+    "en": "Mechanical Engineers",
+    "tc": "機械工程師"
+  },
+  "mechanical-fitters": {
+    "en": "Mechanical Fitters",
+    "tc": "機械打磨裝配工"
+  },
+  "media-presenters-news-anchor-announcer": {
+    "en": "Media Presenters (News Anchor/ Announcer)",
+    "tc": "媒體節目主持人 (新聞主播 / 報告員)"
+  },
+  "mediators": {
+    "en": "Mediators",
+    "tc": "調解員"
+  },
+  "medical-doctors": {
+    "en": "Medical Doctors",
+    "tc": "醫生"
+  },
+  "medical-laboratory-technologists": {
+    "en": "Medical Laboratory Technologists",
+    "tc": "醫務化驗師"
+  },
+  "merchandisers": {
+    "en": "Merchandisers",
+    "tc": "採購主任"
+  },
+  "merchandising-managers": {
+    "en": "Merchandising Managers",
+    "tc": "採購經理"
+  },
+  "metal-grinders": {
+    "en": "Metal Grinders",
+    "tc": "金屬磨工"
+  },
+  "metal-moulders-coremakers": {
+    "en": "Metal Moulders & Coremakers",
+    "tc": "金屬模工及模芯製造工"
+  },
+  "microservices-architects": {
+    "en": "Microservices Architects",
+    "tc": "微服務架構師"
+  },
+  "motor-vehicle-examiners": {
+    "en": "Motor Vehicle Examiners",
+    "tc": "汽車檢查員"
+  },
+  "motorcycle-mechanics": {
+    "en": "Motorcycle Mechanics",
+    "tc": "電單車機械工"
+  },
+  "musicians": {
+    "en": "Musicians",
+    "tc": "音樂家"
+  },
+  "network-administrators": {
+    "en": "Network Administrators",
+    "tc": "網絡管理員"
+  },
+  "network-engineers-specialists": {
+    "en": "Network Engineers & Specialists",
+    "tc": "網絡工程師及專家"
+  },
+  "nurses": {
+    "en": "Nurses",
+    "tc": "護士"
+  },
+  "occupational-therapists": {
+    "en": "Occupational Therapists",
+    "tc": "職業治療師"
+  },
+  "office-clerks": {
+    "en": "Office Clerks",
+    "tc": "辦公室文員"
+  },
+  "opticians": {
+    "en": "Opticians",
+    "tc": "配鏡師"
+  },
+  "optometrists": {
+    "en": "Optometrists",
+    "tc": "眼科視光師"
+  },
+  "painters": {
+    "en": "Painters",
+    "tc": "油漆工"
+  },
+  "park-operations-host": {
+    "en": "Park Operations Host",
+    "tc": "園區營運員"
+  },
+  "pattern-makers": {
+    "en": "Pattern Makers",
+    "tc": "紙樣設計員"
+  },
+  "personal-banking-customer-services-officers": {
+    "en": "Personal Banking Customer Services Officers",
+    "tc": "個人銀行客戶服務主任"
+  },
+  "personal-care-workers": {
+    "en": "Personal Care Workers",
+    "tc": "個人護理員"
+  },
+  "personnel-clerks": {
+    "en": "Personnel Clerks",
+    "tc": "人事部文員"
+  },
+  "pet-groomers-animal-keepers": {
+    "en": "Pet Groomers & Animal Keepers",
+    "tc": "寵物美容師及動物照顧員"
+  },
+  "petrol-station-attendants": {
+    "en": "Petrol Station Attendants",
+    "tc": "油站服務員"
+  },
+  "pharmacists": {
+    "en": "Pharmacists",
+    "tc": "藥劑師"
+  },
+  "photographers": {
+    "en": "Photographers",
+    "tc": "攝影師"
+  },
+  "physicists-meteorologists": {
+    "en": "Physicists & Meteorologists",
+    "tc": "物理及氣象學家"
+  },
+  "physiotherapists": {
+    "en": "Physiotherapists",
+    "tc": "物理治療師"
+  },
+  "piling-operatives": {
+    "en": "Piling Operatives",
+    "tc": "打樁工"
+  },
+  "plasterers": {
+    "en": "Plasterers",
+    "tc": "批盪工"
+  },
+  "plumbers-pipefitters": {
+    "en": "Plumbers & Pipefitters",
+    "tc": "喉管工"
+  },
+  "podiatrists": {
+    "en": "Podiatrists",
+    "tc": "足病診療師"
+  },
+  "police-inspectors": {
+    "en": "Police Inspectors",
+    "tc": "警務督察"
+  },
+  "policemen": {
+    "en": "Policemen",
+    "tc": "警員"
+  },
+  "postmen": {
+    "en": "Postmen",
+    "tc": "郵差"
+  },
+  "primary-school-teachers": {
+    "en": "Primary School Teachers",
+    "tc": "小學教師"
+  },
+  "printing-technicians": {
+    "en": "Printing Technicians",
+    "tc": "印刷技術員"
+  },
+  "printing-workers": {
+    "en": "Printing Workers",
+    "tc": "印刷工"
+  },
+  "producers-directors": {
+    "en": "Producers & Directors",
+    "tc": "監製及導演"
+  },
+  "product-designers": {
+    "en": "Product Designers",
+    "tc": "產品設計師"
+  },
+  "production-clerks": {
+    "en": "Production Clerks",
+    "tc": "生產部文員"
+  },
+  "programmers-software-engineers": {
+    "en": "Programmers & Software Engineers",
+    "tc": "程式編製員及軟件工程師"
+  },
+  "project-managers": {
+    "en": "Project Managers",
+    "tc": "項目經理"
+  },
+  "psychologists": {
+    "en": "Psychologists",
+    "tc": "心理學專家"
+  },
+  "public-relations-managers": {
+    "en": "Public Relations Managers",
+    "tc": "公關經理"
+  },
+  "public-relations-officers": {
+    "en": "Public Relations Officers",
+    "tc": "公共關係主任"
+  },
+  "quality-assurance-control-engineers": {
+    "en": "Quality Assurance/ Control Engineers",
+    "tc": "品質工程師"
+  },
+  "quality-assurance-control-technicians": {
+    "en": "Quality Assurance/ Control Technicians",
+    "tc": "品質控制 / 保證技術員"
+  },
+  "quality-control-managers": {
+    "en": "Quality Control Managers",
+    "tc": "質量管制經理"
+  },
+  "quality-control-officers": {
+    "en": "Quality Control Officers",
+    "tc": "質量管制員"
+  },
+  "quantitative-analysts": {
+    "en": "Quantitative Analysts",
+    "tc": "演算交易策略分析師"
+  },
+  "radiographers": {
+    "en": "Radiographers",
+    "tc": "放射技師"
+  },
+  "railway-signalling-technicians": {
+    "en": "Railway Signalling Technicians",
+    "tc": "鐵路訊號技術員"
+  },
+  "ratings-general-purpose-maritime": {
+    "en": "Ratings (General Purpose) (Maritime)",
+    "tc": "普通海員 (全能) (海事)"
+  },
+  "real-estate-agents": {
+    "en": "Real Estate Agents",
+    "tc": "地產經紀"
+  },
+  "receptionists": {
+    "en": "Receptionists",
+    "tc": "接待員"
+  },
+  "refrigeration-air-conditioning-ventilation-racv-technicians": {
+    "en": "Refrigeration/ Air-conditioning/ Ventilation (RACV) Technicians",
+    "tc": "冷凝 / 空氣調節 / 通風設備技術員"
+  },
+  "religious-professionals": {
+    "en": "Religious Professionals",
+    "tc": "宗教神職人員"
+  },
+  "repairers-office-equipment": {
+    "en": "Repairers (Office Equipment)",
+    "tc": "文儀器材維修員"
+  },
+  "reporters": {
+    "en": "Reporters",
+    "tc": "記者"
+  },
+  "research-assistants": {
+    "en": "Research Assistants",
+    "tc": "研究助理"
+  },
+  "research-development-managers": {
+    "en": "Research & Development Managers",
+    "tc": "研究發展經理"
+  },
+  "reservations-agents": {
+    "en": "Reservations Agents",
+    "tc": "訂位代理"
+  },
+  "restaurant-managers": {
+    "en": "Restaurant Managers",
+    "tc": "餐廳經理"
+  },
+  "riggers-metal-formwork-erectors": {
+    "en": "Riggers/ Metal Formwork Erectors",
+    "tc": "索具工 (叻㗎) / 金屬模板裝嵌工"
+  },
+  "risk-managers": {
+    "en": "Risk Managers",
+    "tc": "風險經理"
+  },
+  "rolling-stock-technicians": {
+    "en": "Rolling Stock Technicians",
+    "tc": "鐵道車輛技術員"
+  },
+  "room-attendants": {
+    "en": "Room Attendants",
+    "tc": "房口服務員"
+  },
+  "safety-officers": {
+    "en": "Safety Officers",
+    "tc": "安全主任"
+  },
+  "sales": {
+    "en": "Sales",
+    "tc": "售貨員"
+  },
+  "sales-managers": {
+    "en": "Sales Managers",
+    "tc": "銷售經理"
+  },
+  "sales-representatives": {
+    "en": "Sales Representatives",
+    "tc": "營業代表"
+  },
+  "search-engine-opitmisation-seo-specialist": {
+    "en": "Search Engine Opitmisation (SEO) Specialist",
+    "tc": "搜索引擎優化專員"
+  },
+  "secondary-school-teachers": {
+    "en": "Secondary School Teachers",
+    "tc": "中學教師"
+  },
+  "secretaries": {
+    "en": "Secretaries",
+    "tc": "秘書"
+  },
+  "security-consultants": {
+    "en": "Security Consultants",
+    "tc": "保安顧問"
+  },
+  "security-guards": {
+    "en": "Security Guards",
+    "tc": "保安護衛員"
+  },
+  "security-managers": {
+    "en": "Security Managers",
+    "tc": "保安經理"
+  },
+  "security-supervisors": {
+    "en": "Security Supervisors",
+    "tc": "保安主任"
+  },
+  "security-system-technicians": {
+    "en": "Security System Technicians",
+    "tc": "保安系統技術員"
+  },
+  "sewers": {
+    "en": "Sewers",
+    "tc": "縫工"
+  },
+  "sheet-metal-workers": {
+    "en": "Sheet-Metal Workers",
+    "tc": "薄片金屬工"
+  },
+  "ship-masters-maritime": {
+    "en": "Ship Masters (Maritime)",
+    "tc": "船長 (海事)"
+  },
+  "shipping-agents": {
+    "en": "Shipping Agents",
+    "tc": "船務代理"
+  },
+  "shipping-logistics-clerks": {
+    "en": "Shipping/ Logistics Clerks",
+    "tc": "船務 / 物流文員"
+  },
+  "shipping-officers": {
+    "en": "Shipping Officers",
+    "tc": "船務主任"
+  },
+  "shotfirers": {
+    "en": "Shotfirers",
+    "tc": "爆石工"
+  },
+  "site-foremen": {
+    "en": "Site Foremen",
+    "tc": "地盤管工"
+  },
+  "social-services-organisation-managers": {
+    "en": "Social Services Organisation Managers",
+    "tc": "社會服務機構主管"
+  },
+  "social-work-assistants": {
+    "en": "Social Work Assistants",
+    "tc": "社會工作助理"
+  },
+  "social-workers": {
+    "en": "Social Workers",
+    "tc": "社會工作者"
+  },
+  "special-education-teachers": {
+    "en": "Special Education Teachers",
+    "tc": "特殊教育教師"
+  },
+  "speech-therapists": {
+    "en": "Speech Therapists",
+    "tc": "言語治療師"
+  },
+  "sports-fitness-coaches": {
+    "en": "Sports & Fitness Coaches",
+    "tc": "運動及健身教練"
+  },
+  "sports-recreation-cultural-managers": {
+    "en": "Sports, Recreation & Cultural Managers",
+    "tc": "運動及文娛經理"
+  },
+  "stage-designers": {
+    "en": "Stage Designers",
+    "tc": "舞台設計師"
+  },
+  "statistical-officers": {
+    "en": "Statistical Officers",
+    "tc": "統計主任"
+  },
+  "statisticians": {
+    "en": "Statisticians",
+    "tc": "統計師"
+  },
+  "store-managers": {
+    "en": "Store Managers",
+    "tc": "店舖經理"
+  },
+  "structural-steel-erectors": {
+    "en": "Structural Steel Erectors",
+    "tc": "結構鋼架工"
+  },
+  "survey-interviewers": {
+    "en": "Survey Interviewers",
+    "tc": "調查訪問員"
+  },
+  "surveying-technicians": {
+    "en": "Surveying Technicians",
+    "tc": "測量技術員"
+  },
+  "sustainability-managers": {
+    "en": "Sustainability Managers",
+    "tc": "可持續發展經理"
+  },
+  "systems-analysts": {
+    "en": "Systems Analysts",
+    "tc": "系統分析員"
+  },
+  "tailors-dressmakers": {
+    "en": "Tailors & Dressmakers",
+    "tc": "裁縫"
+  },
+  "tax-juniors": {
+    "en": "Tax Juniors",
+    "tc": "稅務助理"
+  },
+  "taxi-light-van-drivers": {
+    "en": "Taxi & Light Van Drivers",
+    "tc": "的士及小巴司機"
+  },
+  "technical-sales-marketing-executives": {
+    "en": "Technical Sales/ Marketing Executives",
+    "tc": "技術營銷 / 市務主任"
+  },
+  "telecommunications-engineers": {
+    "en": "Telecommunications Engineers",
+    "tc": "電訊工程師"
+  },
+  "telecommunications-technicians": {
+    "en": "Telecommunications Technicians",
+    "tc": "電訊技術員"
+  },
+  "tool-die-makers": {
+    "en": "Tool & Die Makers",
+    "tc": "五金工模製造工"
+  },
+  "tour-escorts-outbound": {
+    "en": "Tour Escorts (Outbound)",
+    "tc": "領隊"
+  },
+  "tourist-guides-inbound": {
+    "en": "Tourist Guides (Inbound)",
+    "tc": "導遊"
+  },
+  "town-planners": {
+    "en": "Town Planners",
+    "tc": "城市規劃師"
+  },
+  "train-operators-captains": {
+    "en": "Train Operators/ Captains",
+    "tc": "列車操作員 / 車長"
+  },
+  "transport-logistics-executives": {
+    "en": "Transport & Logistics Executives",
+    "tc": "運輸及物流主任"
+  },
+  "transport-logistics-managers": {
+    "en": "Transport & Logistics Managers",
+    "tc": "運輸及物流經理"
+  },
+  "transport-officers": {
+    "en": "Transport Officers",
+    "tc": "運輸主任"
+  },
+  "travel-consultants": {
+    "en": "Travel Consultants",
+    "tc": "旅遊顧問"
+  },
+  "tree-climbers": {
+    "en": "Tree Climbers",
+    "tc": "攀樹師"
+  },
+  "tuition-school-teachers": {
+    "en": "Tuition School Teachers",
+    "tc": "補習社老師"
+  },
+  "tyre-workers": {
+    "en": "Tyre Workers",
+    "tc": "輪胎工"
+  },
+  "underwriting-supervisors": {
+    "en": "Underwriting Supervisors",
+    "tc": "核保主任"
+  },
+  "ux-designers": {
+    "en": "UX Designers",
+    "tc": "用戶體驗設計師"
+  },
+  "valuation-surveyors": {
+    "en": "Valuation Surveyors",
+    "tc": "物業估價測量師"
+  },
+  "vehicle-body-repairers": {
+    "en": "Vehicle Body Repairers",
+    "tc": "車身修理工"
+  },
+  "vehicle-electricians": {
+    "en": "Vehicle Electricians",
+    "tc": "汽車電工"
+  },
+  "vehicle-mechanics": {
+    "en": "Vehicle Mechanics",
+    "tc": "汽車機械工"
+  },
+  "veterinarians": {
+    "en": "Veterinarians",
+    "tc": "獸醫"
+  },
+  "visual-artists": {
+    "en": "Visual Artists",
+    "tc": "視覺藝術家"
+  },
+  "visual-merchandisers": {
+    "en": "Visual Merchandisers",
+    "tc": "視覺營銷主任"
+  },
+  "waiters-waitresses": {
+    "en": "Waiters/ Waitresses",
+    "tc": "侍應"
+  },
+  "warehouse-clerks": {
+    "en": "Warehouse Clerks",
+    "tc": "倉務文員"
+  },
+  "watchmakers": {
+    "en": "Watchmakers",
+    "tc": "錶匠"
+  },
+  "web-administrators": {
+    "en": "Web Administrators",
+    "tc": "網站管理員"
+  },
+  "web-ecommerce-developers": {
+    "en": "Web & eCommerce Developers",
+    "tc": "網站及電子商貿開發員"
+  },
+  "welders-flame-cutters": {
+    "en": "Welders & Flame Cutters",
+    "tc": "焊接工及火焰切割工"
+  },
+  "writers": {
+    "en": "Writers",
+    "tc": "作家"
+  }
+}

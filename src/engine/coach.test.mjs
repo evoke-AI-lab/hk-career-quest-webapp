@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createCareers } from '../data/careers.ts'
 import { splitCareers } from '../data/split.ts'
-import { DEMO_PRESETS } from './aiEngine.ts'
+import { DEMO_PRESETS, analyzeStudent } from './aiEngine.ts'
 import { contextToSend, offlineAnswer } from './coach.ts'
 
 const files = splitCareers(JSON.parse(readFileSync(new URL('../data/careers_oss.json', import.meta.url), 'utf8')))
@@ -17,59 +17,68 @@ async function careersWithout(pattern) {
   const broken = { pattern }
   globalThis.fetch = async (url) => (broken.pattern?.test(url) ? new Response('', { status: 503 }) : Response.json(served[url]))
   const careers = createCareers({ core: files.core, cards: '/cards', texts: '/texts', details: files.details.map((_, n) => `/details-${n}`) })
-  const { cards } = await careers.cards.load()
-  return { broken, careers, card: (slug) => cards.find((c) => c.slug === slug) }
+  return { broken, careers }
 }
-const quiz = DEMO_PRESETS.tech
-const ask = (over) => ({ topic: 'compare', history: [{ id: 'u', role: 'user', content: 'Which one?' }], quiz, analysed: null, focusCard: null, compareCards: [], ...over })
+const quiz = { ...DEMO_PRESETS.tech, freeText: 'PRIVATE_TEST_NOTE' }
+const ask = (over = {}) => ({ lang: 'en', quiz, aiResult: null, selected: [], ...over })
 
-test('a finished test whose result cannot be loaded is not taken for no test', async () => {
-  const { broken, careers } = await careersWithout(/texts/)
-  assert.match(await offlineAnswer(careers, ask(), 'en'), /Run the Quick AI Quiz/)
-  assert.doesNotMatch(await contextToSend(careers, ask(), 'en'), /Matched Archetype/)
-
-  const question = ask({ analysed: quiz })
-  await assert.rejects(offlineAnswer(careers, question, 'en'))
-  await assert.rejects(contextToSend(careers, question, 'en'))
-
-  broken.pattern = null
-  assert.match(await offlineAnswer(careers, question, 'en'), /Offline Instant Comparison/)
-  assert.match(await offlineAnswer(careers, question, 'tc'), /離線即時對比分析/)
-  assert.match(await contextToSend(careers, question, 'en'), /Matched Archetype/)
-})
-
-test('an offline question about a named career does not wait for the result it does not use', async () => {
-  const { careers, card } = await careersWithout(/texts/)
-  assert.match(await offlineAnswer(careers, ask({ analysed: quiz, focusCard: card('lawyer') }), 'en'), new RegExp(card('lawyer').title_en))
-})
-
-test("a question to the pupil's own AI needs only the details of the career in focus", async () => {
-  const { broken, careers, card } = await careersWithout(/details/)
-  const compareCards = [card('lawyer'), card('architect')]
-  const context = await contextToSend(careers, ask({ compareCards }), 'en')
-  assert.match(context, /Comparing Cards: .* AI resilience\) vs /)
-  assert.doesNotMatch(context, /undefined/)
-
-  const focused = ask({ compareCards, focusCard: card('chef') ?? card('pharmacist') })
-  await assert.rejects(contextToSend(careers, focused, 'en'))
-  broken.pattern = null
-  assert.match(await contextToSend(careers, focused, 'en'), /Alt Track: \S/)
-})
-
-test('a question that is tried again is still about the career it was asked about', async () => {
-  const { broken, careers, card } = await careersWithout(/details/)
-  const lawyer = card('lawyer')
-  const architect = card('architect')
-  const question = ask({ focusCard: lawyer })
-  await assert.rejects(offlineAnswer(careers, question, 'en'))
-  await assert.rejects(contextToSend(careers, question, 'en'))
-
-  // Another career is opened and asked about before the first question is tried again
-  broken.pattern = null
-  assert.ok((await offlineAnswer(careers, ask({ focusCard: architect }), 'en')).includes(architect.title_en))
-  for (const answer of [offlineAnswer, contextToSend]) {
-    const text = await answer(careers, question, 'en')
-    assert.ok(text.includes(lawyer.title_en))
-    assert.ok(!text.includes(architect.title_en))
+test('a missing index or missing texts block the catalogue and can be retried before answering', async () => {
+  for (const pattern of [/cards/, /texts/]) {
+    const { careers, broken } = await careersWithout(pattern)
+    await assert.rejects(careers.search.load())
+    assert.equal(careers.search.state, 'failed')
+    assert.equal(careers.search.value, null)
+    broken.pattern = null
+    const data = await careers.search.load()
+    assert.equal(data.cards.length, 923)
+    assert.ok(offlineAnswer(ask(), data.cards, 'custom', 'What can I try?').length > 0)
   }
+})
+
+test('general and named questions work offline, even with unavailable details', async () => {
+  const { careers } = await careersWithout(/details/)
+  const { cards } = await careers.search.load()
+  const chosen = cards[0]
+  await assert.rejects(careers.loadDetails([chosen]))
+  for (const lang of ['en','tc']) {
+    const title = lang === 'tc' ? chosen.title_tc : chosen.title_en
+    assert.ok(!offlineAnswer(ask({lang}), cards, 'custom', 'Careers?').includes(title))
+    assert.ok(offlineAnswer(ask({lang}), cards, 'custom', 'HKHC 001').includes(title))
+    assert.ok(offlineAnswer(ask({lang, selected:[chosen]}), cards, 'compare', '').includes(title))
+  }
+})
+
+test('profile and selected careers have separate opt-ins and no raw answers', async () => {
+  const { careers } = await careersWithout(/details/)
+  const data = await careers.search.load()
+  const selected = data.cards.slice(0,4)
+  for (const lang of ['en','tc']) {
+    const base = ask({ selected, lang })
+    assert.equal(contextToSend(base, false, true), '')
+    const full = { ...base, aiResult: analyzeStudent(data, quiz) }
+    assert.equal(contextToSend(full), '')
+    const cards = contextToSend(full,true)
+    const profile = contextToSend(full,false,true)
+    assert.equal(contextToSend(full,true,true), [cards,profile].join('\n'))
+    assert.match(profile, /RIASEC/)
+    assert.doesNotMatch(profile, /HKHC 00[123]|PRIVATE_TEST_NOTE|undefined/)
+    assert.equal(cards.match(/HKHC 00/g).length,3)
+    assert.doesNotMatch(cards, /HKHC 004|PRIVATE_TEST_NOTE|undefined/)
+  }
+})
+
+test('a request snapshot still refers to the original career after another one is selected', async () => {
+  const { careers, broken } = await careersWithout(/details/)
+  const { cards } = await careers.search.load()
+  const original = ask({ selected: [cards[0]] })
+  const snapshot = contextToSend(original,true)
+  await assert.rejects(careers.loadDetails(original.selected))
+  const other = ask({ selected: [cards[1]] })
+  assert.notEqual(contextToSend(other,true), snapshot)
+  broken.pattern = null
+  const [first] = await careers.loadDetails(original.selected)
+  assert.equal(first.slug, cards[0].slug)
+  assert.equal(contextToSend(original,true), snapshot)
+  assert.ok(snapshot.includes(first.title_en))
+  assert.ok(!snapshot.includes(cards[1].title_en))
 })

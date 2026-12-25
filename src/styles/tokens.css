@@ -1,23 +1,51 @@
-:root {
-  --bg-canvas: #f6f2eb;
-  --bg-surface: #fffdf9;
-  --bg-surface-subtle: #efeae1;
-  --bg-muted: #e9e2d7;
-  --bg-accent-soft: #eaf1fa;
+/* The four local faces work without remote requests, including the offline classroom edition. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("../assets/fonts/dm-sans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Outfit";
+  src: url("../assets/fonts/outfit.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Quest HK";
+  unicode-range: U+2E80-9FFF, U+FF00-FFEF;
+  src: url("../assets/fonts/hk-ui.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Quest HK Text";
+  unicode-range: U+2E80-9FFF, U+FF00-FFEF;
+  src: url("../assets/fonts/hk-text.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 
-  --text-primary: #181c22;
-  --text-secondary: #55606e;
+:root {
+  --bg-canvas: #f1f6fc;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #e9f0f9;
+  --bg-muted: #dde7f4;
+  --bg-accent-soft: #e4eeff;
+
+  --text-primary: #122241;
+  --text-secondary: #4d607d;
   --text-on-primary: #ffffff;
 
-  --border-subtle: #dfd7ca;
-  --border-strong: #c9bfb0;
+  --border-subtle: #d6e0ee;
+  --border-strong: #b6c6db;
 
-  --brand-primary: #14539a;
+  --brand-primary: #174f9e;
   --brand-primary-hover: #0e427c;
 
   /* Harmonized Holland RIASEC Element Palette (high legibility on warm cream) */
   --elem-r: #c4571e;
-  --elem-i: #14539a;
+  --elem-i: #174f9e;
   --elem-a: #b63268;
   --elem-s: #0d7a5c;
   --elem-e: #b56a0e;
@@ -32,7 +60,8 @@
   --radius-lg: 16px;
   --radius-xl: 20px;
 
-  --font-sans: "Plus Jakarta Sans", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+  --font-sans: "DM Sans", Arial, Roboto, "Quest HK", "Quest HK Text", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-display: "Outfit", var(--font-sans);
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -50,11 +79,11 @@
   --border-subtle: #2d3440;
   --border-strong: #414a5b;
 
-  --brand-primary: #5d9bec;
+  --brand-primary: #92c9ff;
   --brand-primary-hover: #7bb0f4;
 
   --elem-r: #eb854c;
-  --elem-i: #5d9bec;
+  --elem-i: #92c9ff;
   --elem-a: #e2729e;
   --elem-s: #37be96;
   --elem-e: #e69d3c;
