@@ -233,7 +233,7 @@ function CardFaces({
                     const Skill = skillIcons[sk.name] ?? Zap;
                     const pct = Math.min(100, Math.round((sk.score / 5) * 100));
                     return (
-                      <div key={sk.name} className="tcg-ability-row">
+                      <div key={sk.name} className="tcg-ability-row" data-skill={sk.name}>
                         <span className="tcg-ability-name">
                           <Skill className="quest-skill-icon" aria-hidden="true" />
                           <span title={skillLabel(sk.name, tc)} aria-label={skillLabel(sk.name, tc)}>

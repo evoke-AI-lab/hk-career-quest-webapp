@@ -318,7 +318,7 @@
 }
 [data-art-bg="frame"] .tcg-card .tcg-gauge-fill {border-radius:0; background:linear-gradient(to top, var(--frame-outer),var(--foil) 115%);}
 [data-art-bg="frame"] .tcg-card:lang(en) .tcg-gauge-track {width: 20.5cqw}
-[data-art-bg="frame"] .tcg-card:lang(en) .tcg-ability-row:has([title="Judgment and Decision Making"]) {font-size:3.06cqw}
+[data-art-bg="frame"] .tcg-card:lang(en) .tcg-ability-row[data-skill="Judgment and Decision Making"] {font-size:3.06cqw}
 [data-art-bg="frame"] .tcg-card:lang(zh) .tcg-ability-name {letter-spacing:.025em;font-weight:650;font-size:3.82cqw;}
 
 /* These three long English names can appear in any order. Keep each

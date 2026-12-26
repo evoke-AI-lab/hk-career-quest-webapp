@@ -6,8 +6,8 @@
     "en": "Explore interests, skills and Hong Kong career paths with 923 illustrated cards."
   },
   "description": {
-    "zh-HK": "用英文或繁體中文瀏覽職業卡。正面介紹工作、興趣和技能，翻到背面查看工作例子、香港參考數據和資料來源。可收藏職業、比較工作，或透過圖像選擇題探索興趣。中學生、大專生和成人各有適合的下一步建議。\\n\\n配對分數只在報告顯示，反映興趣相似程度。答案和收藏只保存在當前分頁的記憶體。離線顧問毋須金鑰，選用外部 AI 時才由瀏覽器直接傳送問題及獲選的摘要。程式不使用平台的 AI 點數。",
-    "en": "Browse career cards in English or Traditional Chinese. Explore tasks, interests and skills on the front. Turn a card over for examples, Hong Kong comparisons and sources. Save cards, compare careers or try the illustrated questionnaire. Reports suggest next steps for secondary students, university students and adults.\\n\\nOnly the report shows interest similarity scores. Answers and saved cards stay in memory in this tab. The offline coach works without a key. If you opt in to an external AI service, the browser sends your question and any selected summary directly to that provider. The app uses no portal AI credits."
+    "zh-HK": "用英文或繁體中文瀏覽職業卡。正面介紹工作、興趣和技能，翻到背面查看工作例子、香港參考數據和資料來源。可收藏職業、比較工作，或透過圖像選擇題探索興趣。中學生、大專生和成人各有適合的下一步建議。\n\n配對分數只在報告顯示，反映興趣相似程度。答案和收藏只保存在當前分頁的記憶體。離線顧問毋須金鑰，選用外部 AI 時才由瀏覽器直接傳送問題及獲選的摘要。程式不使用平台的 AI 點數。",
+    "en": "Browse career cards in English or Traditional Chinese. Explore tasks, interests and skills on the front. Turn a card over for examples, Hong Kong comparisons and sources. Save cards, compare careers or try the illustrated questionnaire. Reports suggest next steps for secondary students, university students and adults.\n\nOnly the report shows interest similarity scores. Answers and saved cards stay in memory in this tab. The offline coach works without a key. If you opt in to an external AI service, the browser sends your question and any selected summary directly to that provider. The app uses no portal AI credits."
   },
   "audiences": ["student", "teacher"],
   "subjects": ["cross"],
