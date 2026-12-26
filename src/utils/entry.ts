@@ -1,5 +1,8 @@
 // The portal and standalone home pages open the same full library.
-// The question flow is opt-in, including links to practice pairs and example reports.
+// Never route an active quiz or a sample report through the name preview.
 export function entryView(params: URLSearchParams, hasSample: boolean) {
-  return hasSample || params.get("view") === "quiz" ? "quiz" : "cards";
+  if (hasSample || params.get("view") === "quiz") return "quiz";
+  const code = params.get("profile")?.toUpperCase() || "";
+  if (/^[RIASEC]{3}$/.test(code) && new Set(code).size === 3) return "profiles";
+  return "cards";
 }

@@ -1,3 +1,4 @@
+import { describeInterests } from "./interestNames.ts";
 import { ui } from "../../lib/i18n.ts";
 import { warmUps } from "./choiceBank.ts";
 import { precise } from "./scoreMath.ts";
@@ -300,79 +301,6 @@ export const DEMO_PRESETS: Record<string, Omit<QuizInput, "step">> = {
 for (const example of Object.values(DEMO_PRESETS)) {
   example.pairs = demoChoices(example.riasecAnswers);
 }
-
-const ARCHETYPES: Record<
-  RiasecKey,
-  { en: string; tc: string; desc_en: string; desc_tc: string }
-> = {
-  R: {
-    en: "Hands-On Maker & Field Builder",
-    tc: "實戰造物與現場建造者",
-    desc_en: "You thrive when touching, building, flying, testing or moving inside real physical environments.",
-    desc_tc: "你透過親手實作、精密操控、實地測試與身體力行發揮最強潛能。",
-  },
-  I: {
-    en: "Deep Investigator & Systems Decoder",
-    tc: "深度探究與系統解密者",
-    desc_en: "You light up when asking why, modelling evidence and cracking intricate scientific or code puzzles.",
-    desc_tc: "遇到複雜的科學、程式或數據謎題時，你最享受抽絲剝繭尋根究底的快感。",
-  },
-  A: {
-    en: "Expressive Creator & World Builder",
-    tc: "原創美學與體驗雕塑師",
-    desc_en: "You transform blank canvases, interfaces, soundwaves or spaces into stories people feel.",
-    desc_tc: "你擅長把想法化成視覺設計、故事、聲音或立體空間，賦予作品靈魂與風格。",
-  },
-  S: {
-    en: "Human Catalyst & Care Champion",
-    tc: "人本同行與生命賦能者",
-    desc_en: "Your superpower is noticing what people need—healing, teaching, advocating or coaching confidence.",
-    desc_tc: "你的天賦在於察覺他人所需，無論醫療復康、教育或心理陪伴皆能帶來實質改變。",
-  },
-  E: {
-    en: "Strategic Catalyst & Venture Builder",
-    tc: "策略領航與行動推動者",
-    desc_en: "You connect people, spot market momentum, persuade stakeholders and steer ambitious projects to launch.",
-    desc_tc: "你善於捕捉趨勢、凝聚團隊與談判破局，讓想法真正落地並創造影響力。",
-  },
-  C: {
-    en: "Precision Architect & Guardian of Trust",
-    tc: "精密秩序與制度守護者",
-    desc_en: "When stakes are high—finance, law, compliance or aviation—teams depend on your accuracy and calm.",
-    desc_tc: "面對金融、法規或高標準工程任務，你的精確計算、邏輯紀律與穩健把關不可或缺。",
-  },
-};
-
-const PAIR_TITLES: Record<string, { en: string; tc: string }> = {
-  IR: { en: "Applied Technologist & Systems Engineer", tc: "應用科技與工程解難家" },
-  RI: { en: "Precision Field Engineer & Builder", tc: "精密實作與系統工程師" },
-  IA: { en: "Creative Technologist & Digital Architect", tc: "創意科技與數碼設計師" },
-  AI: { en: "Interactive Media & Computational Designer", tc: "互動美學與計算創作者" },
-  IS: { en: "Clinical Scientist & Evidence-Led Helper", tc: "科學實證醫療與人本專才" },
-  SI: { en: "Diagnostic Care & Research Practitioner", tc: "理智關懷與臨床研究實踐者" },
-  IE: { en: "Quantitative Strategist & Tech Founder", tc: "量化策略與創科開拓者" },
-  EI: { en: "Analytical Leader & Venture Strategist", tc: "數據思維領袖與商業顧問" },
-  IC: { en: "Data Auditor, Actuary & Risk Modeller", tc: "數據精算與風險模型師" },
-  CI: { en: "Quantitative Analyst & Compliance Architect", tc: "精密合規與系統分析專家" },
-  SA: { en: "Empathy Storyteller, Educator & Therapist", tc: "同理創意思維與育人專家" },
-  AS: { en: "Human-Centred Designer & Cultural Mentor", tc: "以人為本設計師與文化導師" },
-  SE: { en: "People Leader, Event Builder & Advocate", tc: "人才領航與社區盛事策劃者" },
-  ES: { en: "Experience Director & Diplomatic Strategist", tc: "體驗總監與協作策略領袖" },
-  EA: { en: "Brand Visionary, Producer & Creative Director", tc: "品牌創意領袖與內容監製" },
-  AE: { en: "Design Entrepreneur & Cultural Producer", tc: "設計創業家與跨界文化策展人" },
-  EC: { en: "Deal Architect, Finance & Governance Lead", tc: "金融商管與合規管治主導者" },
-  CE: { en: "Corporate Controller, CPA & Legal Exec", tc: "企業核數管治與法律營運核心" },
-  SR: { en: "Hands-On Clinician, Rehab & Rescue Specialist", tc: "前線臨床復康與救護實幹家" },
-  RS: { en: "Physical Therapist, Trainer & Field Guardian", tc: "體能復康訓練與前線守護者" },
-  RA: { en: "Spatial Craftsperson, Chef & Physical Designer", tc: "立體工藝設計師與感官主廚" },
-  AR: { en: "Architect, 3D Maker & Sustainable Fashionist", tc: "建築工藝師與實體創作設計師" },
-  RC: { en: "Aviation, Grid & Certified Technical Pro", tc: "航空電力與持牌精密技師" },
-  CR: { en: "Air Traffic, Lab QA & Infrastructure Controller", tc: "精密調度控制與質量把關官" },
-  SC: { en: "Health Protocol Guardian & Student Counsellor", tc: "醫療制度守護與生涯輔導師" },
-  CS: { en: "Regulated Healthcare & Public Service Specialist", tc: "規範醫療行政與公共服務專才" },
-  AC: { en: "Typography Systems & Structured Media Pro", tc: "精密排印設計與多媒體編製師" },
-  CA: { en: "Legal, Translation & Publication Craft Specialist", tc: "法律雙語出版與精密文字專家" },
-};
 
 interface SemanticConcept {
   id: string;
@@ -831,24 +759,6 @@ export function computeAdaptiveDuels(
   return out;
 }
 
-function pickArchetypeFromOrder(rankedKeys: RiasecKey[]) {
-  const first = rankedKeys[0];
-  const second = rankedKeys[1];
-  const code2 = first + second;
-  const pair = PAIR_TITLES[code2];
-  const base1 = ARCHETYPES[first];
-  const base2 = ARCHETYPES[second];
-  return {
-    topCode: rankedKeys.slice(0, 3).join(""),
-    primary: first,
-    secondary: second,
-    title_en: pair ? pair.en : base1.en,
-    title_tc: pair ? pair.tc : base1.tc,
-    summary_en: `${base1.desc_en} Balanced with ${second} strengths: ${base2.en}.`,
-    summary_tc: `${base1.desc_tc} 同時具備 ${second} 型特質（${base2.tc}）。`,
-  };
-}
-
 export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>): AIAnalysisResult {
   const cards = data.cards || [];
   const mode: QuizMode = hasMiniIp && rawInput.mode === "minip30" ? "minip30" : "hybrid";
@@ -1044,20 +954,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     (slidersRaw.fastAcademic ?? 50) / 100,
   ];
 
-  const archetype = pickArchetypeFromOrder(rankedKeys);
-  if (hybrid && !isFlatProfile) {
-    // Keep near-ties at the boundary visible as a group of interests. No
-    // alphabetical tie-break should turn into an apparent third preference.
-    const cutoff = Math.max(51, traitBreakdown[2].pct - 2);
-    archetype.topCode = traitBreakdown.filter(t => t.pct >= cutoff).map(t => t.key).join("") || rankedKeys[0];
-  }
-  if (isFlatProfile) {
-    archetype.topCode = "";
-    archetype.title_en = "Open to exploration";
-    archetype.title_tc = "自由探索";
-    archetype.summary_en = "There is no clear order yet.";
-    archetype.summary_tc = "興趣方向尚未分明。";
-  }
+  const archetype = describeInterests(traitBreakdown, isFlatProfile);
   const electiveMap = new Map(data.electives.map((e) => [e.id, e]));
 
   let bestFitCount = 0;

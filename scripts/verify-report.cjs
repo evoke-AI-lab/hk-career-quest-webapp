@@ -63,8 +63,13 @@ for (const example of Object.values(DEMO_PRESETS)) {
     assert.equal(new Set(ranked.map(m => m.card.slug)).size, cards.length);
     assert.equal(result.traitBreakdown.length, 6);
     assert.equal(result.showMatches,true);
-    const cutoff = Math.max(51, result.traitBreakdown[2].pct-2);
-    assert.equal(result.archetype.topCode, result.traitBreakdown.filter(t=>t.pct>=cutoff).map(t=>t.key).join(""));
+    // Resolve equal displayed scores independently, without treating
+    // a fixed iteration order as an extra direction the visitor chose.
+    const expected = result.traitBreakdown.slice(0,3).reduce((prefixes, slot) =>
+      prefixes.flatMap(prefix => result.traitBreakdown
+        .filter(t => t.pct === slot.pct && !prefix.includes(t.key)).map(t => prefix + t.key)), [""]);
+    assert.deepEqual([...result.archetype.options].sort(), expected.sort());
+    if (expected.length === 1) assert.equal(result.archetype.topCode, expected[0]);
     for (const [i, match] of ranked.entries()) {
       assert.equal(match.rank, i + 1);
       const { riasecPct, styleNlpPct, skillPct, electivePct, adjustment } = match.breakdown;

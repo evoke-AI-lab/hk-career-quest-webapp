@@ -1,3 +1,4 @@
+import { Catchphrase, ProfileNotes } from "./InterestProfile.tsx";
 import { openMessage } from "../utils/profileMessage.ts";
 import { ui } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -74,6 +75,13 @@ function Interests({ report }: {report: ReportProps}) {
         </div>
         {e && <p className="report-fine">{tc ? `選了其中一項 ${e.directional} 次 · 兩項一樣 ${e.equal} 次` : `Preferred one ${e.directional} · Equal ${e.equal}`}</p>}
         {!flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。高於 50 表示你較偏好這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
+        {!flat && result.archetype.options.length === 1 && (result.traitBreakdown[2].pct <= 50 ||
+          result.traitBreakdown[2].pct - result.traitBreakdown[3].pct < 3) &&
+          <p className="report-fine">{result.traitBreakdown[2].pct <= 50
+            ? (tc ? "稱呼按相對排名首三項而定。排第三的活動未必特別吸引你，值得再看看自己的選擇。"
+              : "Your nickname uses your three highest relative scores. Third place can still mean limited interest. Revisit those choices to see how you feel.")
+            : (tc ? "第三和第四項得分接近，不妨比較兩項的活動。"
+              : "Third and fourth are close. Compare the activities in both.")}</p>}
         {needs.map(item => <div className="report-need" key={item.label}><b>{item.label}</b><span>{item.items.join(tc ? "、" : ", ")}</span></div>)}
       </div>
       {flat ? <OpenIdeas result={result} lang={lang} onDetail={report.onOpenDetail}/> :
@@ -165,8 +173,12 @@ function FullReport(props: ReportProps) {
       <header className="report-intro">
         <div>
           <span className="report-small">{stages[quiz.form][lang]} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "完整報告" : "Full report")}</span>
-          <h1 tabIndex={-1} ref={titleRef}>{tc ? "職涯興趣報告" : "Your career report"}</h1>
-          <div className="report-code"><span>{hollandCode[lang]}</span>
+          <h1 tabIndex={-1} ref={titleRef}>{flat ? (tc ? "職涯興趣報告" : "Your career report")
+            : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
+          {result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
+          {!flat && <p className="profile-sentence">{tc ? result.archetype.summary_tc : result.archetype.summary_en}</p>}
+          <div className="report-code"><span>{result.archetype.options.length > 1
+            ? (tc ? "主要興趣（同分見下方）" : "Leading interests · ties below") : hollandCode[lang]}</span>
             {flat ? <strong>{tc ? "尚未分明" : "Still open"}</strong> : result.traitBreakdown.slice(0, result.archetype.topCode.length).map(({key}) => (
               <b key={key} className="interest-coin" style={ink(key)} data-letter={key}>{key}</b>))}
           </div>
@@ -187,6 +199,7 @@ function FullReport(props: ReportProps) {
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
           {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}
       </div>}
+      {!flat && <ProfileNotes profile={result.archetype} lang={lang} cards={props.data.cards} key={result.archetype.options.join("-")}/>}
       <Interests report={props}/>
       {verify && !checked && <details className="report-section report-optional">
         <summary>{tc ? "兩項興趣接近。再選一次，微調結果" : "Two interests are close. Try one more choice"}</summary>

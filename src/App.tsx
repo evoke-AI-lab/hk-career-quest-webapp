@@ -32,11 +32,11 @@ import { createDefaultQuizInput } from "./engine/quizDefaults.ts";
 import "./components/quizJourney.css";
 import "./components/hongKong.css";
 import { CardDeckGallery, type GallerySnapshot } from "./components/CardDeckGallery.tsx";
-type AppView = "quiz" | "cards" | "compare" | "deck";
+type AppView = "quiz" | "cards" | "compare" | "deck" | "profiles";
 
 const entry = new URLSearchParams(window.location.search);
 const sampleKey = entry.get("sample") || "";
-const fullEntry = Boolean(sampleKey || entry.has("cards") || entry.has("hk") || entry.get("view") === "quiz");
+const fullEntry = Boolean(entryView(entry, Boolean(sampleKey)) !== "cards" || entry.has("cards") || entry.has("hk"));
 const requestedStage = entry.get("stage");
 const stage = requestedStage === "university" || requestedStage === "adult" ? requestedStage : undefined;
 
@@ -347,6 +347,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         {view !== "cards" && !other && <div className="load-page">
           <LoadNotice lang={lang} load={load} onRetry={retry} />
         </div>}
+        {view === "profiles" && other && (
+          <other.ProfileGallery lang={lang} cards={DATA.cards} initialCode={entry.get("profile")!.toUpperCase()}
+            onStart={() => setView("quiz")} />
+        )}
         {view === "quiz" && other && (
           <other.QuizCompass
             storyPage={storyPage}

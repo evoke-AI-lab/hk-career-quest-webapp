@@ -40,6 +40,11 @@ export function HybridMethod({ lang }: { lang: Lang }) {
       :"A strong choice gives +1 to that side and −1 to the other. A slight preference gives +½ and −½. Equal counts as zero and skips are left out. We average repeated pairs first. The relative index combines comparisons (80%) with the warm-up score relative to your own average (20%)."}</p>
     <p>{tc?"回答不足、偏好不明顯、大多選同一邊、選擇不一致或兩次以上在新情境改選另一方向時，只列出探索例子。若至少四題暖身選了不太想或完全不想，其餘最多選一般，也會暫停排名。"
       :"We leave careers unranked when there are too few comparisons, unclear preferences, strong side bias, a mixed pattern or two or more reversals in new scenes. We also pause ranking after four or more negative warm-ups with no positive ones."}</p>
+    <h3>{tc?"稱呼從哪裏來？":"Where does the nickname come from?"}</h3>
+    <p>{tc?"首兩項興趣合共有 15 種配搭，每種配搭共用一個稱呼。再按首三項興趣的次序加入形容詞，共有 120 個組合。得分相同時，可比較不同組合。"
+      :"Your first two interests share one of 15 nicknames. An adjective reflects the order of your top three, giving 120 combinations. If interests tie, you can compare possible orders."}</p>
+    <p>{tc?"這些稱呼是 Starling Mind Limited 為方便討論而創作的，並非霍蘭德理論的正式分類。稱呼不影響配對分數，也不代表能力。"
+      :"Starling Mind Limited created the nicknames for discussion. They are not official Holland categories. They neither measure ability nor affect career scores."}</p>
     <h3>{tc?"由興趣到職業":"From interests to careers"}</h3>
     <p>{tc?"先看六項興趣的次序。差距少於 8 分的兩項會按差距大小計算，減少輕微改動對排名的影響。再跟每個職業的興趣分布比較。回答較少、偏好差異較小或選擇較不一致時，分數會調低。"
       :"We compare the order of your six interests with each career’s interest pattern. Gaps under 8 points count in proportion to their size. This softens the effect of small changes. Fewer comparisons, weaker preferences and inconsistent choices reduce the score."}</p>

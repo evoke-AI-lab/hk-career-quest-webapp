@@ -156,6 +156,11 @@ for(const order of permutations("",keys)){
   assert(p.signal>0 && p.signal===mirror.signal,order);
   assert.equal(ordering(p),order);
   assert.deepEqual(mirror.vector,p.vector);
+  for (const flip of [false,true]) {
+    const result = analyzeStudent({ cards:[], electives:[] }, { ...q, mirror:flip });
+    assert.deepEqual(result.archetype.options, [order.slice(0,3)]);
+    assert.equal(result.archetype.topCode, order.slice(0,3));
+  }
   close(p.evidence.agreement,7/9);
   assert.equal(p.evidence.extra,3);
   for(const [i,k] of [...order].entries())close(p.scores[k],.8-i*.32);

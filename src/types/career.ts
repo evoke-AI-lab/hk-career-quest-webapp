@@ -252,7 +252,10 @@ export interface NlpLabel {
 }
 
 export interface ArchetypeProfile {
+  /** Shared leading interests. Only a single option gives an unambiguous ordered code. */
   topCode: string;
+  options: string[];
+  tagline?: Record<Lang, string>;
   primary: RiasecKey;
   secondary: RiasecKey;
   title_en: string;

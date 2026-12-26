@@ -1,3 +1,4 @@
+export { ProfileGallery } from "./InterestProfile.tsx";
 export { QuizCompass } from "./QuizCompass.tsx";
 export { CompareArena } from "./CompareArena.tsx";
 export { SavedDeckView } from "./SavedDeckView.tsx";

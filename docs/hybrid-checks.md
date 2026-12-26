@@ -6,6 +6,15 @@ This activity helps people choose work activities to explore. A percentage descr
 
 這項活動協助使用者找出想嘗試的工作。百分比表示職業與本次偏好的相似程度，無法推算能力、入學資格、工作表現或獲聘機會。計分門檻仍在試行，尚待香港參加者的重測、效度及中英文等值研究。
 
+## Interest nicknames | 興趣稱呼
+
+A clear order gives three letters. The first pair, in either order, selects one of 15 nouns. Each noun has two orders and four remaining choices for third place, giving eight titles. The adjective is written for the whole sequence. The 120 names and colloquial lines are discussion prompts created for this app. They have no diagnostic status or scoring weight.
+
+首兩項興趣共用一個稱呼。每個稱呼有兩種次序，第三項另有四個選擇，合共 15 × 2 × 4 個組合。形容詞按完整次序編寫。顯示分數相同時可比較不同組合，偏好未分明時不會指定稱呼。這些名稱和口頭禪只供討論，不代表能力。
+
+- Open `?profile=AER&lang=tc` and swap A and E. Check that the shared noun and spoken line stay the same while the example changes.
+- 比較 AER 和 EAR。再用兩份首三項相同、後三項不同的答卷，確認名稱相同，職業配對仍會參考全部六項興趣。
+
 ## Try these cases | 建議試法
 
 | English | 繁體中文 |

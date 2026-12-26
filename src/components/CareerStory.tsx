@@ -1,3 +1,4 @@
+import { Catchphrase } from "./InterestProfile.tsx";
 import { openMessage } from "../utils/profileMessage.ts";
 import { ui } from "../../lib/i18n";
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -147,21 +148,15 @@ export function CareerStory(props: ReportProps) {
     if (flat) {
       title = tc ? "六個方向，都可以試。" : "Six ways to explore.";
       line = tc ? "暫時沒有明顯的首選。想像自己在不同工作中的一天，再看看哪一種吸引你。" : "There’s no clear favourite yet. Picture a day in each role and see what interests you.";
-    } else if (codes.length === 1) {
-      title = tc ? "這一類活動特別吸引你。" : "One interest stood out.";
-      line = tc ? `你較常選擇能夠${sparks[top.key].tc}的活動。你想在哪個場合試試？`
-        : `Your choices lean towards ${sparks[top.key].en}. Where would you like to try that?`;
-    } else if (codes.length === 2) {
-      title = tc ? "這兩個方向較突出。" : "Two interests stand out.";
-      line = tc ? `怎樣才能既${sparks[top.key].tc}，又有機會${sparks[codes[1]].tc}？`
-        : `Can you picture a job that combines ${sparks[top.key].en} and ${sparks[codes[1]].en}?`;
-    } else if (codes.length === 3) {
-      title = tc ? "你的三個興趣方向" : "Your three leading interests.";
-      line = tc ? `你可以找一些既能${sparks[codes[0]].tc}，又有機會${sparks[codes[1]].tc}和${sparks[codes[2]].tc}的工作。`
-        : `Look for work that combines ${sparks[codes[0]].en}, ${sparks[codes[1]].en} and ${sparks[codes[2]].en}.`;
     } else {
-      title = tc ? "這些方向也值得一試。" : "There’s more to explore.";
-      line = tc ? "有些方向的分數相近。你想把哪兩個方向放在同一份工作裏？" : "Several scores are close. Which two interests would you like to combine in one job?";
+      const profile = result.archetype;
+      title = tc ? profile.title_tc : profile.title_en;
+      line = tc ? profile.summary_tc : profile.summary_en;
+      if (profile.options.length > 1) {
+        label = profile.options.length <= 3
+          ? (tc ? "同分組合 · " : "Tied · ") + profile.options.join(" / ")
+          : tc ? "有多項興趣同分" : "Some interests are tied";
+      }
     }
   } else if (match) {
     title = storyTitle(match.card, lang);
@@ -219,6 +214,7 @@ export function CareerStory(props: ReportProps) {
         <div className="story-copy" data-wordy={line.length > (tc ? 42 : 105) || undefined}>
           <span className="story-label">{label}</span>
           <h1 tabIndex={-1} ref={heading} className={extraLong ? "long extra-long" : long ? "long" : ""}>{title}</h1>
+          {page === 1 && result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
           {match && !flat && <div className="story-score"><strong>{match.totalPct}%</strong>{ui(lang)("similarity")}<span className="story-meaning">{ui(lang)("storyNote")}</span></div>}
           <p>{line}</p>
           {slug && <div className="story-actions">
