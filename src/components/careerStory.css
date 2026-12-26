@@ -1,0 +1,257 @@
+/* Each chapter has a fixed palette so the same artwork works in both app themes. */
+.page-wrap:has(.career-story) {padding-block: 16px}
+.page-wrap:has(.career-story) ~ .site-footer {display: none}
+.career-story {
+  --sheet: #231b5a;
+  --type: #fffcf2;
+  --pop: #d9fd64;
+  --contrast: #201c39;
+  --line: #9c88f5;
+  --top-space: 86px;
+  --gutter: clamp(24px, 4vw, 58px);
+  border-radius: 28px;
+  background: var(--sheet);
+  color: var(--type);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: min(850px, calc(100svh - var(--top-space)));
+  padding: clamp(18px, 3svh, 34px) var(--gutter) clamp(20px, 4svh, 42px);
+  touch-action: pan-y pinch-zoom;
+}
+.career-story[data-chapter="2"] {--sheet:#d6c9ff; --type:#251b53; --pop:#30207d; --contrast:#fff; --line:#8666ff}
+.career-story[data-chapter="3"] {--sheet:#ffcf50; --type:#271935; --pop:#452179; --contrast:#fff; --line:#fd842c}
+.career-story[data-chapter="4"] {--sheet:#13483f; --type:#ffffef; --pop:#aff8dc; --contrast:#072a23; --line:#38b99c}
+.career-story[data-chapter="5"] {--sheet:#fbb9d7; --type:#29133e; --pop:#602491; --contrast:#fff; --line:#fa67a5}
+.career-story[data-chapter="6"] {--sheet:#193fb6; --type:#fffffa; --pop:#ffe672; --contrast:#162f80; --line:#6c91ff}
+.story-top, .story-navigation {position: relative; z-index: 2; display: flex; align-items: center; gap: 16px}
+.story-top {flex-wrap: wrap; row-gap: 12px; font-size: 1rem; font-weight: 800}
+.story-count {font-size: .9rem; opacity: .85}
+.career-story button {
+  color: inherit;
+  font-weight: 750;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  border-radius: 100px;
+  padding: 9px 18px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.career-story button:hover {background: color-mix(in srgb, currentColor 10%, transparent)}
+.career-story button:focus-visible {outline-color: var(--type)}
+.career-story #story-skip {
+  margin-left: auto;
+  padding: 5px 0;
+  border: 0;
+  min-height: 38px;
+  font-size: .94rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.story-progress {flex-basis: 100%; display: flex; gap: 6px}
+.story-progress i {flex: 1; height: 5px; background: currentColor; border-radius: 10px; opacity: .21}
+.story-progress .played {background: var(--pop); opacity: 1}
+.story-panel {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+  gap: 5%;
+  padding-block: clamp(20px, 3svh, 56px);
+}
+.story-copy {position: relative; z-index: 1; min-width: 0; animation: bring-in-copy .42s ease-out both}
+.story-label {
+  font-size: clamp(.9rem, 1.35vw, 1.12rem);
+  color: var(--pop);
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: .075em;
+}
+.story-copy h1 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: clamp(2.75rem, min(6.35vw, 9svh), 5.7rem);
+  line-height: 1.045;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  margin: .22em 0 .32em;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.story-copy h1.long {font-size: clamp(2rem, min(4.5vw, 6.3svh), 4.1rem); line-height: 1.1}
+.story-copy h1.extra-long {font-size: clamp(1.65rem, min(3.2vw, 4.9svh), 2.95rem)}
+.story-copy h1:lang(zh) {line-height: 1.2; letter-spacing: -.035em}
+.story-copy p {font-size: clamp(1.05rem, 1.62vw, 1.35rem); font-weight: 500; line-height: 1.52; max-width: 37ch; text-wrap: pretty; margin: 0}
+.story-copy p:lang(zh) {line-height: 1.7}
+.story-score {display: flex; align-items: baseline; gap: 10px; color: var(--pop); font-weight: 800; margin-block: 6px 16px}
+.story-score strong {font-size: clamp(3rem, min(6.7vw, 10svh), 6.35rem); line-height: 1.05; letter-spacing: -.065em}
+.story-actions {display: flex; gap: 10px; margin-top: 20px}
+.story-actions button {font-size: .95rem; padding-inline: 15px}
+.story-actions button[aria-pressed=true] {background: var(--type); color: var(--sheet); border-color: transparent}
+.story-navigation {justify-content: space-between}
+.story-navigation button {min-width: 94px; min-height: 48px}
+.career-story #story-next {min-width: min(40%, 176px); font-size: 1.07rem; background: var(--pop); color: var(--contrast); border: none}
+.career-story #story-next:hover {background: color-mix(in srgb, var(--pop) 85%, var(--type))}
+.story-artwork {position: relative; display: grid; place-items: center; min-width: 0; animation: spin-in .48s cubic-bezier(.2,.7,.25,1) both}
+.story-rhythm {position: absolute; width: 129%; height: auto; max-width: none; fill: none; pointer-events: none; stroke: var(--line); stroke-width: 2.2; transform: rotate(-20deg)}
+.story-cutout {
+  isolation: isolate;
+  position: relative;
+  width: 96%;
+  max-width: 66svh;
+  aspect-ratio: 4/3;
+  background: var(--pop);
+  border: 5px solid var(--type);
+  border-radius: 46% 46% 8% 8% / 58% 58% 10% 10%;
+  transform: rotate(5deg);
+  overflow: hidden;
+  box-shadow: 8px 11px 0 var(--line);
+}
+[data-chapter="4"] .story-cutout, [data-chapter="6"] .story-cutout {transform: rotate(-5deg); border-radius: 9% / 12%}
+[data-chapter="3"] .story-cutout, [data-chapter="5"] .story-cutout {border-radius: 9% / 12%}
+.story-cutout img {width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; position: absolute; inset: 0}
+.story-asterisk {width: 18%; position: absolute; right: -3%; top: -7%; color: var(--pop); transform: rotate(9deg); filter: drop-shadow(2px 3px 0 var(--sheet))}
+[data-chapter="4"] .story-asterisk, [data-chapter="6"] .story-asterisk {top: auto; bottom: -8%; left: -6%}
+.story-fan {display: flex; position: relative; justify-content: center; width: 100%; container-type: inline-size; transform: rotate(-4deg)}
+.story-letter {
+  flex: 0 0 34%;
+  aspect-ratio: .67;
+  background: #fffaf2;
+  color: #181331;
+  border: 1cqw solid currentColor;
+  border-radius: 3.5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 5%;
+  box-shadow: 0 1cqw currentColor;
+}
+.story-letter b {font-size: 15cqw; font-weight: 800; background: var(--ink); width: 78%; display: grid; place-items: center; border-radius: 100%; aspect-ratio: 1}
+.story-letter b[data-letter="C"] {color: white}
+.story-letter small {font-size: 3.7cqw; font-weight: 800; letter-spacing: -.03em}
+.story-fan:not(.story-six) .story-letter:first-child {transform: translate(3%,12%) rotate(-12deg)}
+.story-fan:not(.story-six) .story-letter:nth-child(2) {transform: translateY(-10%); z-index: 2}
+.story-fan:not(.story-six) .story-letter:last-child {transform: translate(-3%,12%) rotate(12deg)}
+.story-six {display: grid; grid-template-columns: repeat(3, 30%); gap: 2.5cqw}
+.story-six .story-letter {aspect-ratio: 1; gap: 0}
+.story-six .story-letter b {font-size: 12cqw; width: 65%}
+@keyframes bring-in-copy {from {opacity: 0; transform: translateY(12px)}}
+@keyframes spin-in {from {opacity: 0; transform: scale(.88) rotate(-6deg)}}
+@media (max-width: 768px) {
+  .page-wrap:has(.career-story) {padding: 10px 10px calc(74px + env(safe-area-inset-bottom))}
+  .career-story {--top-space: calc(140px + env(safe-area-inset-bottom)); --gutter: 22px; border-radius: 21px; padding-block: 13px 18px}
+  .story-top {font-size: .93rem; gap: 8px}
+  .story-top .story-count, .career-story #story-skip {font-size: .875rem}
+  .story-progress i {height: 4px}
+  .story-panel {gap: 6%}
+  .story-copy h1 {font-size: clamp(2.1rem, 6vw, 3rem)}
+  .story-copy h1.long {font-size: clamp(1.75rem, 4.8vw, 2.1rem)}
+  .story-navigation button {min-height: 44px; padding: 8px 16px}
+  .story-actions button {font-size: .9rem; min-height: 40px; padding: 6px 11px}
+  .story-actions {gap: 7px; margin-top: 12px}
+}
+@media (max-width: 640px) and (orientation: portrait), (max-width: 540px) {
+  .story-panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0,1fr) auto;
+    gap: clamp(12px, 2.3svh, 24px);
+    padding-block: 18px;
+  }
+  .story-artwork {grid-row: 1; height: 100%; min-height: 128px; align-self: stretch; container-type: size}
+  .story-cutout {width: min(90%,132cqh); border-width: 3px; box-shadow: 4px 6px 0 var(--line)}
+  .story-rhythm {width: min(115%,150cqh); top: 50%; transform: translateY(-50%) rotate(-30deg); stroke-width: 2.6}
+  .story-asterisk {width: min(15%,30cqh); right: 4%; top: 8%}
+  [data-chapter="4"] .story-asterisk, [data-chapter="6"] .story-asterisk {left: 3%; bottom: 0}
+  .story-fan {width: min(95%,153cqh)}
+  .story-six {width: min(100%,148cqh)}
+  .story-label {font-size: .875rem}
+  .story-copy h1 {font-size: clamp(2.18rem, min(9.7vw,5svh), 3.1rem); margin-block: 6px 11px}
+  .story-copy h1.long {font-size: clamp(1.65rem, 7vw, 2.3rem)}
+  .story-copy h1.extra-long {font-size: clamp(1.4rem, 5.6vw, 1.75rem)}
+  .story-copy p {font-size: 1rem; line-height: 1.4; max-width: none}
+  .story-score {margin: 0 0 8px; font-size: .94rem}
+  .story-score strong {font-size: clamp(2.2rem, 5.3svh, 3rem)}
+  .story-navigation {gap: 8px}
+}
+@media (max-height: 740px), (max-width: 350px) {
+  .story-panel {padding-block: 12px; gap: 12px}
+  .story-artwork {min-height: 96px}
+  .story-score {margin-bottom: 5px}
+  .story-copy h1 {font-size: clamp(1.72rem, 5.5vw, 3.25rem)}
+  .story-copy h1.long {font-size: clamp(1.42rem, 4vw, 2.8rem)}
+  .story-actions {margin-top: 8px}
+  .story-top {gap: 6px}
+  .career-story {--gutter: 16px; padding-block: 8px 12px}
+}
+@media (min-width: 769px) and (max-height: 840px) {
+  .career-story {padding-block: 16px 22px}
+  .story-panel {padding-block: 18px}
+  .story-copy h1:not(.long) {font-size: clamp(2.25rem, min(5.7vw,8svh), 4.55rem)}
+  .story-score strong {font-size: clamp(3rem, 8.7svh, 4.9rem)}
+  .story-copy p {font-size: clamp(1.05rem, 1.48vw, 1.2rem)}
+}
+@media (max-width: 540px) and (max-height: 730px) {
+  .career-story[data-role-story] .story-copy p {line-height: 1.32}
+  .career-story .story-copy[data-wordy] p {line-height: 1.35}
+  .career-story[data-role-story] .story-copy h1 {font-size: 1.6rem; margin-block: 4px 6px}
+  .career-story[data-role-story] .story-copy h1.long {font-size: 1.4rem}
+  .career-story .story-actions button {min-height: 36px}
+  .career-story[data-role-story] .story-artwork {min-height: 78px}
+}
+@media (max-width: 540px) and (max-height: 620px) {
+  .career-story {--gutter: 14px; --top-space: calc(133px + env(safe-area-inset-bottom)); padding-block: 6px 10px}
+  .story-panel {gap: 6px; padding-block: 8px}
+  .story-progress i {height: 3px}
+  .story-top {row-gap: 2px}
+  .career-story #story-skip {min-height: 30px}
+  .career-story[data-role-story] .story-copy h1 {font-size: 1.3rem}
+  .story-copy p:lang(zh) {line-height: 1.4}
+  .story-score strong {font-size: 1.95rem}
+  .story-navigation button {min-height: 40px; padding-block: 4px}
+  .career-story .story-actions {margin-top: 4px}
+}
+.story-artwork.story-portrait {
+  height: clamp(260px, 57svh, 555px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  container-type: size;
+}
+.story-portrait .profile-cast {
+  --sun: min(43cqw, 35cqh);
+  background: radial-gradient(circle at 50% 49%, #fff8df var(--sun), transparent calc(var(--sun) + 1px));
+}
+.story-portrait .profile-cast::before {
+  content: ""; position: absolute; inset: -5%; pointer-events: none;
+  background: repeating-radial-gradient(circle at 50% 49%, transparent 0 11px, #9779ed75 11px 12px);
+  mask-image: radial-gradient(circle at 50% 49%, transparent var(--sun), black calc(var(--sun) + 2px), transparent calc(var(--sun) + 24%));
+}
+.story-portrait .profile-cast:not([data-count="1"]) {--sun: min(42cqw, 46cqh); max-height: 90cqw}
+.story-portrait .profile-cast[data-count="3"] {max-height: 68cqw; --sun: min(32cqw, 40cqh)}
+.story-portrait .profile-cast[data-count="4"] {max-height: none}
+.story-portrait .profile-cast:is([data-count="5"],[data-count="6"]) {max-height: none}
+.story-interests {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 5px clamp(6px,2.8cqw,18px);
+  position: relative; margin-top: 6px;
+}
+.story-interests span {display: flex; align-items: center; gap: .3em; font-size: clamp(.76rem,3.55cqw,1.07rem); font-weight: 740}
+.story-interests .interest-coin {width: 1.74em; font-size: 1.1em}
+@media (max-width: 640px) and (orientation: portrait), (max-width: 540px) {
+  .story-artwork.story-portrait {height: 100%; min-height: 155px}
+  .story-interests:lang(en) {gap: 5px 2cqw}
+  .story-interests span:lang(en) {font-size: clamp(.72rem, 3.45cqw, .94rem)}
+  .story-interests .interest-coin:lang(en) {width: 1.55em}
+  .story-interests:lang(zh) span {font-size: clamp(.87rem, 4.4cqw, 1rem)}
+}
+@media (max-height: 670px) and (max-width: 540px) {
+  .story-artwork.story-portrait {min-height: 121px}
+  .story-interests {margin-top: 0}
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-artwork, .story-copy {animation: none}
+}

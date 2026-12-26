@@ -1,7 +1,12 @@
-// Everything that comes after the first page and the questions of the test, in one file of its own (useViews.ts).
-export { ByokAdvisorDrawer } from "./ByokAdvisorDrawer.tsx";
-export { CardDeckGallery } from "./CardDeckGallery.tsx";
-export { CardDetailModal } from "./CardDetailModal.tsx";
+export { ProfileGallery } from "./InterestProfile.tsx";
+export { QuizCompass } from "./QuizCompass.tsx";
 export { CompareArena } from "./CompareArena.tsx";
-export { QuizResult } from "./QuizResult.tsx";
 export { SavedDeckView } from "./SavedDeckView.tsx";
+export { ByokAdvisorDrawer } from "./ByokAdvisorDrawer.tsx";
+export { LicensePrivacyModal } from "./LicensePrivacyModal.tsx";
+export { CardDetailModal } from "./CardDetailModal.tsx";
+export { GroupReference, LocalHighlight } from "./HongKongStrip.tsx";
+export { ReferenceDownloads } from "./HongKongPanel.tsx";
+export { compareByOrder } from "../engine/listOrder.ts";
+export { hkFacts } from "../utils/hongKong.ts";
+export { DEMO_PRESETS, analyzeStudent, conversationalSearch } from "../engine/aiEngine.ts";

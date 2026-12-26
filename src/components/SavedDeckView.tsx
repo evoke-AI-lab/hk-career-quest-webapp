@@ -1,23 +1,22 @@
+import { ui } from "../../lib/i18n";
+import { cardSkills } from "../engine/pathways.ts";
+import { useCareerStage } from "./careerContext.ts";
+import { skillLabel } from "../utils/cardCopy.ts";
 import { Printer, Trash2 } from "lucide-react";
+import { hollandCode } from "../utils/education.ts";
 import type {
-  AIAnalysisResult,
+  CareerCard,
   CareerDataset,
   Lang,
-  ListedCard,
   RiasecKey,
 } from "../types/career.ts";
-import { quietly, useCareers } from "../data/useCareers.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
-import { isAwaited, type ResultState } from "../engine/testResult.ts";
 import { CareerCard3D } from "./CareerCard3D.tsx";
-import { LoadNotice } from "./LoadNotice.tsx";
 
 interface SavedDeckViewProps {
-  data: CareerDataset<ListedCard>;
+  data: CareerDataset;
   lang: Lang;
   selectedElectives: string[];
-  aiResult: AIAnalysisResult | null;
-  resultState: ResultState;
   flippedSlugs: Set<string>;
   savedSlugs: Set<string>;
   compareSlugs: string[];
@@ -34,8 +33,6 @@ export function SavedDeckView({
   data,
   lang,
   selectedElectives,
-  aiResult,
-  resultState,
   flippedSlugs,
   savedSlugs,
   compareSlugs,
@@ -47,22 +44,20 @@ export function SavedDeckView({
   onClearDeck,
   onGoCards,
 }: SavedDeckViewProps) {
-  const { search } = useCareers();
   const bySlug = new Map(data.cards.map((c) => [c.slug, c]));
+  const { postSchool } = useCareerStage();
   const savedCards = Array.from(savedSlugs)
     .map((s) => bySlug.get(s))
-    .filter((c) => c !== undefined);
+    .filter((c): c is CareerCard => Boolean(c));
 
   if (savedCards.length === 0) {
     return (
       <section id="view-deck" className="quiz-shell">
         <h2 style={{ marginTop: 0 }}>
-          {lang === "tc" ? "我的臨時收藏牌組" : "My Session Career Deck"}
+          {ui(lang)("savedCards")}
         </h2>
         <p style={{ color: "var(--text-secondary)" }}>
-          {lang === "tc"
-            ? "點擊任何職業卡屬性欄上的「收藏書籤」圖示即可收進這張臨時牌組——只存於當前瀏覽器記憶體，隨時可列印保存。"
-            : "Tap the Bookmark icon on any TCG card type bar to build a private session deck kept strictly in browser memory—ready to print or discuss with the AI Advisor."}
+          {ui(lang)("noBookmarks")}
         </p>
         <button type="button" id="deck-go-cards-btn" className="btn-primary" onClick={onGoCards}>
           {lang === "tc" ? `瀏覽全部 ${data.cards.length} 張卡牌` : `Browse All ${data.cards.length} Cards`}
@@ -73,23 +68,22 @@ export function SavedDeckView({
 
   // Live Deck Insights
   const rSums: Record<RiasecKey, number> = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
-  const elecCounts = new Map<string, number>();
-  let paySum = 0;
+  const commonCounts = new Map<string, number>();
+  let withLocalReference = 0;
   for (const c of savedCards) {
-    paySum += c.csd.med_hkd;
+    if (c.hk.family) withLocalReference++;
     for (const k of RIASEC_KEYS) rSums[k] += c.riasec[k];
-    for (const e of c.dse) elecCounts.set(e, (elecCounts.get(e) || 0) + 1);
+    for (const e of postSchool ? cardSkills(c).slice(0, 4).map(s => s.name) : c.dse) commonCounts.set(e, (commonCounts.get(e) || 0) + 1);
   }
   const deckTop3 = RIASEC_KEYS.slice()
     .sort((a, b) => rSums[b] - rSums[a])
     .slice(0, 3)
     .join("");
-  const avgPay = Math.round(paySum / savedCards.length);
   const elecMap = new Map(data.electives.map((e) => [e.id, lang === "tc" ? e.tc : e.en]));
-  const topElecs = Array.from(elecCounts.entries())
+  const commonThemes = Array.from(commonCounts.entries())
     .sort((a, b) => b[1] - a[1])
     .slice(0, 3)
-    .map(([id]) => elecMap.get(id) || id);
+    .map(([id]) => postSchool ? skillLabel(id, lang === "tc") : elecMap.get(id) || id);
 
   return (
     <section id="view-deck">
@@ -106,18 +100,16 @@ export function SavedDeckView({
       >
         <div>
           <h2 style={{ margin: "0 0 6px" }}>
-            {lang === "tc"
-              ? `我的收藏牌組 (${savedCards.length})`
-              : `My Session Deck (${savedCards.length} Cards)`}
+            {ui(lang)("savedCards")} · {savedCards.length}
           </h2>
-          <div style={{ fontSize: "0.84rem", color: "var(--text-secondary)" }}>
-            {lang === "tc" ? "牌組綜合特質：" : "Deck Signature:"}{" "}
+          <details className="deck-themes"><summary>{postSchool ? ui(lang)("skill") : ui(lang)("subjects")} · {deckTop3}</summary>
+            {hollandCode[lang]}{" "}
             <strong className="tnum">{deckTop3}</strong> •{" "}
-            {lang === "tc" ? "平均統計組別月入：" : "Avg C&SD Group:"}{" "}
-            <strong className="tnum">HKD {avgPay.toLocaleString()}</strong> •{" "}
-            {lang === "tc" ? "常見選修：" : "Top DSE Overlap:"}{" "}
-            <strong>{topElecs.join(" / ")}</strong>
-          </div>
+            {lang === "tc" ? "有香港參考組別" : "With HK group data"}{" "}
+            <strong className="tnum">{withLocalReference}/{savedCards.length}</strong> •{" "}
+            {postSchool ? (lang === "tc" ? "常用技能" : "Common skills") : (lang === "tc" ? "常見選修" : "Common electives")} ·{" "}
+            <strong>{commonThemes.join(" / ") || "—"}</strong>
+          </details>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button
@@ -141,15 +133,6 @@ export function SavedDeckView({
         </div>
       </div>
 
-      {search.failures > 0 || isAwaited(resultState) ? (
-        <LoadNotice
-          lang={lang}
-          load={search}
-          isResult={isAwaited(resultState)}
-          onRetry={() => quietly(search.load())}
-        />
-      ) : null}
-
       <div className="card-grid">
         {savedCards.map((card) => (
           <CareerCard3D
@@ -163,7 +146,6 @@ export function SavedDeckView({
             isFlipped={flippedSlugs.has(card.slug)}
             isSaved={savedSlugs.has(card.slug)}
             isCompared={compareSlugs.includes(card.slug)}
-            matchObj={aiResult ? aiResult.bySlug[card.slug] : null}
             onToggleFlip={onToggleFlip}
             onToggleSave={onToggleSave}
             onToggleCompare={onToggleCompare}

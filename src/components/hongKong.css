@@ -1,0 +1,158 @@
+/* Both rows on the reverse pair the population and source with the
+   measurement and its unit. Keep the group median distinct from the example. */
+.hk-strip { grid-template-columns: 1.38fr 1fr; }
+.hk-missing { color: var(--card-sub); font-size: 3cqw; font-weight: 520; line-height: 1.38; }
+[data-art-bg="frame"] .tcg-card :is(.hk-strip, .hk-group) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.35cqw;
+  margin: 0;
+  padding: 1.26cqw 0;
+  background: none;
+  color: #fffaf0;
+  opacity: 1;
+  text-wrap: pretty;
+}
+[data-art-bg="frame"] .tcg-card .hk-strip { border-radius: 1.23cqw 1.23cqw 0 0; }
+[data-art-bg="frame"] .tcg-card .hk-group {
+  border-top: .2cqw solid #ffffff40;
+  border-radius: 0 0 1.23cqw 1.23cqw;
+}
+[data-art-bg="frame"] .tcg-card :is(.hk-strip, .hk-group) > div {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  gap: .6cqw;
+  line-height: 1.15;
+}
+[data-art-bg="frame"] .tcg-card :is(.hk-strip, .hk-group) > div + div {
+  align-items: flex-end;
+  text-align: right;
+  max-width: 37cqw;
+}
+[data-art-bg="frame"] .tcg-card :is(.hk-strip, .hk-group) > div:first-child :is(strong, span:not(.tcg-stat-lbl)) {
+  font: 690 3.29cqw/1.2 var(--card-font);
+  letter-spacing: -.01em;
+  white-space: normal;
+}
+[data-art-bg="frame"] .tcg-card :is(.hk-strip, .hk-group) > div + div strong {
+  font-size: 4.34cqw;
+  color: var(--foil);
+  letter-spacing: -.038em;
+  font-weight: 800;
+  white-space: nowrap;
+}
+[data-art-bg="frame"] .tcg-card .hk-strip[data-band] > div + div strong { font-size: 3.29cqw; }
+[data-art-bg="frame"] .tcg-card :is(.hk-strip, .hk-group) :is(.tcg-stat-lbl, small) {
+  font-size: 3.03cqw;
+  line-height: 1.18;
+  color: #d5dbea;
+  letter-spacing: 0;
+  white-space: normal;
+  text-transform: none;
+  font-weight: 550;
+  opacity: 1;
+}
+.hk-rate { font-size: .85rem; margin-top: .5em; }
+.hk-rate summary { color: var(--brand-primary); cursor: pointer; font-weight: 680; }
+
+
+/* Keep the source, period and population visible beside the measure. */
+.hk-panel { display: grid; gap: 16px; font-size: .92rem; line-height: 1.55; }
+.hk-panel > *, .hk-details, .hk-record > *, .hk-links > * { min-width: 0; }
+.hk-panel h3 { font-weight: 800; font-size: 1.08rem; margin: 0; line-height: 1.32; }
+.hk-panel p, .hk-details p, .hk-note {
+  margin: .35rem 0 .6rem;
+  max-width: 82ch;
+  font-size: .86rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.hk-context, .hk-details {
+  padding: 15px 17px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.hk-record {
+  display: grid; grid-template-columns: 1fr minmax(8.75rem, auto); gap: 10px;
+  padding: 14px 0; border-top: 1px solid var(--border-subtle); align-items: center;
+}
+.hk-guide-note {
+  margin: 12px 0;
+  padding: 2px 14px 8px;
+  border-inline-start: 3px solid var(--brand-primary);
+  background: var(--bg-surface-subtle);
+}
+.hk-lookup { margin-top: 16px; padding-top: 14px; border-block-start: 1px solid var(--border-subtle); }
+.hk-lookup h4 { font-size: .97rem; line-height: 1.3; margin: 0; }
+.hk-lookup .hk-links { display: grid; justify-items: start; }
+.hk-links span { overflow-wrap: anywhere; }
+.hk-scale .hk-quartiles > div { flex: 1 0 96px; }
+.hk-records { margin-top: 12px; }
+.hk-record p { margin: .14rem 0; }
+.hk-record strong { font-weight: 740; }
+.hk-number { text-align: right; display: grid; }
+.hk-number b { font-weight: 750; font-size: 1.34rem; letter-spacing: -.02em; }
+.hk-number span, .hk-quartiles span { color: var(--text-secondary); font-size: .79rem; }
+.hk-link {
+  display: inline-flex; gap: 5px; align-items: center; font-weight: 680; font-size: .84rem;
+  line-height: 1.42; color: var(--brand-primary); text-underline-offset: .19em;
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.hk-link svg { flex-shrink: 0; }
+.hk-link:hover { text-decoration-color: currentColor; }
+.hk-links { display: flex; flex-wrap: wrap; gap: 9px 20px; margin-top: 10px; }
+.hk-details { line-height: 1.55; font-size: .9rem; }
+.hk-details summary { font-weight: 750; cursor: pointer; }
+.hk-details[open] summary { margin-bottom: 12px; }
+.hk-x { overflow-x: auto; margin: .75rem 0; }
+.hk-x table { border-collapse: collapse; width: 100%; font-size: .83rem; font-variant-numeric: tabular-nums; }
+.hk-x td, .hk-x th { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--border-subtle); }
+.hk-x th { line-height: 1.3; font-weight: 700; }
+.hk-x th:first-child { text-align: left; padding-left: 0; min-width: 8.75rem; }
+.hk-x td { white-space: nowrap; }
+.hk-quartiles { display: flex; flex-wrap: wrap; gap: 12px 18px; margin: .75rem 0; }
+.hk-quartiles > div { display: grid; }
+.hk-panel footer p { font-size: .78rem; }
+.hk-open { display: flex; align-items: center; text-align: left; padding: 13px 16px; gap: 10px;
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+  background: var(--brand-primary-soft); font-size: .9rem; color: var(--text-primary); }
+.hk-open small { display: block; color: var(--text-secondary); font-size: .84rem; margin-top: .16rem; }
+.hk-open svg { margin-left: auto; flex-shrink: 0; }
+.hk-source-title { font-size: .9rem; margin: 0 0 .5rem; font-weight: 720; }
+.hk-task-list { font-size: .9rem; padding-left: 1.4em; }
+.hk-task-list li { padding: .22rem 0; }
+.hk-knowl { font-size: .83rem; padding: 0; list-style: none; }
+.hk-knowl li { margin-bottom: 8px; }
+.hk-knowl span { display: block; color: var(--text-secondary); }
+.modal-body .ksao-grid { grid-template-columns: repeat(auto-fit, minmax(min(255px,100%), 1fr)); }
+.modal-body .ksao-block { min-width: 0; }
+@media (max-width: 550px) {
+  .modal-sheet .modal-body { padding: 14px 12px; }
+  .modal-sheet .modal-tabs { padding: 8px 9px; gap: 3px; }
+  .modal-sheet .modal-tab { padding: 7px 6px; }
+  .hk-record { grid-template-columns: 1fr; gap: 6px; }
+  .hk-number { display: flex; align-items: baseline; gap: 8px; text-align: left; flex-wrap: wrap; }
+  .hk-context, .hk-details { padding: 12px; }
+}
+
+.hk-survey { padding: 15px 17px; margin-block: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface-subtle); }
+.hk-survey .hk-date { font-weight: 740; font-size: .78rem; letter-spacing: .015em; color: var(--brand-primary); }
+.hk-survey h4 { margin: .24em 0 0; font-size: 1.02rem; line-height: 1.35; }
+.hk-survey .hk-quartiles { align-items: flex-start; gap: 15px 28px; }
+.hk-survey .hk-quartiles b { font-size: 1.21rem; }
+.hk-survey .hk-quartiles small { font-size: .81rem; }
+.compare-table .hk-link { margin: 3px 0; }
+.compare-table td { min-width: 182px; }
+
+.hk-guide { margin-block: .65rem; color: var(--text-secondary); font-size: .88rem; line-height: 1.5; }
+.hk-guide summary { cursor: pointer; color: var(--accent); width: fit-content; font-weight: 700; }
+.hk-guide[open] { padding: 1rem; background: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.hk-guide p { margin: .6em 0; max-width: 82ch; }

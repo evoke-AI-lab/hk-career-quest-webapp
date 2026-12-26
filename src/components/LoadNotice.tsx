@@ -1,3 +1,4 @@
+import "./loading.css";
 import { useLayoutEffect, useRef } from "react";
 import { RotateCw } from "lucide-react";
 import type { Load } from "../data/part.ts";

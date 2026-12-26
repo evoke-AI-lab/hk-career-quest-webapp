@@ -1,0 +1,24 @@
+// Pop-out silhouette extensions beyond the 400 x 300 inner frame (x=20..380, y=32..278)
+// for the Nano Banana 3D Pop-Out collectible cards.
+export const nanoPopOutEdges: Record<string, string> = {
+  music_sound_producer: "M129 36 V0 H248 V36 Z M 25 272 L 374 272 L 374 228 L 400 233 L 400 300 L 62 300 L 25 281 Z",
+  psychologist: "M160 36 V0 H267 V36 Z M 88 272 L 176 272 L 175 278 L 160 285 L 132 288 L 104 285 L 89 278 Z",
+  cybersecurity_analyst: "M104 36 V0 H226 V36 Z M 226 272 L 315 272 L 310 288 L 297 291 L 230 278 Z",
+  arbitrator_mediator: "M149 36 V0 H251 V36 Z M 114 272 L 198 272 L 195 284 L 158 290 L 116 285 Z M 209 272 L 323 272 L 322 281 L 272 288 L 210 278 Z",
+  data_ml_scientist: "M175 36 V0 H291 V36 Z",
+  interpreter_translator: "M137 36 V0 H268 V36 Z M 353 272 L 374 272 L 376 300 L 352 300 Z",
+  actuary: "M104 36 V0 H206 V36 Z M 194 272 L 276 272 L 236 291 L 200 280 Z",
+  ux_ui_designer: "M100 36 V0 H326 V36 Z",
+  game_animator: "M193 36 V0 H352 V36 Z M 156 272 L 210 272 L 204 282 L 160 282 Z",
+  social_worker: "M101 36 V0 H205 V36 Z M 165 272 L 279 272 L 279 300 L 165 300 Z",
+  fire_rescue_officer: "M110 36 V0 H227 V36 Z M 372 64 L 400 64 L 400 202 L 372 202 Z M 52 272 L 80 272 L 64 300 L 34 300 Z",
+  executive_chef: "M67 36 V0 H158 V36 Z M 206 272 L 314 272 L 310 288 L 210 288 Z M 374 162 L 386 162 L 386 188 L 374 188 Z",
+  architect: "M192 36 V0 H306 V36 Z M 152 272 L 292 272 L 282 278 L 212 295 L 158 278 Z",
+  airline_pilot: "M125 36 V0 H240 V36 Z M 238 272 L 356 272 L 372 296 L 372 300 L 226 300 L 228 290 Z",
+  biotech_scientist: "M151 36 V0 H258 V36 Z M 182 272 L 250 272 L 245 279 L 208 296 L 186 279 Z",
+  fashion_designer: "M63 36 V0 H277 V36 Z M 156 273 L 374 273 L 374 178 L 385 175 L 400 173 L 400 300 L 148 300 Z",
+  robotics_eng: "M105 36 V0 H348 V36 Z M 210 273 L 266 273 L 267 288 L 262 300 L 211 300 Z",
+  secondary_teacher: "M143 36 V0 H247 V36 Z M 25 244 L 25 273 L 240 273 L 246 286 L 230 300 L 45 300 L 29 276 L 16 254 L 18 246 Z",
+  env_scientist: "M87 36 V0 H324 V36 Z",
+  lawyer: "M152 36 V0 H247 V36 Z M 72 273 L 195 273 L 188 279 L 161 295 L 120 287 L 80 278 Z",
+};

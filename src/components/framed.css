@@ -1,0 +1,93 @@
+/* All moving layers share the same 4:3 aperture, including the cast shadow. */
+.tcg-card[data-depth="framed"] .tcg-art-bezel {
+  order: -1;
+  margin-bottom: 2px;
+}
+
+.tcg-card[data-depth="framed"] .tcg-art-window {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.tcg-card[data-depth="framed"] .tcg-foil-sheen { display: none; }
+
+.tcg-card[data-depth="framed"] .nano-stage {
+  inset: auto 1.5% 0;
+  aspect-ratio: 4 / 3;
+  filter: drop-shadow(0 1px 1px #22182952) drop-shadow(2px 4px 3px #10071a52);
+}
+
+@media (max-width: 500px) {
+  .depth-controls { gap: 7px; }
+  .depth-selector { font-size: .77rem; gap: 1px; }
+  .depth-selector button { padding-inline: 7px; min-height: 32px; }
+  .depth-controls .colour-toggle { margin: 0; }
+}
+
+/* The bezel is the only frame around the artwork. */
+.tcg-card[data-depth="framed"] .tcg-art-window::before { content: none; }
+
+/* Match the close crop of the original cartoon, with room for parallax. */
+.tcg-card[data-depth="framed"][data-art-pack="layered"] .nano-stage {
+  inset: 0;
+  transform: scale(1.038);
+  filter: drop-shadow(0 -1px .3px #fff3d9c4) drop-shadow(0 2px 0 #281620a3)
+          drop-shadow(calc(3px - var(--look-x) * 3px) calc(6px - var(--look-y) * 2px) 4px #10071a70);
+}
+
+.tcg-card[data-still] .relief-subject :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* No independent hover zoom on a registered foreground. */
+  transform: none;
+}
+
+.tcg-card[data-still]:not([data-parallax]) *,
+.tcg-card[data-still]:not([data-parallax]) *::before,
+.tcg-card[data-still]:not([data-parallax]) *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Cast the shadow from the ink, leaving the soft focus light behind it. */
+.tcg-card[data-still] .tcg-art-window {
+  box-shadow: inset 0 1px 3px #150d201c;
+}
+.tcg-card[data-still]:not([data-parallax]) .relief-subject { transform: none; }
+.tcg-card[data-still] .relief-subject { filter: none; }
+.tcg-card[data-still] .relief-cutout {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 1.5px 1.6px #20102136);
+}
+.tcg-card[data-still] .relief-prop {
+  transform: none;
+  filter: drop-shadow(0 1px 1px #23111b20);
+}
+
+
+/* The background stays in the frame. The light and artwork move together. */
+.tcg-card[data-parallax] .flip-inner:not(.is-flipped) {
+  /* The flat wrapper must not intercept the receding half of the tilted face. */
+  pointer-events: none;
+}
+.tcg-card[data-parallax] .flip-inner:not(.is-flipped) .flip-front {
+  pointer-events: auto;
+}
+.tcg-card[data-parallax] .relief-prop {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tcg-card[data-parallax] .tcg-art-bezel {
+    touch-action: pinch-zoom;
+  }
+  .tcg-card[data-parallax] .relief-cutout {
+    filter: drop-shadow(calc(1.5px - 2px * var(--look-x)) calc(2px - 1.5px * var(--look-y)) 2px #20102140);
+    transition: filter var(--ease-out);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tcg-card[data-parallax] .relief-subject { transform: none; }
+}

@@ -34,6 +34,8 @@ test('nothing is loaded before it is needed, and nothing twice', async () => {
   const [data] = await Promise.all([careers.cards.load(), careers.cards.load()])
   assert.equal(careers.cards.state, 'ready')
   assert.equal(careers.cards.value, data)
+  assert.equal(data.cards.length, 24)
+  assert.equal(data.cards[23].hook_en, source.cards[23].hook_en)
   assert.deepEqual(asked, ['/cards.json'])
 
   const { cards } = await careers.search.load()
@@ -45,7 +47,7 @@ test('nothing is loaded before it is needed, and nothing twice', async () => {
 test('details come in the file of the career, and only once for careers that share it', async () => {
   const asked = serve()
   const careers = createCareers(addresses)
-  const used = bySlug(await careers.cards.load(), 'medical_doctor', 'general_internal_medicine_physicians')
+  const used = bySlug(await careers.cards.load(), 'medical_doctor', 'chinese_medicine')
   assert.equal(careers.withDetails(used), null)
   assert.equal(careers.detailsLoad(used).state, 'idle')
 
@@ -54,12 +56,12 @@ test('details come in the file of the career, and only once for careers that sha
   const [doctor] = await loading
   assert.equal(careers.detailsLoad(used).state, 'ready')
   assert.deepEqual(doctor.quests_tc, source.cards[0].quests_tc)
-  assert.equal(doctor.title_en, 'Medical Doctor')
+  assert.equal(doctor.title_en, 'Family Doctor')
   assert.equal(asked.length, 2)
 
-  const all = await careers.loadDetails(careers.cards.value.cards)
+  const all = await careers.loadDetails((await careers.search.load()).cards)
   assert.equal(all.length, 923)
-  assert.equal(asked.length, 1 + addresses.details.length)
+  assert.equal(asked.length, 2 + addresses.details.length)
   assert.equal(careers.detailsLoad([]).state, 'ready')
   assert.deepEqual(careers.withDetails([]), [])
 })
@@ -103,6 +105,24 @@ test('the single-file build has the same careers without any request', async () 
   const careers = createCareers(files)
   const { cards } = await careers.search.load()
   const [last] = await careers.loadDetails(cards.slice(-1))
-  assert.equal(last.alt_en, source.cards.at(-1).alt_en)
+  assert.equal(last.description, source.cards.at(-1).description)
   assert.deepEqual(asked, [])
+})
+
+test('a failed early read is consumed once, then retry uses a new request', async () => {
+  const tag = { dataset: { file: '/cards.json' }, earlyRead: { controller: new AbortController(), response: Promise.resolve(null) } }
+  const asked = serve()
+  const careers = createCareers(addresses)
+  const previous = globalThis.document
+  try {
+    globalThis.document = { getElementById: id => id === 'first-careers' ? tag : null }
+    await assert.rejects(careers.cards.load())
+    assert.deepEqual(asked, [])
+    assert.equal(tag.earlyRead, undefined)
+    assert.equal((await careers.cards.load()).cards.length, 24)
+    assert.deepEqual(asked, ['/cards.json'])
+  } finally {
+    if (previous === undefined) delete globalThis.document
+    else globalThis.document = previous
+  }
 })

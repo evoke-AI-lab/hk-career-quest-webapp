@@ -29,6 +29,10 @@ function makeDist(name, base, portal) {
   writeFileSync(join(dist, 'index.html'), `<!doctype html><title>Fixture App Page</title><script src="${base}assets/index-Ab12Cd34.js"></script>`)
   writeFileSync(join(dist, 'assets', 'index-Ab12Cd34.js'), 'console.log("app")')
   writeFileSync(join(dist, 'assets', 'index-Ef56Gh78.css'), 'body{}')
+  mkdirSync(join(dist, 'education'))
+  for (const ext of ['xlsx', 'csv', 'pdf', 'md']) {
+    writeFileSync(join(dist, 'education', 'sample.' + ext), 'Reference file')
+  }
   writeFileSync(join(dist, 'cards', 'actors.webp'), Buffer.from('RIFF0000WEBPVP8 '))
   // What scripts/compress-dist.mjs adds. The stylesheet has no compressed copy.
   for (const file of ['index.html', 'assets/index-Ab12Cd34.js']) {
@@ -310,6 +314,22 @@ describe('portal mode (PORTAL_URL set, portal build)', () => {
     const js = await request(origin, `${BASE}assets/index-Ab12Cd34.js`, withToken(token))
     assert.equal(js.status, 200)
     assert.equal(js.body, 'console.log("app")')
+  })
+
+  test('education downloads require a valid identity and have the correct media types', async () => {
+    const token = await sign(keyA, claims())
+    for (const [ext, type] of Object.entries({
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      csv: 'text/csv',
+      pdf: 'application/pdf',
+      md: 'text/markdown',
+    })) {
+      const url = BASE + 'education/sample.' + ext
+      assert.equal((await request(origin, url)).status, 401)
+      const file = await request(origin, url, withToken(token))
+      assert.equal(file.status, 200)
+      assert.equal(file.headers['content-type'].split(';')[0], type)
+    }
   })
 
   test('there is no service worker or manifest: 404, not the page', async () => {

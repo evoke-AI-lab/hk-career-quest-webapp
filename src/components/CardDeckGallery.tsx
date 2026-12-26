@@ -1,50 +1,54 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowUp,
-  ChevronDown,
-  RotateCw,
-  Search,
-  Shuffle,
-  SlidersHorizontal,
-} from "lucide-react";
-import type {
-  AIAnalysisResult,
-  CareerDataset,
-  Lang,
-  ListedCard,
-  NlpLabel,
-  RiasecKey,
-} from "../types/career.ts";
-import { quietly, useCareers } from "../data/useCareers.ts";
-import { conversationalSearch, RIASEC_KEYS } from "../engine/aiEngine.ts";
-import { compareByOrder, orderInUse, type SortMode } from "../engine/listOrder.ts";
-import { isAwaited, type ResultState } from "../engine/testResult.ts";
-import { CareerCard3D } from "./CareerCard3D.tsx";
+import type { SortMode } from "../engine/listOrder.ts";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { ArrowUp, ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import { ui } from "../../lib/i18n";
+import { useFullLibrary } from "./useViews.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
-import { TcgElementCrest } from "./TcgIcons.tsx";
-import { ELEM_COLORS } from "../utils/format.ts";
+import { FIRST_BATCH as BATCH_SIZE } from "../data/split.ts";
+import { skillAreas, skillFit } from "../engine/pathways.ts";
+import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
+import { CareerCard3D } from "./CareerCard3D.tsx";
+import type { CareerDataset, CareerCard, Lang, RiasecKey } from "../types/career.ts";
+import "./artBackground.css";
+import "./cardLibrary.css";
 
-export type TrackFilter = "all" | "shortage" | "degree" | "applied";
-export type ScopeFilter = "all" | "featured";
+export type EvidenceFilter = "all" | "pay" | "survey" | "band" | "monthly" | "daily" | "ad" | "counts" | "rank" | "directory" | "standards" | "profile" | "workplace" | "guide" | "unmatched";
+type ScopeFilter = "all" | "featured" | "selection";
+const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+const selection = new Set((params.get("cards") || "").split(",").map(Number).filter(id => Number.isSafeInteger(id) && id > 0));
+interface Filters {
+  query: string;
+  scopeFilter: ScopeFilter;
+  socGroupFilter: string;
+  riasecFilter: RiasecKey | "ALL";
+  electiveFilter: string;
+  evidenceFilter: EvidenceFilter;
+  sortMode: SortMode;
+}
+const defaults: Filters = {
+  query: "", scopeFilter: "all", socGroupFilter: "ALL", riasecFilter: "ALL",
+  electiveFilter: "ALL", evidenceFilter: "all", sortMode: "number",
+};
 
-const BATCH_SIZE = 24;
-
-interface CardDeckGalleryProps {
-  data: CareerDataset<ListedCard>;
+export interface GallerySnapshot {
+  filters: Filters;
+  visibleCount: number;
+  scroll: number;
+}
+interface GalleryProps {
+  data: CareerDataset;
   lang: Lang;
   selectedElectives: string[];
-  aiResult: AIAnalysisResult | null;
-  resultState: ResultState;
-  sortMode: SortMode;
-  onChangeSort: (mode: SortMode) => void;
+  motion: boolean;
+  onMotion: (value: boolean) => void;
+  snapshot: RefObject<GallerySnapshot | null>;
   flippedSlugs: Set<string>;
   savedSlugs: Set<string>;
   compareSlugs: string[];
   onToggleFlip: (slug: string) => void;
-  onFlipAllToggle: (slugs: string[], shouldFlip: boolean) => void;
   onToggleSave: (slug: string) => void;
   onToggleCompare: (slug: string) => void;
-  onOpenDetail: (slug: string) => void;
+  onOpenDetail: (slug: string, order?: string[]) => void;
   onAskAi: (slug: string) => void;
 }
 
@@ -66,533 +70,225 @@ const RIASEC_SHORT_TC: Record<RiasecKey, string> = {
 };
 
 export function CardDeckGallery({
-  data,
-  lang,
-  selectedElectives,
-  aiResult,
-  resultState,
-  sortMode,
-  onChangeSort,
-  flippedSlugs,
-  savedSlugs,
-  compareSlugs,
-  onToggleFlip,
-  onFlipAllToggle,
-  onToggleSave,
-  onToggleCompare,
-  onOpenDetail,
-  onAskAi,
-}: CardDeckGalleryProps) {
-  const [query, setQuery] = useState("");
-  const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("all");
-  const [socGroupFilter, setSocGroupFilter] = useState("ALL");
-  const [riasecFilter, setRiasecFilter] = useState<RiasecKey | "ALL">("ALL");
-  const [electiveFilter, setElectiveFilter] = useState("ALL");
-  const [trackFilter, setTrackFilter] = useState<TrackFilter>("all");
+  data, lang, motion, onMotion, snapshot, selectedElectives, flippedSlugs, savedSlugs,
+  compareSlugs, onToggleFlip, onToggleSave, onToggleCompare, onOpenDetail, onAskAi,
+}: GalleryProps) {
+  const [filters, setFilters] = useState<Filters>(() => {
+    const saved = snapshot.current;
+    if (!saved) return { ...defaults, scopeFilter: selection.size ? "selection" : "all" };
+    return saved.filters;
+  });
+  const [visibleCount, setVisibleCount] = useState(() => snapshot.current?.visibleCount ?? BATCH_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState(BATCH_SIZE);
-  const [mysterySlug, setMysterySlug] = useState<string | null>(null);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-
+  const [guideOpen, setGuideOpen] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
   const tc = lang === "tc";
+  const label = ui(lang);
+  const { query, scopeFilter, socGroupFilter, riasecFilter, electiveFilter, evidenceFilter, sortMode } = filters;
+  const update = (change: Partial<Filters>) => {
+    setFilters(prev => ({...prev, ...change}));
+    setVisibleCount(BATCH_SIZE);
+  };
+  // The quiz, saved deck and comparisons have their own order. Only an
+  // explicit change here should change this list when a user comes back.
+  useLayoutEffect(() => () => {
+    snapshot.current = { filters, visibleCount, scroll: window.scrollY };
+  }, [filters, visibleCount, snapshot]);
 
-  const cardIndexMap = useMemo(
-    () => new Map(data.cards.map((c, idx) => [c.slug, idx])),
-    [data.cards]
-  );
-
-  const featuredCount = useMemo(
-    () => data.cards.filter((c) => c.featured).length || data.meta.featured_count || 64,
-    [data.cards, data.meta.featured_count]
-  );
-
-  // All careers can be listed before their texts are there. A search needs the texts, so it waits for them rather than
-  // give an answer that leaves careers out.
-  const { search } = useCareers();
-  const searchable = search.value;
-  const searchWaits = !searchable && query.trim() !== "";
-  const searchRes: {
-    hits: { card: ListedCard; score: number; matchedLabels: NlpLabel[] }[];
-    positives: NlpLabel[];
-    negations: NlpLabel[];
-  } = useMemo(() => {
-    if (searchable) return conversationalSearch(searchable, query);
-    const listed = query.trim() ? [] : data.cards;
-    return { hits: listed.map((card) => ({ card, score: 0, matchedLabels: [] })), positives: [], negations: [] };
-  }, [searchable, data.cards, query]);
-
-  const order = orderInUse(sortMode, aiResult);
+  const active = Object.keys(defaults).filter(k => k !== "query" &&
+    defaults[k as keyof Filters] !== filters[k as keyof Filters]).length;
+  const searching = Boolean(query.trim() || active);
+  const paging = visibleCount > BATCH_SIZE;
+  const { extra, load, retry } = useFullLibrary(searching || paging || filtersOpen || guideOpen);
+  const waiting = !extra && (searching || filtersOpen);
+  const searchRes = useMemo(() => extra?.conversationalSearch(data, query), [extra, data, query]);
   const filtered = useMemo(() => {
+    if (!extra || !searchRes) return data.cards.map(card => ({ card, score: 0 }));
+    const { hkFacts, compareByOrder } = extra;
+    const hasPayExample = (c: CareerCard) =>
+      Boolean(c.hk.monthly || c.hk.daily || hkFacts(c).job?.band || c.hk.post || c.hk.rank);
     const list = searchRes.hits.filter(({ card }) => {
+      if (scopeFilter === "selection" && !selection.has(card.id)) return false;
       if (scopeFilter === "featured" && !card.featured) return false;
       if (socGroupFilter !== "ALL" && (card.soc_group || card.soc.slice(0, 2)) !== socGroupFilter)
         return false;
       if (riasecFilter !== "ALL" && card.riasec_top3[0] !== riasecFilter) return false;
-      if (electiveFilter !== "ALL" && !card.dse.includes(electiveFilter)) return false;
-      if (trackFilter === "shortage" && !card.lwb.shortage) return false;
-      if (trackFilter === "degree" && card.track !== "degree") return false;
-      if (trackFilter === "applied" && card.track === "degree") return false;
+      if (electiveFilter !== "ALL") {
+        const matches = electiveFilter.startsWith("skill:")
+          ? skillFit(card, [electiveFilter.slice(6)]).matched.length > 0
+          : card.dse.includes(electiveFilter);
+        if (!matches) return false;
+      }
+      if (evidenceFilter === "pay" && !hasPayExample(card)) return false;
+      if (evidenceFilter === "survey" && !card.hk.survey) return false;
+      if (evidenceFilter === "band" && !hkFacts(card).job?.band) return false;
+      if (evidenceFilter === "monthly" && !card.hk.monthly) return false;
+      if (evidenceFilter === "daily" && !card.hk.daily) return false;
+      if (evidenceFilter === "ad" && !card.hk.post) return false;
+      if (evidenceFilter === "counts" && !card.hk.count) return false;
+      if (evidenceFilter === "rank" && !card.hk.rank) return false;
+      if (evidenceFilter === "standards" && !card.hk.area) return false;
+      if (evidenceFilter === "directory" && !card.hk.dictionary) return false;
+      if (evidenceFilter === "profile" && !card.hk.dictionary && !card.hk.edb && !card.hk.esls && !card.hk.sector && !card.hk.area && !card.hk.guides) return false;
+      if (evidenceFilter === "workplace" && !card.hk.workplace) return false;
+      if (evidenceFilter === "guide" && !card.hk.guides) return false;
+      if (evidenceFilter === "unmatched" && card.hk.family) return false;
       return true;
     });
 
-    const compare = compareByOrder(order, aiResult);
-    return list.sort((a, b) =>
-      query.trim() && b.score !== a.score ? b.score - a.score : compare(a.card, b.card)
-    );
-  }, [
-    searchRes,
-    scopeFilter,
-    socGroupFilter,
-    riasecFilter,
-    electiveFilter,
-    trackFilter,
-    query,
-    order,
-    aiResult,
-  ]);
+    const sorted = [...list];
+    sorted.sort(compareByOrder(sortMode, query));
+    return sorted;
+  }, [extra, data, searchRes, query, scopeFilter, socGroupFilter, riasecFilter, electiveFilter, evidenceFilter, sortMode]);
 
-  const activeExtraFilters =
-    (socGroupFilter !== "ALL" ? 1 : 0) +
-    (electiveFilter !== "ALL" ? 1 : 0) +
-    (trackFilter !== "all" ? 1 : 0);
-
-  const shownCount = Math.min(visibleCount, filtered.length);
-  const remainingCount = Math.max(0, filtered.length - shownCount);
-  const visibleItems = useMemo(
-    () => filtered.slice(0, shownCount),
-    [filtered, shownCount]
-  );
-
-  const loadMore = useCallback(() => {
-    setVisibleCount((prev) => Math.min(filtered.length, prev + BATCH_SIZE));
-  }, [filtered.length]);
-
-  // Smooth infinite scroll ("roll down and load more") via IntersectionObserver
+  const total = extra ? filtered.length : data.meta.card_count;
+  const remaining = (paging && !extra) || waiting ? 0 : total - visibleCount;
+  const loadMore = useCallback(() => setVisibleCount(n => Math.min(n+BATCH_SIZE, total)), [total]);
   useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || remainingCount <= 0 || typeof IntersectionObserver === "undefined") return;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setVisibleCount((prev) => Math.min(filtered.length, prev + BATCH_SIZE));
-        }
-      },
-      { rootMargin: "360px 0px" }
-    );
-    obs.observe(node);
-    return () => obs.disconnect();
-  }, [remainingCount, filtered.length]);
+    if (!sentinelRef.current || remaining <= 0 || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) loadMore();
+    }, { rootMargin: "320px 0px" });
+    observer.observe(sentinelRef.current);
+    return () => observer.disconnect();
+  }, [remaining, loadMore]);
 
-  const anyFlippedVisible = visibleItems.some((x) => flippedSlugs.has(x.card.slug));
-  const mysteryCard = mysterySlug ? data.cards.find((c) => c.slug === mysterySlug) || null : null;
+  const featured = useMemo(() => data.cards.filter(card => card.featured).length, [data]);
+  const interestNames = tc ? RIASEC_SHORT_TC : RIASEC_SHORT_EN;
+  const sources: [EvidenceFilter, string][] = [
+    ["all", tc ? "全部資料" : "All sources"],
+    ["pay", tc ? "相關職位薪酬例子" : "All role pay examples"],
+    ["survey", tc ? "職訓局職務調查" : "VTC job surveys"],
+    ["band", tc ? "職訓局薪酬組別" : "VTC pay bands"],
+    ["monthly", tc ? "統計處選定職位月薪" : "C&SD monthly pay"],
+    ["daily", tc ? "公共工程日薪" : "Public works day rates"],
+    ["ad", tc ? "政府招聘存檔" : "Govt adverts"],
+    ["counts", tc ? "註冊或教師人數" : "Staff or registers"],
+    ["workplace", tc ? "行業人數及空缺" : "Industry figures"],
+    ["guide", tc ? "本地職務及註冊資料" : "Local context or registration"],
+    ["rank", tc ? "社署非政府機構薪級" : "SWD NGO pay scales"],
+    ["standards", tc ? "資歷架構行業能力標準" : "Hong Kong skill standards"],
+    ["directory", tc ? "職訓局職業資料庫" : "VTC occupation profiles"],
+    ["profile", tc ? "本地職業連結" : "Local links"],
+    ["unmatched", tc ? "未配對香港組別" : "No HK group"],
+  ];
+  const cardCount = String(total);
+  const showDetails = (slug: string) => onOpenDetail(slug, searching ? filtered.map(item => item.card.slug) : undefined);
+  const reset = () => update(defaults);
+  const resetButton = <button type="button" className="library-link" id="gallery-reset-btn" onClick={reset}>
+    {label("clearFilters")}
+  </button>;
+  function picker<K extends keyof Filters>(id: string, field: K, title: string, options: React.ReactNode) {
+    return <label className="library-filter">
+      <span>{title}</span>
+      <select id={id} className="select-box" value={filters[field]}
+        onChange={event => update({[field]:event.target.value})}>
+        {options}
+      </select>
+      <ChevronDown size={16} aria-hidden="true" />
+    </label>;
+  }
 
-  const drawMysteryCard = () => {
-    const pool = filtered.length > 0 ? filtered.map((x) => x.card) : data.cards;
-    const picked = pool[Math.floor(Math.random() * pool.length)];
-    if (picked) {
-      setMysterySlug(picked.slug);
-      if (!flippedSlugs.has(picked.slug)) onToggleFlip(picked.slug);
-    }
-  };
-
-  const resetAll = () => {
-    setQuery("");
-    setScopeFilter("all");
-    setSocGroupFilter("ALL");
-    setRiasecFilter("ALL");
-    setElectiveFilter("ALL");
-    setTrackFilter("all");
-    setVisibleCount(BATCH_SIZE);
-    setMysterySlug(null);
-    onChangeSort(resultState === "none" ? "pay" : "match");
-  };
-
-  const rNames = tc ? RIASEC_SHORT_TC : RIASEC_SHORT_EN;
-  const loadedPct = filtered.length > 0 ? Math.round((shownCount / filtered.length) * 100) : 0;
-
-  return (
-    <section id="view-cards">
-      {/* CLEAN MOBILE-OPTIMIZED VAULT HEADER */}
-      <div className="vault-bar">
-        <div className="vault-search-row">
-          <div className="search-wrap">
-            <Search size={16} className="search-icon" aria-hidden="true" />
-            <input
-              id="gallery-search-input"
-              type="search"
-              className="input-box vault-search-input"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setVisibleCount(BATCH_SIZE);
-              }}
-              placeholder={
-                tc
-                  ? "例：設計不要生物"
-                  : "e.g. creative, no biology"
-              }
-              aria-label={tc ? `搜尋 ${data.cards.length} 個職業` : `Search ${data.cards.length} careers`}
-            />
-          </div>
-
-          <button
-            type="button"
-            id="gallery-toggle-filters-btn"
-            className={`vault-act-btn ${filtersOpen || activeExtraFilters > 0 ? "active" : ""}`}
-            onClick={() => setFiltersOpen((v) => !v)}
-            aria-expanded={filtersOpen}
-          >
-            <SlidersHorizontal size={15} aria-hidden="true" />
-            <span>{tc ? "篩選" : "Filter"}</span>
-            {activeExtraFilters > 0 ? (
-              <span className="vault-badge tnum">{activeExtraFilters}</span>
-            ) : null}
-          </button>
-
-          <button
-            type="button"
-            id="gallery-mystery-btn"
-            className="vault-act-btn is-accent"
-            onClick={drawMysteryCard}
-            title={tc ? "隨機抽卡" : "Mystery Draw"}
-          >
-            <Shuffle size={15} aria-hidden="true" />
-            <span>{tc ? "抽卡" : "Draw"}</span>
-          </button>
-        </div>
-
-        {/* SINGLE HORIZONTAL SWIPEABLE ELEMENT & SCOPE RAIL */}
-        <div className="h-scroll-rail">
-          <button
-            type="button"
-            id="filter-scope-all"
-            className={`filter-chip ${scopeFilter === "all" ? "active" : ""}`}
-            onClick={() => {
-              setScopeFilter("all");
-              setVisibleCount(BATCH_SIZE);
-            }}
-          >
-            {tc ? `全部 ${data.cards.length}` : `All ${data.cards.length}`}
-          </button>
-          <button
-            type="button"
-            id="filter-scope-featured"
-            className={`filter-chip ${scopeFilter === "featured" ? "active" : ""}`}
-            onClick={() => {
-              setScopeFilter("featured");
-              setVisibleCount(BATCH_SIZE);
-            }}
-          >
-            {tc ? `精選 ${featuredCount}` : `Top ${featuredCount}`}
-          </button>
-          <span className="chip-divider" aria-hidden="true" />
-          <button
-            type="button"
-            id="filter-riasec-ALL"
-            className={`filter-chip ${riasecFilter === "ALL" ? "active" : ""}`}
-            onClick={() => {
-              setRiasecFilter("ALL");
-              setVisibleCount(BATCH_SIZE);
-            }}
-          >
-            {tc ? "全屬性" : "All Traits"}
-          </button>
-          {RIASEC_KEYS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              id={`filter-riasec-${k}`}
-              className={`filter-chip ${riasecFilter === k ? "active" : ""}`}
-              onClick={() => {
-                setRiasecFilter(k);
-                setVisibleCount(BATCH_SIZE);
-              }}
-            >
-              <span
-                style={{
-                  color: riasecFilter === k ? "currentColor" : ELEM_COLORS[k],
-                  display: "inline-flex",
-                  alignItems: "center",
-                }}
-              >
-                <TcgElementCrest code={k} size={13} />
-              </span>
-              {rNames[k]}
-            </button>
-          ))}
-        </div>
-
-        {/* COLLAPSIBLE CLEAN FILTER PANEL */}
-        {filtersOpen ? (
-          <div id="gallery-filter-panel" className="filter-drawer">
-            <div className="filter-drawer-grid">
-              {data.soc_groups && data.soc_groups.length > 0 ? (
-                <select
-                  id="gallery-sector-filter"
-                  className="select-box"
-                  value={socGroupFilter}
-                  onChange={(e) => {
-                    setSocGroupFilter(e.target.value);
-                    setVisibleCount(BATCH_SIZE);
-                  }}
-                  aria-label={tc ? "行業大類" : "Sector"}
-                >
-                  <option value="ALL">{tc ? "全部 22 個行業大類" : "All 22 Sectors"}</option>
-                  {data.soc_groups.map((g) => (
-                    <option key={g.code} value={g.code}>
-                      {g.code} · {tc ? g.tc : g.en}
-                    </option>
-                  ))}
-                </select>
-              ) : null}
-
-              <select
-                id="gallery-elective-filter"
-                className="select-box"
-                value={electiveFilter}
-                onChange={(e) => {
-                  setElectiveFilter(e.target.value);
-                  setVisibleCount(BATCH_SIZE);
-                }}
-                aria-label={tc ? "DSE 選修科" : "DSE Elective"}
-              >
-                <option value="ALL">{tc ? "全部 DSE 選修科" : "All DSE Subjects"}</option>
-                {data.electives.map((el) => (
-                  <option key={el.id} value={el.id}>
-                    {tc ? el.tc : el.en}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                id="gallery-sort-select"
-                className="select-box"
-                value={order}
-                onChange={(e) => {
-                  onChangeSort(e.target.value as SortMode);
-                  setVisibleCount(BATCH_SIZE);
-                }}
-                aria-label={tc ? "排序" : "Sort"}
-              >
-                {aiResult ? (
-                  <option value="match">{tc ? "排序：AI 配對" : "Sort: Best Match"}</option>
-                ) : null}
-                <option value="pay">{tc ? "排序：統計月入" : "Sort: Highest Pay"}</option>
-                <option value="growth">{tc ? "排序：2028 增長" : "Sort: Fastest Growth"}</option>
-                <option value="qf">{tc ? "排序：資歷級別" : "Sort: HKQF Level"}</option>
-                <option value="alpha">{tc ? "排序：A–Z" : "Sort: A–Z"}</option>
-              </select>
-            </div>
-
-            <div className="filter-drawer-row">
-              <div className="chip-row">
-                {(
-                  [
-                    ["all", tc ? "全部路線" : "All Tracks"],
-                    ["shortage", tc ? "2028 短缺" : "2028 Shortage"],
-                    ["degree", tc ? "學士 QF5–6" : "Degree"],
-                    ["applied", tc ? "VTC / 應用" : "VTC / Applied"],
-                  ] as Array<[TrackFilter, string]>
-                ).map(([id, lbl]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    id={`filter-track-${id}`}
-                    className={`filter-chip ${trackFilter === id ? "active" : ""}`}
-                    onClick={() => {
-                      setTrackFilter(id);
-                      setVisibleCount(BATCH_SIZE);
-                    }}
-                  >
-                    {lbl}
-                  </button>
-                ))}
-              </div>
-
-              <div className="toolbar-btn-group">
-                <button
-                  type="button"
-                  id="gallery-flip-all-btn"
-                  className="pill-btn"
-                  onClick={() =>
-                    onFlipAllToggle(
-                      visibleItems.map((x) => x.card.slug),
-                      !anyFlippedVisible
-                    )
-                  }
-                >
-                  <RotateCw size={13} />
-                  {anyFlippedVisible
-                    ? tc
-                      ? "全部翻正"
-                      : "Flip Front"
-                    : tc
-                    ? "已載入翻背"
-                    : "Flip Back"}
-                </button>
-                <button type="button" id="gallery-reset-btn" className="pill-btn" onClick={resetAll}>
-                  {tc ? "重設" : "Reset"}
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {(searchRes.positives.length > 0 || searchRes.negations.length > 0) && (
-          <div className="token-row" style={{ marginTop: 0 }}>
-            {searchRes.positives.map((x) => (
-              <span key={x.id} className="token-pos">
-                + {tc ? x.tc : x.en}
-              </span>
-            ))}
-            {searchRes.negations.map((x) => (
-              <span key={x.id} className="token-neg">
-                − {tc ? `排除 ${x.tc}` : `Exclude ${x.en}`}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {mysteryCard ? (
-        <div className="wildcard-box" style={{ marginBottom: 14 }}>
-          <div>
-            <span className="wildcard-eyebrow">{tc ? "隨機抽卡" : "Mystery Draw"}</span>
-            <h3 className="wildcard-title">
-              {tc ? mysteryCard.title_tc : mysteryCard.title_en} ({mysteryCard.riasec_top3})
-            </h3>
-            <p className="wildcard-sub">{tc ? mysteryCard.hook_tc : mysteryCard.hook_en}</p>
-          </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => onOpenDetail(mysteryCard.slug)}
-            >
-              {tc ? "查看" : "Inspect"}
-            </button>
-            <button type="button" className="btn-secondary" onClick={() => setMysterySlug(null)}>
-              {tc ? "收起" : "Close"}
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      <div id="gallery-results-anchor" className="results-bar">
-        <span id="gallery-results-count" className="tnum">
-          {searchWaits
-            ? null
-            : filtered.length > 0
-            ? tc
-              ? `已顯示 ${shownCount} / ${filtered.length} 張卡牌（往下滑動自動載入）`
-              : `Showing ${shownCount} of ${filtered.length} cards (scroll to load more)`
-            : tc
-            ? "找不到符合的職業卡"
-            : "No matching career cards"}
-        </span>
-        {(query || activeExtraFilters > 0 || riasecFilter !== "ALL" || scopeFilter !== "all") &&
-        !filtersOpen ? (
-          <button type="button" id="gallery-reset-btn" className="pill-btn" onClick={resetAll}>
-            {tc ? "清除篩選" : "Clear Filters"}
-          </button>
-        ) : null}
-      </div>
-
-      {!searchable && (searchWaits || search.failures > 0 || isAwaited(resultState)) ? (
-        <LoadNotice
-          lang={lang}
-          load={search}
-          isResult={isAwaited(resultState)}
-          onRetry={() => quietly(search.load())}
-        />
-      ) : null}
-
-      {searchWaits ? null : visibleItems.length > 0 ? (
-        <div id="gallery-grid" className="card-grid">
-          {visibleItems.map(({ card, matchedLabels }) => (
-            <CareerCard3D
-              key={card.slug}
-              card={card}
-              cardIndex={cardIndexMap.get(card.slug)}
-              totalCards={data.cards.length}
-              lang={lang}
-              electives={data.electives}
-              selectedElectives={selectedElectives}
-              isFlipped={flippedSlugs.has(card.slug)}
-              isSaved={savedSlugs.has(card.slug)}
-              isCompared={compareSlugs.includes(card.slug)}
-              matchObj={aiResult ? aiResult.bySlug[card.slug] : null}
-              searchMatchedLabels={matchedLabels}
-              onToggleFlip={onToggleFlip}
-              onToggleSave={onToggleSave}
-              onToggleCompare={onToggleCompare}
-              onOpenDetail={onOpenDetail}
-              onAskAi={onAskAi}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="mbti-card" style={{ textAlign: "center" }}>
-          <p style={{ marginTop: 0 }}>
-            {tc ? "找不到符合條件的職業卡牌。" : "No career cards match those filters."}
-          </p>
-          <button type="button" className="btn-primary" onClick={resetAll}>
-            {tc ? "重設全部篩選" : "Reset Filters"}
-          </button>
-        </div>
-      )}
-
-      {/* SMOOTH INFINITE SCROLL SENTINEL + PROGRESS + LOAD MORE FALLBACK */}
-      {filtered.length > 0 && (
-        <div className="infinite-footer">
-          <div className="load-progress-meta tnum">
-            <span>
-              {tc
-                ? `已載入 ${shownCount} / ${filtered.length} 張 (${loadedPct}%)`
-                : `Loaded ${shownCount} of ${filtered.length} cards (${loadedPct}%)`}
-            </span>
-          </div>
-          <div className="load-progress-track" aria-hidden="true">
-            <div className="load-progress-fill" style={{ width: `${loadedPct}%` }} />
-          </div>
-
-          {remainingCount > 0 ? (
-            <>
-              <div ref={sentinelRef} id="gallery-scroll-sentinel" className="scroll-sentinel" aria-hidden="true" />
-              <button
-                type="button"
-                id="gallery-load-more-btn"
-                className="load-more-btn"
-                onClick={loadMore}
-              >
-                <ChevronDown size={16} aria-hidden="true" />
-                <span>
-                  {tc
-                    ? `載入更多 (+${Math.min(BATCH_SIZE, remainingCount)} · 尚餘 ${remainingCount} 張)`
-                    : `Load More (+${Math.min(BATCH_SIZE, remainingCount)} · ${remainingCount} left)`}
-                </span>
-              </button>
-            </>
-          ) : (
-            <span className="end-of-deck-pill">
-              {tc ? `已顯示全部 ${filtered.length} 張職業卡牌` : `All ${filtered.length} career cards loaded`}
-            </span>
-          )}
-        </div>
-      )}
-
-      {shownCount > BATCH_SIZE && (
-        <button
-          type="button"
-          id="vault-top-btn"
-          className="vault-top-btn"
-          aria-label={tc ? "返回頂部" : "Back to top"}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        >
-          <ArrowUp size={16} aria-hidden="true" />
-          <span>{tc ? "頂部" : "Top"}</span>
+  return <section id="view-cards">
+    <div className="library-tools">
+      <div className="library-toolbar">
+        <label className="library-search">
+          <Search size={19} aria-hidden="true"/>
+          <input id="gallery-search-input" type="search" autoComplete="off"
+            value={query} onChange={e => update({query:e.target.value})}
+            aria-label={label("findCards")} placeholder={label("findCards")} />
+        </label>
+        <button type="button" id="gallery-toggle-filters-btn" className="library-toggle"
+          aria-controls="gallery-filter-panel" aria-expanded={filtersOpen}
+          data-active={!!active || undefined} onClick={() => setFiltersOpen(!filtersOpen)}>
+          <SlidersHorizontal size={17} aria-hidden="true" />{label("filter")}
+          {active > 0 && <b>{active}</b>}
         </button>
+        <button type="button" id="gallery-motion-btn" className="library-toggle"
+          role="switch" aria-checked={motion} aria-label={label("animationHelp")} onClick={() => onMotion(!motion)}>
+          {label("motion")}<span className="motion-switch" aria-hidden="true" />
+        </button>
+      </div>
+      {filtersOpen && extra && <div className="library-filters" id="gallery-filter-panel">
+        <div className="library-filter-grid">
+          {picker("gallery-scope-select","scopeFilter",label("deckPicker"),<>
+            {selection.size > 0 && <option value="selection">{tc?"預覽":"Preview"} {selection.size}</option>}
+            <option value="all">{label("allCards",{n:String(data.cards.length)})}</option>
+            <option value="featured">{label("featured",{n:String(featured)})}</option>
+          </>)}
+          {picker("gallery-interest-select","riasecFilter",label("interest"),<>
+            <option value="ALL">{label("allInterests")}</option>
+            {RIASEC_KEYS.map(k => <option key={k} value={k}>{interestNames[k]}</option>)}
+          </>)}
+          {picker("gallery-sector-filter","socGroupFilter",label("sector"),<>
+            <option value="ALL">{label("allSectors")}</option>
+            {data.soc_groups?.map(g => <option key={g.code} value={g.code}>{g[lang]}</option>)}
+          </>)}
+          {picker("gallery-elective-filter","electiveFilter",label("subjectOrSkill"),<>
+            <option value="ALL">{label("allTopics")}</option>
+            <optgroup label={label("subjects")}>
+              {data.electives.map(el => <option key={el.id} value={el.id}>{el[lang]}</option>)}
+            </optgroup>
+            <optgroup label={label("skill")}>
+              {skillAreas.map(el => <option key={el.id} value={"skill:"+el.id}>{el[lang]}</option>)}
+            </optgroup>
+          </>)}
+          {picker("gallery-evidence-filter","evidenceFilter",label("evidence"),
+            sources.map(([id,name]) => <option key={id} value={id}>{name}</option>))}
+          {picker("gallery-sort-select","sortMode",label("order"),<>
+            <option value="number">{label("cardNo")}</option>
+            <option value="group">{tc ? "按組別月入中位數" : "Group median earnings"}</option>
+            <option value="alpha">A–Z</option>
+          </>)}
+        </div>
+        <div className="filter-actions">
+          {resetButton}
+          <button type="button" id="gallery-apply-btn" className="btn-primary"
+            onClick={() => { setFiltersOpen(false); document.getElementById("gallery-toggle-filters-btn")?.focus({preventScroll:true}); }}>
+            {label("doneFilters",{n:cardCount})}
+          </button>
+        </div>
+      </div>}
+      <div id="gallery-results-anchor" className="library-summary">
+        <span id="gallery-results-count" role="status" className="tnum">
+          {!waiting && label(total ? total === 1 ? "oneCard" : "cardCount" : "noCards", {n:cardCount})}
+        </span>
+        {!filtersOpen && !!active && resetButton}
+        <details className="hk-guide" onToggle={e => setGuideOpen(e.currentTarget.open)}>
+          <summary>{label("viewGuide")}<ChevronDown size={15} aria-hidden="true" /></summary>
+          <p>{label("guideFront")}</p>
+          <p>{label("guideScales")}</p>
+          <p>{label("guideMarket")}</p>
+          {extra ? <extra.ReferenceDownloads lang={lang}/> : guideOpen && <LoadNotice lang={lang} load={load} onRetry={retry} />}
+        </details>
+      </div>
+    </div>
+
+    {waiting ? <LoadNotice lang={lang} load={load} onRetry={retry} /> : filtered.length ? <div id="gallery-grid" className="card-grid"
+      data-selection={scopeFilter === "selection" ? filtered.length : undefined}>
+      {filtered.slice(0,visibleCount).map(({card}) =>
+        <CareerCard3D key={card.slug} card={card} totalCards={data.meta.card_count} lang={lang}
+          electives={data.electives} selectedElectives={selectedElectives}
+          isFlipped={flippedSlugs.has(card.slug)} isSaved={savedSlugs.has(card.slug)}
+          isCompared={compareSlugs.includes(card.slug)} onToggleFlip={onToggleFlip}
+          onToggleSave={onToggleSave} onToggleCompare={onToggleCompare}
+          onOpenDetail={showDetails} onAskAi={onAskAi} />
       )}
-    </section>
-  );
+    </div> : <div className="library-empty">
+      <p>{label("noResults")}</p>
+      <button type="button" className="btn-primary" onClick={reset}>{label("reset")}</button>
+    </div>}
+
+    {paging && !extra && !waiting && <LoadNotice lang={lang} load={load} onRetry={retry} />}
+    {remaining > 0 && <div className="infinite-footer">
+      <div id="gallery-scroll-sentinel" ref={sentinelRef} aria-hidden="true" />
+      <button type="button" id="gallery-load-more-btn" className="load-more-btn" onClick={loadMore}>
+        {label("loadMore",{n:String(Math.min(remaining,BATCH_SIZE))})}
+      </button>
+    </div>}
+    {visibleCount > BATCH_SIZE && <button type="button" id="vault-top-btn" className="vault-top-btn"
+      onClick={() => window.scrollTo({top:0,behavior:motion?"smooth":"instant"})}>
+      <ArrowUp size={16} aria-hidden="true"/>{label("top")}
+    </button>}
+  </section>;
 }

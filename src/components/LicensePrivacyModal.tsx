@@ -1,100 +1,188 @@
-import { useEffect } from "react";
-import { ShieldCheck, X } from "lucide-react";
+import { ui } from "../../lib/i18n";
+import { useEffect, useRef } from "react";
+import { BookOpen, Code2, FileDown, PanelsTopLeft, SwatchBook, X } from "lucide-react";
+import { hasMiniIp } from "../engine/aiEngine.ts";
 import type { Lang } from "../types/career.ts";
+import { ReferenceDownloads } from "./HongKongPanel";
+import { acknowledgement, creator, educationTerms, hollandCode, reprint } from "../utils/education.ts";
+import licence from "../../LICENSE?raw";
+import "./education.css";
 
 interface LicensePrivacyModalProps {
   open: boolean;
+  quizHelp: boolean;
+  wordsOnly: boolean;
+  setWordsOnly: (v:boolean)=>void;
   lang: Lang;
   onClose: () => void;
 }
 
-export function LicensePrivacyModal({ open, lang, onClose }: LicensePrivacyModalProps) {
+import bundledFiles from "../data/downloads.json";
+
+const resources = [
+  { file: "Five-Cards.html", icon: PanelsTopLeft, en: "Compare five cards", tc: "中英對照五張卡" },
+  { file: "Six-Colours.html", icon: SwatchBook, en: "Explore six textures", tc: "六款職業興趣底紋" },
+  { file: "HKHC-5.pdf", icon: FileDown, en: "Print five sample cards", tc: "列印五張樣本卡" },
+];
+
+export function LicensePrivacyModal({ open, lang, onClose, quizHelp, wordsOnly, setWordsOnly }: LicensePrivacyModalProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const files: Record<string, number> = bundledFiles;
+  const tc = lang === "tc";
+  const path = (location.protocol === "file:" ? "./" : import.meta.env.BASE_URL) + "education/";
+
   useEffect(() => {
-    if (!open) return;
-    const onKey = (ev: KeyboardEvent) => {
-      if (ev.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    if (!open || !dialog.current) return;
+    const modal = dialog.current;
+    modal.showModal();
+    return () => modal.close();
+  }, [open]);
 
   if (!open) return null;
-
   return (
-    <div
+    <dialog
+      ref={dialog}
       id="license-privacy-modal"
-      className="modal-backdrop"
-      role="dialog"
-      aria-modal="true"
+      className="education-dialog"
       aria-labelledby="lic-modal-title"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+      onCancel={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="modal-sheet" style={{ maxWidth: 700 }}>
-        <div
-          style={{
-            padding: "16px 20px",
-            borderBottom: "1px solid var(--border-subtle)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <h3
-            id="lic-modal-title"
-            style={{ margin: 0, fontSize: "1.06rem", display: "flex", alignItems: "center", gap: 8 }}
+      <div className="education-content">
+        <header>
+          <BookOpen size={21} aria-hidden="true" />
+          <h2 id="lic-modal-title">{quizHelp ? (tc?"探索指引 · 混合版 2":"Activity help · Hybrid 2") : tc ? "教材、授權與私隱" : "Teaching materials and licences"}</h2>
+          <button
+            type="button"
+            id="lic-close-btn"
+            className="pill-btn"
+            onClick={onClose}
+            aria-label={tc ? "關閉" : "Close"}
           >
-            <ShieldCheck size={18} style={{ color: "var(--elem-s)" }} />
-            {lang === "tc"
-              ? "開源商用安全授權及零儲存私隱架構"
-              : "Commercial-Safe Open Licences & Zero-Storage Privacy"}
-          </h3>
-          <button type="button" id="lic-close-btn" className="pill-btn" onClick={onClose}>
-            <X size={15} />
+            <X size={17} />
           </button>
-        </div>
-
-        <div className="modal-body" style={{ fontSize: "0.89rem", lineHeight: 1.65 }}>
-          <p style={{ marginTop: 0 }}>
-            {lang === "tc"
-              ? "本網站代碼與數據嚴格挑選可安全作開源及商業應用的開放授權，並採用 100% 瀏覽器記憶體運作："
-              : "Engineered from 100% commercial-safe open datasets and ephemeral in-browser RAM execution so schools, NGOs, and companies can deploy safely:"}
+        </header>
+        <div className="education-body">
+          {quizHelp ? <>
+            <h3>{tc ? "想像自己正在做這件事" : "Picture yourself doing the activity"}</h3>
+            <p>{tc ? "假設你有機會學習，想做就選。暫時放下成績、經驗和別人的期望。"
+              : "Imagine you could learn either activity. Set aside grades, experience and other people’s expectations."}</p>
+            <p>{tc ? "暖身時，按表情表示有多想試。兩項活動都吸引你時，想想只有一小時會先試哪一項。"
+              : "In the warm-up, tap a face to show how keen you are. If you like both choices in a pair, imagine you have one free hour. What would you try first?"}</p>
+            <p>{ui(lang)("pairHelp")}</p>
+            <label className="quiz-picture-switch">
+              <input id="quiz-words-only" type="checkbox" checked={wordsOnly} onChange={e=>setWordsOnly(e.target.checked)}/>
+              {tc ? "比較活動時只顯示文字" : "Use text only for the A/B pairs"}
+            </label>
+            <p>{tc ? "按「返回」可以改答案。暫停後可在這個分頁繼續，重新整理會清除答案。"
+              : "Use Back to change a choice. After pausing, resume in this tab. Reloading clears the answers."}</p>
+          </> : <>
+          <p className="education-credit">{creator[lang]}</p>
+          <h3>{reprint[lang]}</h3>
+          <p>{educationTerms[lang]}</p>
+          {resources.some(({ file }) => files[file]) && (
+            <div className="education-downloads">
+              {resources.map(({ file, icon: Icon, ...label }) =>
+                files[file] ? (
+                  <a
+                    key={file}
+                    href={path + file}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon size={19} aria-hidden="true" />
+                    <span>{label[lang]}</span>
+                    <small>
+                      {file.split(".").pop()?.toUpperCase()} · {(files[file] / 1e6).toFixed(1)} MB
+                    </small>
+                  </a>
+                ) : null,
+              )}
+            </div>
+          )}
+          <p><a href="https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases" target="_blank" rel="noopener noreferrer">
+            <Code2 size={16} aria-hidden /> {tc ? "程式碼及下載包（GitHub）" : "Source code and downloads on GitHub"}
+          </a></p>
+          <h3>{tc ? "香港職業資料" : "Hong Kong occupations"}</h3>
+          <p>{tc ? "查閱每張卡的統計範圍、日期、數據表及來源連結。" : "Check the population, date, publication and original links for each card."}</p>
+          <ReferenceDownloads lang={lang} />
+          <h3>{hollandCode[lang]}</h3>
+          <p>{acknowledgement[lang]}</p>
+          <p><a href={path + "hybrid.html#" + lang} target="_blank" rel="noreferrer">
+            {tc ? "探索活動的研究依據、計分方法及試行計劃" : "Research, scoring and pilot plan for the activity"}
+          </a></p>
+          <p>
+            {tc
+              ? "由外至內的三層彩色卡框依次對應三個字母。插畫背景沿用首個字母的顏色。配色參考香港輔導教師協會（HKACMGM）的生涯規劃教材。"
+              : "Read the three coloured frames from the outside in. The illustration background repeats the first letter’s colour. The palette follows HKACMGM career guidance materials."}
           </p>
-          <ul style={{ paddingLeft: 20, margin: "10px 0" }}>
-            <li>
-              <strong>Code &amp; Original Bilingual HK Cards:</strong> MIT License (see{" "}
-              <code>LICENSE</code>). Free to fork, customize, and deploy commercially or non-commercially.
-            </li>
-            <li>
-              <strong>RIASEC &amp; KSAO:</strong> O*NET® 31.1 Database by USDOL/ETA, licensed under{" "}
-              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
+          <details>
+            <summary>{tc ? "資料來源與鳴謝" : "Sources and acknowledgements"}</summary>
+            <p>
+              <a href="https://www.onetcenter.org/license_db.html" target="_blank" rel="noreferrer">
+                O*NET® 31.1 Database
+              </a>
+              {" · "}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
                 CC BY 4.0
               </a>
-              . Adapted and localized for Hong Kong contexts; does not imply USDOL endorsement.
-            </li>
-            <li>
-              <strong>HK Occupation Earnings &amp; Hours:</strong> Census and Statistics Department
-              (C&amp;SD), HKSAR Government Open Data (2026 Q3 GHS &amp; 2025 AEHS) — commercial &amp;
-              non-commercial reuse permitted with attribution.
-            </li>
-            <li>
-              <strong>HK 2028 Manpower &amp; Graduate Salaries:</strong> DATA.GOV.HK Open Datasets
-              (LWB Report on Manpower Projection <code>B1050016</code> &amp; UGC 2024/25 Average
-              Graduate Salaries).
-            </li>
-            <li>
-              <strong>Strict Copyright Hygiene:</strong> Zero proprietary third-party career portals,
-              association card decks, or copyrighted university admissions PDFs are redistributed.
-            </li>
-            <li>
-              <strong>Zero-Storage Hybrid AI Guarantee:</strong> All student quiz responses, deck
-              bookmarks, and optional BYOK Gemini/OpenAI API keys live strictly inside React RAM
-              (never persisted to cookies or browser storage) and wipe completely on refresh.
-            </li>
-          </ul>
+            </p>
+            <p>
+              {tc
+                ? "職業資料來自美國勞工部就業及培訓署（USDOL/ETA）。Starling Mind Limited 按香港情況選編、翻譯及整合資料。O*NET® 為 USDOL/ETA 的商標。該署並無核准、認可或測試有關改編。"
+                : "The U.S. Department of Labor, Employment and Training Administration (USDOL/ETA) provides the occupational data and owns the O*NET® trademark. Starling Mind Limited selected, translated and grouped the data for Hong Kong. USDOL/ETA has not reviewed, tested or endorsed these changes."}
+            </p>
+            <p>
+              <a href="https://www.censtatd.gov.hk/en/page_31.html" target="_blank" rel="noreferrer">
+                {tc ? "政府統計處網站" : "Census and Statistics Department website"}
+              </a>
+              {" · "}
+              <a href="https://data.gov.hk/en/terms-and-conditions" target="_blank" rel="noreferrer">
+                DATA.GOV.HK
+              </a>
+            </p>
+            <p>
+              {tc
+                ? "香港特區政府擁有政府統計處等部門原有統計資料的知識產權。其他本地資料來自職業訓練局、教育局、勞工處、勞工及福利局、社會福利署、公務員事務局、大學教育資助委員會秘書處、香港醫務委員會及香港牙醫管理委員會。職業配對及比較由本教材編輯擬定，原有機構各自保留版權。"
+                : "The HKSAR Government owns the original Census and Statistics Department and other government statistics. Other local sources include the Vocational Training Council, Education Bureau, Labour Department, Labour and Welfare Bureau, Social Welfare Department, Civil Service Bureau, University Grants Committee Secretariat, Medical Council of Hong Kong and Dental Council of Hong Kong. Each source retains its rights. Occupational comparisons are editorial choices."}
+            </p>
+            {hasMiniIp && (
+              <p>
+                {tc
+                  ? "本機另備 30 題活動，取材自 USDOL/ETA 的 O*NET® Mini Interest Profiler，加入翻譯及配對題。教育版原始碼套件不含此題庫。"
+                  : "The optional 30-item activity adapts the USDOL/ETA O*NET® Mini Interest Profiler with translations and follow-up choices. Its question bank is excluded from the education download. "}
+                <a
+                  href="https://www.onetcenter.org/license_toolsdev.html"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  O*NET® Tools Developer License
+                </a>
+              </p>
+            )}
+          </details>
+          <details>
+            <summary>{tc ? "開源程式碼與 MIT 授權" : "Open source and MIT licence"}</summary>
+            <p>
+              {tc
+                ? "原創程式碼及雙語文案沿用 MIT 授權。分發時請保留以下聲明。第三方資料按各自的授權條款使用。"
+                : "The original code and bilingual copy retain their MIT licence. Include the notice below when redistributing them. Third-party data retain their own terms."}
+            </p>
+            <pre lang="en">{licence}</pre>
+          </details>
+          </>}
+          <details>
+            <summary>{tc ? "私隱與選用 AI 功能" : "Privacy and optional AI features"}</summary>
+            <p>
+              {tc
+                ? "測驗答案與收藏保留在本頁的記憶體，重新載入後會重設。選用外部 AI 時，只會傳送這次的問題及你勾選的資料給指定供應商。請勿輸入學生姓名或其他個人資料。"
+                : "Quiz answers and bookmarks stay in this page’s memory and reset on reload. Using an external AI service sends your current question and only the context you select to your chosen provider. Leave out student names and other personal details."}
+            </p>
+          </details>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

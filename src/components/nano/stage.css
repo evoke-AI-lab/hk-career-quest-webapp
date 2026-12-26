@@ -1,0 +1,15 @@
+.nano-stage canvas, .nano-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nano-stage canvas[data-ready] + img { opacity: 0; }
+.nano-stage canvas {
+  transform: translate(calc(var(--look-x) * .65%), calc(var(--look-y) * .45%));
+  transition: transform var(--ease-out);
+}
+.tcg-card[data-depth="framed"][data-art-pack="nano"] .flip-inner:not(.is-flipped) .flip-front {
+  animation: none;
+  transform: rotateY(calc(2.6deg * var(--look-x))) rotateX(calc(-1.6deg * var(--look-y)));
+}

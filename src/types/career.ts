@@ -4,6 +4,8 @@ export type Lang = "en" | "tc";
 
 export type SecondaryForm = "s13" | "s45" | "s6";
 
+export type CareerStage = SecondaryForm | "university" | "adult";
+
 export type TrackPref = "unsure" | "degree" | "applied";
 
 export interface WeightedItem {
@@ -11,66 +13,27 @@ export interface WeightedItem {
   score: number;
 }
 
-export interface WorkStyleItem {
-  name: string;
-  impact: number;
-  rank: number | null;
+// Keys into src/data/hk.json. Only a reviewed comparison can provide local figures.
+export interface HongKongReference {
+  family?: string;
+  monthly?: string;
+  daily?: string;
+  post?: string;
+  count?: string;
+  specialist?: string;
+  edb?: string;
+  dictionary?: string;
+  rank?: string;
+  esls?: { code: string; en: number; tc: number };
+  sector?: string;
+  survey?: string;
+  workplace?: string;
+  area?: string;
+  guides?: string[];
 }
 
-export interface SoftwareSkillItem {
-  name: string;
-  hot: boolean;
-  in_demand: boolean;
-}
-
-export interface EduDistItem {
-  label: string;
-  pct: number;
-}
-
-export interface RelatedExtItem {
-  soc: string;
-  title: string;
-}
-
-export interface CsdGroupMetrics {
-  mocc_code: string;
-  mocc_en: string;
-  mocc_tc: string;
-  med_hkd: number;
-  growth_5y_pct: number;
-  hours_wk: number;
-  employed_k: number;
-  emp_5y_pct: number;
-}
-
-export interface LwbProjection {
-  industry_en: string;
-  industry_tc: string;
-  pillar_en: string;
-  pillar_tc: string;
-  req_2025: number;
-  req_2028: number;
-  change_25_28: number | null;
-  annual_pct: number | null;
-  bal_2025_en: string;
-  bal_2028_en: string;
-  bal_2028_tc: string;
-  shortage: boolean;
-}
-
-export interface UgcSalary {
-  cat_en: string;
-  cat_tc: string;
-  year: string;
-  deg_ann_k: number;
-  deg_mo_hkd: number;
-  sub_ann_k: number;
-  sub_mo_hkd: number;
-}
-
-/** What the lists, the filters and the test need of a career. The browser has it for every career from the start. */
-export interface CareerCard {
+export interface CatalogueCard {
+  id: number;
   slug: string;
   soc: string;
   soc_group?: string;
@@ -79,66 +42,39 @@ export interface CareerCard {
   title_en: string;
   title_tc: string;
   onet_title: string;
-  hkqf: number;
-  track: "degree" | "applied" | "both";
   riasec_top3: string;
   riasec: Record<RiasecKey, number>;
-  skills: WeightedItem[];
-  csd: CsdGroupMetrics;
-  lwb: LwbProjection;
-  ugc: UgcSalary;
   dse: string[];
-  study_en: string[];
-  study_tc: string[];
-  ai_tier: "High" | "Hybrid" | "Evolving";
-  style: [number, number, number, number];
+  style: (number | null)[];
+  skills: WeightedItem[];
 }
 
-/** The line on a career's card and the words the search looks through. Loaded for every career at once. */
 export interface CareerTexts {
   hook_en: string;
   hook_tc: string;
+  tskills: WeightedItem[];
+  hk: HongKongReference;
+  urls: { onet: string };
   tags: string[];
 }
 
-/** The rest of what the app shows. Loaded when a career is opened, turned over, compared or asked about. */
 export interface CareerDetails {
-  quests_en: string[];
-  quests_tc: string[];
   knowledge: WeightedItem[];
   abilities: WeightedItem[];
-  software: SoftwareSkillItem[];
-  dse_note_en: string;
-  dse_note_tc: string;
-  alt_en: string;
-  alt_tc: string;
-  reg_en: string;
-  reg_tc: string;
-  ai_note_en: string;
-  ai_note_tc: string;
+  quests_en: string[];
+  quests_tc: string[];
+  description: string;
+  tasks: { id: number; text: string }[];
+  activities: (WeightedItem & { tc: string })[];
+  topicBasis: Record<string, string>;
   rel_deck: string[];
-  urls: {
-    onet: string;
-    jupas: string;
-    vtc: string;
-    hkqf: string;
-  };
 }
 
-/** A career in a list, which may be on the screen before its texts are there. */
-export type ListedCard = CareerCard & Partial<CareerTexts>;
-export type SearchableCard = CareerCard & CareerTexts;
+export type CareerCard = CatalogueCard & CareerTexts;
 export type DetailedCard = CareerCard & CareerDetails;
 
-/** A career in data/careers_oss.json. The fields below are in no file for the browser, because the app shows none. */
-export interface SourceCareer extends CareerCard, CareerTexts, CareerDetails {
-  id: number;
+export interface SourceCareer extends DetailedCard {
   realm: string;
-  job_zone: number;
-  tskills: WeightedItem[];
-  work_styles: WorkStyleItem[];
-  onet_edu: EduDistItem[];
-  rel_ext: RelatedExtItem[];
 }
 
 export interface ElectiveMeta {
@@ -163,21 +99,13 @@ export interface DatasetMeta {
   csd_period: string;
   csd_prior: string;
   ugc_year: string;
-  aehs_2025: {
-    upper_sec_p50: number;
-    upper_sec_p25: number;
-    upper_sec_p75: number;
-    post_sec_p50: number;
-    post_sec_p25: number;
-    post_sec_p75: number;
-    age_15_24_p50: number;
-    age_25_34_p50: number;
-  };
+  checked: string;
   licenses: {
     code: string;
     onet: string;
     csd: string;
     datagovhk: string;
+    vtc: string;
   };
 }
 
@@ -195,7 +123,32 @@ export interface SliderPrefs {
   fastAcademic: number;
 }
 
-export type QuizMode = "adaptive18" | "minip30";
+export type QuizMode = "hybrid" | "minip30";
+export type PairAnswer = "equal" | "skip" | { pick: RiasecKey; strength: 1 | 2 };
+export type ProfileCaution = "insufficient" | "oneSide" | "similar" | "lowInterest" | "mixed";
+export interface ChoiceEvidence {
+  reason?: ProfileCaution;
+  equal: number;
+  skipped: number;
+  /** Answered scenes include Equal. Rechecks require both scenes to have an answer. */
+  answered: number;
+  rechecked: number;
+  reversals: number;
+  directional: number;
+  core: number;
+  extra: number;
+  ratingMean: number;
+  observed: number;
+  agreement: number;
+  /** Counts and verbatim activity evidence for the expandable report. */
+  areas: Record<RiasecKey, {
+    selected: number;
+    compared: number;
+    rating?: number;
+    preference: number;
+    activities: Array<{ en: string; tc: string; art: string }>;
+  }>;
+}
 
 export type OnetFitTier = "Best" | "Good" | "Okay" | "Explore";
 
@@ -243,12 +196,23 @@ export interface CloseRunnerUp {
 
 export interface QuizInput {
   step: number;
+  /** In-memory navigation only. These fields never affect matching. */
+  resumeAt?: number;
+  editing?: boolean;
+  practice?: boolean;
+  /** Defaults are used in scoring, but aren't explicit choices. */
+  answeredPreferences?: string[];
+  skippedChoiceAt?: number;
   mode: QuizMode;
-  form: SecondaryForm;
+  form: CareerStage;
+  skillFocus?: string[];
   track: TrackPref;
   electives: string[];
   riasecAnswers: Record<string, number>;
   duelAnswers: Record<string, RiasecKey | "tie">;
+  // Graded comparisons store the task identity so display order never changes scoring.
+  pairs?: Record<string, PairAnswer>;
+  mirror?: boolean;
   strengthTraits: RiasecKey[];
   sliders: SliderPrefs;
   freeText: string;
@@ -256,13 +220,15 @@ export interface QuizInput {
 
 export interface MatchBreakdown {
   riasecPct: number;
-  electivePct: number;
-  styleNlpPct: number;
-  outlookPct: number;
+  electivePct: number | null;
+  skillPct: number | null;
+  styleNlpPct: number | null;
+  adjustment: number;
 }
 
 export interface ScoredCareer {
-  card: SearchableCard;
+  rank: number;
+  card: CareerCard;
   totalPct: number;
   pearsonR: number;
   fitTier: OnetFitTier;
@@ -286,7 +252,10 @@ export interface NlpLabel {
 }
 
 export interface ArchetypeProfile {
+  /** Shared leading interests. Only a single option gives an unambiguous ordered code. */
   topCode: string;
+  options: string[];
+  tagline?: Record<Lang, string>;
   primary: RiasecKey;
   secondary: RiasecKey;
   title_en: string;
@@ -297,6 +266,8 @@ export interface ArchetypeProfile {
 
 export interface AIAnalysisResult {
   quizMode: QuizMode;
+  evidence?: ChoiceEvidence;
+  showMatches: boolean;
   itemCount: number;
   duelsCompleted: number;
   studentRiasec: Record<RiasecKey, number>;
@@ -317,7 +288,7 @@ export interface AIAnalysisResult {
 }
 
 export interface ConversationalSearchHit {
-  card: SearchableCard;
+  card: CareerCard;
   score: number;
   matchedLabels: NlpLabel[];
   excludedByNegation: boolean;

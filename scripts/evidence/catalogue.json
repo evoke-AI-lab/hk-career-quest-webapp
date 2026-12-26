@@ -1,0 +1,186 @@
+{
+  "electives": [
+    {
+      "id": "bio",
+      "en": "Biology",
+      "tc": "生物"
+    },
+    {
+      "id": "chem",
+      "en": "Chemistry",
+      "tc": "化學"
+    },
+    {
+      "id": "phys",
+      "en": "Physics",
+      "tc": "物理"
+    },
+    {
+      "id": "m1m2",
+      "en": "Math Ext (M1/M2)",
+      "tc": "數學延伸 M1/M2"
+    },
+    {
+      "id": "ict",
+      "en": "ICT",
+      "tc": "資訊及通訊科技"
+    },
+    {
+      "id": "bafs",
+      "en": "BAFS",
+      "tc": "企業、會計與財務概論"
+    },
+    {
+      "id": "econ",
+      "en": "Economics",
+      "tc": "經濟"
+    },
+    {
+      "id": "geog",
+      "en": "Geography",
+      "tc": "地理"
+    },
+    {
+      "id": "va",
+      "en": "Visual Arts",
+      "tc": "視覺藝術"
+    },
+    {
+      "id": "dat",
+      "en": "Design & App Tech",
+      "tc": "設計與應用科技"
+    },
+    {
+      "id": "hmsc",
+      "en": "Health Mgmt & Social Care",
+      "tc": "健康管理與社會關懷"
+    },
+    {
+      "id": "history",
+      "en": "History",
+      "tc": "歷史"
+    },
+    {
+      "id": "music",
+      "en": "Music",
+      "tc": "音樂"
+    },
+    {
+      "id": "technology_living",
+      "en": "Technology and Living",
+      "tc": "科技與生活"
+    }
+  ],
+  "soc_groups": [
+    {
+      "code": "11",
+      "en": "Management",
+      "tc": "管理及行政"
+    },
+    {
+      "code": "13",
+      "en": "Business & Financial",
+      "tc": "商業及金融營運"
+    },
+    {
+      "code": "15",
+      "en": "Computer & Mathematical",
+      "tc": "電腦及數學科學"
+    },
+    {
+      "code": "17",
+      "en": "Architecture & Engineering",
+      "tc": "建築及工程"
+    },
+    {
+      "code": "19",
+      "en": "Life, Physical & Social Science",
+      "tc": "生命、物理及社會科學"
+    },
+    {
+      "code": "21",
+      "en": "Community & Social Service",
+      "tc": "社區及社會服務"
+    },
+    {
+      "code": "23",
+      "en": "Legal",
+      "tc": "法律及仲裁"
+    },
+    {
+      "code": "25",
+      "en": "Education & Library",
+      "tc": "教育、培訓及圖書館"
+    },
+    {
+      "code": "27",
+      "en": "Arts, Design, Media & Sports",
+      "tc": "藝術、設計、傳媒及體育"
+    },
+    {
+      "code": "29",
+      "en": "Healthcare Practitioners",
+      "tc": "醫療及保健專才"
+    },
+    {
+      "code": "31",
+      "en": "Healthcare Support",
+      "tc": "醫療支援及護理"
+    },
+    {
+      "code": "33",
+      "en": "Protective Service",
+      "tc": "紀律部隊及安全保障"
+    },
+    {
+      "code": "35",
+      "en": "Food Prep & Hospitality",
+      "tc": "餐飲及廚藝款待"
+    },
+    {
+      "code": "37",
+      "en": "Building & Grounds Maintenance",
+      "tc": "樓宇及園境管理"
+    },
+    {
+      "code": "39",
+      "en": "Personal Care & Travel Service",
+      "tc": "個人護理及旅遊款待"
+    },
+    {
+      "code": "41",
+      "en": "Sales, Property & Retail",
+      "tc": "銷售、地產及零售"
+    },
+    {
+      "code": "43",
+      "en": "Office & Administrative Support",
+      "tc": "行政支援及營運協調"
+    },
+    {
+      "code": "45",
+      "en": "Farming, Fishing & Forestry",
+      "tc": "現代農業、漁林及生態"
+    },
+    {
+      "code": "47",
+      "en": "Construction & Extraction",
+      "tc": "建造工程及建築工藝"
+    },
+    {
+      "code": "49",
+      "en": "Installation, Maintenance & Repair",
+      "tc": "機電安裝、維修及保養"
+    },
+    {
+      "code": "51",
+      "en": "Production & Smart Manufacturing",
+      "tc": "精密製造及工業生產"
+    },
+    {
+      "code": "53",
+      "en": "Transportation & Logistics",
+      "tc": "航空、海運、鐵路及物流"
+    }
+  ]
+}

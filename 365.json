@@ -2,12 +2,12 @@
   "slug": "hk-career-quest-webapp",
   "name": { "zh-HK": "香港職涯探索卡", "en": "HK Career Quest" },
   "tagline": {
-    "zh-HK": "翻開 3D 職業收藏卡，配合在裝置上運作的職涯羅盤，探索香港的升學及就業路向",
-    "en": "Flip 3D collectible career cards and use an on-device career compass to explore Hong Kong study and career paths"
+    "zh-HK": "從 923 張雙語職業卡出發，探索興趣、技能和香港職涯路向。",
+    "en": "Explore interests, skills and Hong Kong career paths with 923 illustrated cards."
   },
   "description": {
-    "zh-HK": "香港職涯探索卡是一個開源的互動網頁應用程式，幫助香港中學生認識不同職業。學生可先完成職業興趣測驗（何倫 RIASEC 類型），再翻閱 3D 職業收藏卡：卡面有香港職業組別的入息中位數、2028 年人力需求增長及技能重點，翻到卡背可見日常工作任務、RIASEC 評分、相關的 DSE 選修科目及大學畢業生平均月薪。全套卡牌涵蓋 923 種職業，另有 64 張香港精選職業卡。學生亦可並排比較兩至三種職業，或把感興趣的卡收藏到自己的卡組。\n\n內置的離線職涯教練無需任何金鑰。學生如自行輸入 Google Gemini 或與 OpenAI 相容的 API 金鑰，可由瀏覽器直接連線該服務；此模式不使用平台的 AI 額度。\n\n數據來自 O*NET 31.1（美國勞工部，CC BY 4.0）、香港政府統計處及資料一線通（DATA.GOV.HK）的公開數據。測驗答案及卡組只保存在瀏覽器記憶體，重新載入頁面即會清除。網頁字型由 Google Fonts 載入。",
-    "en": "HK Career Quest is an open-source interactive web app that helps Hong Kong secondary students explore careers. Students take a career interest test (Holland RIASEC types), then browse 3D collectible career cards: the front shows the Hong Kong occupation group's median pay, the 2028 manpower growth rate and key skills; the back shows day-in-the-life tasks, the RIASEC profile, matching HKDSE electives and the average monthly pay of university graduates. The deck covers 923 occupations, with 64 featured Hong Kong career cards. Students can compare two or three careers side by side or save cards to their own deck.\n\nThe built-in offline career coach needs no key. A student who enters their own Google Gemini or OpenAI-compatible API key can connect to that service directly from the browser; this mode does not use the portal's AI credit.\n\nData come from O*NET 31.1 (U.S. Department of Labor, CC BY 4.0) and open data from the Census and Statistics Department and DATA.GOV.HK. Test answers and saved decks stay in the browser's memory and are cleared when the page is reloaded. The page loads its fonts from Google Fonts."
+    "zh-HK": "用英文或繁體中文瀏覽職業卡。正面介紹工作、興趣和技能，翻到背面查看工作例子、香港參考數據和資料來源。可收藏職業、比較工作，或透過圖像選擇題探索興趣。中學生、大專生和成人各有適合的下一步建議。\\n\\n配對分數只在報告顯示，反映興趣相似程度。答案和收藏只保存在當前分頁的記憶體。離線顧問毋須金鑰，選用外部 AI 時才由瀏覽器直接傳送問題及獲選的摘要。程式不使用平台的 AI 點數。",
+    "en": "Browse career cards in English or Traditional Chinese. Explore tasks, interests and skills on the front. Turn a card over for examples, Hong Kong comparisons and sources. Save cards, compare careers or try the illustrated questionnaire. Reports suggest next steps for secondary students, university students and adults.\\n\\nOnly the report shows interest similarity scores. Answers and saved cards stay in memory in this tab. The offline coach works without a key. If you opt in to an external AI service, the browser sends your question and any selected summary directly to that provider. The app uses no portal AI credits."
   },
   "audiences": ["student", "teacher"],
   "subjects": ["cross"],
