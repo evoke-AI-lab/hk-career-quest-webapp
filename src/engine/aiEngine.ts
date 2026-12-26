@@ -1,3 +1,13 @@
+import { describeInterests } from "./interestNames.ts";
+import { ui } from "../../lib/i18n.ts";
+import { warmUps } from "./choiceBank.ts";
+import { precise } from "./scoreMath.ts";
+import { choiceProfile, closeInterests, demoChoices } from "./choiceScoring.ts";
+import { hkFacts, marketNote } from "../utils/hongKong.ts";
+import { careerStep, pastSchool, skillAreas, skillFit, skillNames, stages } from "./pathways.ts";
+import { MINI_IP_ITEMS } from "./miniIp.ts";
+import { hollandCode } from "../utils/education.ts";
+import { skillLabel } from "../utils/cardCopy.ts";
 import type {
   AIAnalysisResult,
   CareerCard,
@@ -5,7 +15,6 @@ import type {
   CloseRunnerUp,
   ConversationalSearchHit,
   ConversationalSearchResult,
-  DetailedCard,
   DuelPairSpec,
   Lang,
   NlpLabel,
@@ -15,11 +24,14 @@ import type {
   QuizMode,
   RiasecKey,
   ScoredCareer,
-  SearchableCard,
   TraitBreakdown,
 } from "../types/career.ts";
 
-export const RIASEC_KEYS: RiasecKey[] = ["R", "I", "A", "S", "E", "C"];
+export { MINI_IP_ITEMS };
+export const hasMiniIp = MINI_IP_ITEMS.length === 30;
+
+import { RIASEC_KEYS, createDefaultQuizInput } from "./quizDefaults.ts";
+export { RIASEC_KEYS, createDefaultQuizInput };
 
 export interface QuizSpark {
   id: string;
@@ -28,6 +40,7 @@ export interface QuizSpark {
   facet_tc: string;
   en: string;
   tc: string;
+  phrases_tc?: [string, string];
 }
 
 export interface DuelScenario {
@@ -38,362 +51,150 @@ export interface DuelScenario {
   hook_tc: string;
 }
 
-/**
- * 18 Modern Hong Kong Tri-Facet RIASEC Items (3 distinct basic-interest sub-facets
- * per Holland domain, aligned with CABIN-NET / SETPOINT Su et al. 2019, 2025):
- * - Eliminates wet-lab-only Investigative skew (covers Code/Math/AI + Science + Analysis)
- * - Eliminates Conventional<->Realistic software-install cross-loading (German O*NET CFA 2023)
- * - Arranged in 3 rotating R-I-A-S-E-C blocks (6 items/screen) for zero order bias.
- */
-export const HK_TRIFACET_18_ITEMS: QuizSpark[] = [
-  // Block 1 (Items 1-6)
-  {
-    id: "hk_r1",
-    dim: "R",
-    facet_en: "Tech & Hardware",
-    facet_tc: "機械與硬件",
-    en: "Build, wire, or troubleshoot drones, robotics, or smart gadgets",
-    tc: "組裝、接線或調試無人機、機械人或智能硬件",
-  },
-  {
-    id: "hk_i1",
-    dim: "I",
-    facet_en: "Code, Math & AI",
-    facet_tc: "編程數理與 AI",
-    en: "Crack logic puzzles, write code, or train AI models to spot patterns",
-    tc: "破解邏輯謎題、寫程式或訓練 AI 模型找出數據規律",
-  },
-  {
-    id: "hk_a1",
-    dim: "A",
-    facet_en: "Visual & UX Design",
-    facet_tc: "視覺與介面設計",
-    en: "Design sleek app interfaces, brand graphics, posters, or spaces",
-    tc: "設計流暢的 App 介面、品牌視覺、海報或建築空間",
-  },
-  {
-    id: "hk_s1",
-    dim: "S",
-    facet_en: "Empathy & Guidance",
-    facet_tc: "同理輔導與陪伴",
-    en: "Listen deeply and help friends or youth navigate stress and choices",
-    tc: "細心聆聽並輔導朋友或青少年面對壓力與人生選擇",
-  },
-  {
-    id: "hk_e1",
-    dim: "E",
-    facet_en: "Venture & Pitching",
-    facet_tc: "創業與商業提案",
-    en: "Launch a startup idea, pitch to judges, or turn trends into a business",
-    tc: "構思初創點子、向評審簡報或把潮流變成真實生意",
-  },
-  {
-    id: "hk_c1",
-    dim: "C",
-    facet_en: "Finance & Numbers",
-    facet_tc: "財務與精密核算",
-    en: "Track budgets, audit financial figures, or build clean spreadsheets",
-    tc: "管理預算、核對財務數字或建立清晰無誤的數據報表",
-  },
-
-  // Block 2 (Items 7-12)
-  {
-    id: "hk_r2",
-    dim: "R",
-    facet_en: "Built World & Field",
-    facet_tc: "工程與實地考察",
-    en: "Inspect bridges, buildings, aircraft, or green energy sites outdoors",
-    tc: "實地考察橋樑、大廈結構、飛機工程或再生能源設施",
-  },
-  {
-    id: "hk_i2",
-    dim: "I",
-    facet_en: "Science & Lab",
-    facet_tc: "科學與實驗探索",
-    en: "Run medical, biotech, or environmental experiments to test ideas",
-    tc: "進行醫療、生物科技或環保科學實驗以驗證假設",
-  },
-  {
-    id: "hk_a2",
-    dim: "A",
-    facet_en: "Film, Music & 3D",
-    facet_tc: "影視音樂與 3D",
-    en: "Direct short films, produce beats/audio, or animate 3D game worlds",
-    tc: "執導短片、創作音樂編曲或製作 3D 動畫與遊戲世界",
-  },
-  {
-    id: "hk_s2",
-    dim: "S",
-    facet_en: "Teaching & Coaching",
-    facet_tc: "教學啟發與指導",
-    en: "Explain tricky concepts clearly, mentor peers, or lead workshops",
-    tc: "把複雜概念講解得淺白易明、指導同學或帶領工作坊",
-  },
-  {
-    id: "hk_e2",
-    dim: "E",
-    facet_en: "Leadership & Events",
-    facet_tc: "團隊領航與盛事",
-    en: "Rally a team, direct big school or city events, and make key calls",
-    tc: "凝聚團隊、統籌大型校內或社區盛事並作出關鍵決策",
-  },
-  {
-    id: "hk_c2",
-    dim: "C",
-    facet_en: "Rules & Risk Guard",
-    facet_tc: "法規審查與品控",
-    en: "Check legal or safety standards, catch tiny errors, and ensure compliance",
-    tc: "審查法規與安全標準、找出細微錯漏並確保制度合規",
-  },
-
-  // Block 3 (Items 13-18)
-  {
-    id: "hk_r3",
-    dim: "R",
-    facet_en: "Hands-On Craft",
-    facet_tc: "實作工藝與行動",
-    en: "Craft physical prototypes, cook signature dishes, or do active rescue work",
-    tc: "親手製作實體模型、烹調特色料理或參與前線體能救援",
-  },
-  {
-    id: "hk_i3",
-    dim: "I",
-    facet_en: "Deep Analysis",
-    facet_tc: "深度數據與調查",
-    en: "Analyze economic data, policy evidence, or complex root-cause mysteries",
-    tc: "深度分析經濟數據、政策證據或抽絲剝繭查清複雜真相",
-  },
-  {
-    id: "hk_a3",
-    dim: "A",
-    facet_en: "Story & Style",
-    facet_tc: "故事企劃與美學",
-    en: "Write original stories, scripts, fashion concepts, or creative campaigns",
-    tc: "撰寫原創故事、劇本、時裝概念或打動人心的創意企劃",
-  },
-  {
-    id: "hk_s3",
-    dim: "S",
-    facet_en: "Care & Community",
-    facet_tc: "康復關愛與社群",
-    en: "Support patients' recovery, child growth, or meaningful community care",
-    tc: "支援病者復康、兒童成長或推動有意義的社群關愛服務",
-  },
-  {
-    id: "hk_e3",
-    dim: "E",
-    facet_en: "Persuasion & Deals",
-    facet_tc: "談判說服與策略",
-    en: "Negotiate deals, debate cases persuasively, or grow a brand's audience",
-    tc: "商議合作協議、在辯論中說服對方或擴大品牌市場影響力",
-  },
-  {
-    id: "hk_c3",
-    dim: "C",
-    facet_en: "Systems & Logistics",
-    facet_tc: "系統排程與物流",
-    en: "Organize complex schedules, aviation/logistics flows, or clean databases",
-    tc: "統籌精密時間表、航空物流流程或有條理地管理資料庫",
-  },
-];
-
-/**
- * Official 30-item O*NET Mini Interest Profiler (Mini-IP) work activities
- * (Rounds, Wee, Cao, Song & Lewis, 2016, USDOL/ETA, Appendix A; public domain)
- * preserved verbatim for School Counseling / Standard 30-item Mode ("minip30").
- */
-export const MINI_IP_ITEMS: QuizSpark[] = [
-  // Block 1 (Items 1-6)
-  { id: "r1", dim: "R", facet_en: "Electronics", facet_tc: "電子組裝", en: "Assemble electronic parts", tc: "組裝電子零件及硬件" },
-  { id: "i1", dim: "I", facet_en: "Medical R&D", facet_tc: "藥物研發", en: "Develop a new medicine", tc: "研發新型藥物與醫療方案" },
-  { id: "a1", dim: "A", facet_en: "Movie VFX", facet_tc: "電影特效", en: "Create special effects for movies", tc: "為電影設計視覺特效與動畫" },
-  { id: "s1", dim: "S", facet_en: "Counselling", facet_tc: "情緒輔導", en: "Help people with personal or emotional problems", tc: "輔導並協助他人解決個人或情緒困擾" },
-  { id: "e1", dim: "E", facet_en: "Entrepreneurship", facet_tc: "創辦業務", en: "Start your own business", tc: "創辦並經營自己的業務或初創公司" },
-  { id: "c1", dim: "C", facet_en: "Network Setup", facet_tc: "系統配置", en: "Install software across computers on a large network", tc: "在大型網絡系統上配置及安裝電腦軟件" },
-
-  // Block 2 (Items 7-12)
-  { id: "r2", dim: "R", facet_en: "Repair", facet_tc: "電器維修", en: "Repair household appliances", tc: "檢查及修理家用電器或裝置" },
-  { id: "i2", dim: "I", facet_en: "Env Science", facet_tc: "環保研究", en: "Study ways to reduce water pollution", tc: "研究減少水質污染及環境保護的方法" },
-  { id: "a2", dim: "A", facet_en: "Music", facet_tc: "音樂創作", en: "Compose or arrange music", tc: "作曲、編曲或創作原創音樂" },
-  { id: "s2", dim: "S", facet_en: "Career Guidance", facet_tc: "生涯規劃", en: "Give career guidance to people", tc: "為學生或求職者提供生涯規劃及職涯建議" },
-  { id: "e2", dim: "E", facet_en: "Management", facet_tc: "部門管理", en: "Manage a department within a large company", tc: "在大型機構內管理部門團隊與目標" },
-  { id: "c2", dim: "C", facet_en: "Logistics Records", facet_tc: "物流帳目", en: "Keep shipping and receiving records", tc: "有系統地管理物流進出貨紀錄與帳目" },
-
-  // Block 3 (Items 13-18)
-  { id: "r3", dim: "R", facet_en: "Quality Testing", facet_tc: "零件檢測", en: "Test the quality of parts before shipment", tc: "在出貨前實地檢測零件或產品質素" },
-  { id: "i3", dim: "I", facet_en: "Chemistry Lab", facet_tc: "化學實驗", en: "Conduct chemical experiments", tc: "在實驗室進行化學或科學實驗" },
-  { id: "a3", dim: "A", facet_en: "Writing", facet_tc: "書籍劇本", en: "Write books or plays", tc: "撰寫書籍、原創故事或舞台劇本" },
-  { id: "s3", dim: "S", facet_en: "Teaching", facet_tc: "中學教學", en: "Teach a high-school class", tc: "在中學課堂任教並啟發學生學習" },
-  { id: "e3", dim: "E", facet_en: "Negotiation", facet_tc: "合約談判", en: "Negotiate business contracts", tc: "代表公司商議及談判商業合約" },
-  { id: "c3", dim: "C", facet_en: "Inventory", facet_tc: "存貨點算", en: "Inventory supplies using a hand-held computer", tc: "使用數碼裝置精準點算及核對物資存貨" },
-
-  // Block 4 (Items 19-24)
-  { id: "r4", dim: "R", facet_en: "Carpentry", facet_tc: "木工製作", en: "Build kitchen cabinets", tc: "親手製作及安裝木工櫥櫃或結構裝置" },
-  { id: "i4", dim: "I", facet_en: "Microscopy", facet_tc: "化驗顯微", en: "Examine blood samples using a microscope", tc: "使用顯微鏡分析血液或生物化驗樣本" },
-  { id: "a4", dim: "A", facet_en: "Scriptwriting", facet_tc: "影視編劇", en: "Write scripts for movies or television shows", tc: "為電影、劇集或媒體節目編寫劇本" },
-  { id: "s4", dim: "S", facet_en: "Rehab Therapy", facet_tc: "復康治療", en: "Perform rehabilitation therapy", tc: "為傷患或病者進行物理或復康治療" },
-  { id: "e4", dim: "E", facet_en: "Marketing", facet_tc: "市場推廣", en: "Market a new line of clothing", tc: "為全新產品或時裝系列策劃市場推廣" },
-  { id: "c4", dim: "C", facet_en: "Financial Calc", facet_tc: "財務核算", en: "Operate a calculator", tc: "運用計算工具精確核算財務或統計數據" },
-
-  // Block 5 (Items 25-30)
-  { id: "r5", dim: "R", facet_en: "Transport", facet_tc: "運輸駕駛", en: "Drive a truck to deliver packages to offices and homes", tc: "駕駛運輸車輛把貨物準時送達目的地" },
-  { id: "i5", dim: "I", facet_en: "Weather Modeling", facet_tc: "氣象建模", en: "Develop a way to better predict the weather", tc: "建立模型以更準確預測天氣及自然變化" },
-  { id: "a5", dim: "A", facet_en: "Set Painting", facet_tc: "舞台美術", en: "Paint sets for plays", tc: "繪製舞台佈景、場景美術或藝術裝置" },
-  { id: "s5", dim: "S", facet_en: "Volunteering", facet_tc: "社群義務", en: "Do volunteer work at a non-profit organization", tc: "在非牟利機構參與義務服務並幫助社群" },
-  { id: "e5", dim: "E", facet_en: "Retail Sales", facet_tc: "商品銷售", en: "Sell merchandise at a department store", tc: "向顧客推介及銷售百貨或品牌商品" },
-  { id: "c5", dim: "C", facet_en: "Document Flow", facet_tc: "文件分發", en: "Stamp, sort, and distribute mail for an organization", tc: "按清晰流程分類、核對及分發機構文件" },
-];
-
-/**
- * Equally desirable, modern Hong Kong visual duel scenarios paired with real
- * 800x600 Full-HD card artworks for Stage 2 Adaptive Head-to-Head Duels & Stage 3 Code-Lock.
- */
+// Retained for the separate optional 30-activity route and story artwork.
 export const DUEL_SCENARIOS: Record<RiasecKey, DuelScenario[]> = {
   R: [
     {
       artKey: "robotics_eng",
-      title_en: "Build & Test a Smart Robot",
-      title_tc: "親手組裝及測試智能機械人",
-      hook_en: "Wire sensors, tune motors, and test hardware in a real workshop.",
-      hook_tc: "接駁感應器、調校機械臂並在實地測試實體裝置。",
+      title_en: "Build a robot arm",
+      title_tc: "組裝機械臂",
+      hook_en: "Adjust the gripper until it can lift a paper crane.",
+      hook_tc: "調校夾爪，讓機械臂拿起一隻紙鶴。",
     },
     {
       artKey: "aircraft_eng",
-      title_en: "Inspect Jet Engines on the Tarmac",
-      title_tc: "在停機坪實地檢修飛機引擎",
-      hook_en: "Solve hands-on mechanical puzzles on massive real-world machines.",
-      hook_tc: "近距離操作大型工程裝備，解決真實物理機械故障。",
+      title_en: "Check an aircraft engine",
+      title_tc: "檢查飛機引擎",
+      hook_en: "Look for signs of wear before the next flight.",
+      hook_tc: "在下一班航機起飛前，找出磨損的零件。",
     },
     {
       artKey: "civil_eng",
-      title_en: "Lead Field Testing on a Harbor Bridge",
-      title_tc: "在海港大橋工地做實地結構測試",
-      hook_en: "Work outdoors shaping bridges, tunnels, and green infrastructure.",
-      hook_tc: "走出課室，實地參與橋樑、隧道或綠色基建工程。",
+      title_en: "Test a bridge",
+      title_tc: "測試橋樑",
+      hook_en: "Take measurements on site and see how the bridge moves.",
+      hook_tc: "到現場量度橋身在不同負荷下的變化。",
     },
   ],
   I: [
     {
       artKey: "ai_software_eng",
-      title_en: "Train an AI Model to Crack a Puzzle",
-      title_tc: "編程並訓練 AI 破解複雜難題",
-      hook_en: "Dive deep into code, math, and algorithms to uncover hidden patterns.",
-      hook_tc: "專注拆解邏輯與演算法，從海量數據找出關鍵規律。",
+      title_en: "Teach a computer to spot patterns",
+      title_tc: "教電腦找規律",
+      hook_en: "Try different examples and see where the program goes wrong.",
+      hook_tc: "換幾組例子，看看程式在哪一步出錯。",
     },
     {
       artKey: "biotech_scientist",
-      title_en: "Run a Breakthrough Lab Investigation",
-      title_tc: "在實驗室解開科學與醫療謎題",
-      hook_en: "Test bold hypotheses and discover how complex systems really work.",
-      hook_tc: "設計實驗驗證假設，追根究底找出背後的科學原理。",
+      title_en: "Investigate a lab result",
+      title_tc: "追查實驗結果",
+      hook_en: "Compare two samples and explain why the results differ.",
+      hook_tc: "比較兩個樣本，找出結果不同的原因。",
     },
     {
       artKey: "data_ml_scientist",
-      title_en: "Decode Real-World Data & Trends",
-      title_tc: "深度剖析經濟與社會數據模型",
-      hook_en: "Use evidence, statistics, and research to predict what happens next.",
-      hook_tc: "以統計證據和模型推演真相，作出冷靜精準的分析。",
+      title_en: "Look for a trend",
+      title_tc: "從數據找線索",
+      hook_en: "Study travel patterns to predict the busiest hour.",
+      hook_tc: "分析乘車紀錄，推算哪個時段最多人出行。",
     },
   ],
   A: [
     {
       artKey: "ux_ui_designer",
-      title_en: "Design a Stunning App & Visual Brand",
-      title_tc: "設計令人驚艷的 App 與品牌視覺",
-      hook_en: "Turn a blank canvas into an interactive interface people love using.",
-      hook_tc: "從空白畫布開始，把意念化成極具美感的互動體驗。",
+      title_en: "Design a travel app",
+      title_tc: "設計出行應用程式",
+      hook_en: "Sketch a map that helps a visitor find the right bus.",
+      hook_tc: "畫出路線圖，讓初到香港的旅客找到合適的巴士。",
     },
     {
       artKey: "film_director",
-      title_en: "Direct a Short Film or Original Soundtrack",
-      title_tc: "執導創意短片或製作原創音樂",
-      hook_en: "Craft atmosphere, storytelling, lighting, and emotion from scratch.",
-      hook_tc: "主導鏡頭敘事、光影美學與聲音節奏，說出動人故事。",
+      title_en: "Direct a short film",
+      title_tc: "執導一部短片",
+      hook_en: "Tell a story using just sound, light and a single location.",
+      hook_tc: "選一個場景，利用光線和聲音說一個故事。",
     },
     {
       artKey: "game_animator",
-      title_en: "Sculpt a 3D World & Character Concept",
-      title_tc: "創作 3D 遊戲世界與角色造型",
-      hook_en: "Express original style across visual art, animation, or architecture.",
-      hook_tc: "發揮個人美學與想像力，打造獨一無二的視覺作品。",
+      title_en: "Create a game character",
+      title_tc: "設計遊戲角色",
+      hook_en: "Give a new character a look and a distinctive way of moving.",
+      hook_tc: "為新角色設計造型，想像它會怎樣走路。",
     },
   ],
   S: [
     {
       artKey: "psychologist",
-      title_en: "Coach & Support Youth Through Tough Moments",
-      title_tc: "陪伴並輔導年輕人走出情緒低谷",
-      hook_en: "Listen with empathy and make a lasting difference in someone's life.",
-      hook_tc: "用心聆聽與同理對話，為他人的心理與成長帶來力量。",
+      title_en: "Listen to someone under pressure",
+      title_tc: "聆聽別人的煩惱",
+      hook_en: "Help them work out what would make tomorrow easier.",
+      hook_tc: "一起想想，明天可以怎樣過得輕鬆一點。",
     },
     {
       artKey: "secondary_teacher",
-      title_en: "Lead an Inspiring Interactive Workshop",
-      title_tc: "帶領一場啟發人心的主題工作坊",
-      hook_en: "Mentor others, spark lightbulb moments, and watch people grow.",
-      hook_tc: "深入淺出分享知識、指導夥伴並見證他們建立自信。",
+      title_en: "Run a workshop",
+      title_tc: "主持工作坊",
+      hook_en: "Show a beginner how to do something you enjoy.",
+      hook_tc: "把自己喜歡做的事，一步一步教給初學者。",
     },
     {
       artKey: "physiotherapist",
-      title_en: "Guide Someone's Recovery & Community Care",
-      title_tc: "協助病者復康或推動社區關愛計劃",
-      hook_en: "Work face-to-face helping people regain health, hope, and confidence.",
-      hook_tc: "站在助人前線，透過專業照顧與鼓勵改善他人生活。",
+      title_en: "Support someone through recovery",
+      title_tc: "陪伴別人復康",
+      hook_en: "Encourage someone as they practise a movement again.",
+      hook_tc: "陪對方重新練習一個動作，為每次進步打氣。",
     },
   ],
   E: [
     {
       artKey: "strategy_consultant",
-      title_en: "Pitch a Startup & Win Over Investors",
-      title_tc: "向評審與投資者推銷你的創業方案",
-      hook_en: "Spot bold market opportunities, persuade decision-makers, and lead.",
-      hook_tc: "捕捉市場商機、展現說服力並帶領團隊把構想落地。",
+      title_en: "Pitch a new service",
+      title_tc: "推介一項新服務",
+      hook_en: "Persuade a partner to give your idea a trial run.",
+      hook_tc: "向合作夥伴介紹構思，爭取試行機會。",
     },
     {
       artKey: "event_producer",
-      title_en: "Direct a Major City Festival or Launch",
-      title_tc: "統籌一場大型城市盛事或品牌發佈",
-      hook_en: "Rally sponsors, steer a crew under pressure, and make big things happen.",
-      hook_tc: "協調各方資源、凝聚跨部門團隊，在舞台背後運籌帷幄。",
+      title_en: "Bring a festival to life",
+      title_tc: "籌辦社區節慶",
+      hook_en: "Bring sponsors, performers and a crew together for opening night.",
+      hook_tc: "聯絡贊助商、表演者和工作人員，籌備開幕夜。",
     },
     {
       artKey: "lawyer",
-      title_en: "Negotiate a High-Stakes Deal or Debate",
-      title_tc: "主導高規格談判或法庭雄辯攻防",
-      hook_en: "Build sharp arguments, negotiate terms, and champion your side.",
-      hook_tc: "憑藉邏輯口才與策略思維，在關鍵談判中爭取最佳結果。",
+      title_en: "Negotiate an agreement",
+      title_tc: "商議合作條款",
+      hook_en: "Present your case and find terms both sides can accept.",
+      hook_tc: "說明自己的立場，找出雙方都能接受的條款。",
     },
   ],
   C: [
     {
       artKey: "cpa_accountant",
-      title_en: "Audit Millions & Build a Bulletproof Budget",
-      title_tc: "核數並建立滴水不漏的財務模型",
-      hook_en: "Bring crystal-clear order to complex numbers, forecasts, and accounts.",
-      hook_tc: "把繁複的帳目與資金流整理得井井有條、分毫不差。",
+      title_en: "Balance a project budget",
+      title_tc: "核對項目預算",
+      hook_en: "Find the missing expense that keeps the figures from adding up.",
+      hook_tc: "找出漏記的開支，讓帳目吻合。",
     },
     {
       artKey: "compliance_officer",
-      title_en: "Spot Critical Risks & Guard Legal Standards",
-      title_tc: "把關金融法規並揪出潛在風險漏洞",
-      hook_en: "Protect trust by auditing rules, contracts, and quality with precision.",
-      hook_tc: "憑藉細心與原則審查制度細節，守護機構與公眾信任。",
+      title_en: "Review a contract",
+      title_tc: "核對合約",
+      hook_en: "Check each clause against a list of requirements.",
+      hook_tc: "根據要求清單，逐條核對合約內容。",
     },
     {
       artKey: "air_traffic_control",
-      title_en: "Coordinate Precision Schedules & Live Systems",
-      title_tc: "精密調度航班、物流與關鍵營運系統",
-      hook_en: "Keep high-stakes operations running like clockwork with zero errors.",
-      hook_tc: "按清晰流程統籌複雜排程與資訊，讓龐大系統穩定運作。",
+      title_en: "Organise a flight schedule",
+      title_tc: "編排航班時間",
+      hook_en: "Rearrange departures after a delay without creating clashes.",
+      hook_tc: "航班延誤後，重新編排起飛時間，避免衝突。",
     },
   ],
 };
 
-export const QUICK_18_ITEMS: QuizSpark[] = HK_TRIFACET_18_ITEMS;
-export const QUIZ_SPARKS: QuizSpark[] = HK_TRIFACET_18_ITEMS;
-
-export function getActiveQuizItems(mode: QuizMode = "adaptive18"): QuizSpark[] {
-  return mode === "minip30" ? MINI_IP_ITEMS : HK_TRIFACET_18_ITEMS;
+export function getActiveQuizItems(mode: QuizMode = "hybrid"): QuizSpark[] {
+  return hasMiniIp && mode === "minip30" ? MINI_IP_ITEMS : warmUps;
 }
 
 export interface StyleSliderDef {
@@ -405,34 +206,10 @@ export interface StyleSliderDef {
 }
 
 export const STYLE_SLIDERS: StyleSliderDef[] = [
-  {
-    id: "handsDigital",
-    left_en: "Hands-On",
-    left_tc: "實物現場",
-    right_en: "Digital / Screen",
-    right_tc: "數碼軟件",
-  },
-  {
-    id: "soloPeople",
-    left_en: "Solo Focus",
-    left_tc: "獨立專注",
-    right_en: "With People",
-    right_tc: "與人互動",
-  },
-  {
-    id: "structCreative",
-    left_en: "Clear Rules",
-    left_tc: "清晰秩序",
-    right_en: "Free Creative",
-    right_tc: "自由創意",
-  },
-  {
-    id: "fastAcademic",
-    left_en: "Fast Practical",
-    left_tc: "較快實務入行",
-    right_en: "Deep Academic",
-    right_tc: "深度學士進修",
-  },
+  { id: "handsDigital", left_en: "Less computer work", left_tc: "少用電腦", right_en: "More computer work", right_tc: "多用電腦" },
+  { id: "soloPeople", left_en: "Less people contact", left_tc: "少與人接觸", right_en: "More people contact", right_tc: "常與人接觸" },
+  { id: "structCreative", left_en: "Less time inventing methods", left_tc: "少花時間構思新方法", right_en: "Creative thinking", right_tc: "構思新方法" },
+  { id: "fastAcademic", left_en: "Less data analysis", left_tc: "較少分析資料", right_en: "More data analysis", right_tc: "經常分析資料" },
 ];
 
 function buildPresetAnswers(dimScores: Record<RiasecKey, [number, number, number, number, number]>): Record<string, number> {
@@ -441,14 +218,14 @@ function buildPresetAnswers(dimScores: Record<RiasecKey, [number, number, number
     const arr = dimScores[k];
     const kl = k.toLowerCase();
     for (let i = 0; i < 5; i++) out[`${kl}${i + 1}`] = arr[i];
-    for (let i = 0; i < 3; i++) out[`hk_${kl}${i + 1}`] = arr[i];
+    out[warmUps.find(q => q.dim === k)!.id] = Math.round(arr.reduce((a,b) => a+b,0)/arr.length);
   }
   return out;
 }
 
 export const DEMO_PRESETS: Record<string, Omit<QuizInput, "step">> = {
   tech: {
-    mode: "adaptive18",
+    mode: "hybrid",
     form: "s45",
     track: "degree",
     electives: ["ict", "m1m2", "phys"],
@@ -466,7 +243,7 @@ export const DEMO_PRESETS: Record<string, Omit<QuizInput, "step">> = {
     freeText: "Love Python coding, robotics, building apps and smart hardware!",
   },
   healthNoBlood: {
-    mode: "adaptive18",
+    mode: "hybrid",
     form: "s45",
     track: "degree",
     electives: ["hmsc", "econ"],
@@ -484,7 +261,7 @@ export const DEMO_PRESETS: Record<string, Omit<QuizInput, "step">> = {
     freeText: "Love science and helping people, but hate blood and biology / 討厭生物和血",
   },
   creative: {
-    mode: "adaptive18",
+    mode: "hybrid",
     form: "s45",
     track: "unsure",
     electives: ["va", "ict"],
@@ -502,7 +279,7 @@ export const DEMO_PRESETS: Record<string, Omit<QuizInput, "step">> = {
     freeText: "喜歡畫畫、3D動畫同設計 App 介面！",
   },
   applied: {
-    mode: "adaptive18",
+    mode: "hybrid",
     form: "s6",
     track: "applied",
     electives: ["phys", "dat"],
@@ -521,93 +298,9 @@ export const DEMO_PRESETS: Record<string, Omit<QuizInput, "step">> = {
   },
 };
 
-export function createDefaultQuizInput(mode: QuizMode = "adaptive18"): QuizInput {
-  return {
-    step: 0,
-    mode,
-    form: "s45",
-    track: "unsure",
-    electives: [],
-    riasecAnswers: {}, // Zero pre-filled neutral bias — every item starts cleanly unanswered!
-    duelAnswers: {},
-    strengthTraits: [],
-    sliders: { handsDigital: 50, soloPeople: 50, structCreative: 50, fastAcademic: 50 },
-    freeText: "",
-  };
+for (const example of Object.values(DEMO_PRESETS)) {
+  example.pairs = demoChoices(example.riasecAnswers);
 }
-
-const ARCHETYPES: Record<
-  RiasecKey,
-  { en: string; tc: string; desc_en: string; desc_tc: string }
-> = {
-  R: {
-    en: "Hands-On Maker & Field Builder",
-    tc: "實戰造物與現場建造者",
-    desc_en: "You thrive when touching, building, flying, testing or moving inside real physical environments.",
-    desc_tc: "你透過親手實作、精密操控、實地測試與身體力行發揮最強潛能。",
-  },
-  I: {
-    en: "Deep Investigator & Systems Decoder",
-    tc: "深度探究與系統解密者",
-    desc_en: "You light up when asking why, modelling evidence and cracking intricate scientific or code puzzles.",
-    desc_tc: "遇到複雜的科學、程式或數據謎題時，你最享受抽絲剝繭尋根究底的快感。",
-  },
-  A: {
-    en: "Expressive Creator & World Builder",
-    tc: "原創美學與體驗雕塑師",
-    desc_en: "You transform blank canvases, interfaces, soundwaves or spaces into stories people feel.",
-    desc_tc: "你擅長把想法化成視覺設計、故事、聲音或立體空間，賦予作品靈魂與風格。",
-  },
-  S: {
-    en: "Human Catalyst & Care Champion",
-    tc: "人本同行與生命賦能者",
-    desc_en: "Your superpower is noticing what people need—healing, teaching, advocating or coaching confidence.",
-    desc_tc: "你的天賦在於察覺他人所需，無論醫療復康、教育或心理陪伴皆能帶來實質改變。",
-  },
-  E: {
-    en: "Strategic Catalyst & Venture Builder",
-    tc: "策略領航與行動推動者",
-    desc_en: "You connect people, spot market momentum, persuade stakeholders and steer ambitious projects to launch.",
-    desc_tc: "你善於捕捉趨勢、凝聚團隊與談判破局，讓想法真正落地並創造影響力。",
-  },
-  C: {
-    en: "Precision Architect & Guardian of Trust",
-    tc: "精密秩序與制度守護者",
-    desc_en: "When stakes are high—finance, law, compliance or aviation—teams depend on your accuracy and calm.",
-    desc_tc: "面對金融、法規或高標準工程任務，你的精確計算、邏輯紀律與穩健把關不可或缺。",
-  },
-};
-
-const PAIR_TITLES: Record<string, { en: string; tc: string }> = {
-  IR: { en: "Applied Technologist & Systems Engineer", tc: "應用科技與工程解難家" },
-  RI: { en: "Precision Field Engineer & Builder", tc: "精密實作與系統工程師" },
-  IA: { en: "Creative Technologist & Digital Architect", tc: "創意科技與數碼設計師" },
-  AI: { en: "Interactive Media & Computational Designer", tc: "互動美學與計算創作者" },
-  IS: { en: "Clinical Scientist & Evidence-Led Helper", tc: "科學實證醫療與人本專才" },
-  SI: { en: "Diagnostic Care & Research Practitioner", tc: "理智關懷與臨床研究實踐者" },
-  IE: { en: "Quantitative Strategist & Tech Founder", tc: "量化策略與創科開拓者" },
-  EI: { en: "Analytical Leader & Venture Strategist", tc: "數據思維領袖與商業顧問" },
-  IC: { en: "Data Auditor, Actuary & Risk Modeller", tc: "數據精算與風險模型師" },
-  CI: { en: "Quantitative Analyst & Compliance Architect", tc: "精密合規與系統分析專家" },
-  SA: { en: "Empathy Storyteller, Educator & Therapist", tc: "同理創意思維與育人專家" },
-  AS: { en: "Human-Centred Designer & Cultural Mentor", tc: "以人為本設計師與文化導師" },
-  SE: { en: "People Leader, Event Builder & Advocate", tc: "人才領航與社區盛事策劃者" },
-  ES: { en: "Experience Director & Diplomatic Strategist", tc: "體驗總監與協作策略領袖" },
-  EA: { en: "Brand Visionary, Producer & Creative Director", tc: "品牌創意領袖與內容監製" },
-  AE: { en: "Design Entrepreneur & Cultural Producer", tc: "設計創業家與跨界文化策展人" },
-  EC: { en: "Deal Architect, Finance & Governance Lead", tc: "金融商管與合規管治主導者" },
-  CE: { en: "Corporate Controller, CPA & Legal Exec", tc: "企業核數管治與法律營運核心" },
-  SR: { en: "Hands-On Clinician, Rehab & Rescue Specialist", tc: "前線臨床復康與救護實幹家" },
-  RS: { en: "Physical Therapist, Trainer & Field Guardian", tc: "體能復康訓練與前線守護者" },
-  RA: { en: "Spatial Craftsperson, Chef & Physical Designer", tc: "立體工藝設計師與感官主廚" },
-  AR: { en: "Architect, 3D Maker & Sustainable Fashionist", tc: "建築工藝師與實體創作設計師" },
-  RC: { en: "Aviation, Grid & Certified Technical Pro", tc: "航空電力與持牌精密技師" },
-  CR: { en: "Air Traffic, Lab QA & Infrastructure Controller", tc: "精密調度控制與質量把關官" },
-  SC: { en: "Health Protocol Guardian & Student Counsellor", tc: "醫療制度守護與生涯輔導師" },
-  CS: { en: "Regulated Healthcare & Public Service Specialist", tc: "規範醫療行政與公共服務專才" },
-  AC: { en: "Typography Systems & Structured Media Pro", tc: "精密排印設計與多媒體編製師" },
-  CA: { en: "Legal, Translation & Publication Craft Specialist", tc: "法律雙語出版與精密文字專家" },
-};
 
 interface SemanticConcept {
   id: string;
@@ -918,25 +611,16 @@ function pearsonCorr(vA: number[], vB: number[]): number {
   return Math.max(-1, Math.min(1, num / denom));
 }
 
-/**
- * Normalized Euclidean proximity in [0, 1] between min-max scaled student
- * profile and O*NET 1..7 OIP (McCloy et al., 1999 LinkingProfiles tie-breaker).
- */
-function euclideanProx(vA: number[], vB: number[]): number {
-  const lo = Math.min(...vA);
-  const hi = Math.max(...vA);
-  const rng = hi - lo;
-  let d2 = 0;
-  for (let i = 0; i < 6; i++) {
-    const sa = rng > 1e-6 ? (vA[i] - lo) / rng : 0.5;
-    const sb = Math.max(0, Math.min(1, (vB[i] - 1) / 6));
-    const diff = sa - sb;
-    d2 += diff * diff;
-  }
-  return Math.max(0, 1 - Math.sqrt(d2) / Math.sqrt(6));
+// The distance between two centred unit profiles is sqrt(2 - 2r).
+// Divide by the maximum distance (2) before converting to similarity.
+// A smaller response signal reduces the score, including a near-perfect
+// pattern match based on very weak preferences. There is no cohort curve.
+export function profileSimilarity(correlation: number, signal: number) {
+  const r = Math.max(-1, Math.min(1, correlation));
+  return Math.round(100 * Math.min(1, Math.max(0, signal)) * (1 - Math.sqrt((1 - r) / 2)));
 }
 
-/** Official O*NET Career Returns one-tailed cutoffs (df = 4; Lewis & Morris 2025 Table 2). */
+// Display bands for this app only. They do not validate a match or confer eligibility.
 export function classifyOnetFit(r: number, isFlat: boolean): OnetFitTier {
   if (isFlat) return "Explore";
   if (r >= 0.729) return "Best";
@@ -947,14 +631,14 @@ export function classifyOnetFit(r: number, isFlat: boolean): OnetFitTier {
 
 function fitTierLabel(tier: OnetFitTier, lang: Lang): string {
   if (lang === "tc") {
-    if (tier === "Best") return "O*NET 最佳契合";
-    if (tier === "Good") return "O*NET 良好契合";
-    if (tier === "Okay") return "O*NET 參考契合";
+    if (tier === "Best") return "高度相符";
+    if (tier === "Good") return "頗為相符";
+    if (tier === "Okay") return "可作參考";
     return "探索範圍";
   }
-  if (tier === "Best") return "O*NET Best Fit";
-  if (tier === "Good") return "O*NET Good Fit";
-  if (tier === "Okay") return "O*NET Okay Fit";
+  if (tier === "Best") return "Strong interest overlap";
+  if (tier === "Good") return "Similar interests";
+  if (tier === "Okay") return "Possible overlap";
   return "Explore";
 }
 
@@ -1025,8 +709,8 @@ export function mapThurstonianFusion(
 }
 
 /**
- * Dynamically selects 2 to 5 high-information head-to-head duels targeting ONLY
- * close contenders in the student's Top 4 after Stage 1 (cuts primary-code ties from 26.6% -> <1%).
+ * Start with two pairs from the leading activities, then add up to three
+ * more where the activity ratings are close.
  */
 export function computeAdaptiveDuels(
   mode: QuizMode,
@@ -1041,7 +725,7 @@ export function computeAdaptiveDuels(
     rawDim[sp.dim] += clean;
   }
   const order = RIASEC_KEYS.slice().sort((a, b) => rawDim[b] - rawDim[a]);
-  const gapThresh = Math.max(3, Math.round(maxRaw * 0.25)); // 3/12 in adaptive18, 5/20 in minip30
+  const gapThresh = Math.max(3, Math.round(maxRaw * 0.25)); // Only used for an installed 30-question adaptation.
 
   const candidates: Array<{ a: RiasecKey; b: RiasecKey; reason: DuelPairSpec["reason"] }> = [
     { a: order[0], b: order[1], reason: "top12" },
@@ -1066,42 +750,32 @@ export function computeAdaptiveDuels(
       const scenIdx = Math.max(usedTraitCount[c.a], usedTraitCount[c.b]) % 3;
       usedTraitCount[c.a]++;
       usedTraitCount[c.b]++;
-      out.push({ id, a: c.a, b: c.b, reason: c.reason, scenarioIdx: scenIdx });
+      // Alternate the side of the higher-rated activity. Store the choice by
+      // dimension, so revisiting a round never changes its meaning.
+      const [a, b] = out.length % 2 === 0 ? [c.a, c.b] : [c.b, c.a];
+      out.push({ id, a, b, reason: c.reason, scenarioIdx: scenIdx });
     }
   }
   return out;
 }
 
-function pickArchetypeFromOrder(rankedKeys: RiasecKey[]) {
-  const first = rankedKeys[0];
-  const second = rankedKeys[1];
-  const code2 = first + second;
-  const pair = PAIR_TITLES[code2];
-  const base1 = ARCHETYPES[first];
-  const base2 = ARCHETYPES[second];
-  return {
-    topCode: rankedKeys.slice(0, 3).join(""),
-    primary: first,
-    secondary: second,
-    title_en: pair ? pair.en : base1.en,
-    title_tc: pair ? pair.tc : base1.tc,
-    summary_en: `${base1.desc_en} Balanced with ${second} strengths: ${base2.en}.`,
-    summary_tc: `${base1.desc_tc} 同時具備 ${second} 型特質（${base2.tc}）。`,
-  };
-}
-
-export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Partial<QuizInput>): AIAnalysisResult {
+export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>): AIAnalysisResult {
   const cards = data.cards || [];
-  const mode: QuizMode = rawInput.mode === "minip30" ? "minip30" : "adaptive18";
+  const mode: QuizMode = hasMiniIp && rawInput.mode === "minip30" ? "minip30" : "hybrid";
   const activeItems = getActiveQuizItems(mode);
-  const itemsPerScale = activeItems.length / 6; // 3 for adaptive18, 5 for minip30
-  const maxRawScale = itemsPerScale * 4; // 12 for adaptive18, 20 for minip30
+  const hybrid = mode === "hybrid" ? choiceProfile(rawInput) : undefined;
+  const itemsPerScale = activeItems.length / 6;
+  const maxRawScale = itemsPerScale * 4;
 
   const form = rawInput.form || "s45";
-  const track = rawInput.track || "unsure";
-  const electives = Array.isArray(rawInput.electives) ? rawInput.electives : [];
+  const postSchool = pastSchool(form);
+  const track = postSchool ? "unsure" : rawInput.track || "unsure";
+  const electives = !postSchool && Array.isArray(rawInput.electives) ? rawInput.electives : [];
+  const areas = postSchool ? skillAreas.filter(a => rawInput.skillFocus?.includes(a.id)) : [];
+  const selectedSkills = areas.map(area => area.id);
   const answers = rawInput.riasecAnswers || {};
-  const duelAnswers = rawInput.duelAnswers || {};
+  const duelAnswers = hybrid ? {} : rawInput.duelAnswers || {};
+  const activeDuels = new Set(hybrid ? [] : computeAdaptiveDuels(mode, answers).map(d => d.id));
   const strengthTraits: RiasecKey[] = Array.isArray(rawInput.strengthTraits)
     ? rawInput.strengthTraits.filter((k): k is RiasecKey => RIASEC_KEYS.includes(k))
     : [];
@@ -1136,12 +810,13 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
   const duelWinsCount: Record<RiasecKey, number> = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
   const parsedDuels: Array<[number, number, 1 | 0, number]> = [];
   const verifiedPairIds = new Set<string>();
-  let duelsCompleted = 0;
+  let duelsCompleted = hybrid?.evidence.directional ?? 0;
 
   for (const [key, winner] of Object.entries(duelAnswers)) {
     const m = /^(duel|verify)_([RIASEC])_([RIASEC])$/.exec(key);
     if (!m) continue;
     const prefix = m[1];
+    if (prefix === "duel" && !activeDuels.has(key)) continue;
     const kA = m[2] as RiasecKey;
     const kB = m[3] as RiasecKey;
     if (prefix === "verify") verifiedPairIds.add(getDuelPairId(kA, kB, "verify"));
@@ -1161,11 +836,11 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
   const pureSd = Math.sqrt(
     pureVals.reduce((acc, v) => acc + (v - pureMean) * (v - pureMean), 0) / 6
   );
-  const normDiff = pureSd / maxRawScale;
+  const normDiff = hybrid?.spread ?? pureSd / maxRawScale;
   const normElev = pureMean / maxRawScale;
 
   // Apply gentle free-text semantic nudges scaled to active test range
-  const nudgeScale = maxRawScale / 12;
+  const nudgeScale = hybrid ? 0 : maxRawScale / 12;
   const likertWithNudge = RIASEC_KEYS.map(
     (k) => rawDim[k] + (nlp.riasecNudges[k] || 0) * nudgeScale
   );
@@ -1174,35 +849,30 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
     likertWithNudge.reduce((acc, v) => acc + (v - lnMean) * (v - lnMean), 0) / 6
   );
 
-  // Scale Likert centered vector to unit-SD psychometric space (elevation-invariant!)
-  const zDiv = mode === "minip30" ? 4.0 : 2.6;
-  const likertZ = likertWithNudge.map((v) => (v - lnMean) / zDiv);
-  const likertPrec = mode === "minip30" ? 2.2 : 1.65;
-
-  // MAP Bayesian Thurstonian fusion whenever >= 1 decisive duel was completed
-  const posteriorVec =
-    parsedDuels.length > 0
-      ? mapThurstonianFusion(likertZ, likertPrec, parsedDuels, 0.22)
-      : likertZ;
+  // The legacy 30-item adaptation has its own scoring path. The original
+  // HK activity uses an uncalibrated, auditable preference index.
+  const likertZ = likertWithNudge.map(v => (v - lnMean) / 4);
+  const posteriorVec = hybrid?.vector ?? (parsedDuels.length
+    ? mapThurstonianFusion(likertZ, 2.2, parsedDuels, 0.22)
+    : likertZ);
 
   const postMean = posteriorVec.reduce((a, b) => a + b, 0) / 6;
   const postSd = Math.sqrt(
     posteriorVec.reduce((acc, v) => acc + (v - postMean) * (v - postMean), 0) / 6
   );
 
-  // Only flat if BOTH Likert and Duels show zero differentiation!
-  const isFlatProfile = parsedDuels.length === 0 ? lnSd < 0.05 : postSd < 0.04;
+  const isFlatProfile = hybrid ? !!hybrid.evidence.reason :
+    (parsedDuels.length === 0 ? lnSd < 0.05 : postSd < 0.04);
+  const stuVec = hybrid?.matchVector ?? (parsedDuels.length > 0 ? posteriorVec : likertWithNudge);
 
-  // Vector used for Official O*NET Pearson r matching (purely elevation-invariant!)
-  const stuVec = parsedDuels.length > 0 ? posteriorVec : likertWithNudge;
-
-  // Map fused vector into intuitive 0..100% trait display preserving strict posterior rank order
   const studentRiasecNorm = {} as Record<RiasecKey, number>;
   const rawRiasec = {} as Record<RiasecKey, number>;
   for (let i = 0; i < 6; i++) {
     const k = RIASEC_KEYS[i];
     rawRiasec[k] = Number(rawDim[k].toFixed(1));
-    if (parsedDuels.length > 0) {
+    if (hybrid) {
+      studentRiasecNorm[k] = isFlatProfile ? 50 : Math.round(precise(50 + 50 * hybrid.scores[k]));
+    } else if (parsedDuels.length > 0) {
       // Anchor around student's actual Likert elevation while reflecting Bayesian posterior spacing
       const basePct = (pureMean / maxRawScale) * 100;
       const adjusted = basePct + posteriorVec[i] * 24;
@@ -1214,8 +884,8 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
     }
   }
 
-  // Rank traits strictly by fused posterior (with raw score tie-break)
-  const rankedIdx = [0, 1, 2, 3, 4, 5].sort(
+  // Stable order for layout. Near ties are described explicitly in the report.
+  const rankedIdx = isFlatProfile ? [0,1,2,3,4,5] : [0, 1, 2, 3, 4, 5].sort(
     (a, b) => posteriorVec[b] - posteriorVec[a] || likertWithNudge[b] - likertWithNudge[a]
   );
   const rankedKeys = rankedIdx.map((i) => RIASEC_KEYS[i]);
@@ -1226,8 +896,9 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
     const nextPost = rankPos < 5 ? posteriorVec[rankedIdx[rankPos + 1]] : posteriorVec[dimIdx] - 1;
     const prevPost = rankPos > 0 ? posteriorVec[rankedIdx[rankPos - 1]] : posteriorVec[dimIdx] + 1;
     const minMargin = Math.min(Math.abs(posteriorVec[dimIdx] - nextPost), Math.abs(prevPost - posteriorVec[dimIdx]));
-    const confidence: TraitBreakdown["confidence"] = isFlatProfile
+    const confidence: TraitBreakdown["confidence"] = isFlatProfile || (hybrid && closeInterests(minMargin,0))
       ? "close"
+      : hybrid ? "strong"
       : minMargin >= 0.45
       ? "locked"
       : minMargin >= 0.22
@@ -1243,14 +914,14 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
       confidence,
       driversEn: driversEnMap[k],
       driversTc: driversTcMap[k],
-      duelWins: duelWinsCount[k],
+      duelWins: hybrid?.evidence.areas[k].selected ?? duelWinsCount[k],
       isStrength: strengthSet.has(k),
     };
   });
 
   // Holland Rule-of-8 Runner-Up Detection: surface 1-tap visual Code-Lock check if #1/#2 or #3/#4 is close!
   let closeRunnerUp: CloseRunnerUp | null = null;
-  if (!isFlatProfile) {
+  if (!hybrid && !isFlatProfile) {
     const checkPairs: Array<[number, number, number]> = [
       [0, 1, 0.45],
       [2, 3, 0.40],
@@ -1283,7 +954,7 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
     (slidersRaw.fastAcademic ?? 50) / 100,
   ];
 
-  const archetype = pickArchetypeFromOrder(rankedKeys);
+  const archetype = describeInterests(traitBreakdown, isFlatProfile);
   const electiveMap = new Map(data.electives.map((e) => [e.id, e]));
 
   let bestFitCount = 0;
@@ -1293,54 +964,27 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
   const scored: ScoredCareer[] = cards.map((card) => {
     const cardVec = RIASEC_KEYS.map((k) => Number(card.riasec[k]) || 1);
     const rVal = isFlatProfile ? 0 : pearsonCorr(stuVec, cardVec);
-    const eucProx = isFlatProfile ? 0.5 : euclideanProx(stuVec, cardVec);
-    const fitTier = classifyOnetFit(rVal, isFlatProfile);
+    const overlap = rVal * (hybrid?.signal ?? 1);
+    const fitTier = classifyOnetFit(overlap, isFlatProfile);
     if (fitTier === "Best") bestFitCount++;
     else if (fitTier === "Good") goodFitCount++;
     else if (fitTier === "Okay") okayFitCount++;
 
-    const riasecPct = isFlatProfile
-      ? 50
-      : Math.max(15, Math.min(99, Math.round(50 + rVal * 46 + (eucProx - 0.5) * 6)));
-
-    const matchedElec = electives.filter((id) => card.dse.includes(id));
-    const missingElec = card.dse.filter((id) => !electives.includes(id));
-    let electivePct = 74;
-    if (form === "s13" || electives.length === 0) {
-      electivePct = 80;
-    } else if (matchedElec.length > 0) {
-      electivePct = Math.min(
-        98,
-        60 + Math.round((matchedElec.length / Math.max(1, Math.min(2, card.dse.length))) * 38)
-      );
-    } else {
-      const strictScience = [
-        "medical_doctor",
-        "dentist",
-        "pharmacist",
-        "med_lab_tech",
-        "biotech_scientist",
-        "veterinarian",
-        "actuary",
-        "civil_eng",
-        "electrical_eng",
-      ].includes(card.slug);
-      electivePct = strictScience ? 40 : 64;
-    }
-
-    const styleDiffAvg =
-      card.style.reduce((acc, v, idx) => acc + Math.abs(v - stuStyle[idx]), 0) / 4;
-    const styleFitPct = Math.round((1 - styleDiffAvg) * 100);
-
-    let trackAdj = 0;
-    if (track === "degree") {
-      trackAdj = card.track === "degree" ? 4 : card.track === "both" ? 2 : -5;
-    } else if (track === "applied") {
-      trackAdj = card.track === "applied" ? 7 : card.track === "both" ? 4 : -5;
-    }
+    // The six interest scores are the only component present on every card.
+    const riasecPct = isFlatProfile ? 0 : profileSimilarity(rVal, hybrid?.signal ?? 1);
+    const matchedElec = electives.filter(id => card.dse.includes(id));
+    const electivePct = postSchool || form === "s13" || !electives.length || !card.dse.length
+      ? null : Math.round(100 * matchedElec.length / Math.min(electives.length, card.dse.length));
+    const skillPct = postSchool ? skillFit(card, selectedSkills).pct : null;
+    // Unset / centre position means no preference. O*NET activity importance and
+    // contact frequency have a 1–5 scale. No education level is inferred.
+    const distances = card.style.flatMap((v, idx) => v === null || stuStyle[idx] === .5
+      ? [] : [Math.abs((v - 1) / 4 - stuStyle[idx])]);
+    const styleFitPct = distances.length
+      ? Math.round(precise(100 * (1 - distances.reduce((a,b) => a+b, 0) / distances.length))) : null;
 
     let nlpDelta = (nlp.boosts.get(card.slug) || 0) - (nlp.penalties.get(card.slug) || 0);
-    if (freeText.trim()) {
+    if (!hybrid && freeText.trim()) {
       const cleanQ = freeText.toLowerCase();
       for (const t of card.tags) {
         if (t.length >= 2 && cleanQ.includes(t.toLowerCase())) {
@@ -1350,10 +994,10 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
       }
     }
 
-    // HK Competence x Interest signal (Leung & Hou, 2005, 2014)
+    // A small editorial adjustment for self-identified strengths.
     let competenceTag: ScoredCareer["competenceTag"] = null;
     let competenceBoost = 0;
-    if (strengthSet.size > 0 && !isFlatProfile) {
+    if (!hybrid && strengthSet.size > 0 && !isFlatProfile) {
       const cTop2 = card.riasec_top3.slice(0, 2).split("") as RiasecKey[];
       if (cTop2.some((k) => strengthSet.has(k))) {
         competenceTag = "sweet_spot";
@@ -1363,129 +1007,94 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
       }
     }
 
-    const growthScore = Math.max(0, Math.min(46, (Number(card.lwb.annual_pct) || 0) * 4.5 + 14));
-    const shortagePts = card.lwb.shortage ? 22 : 8;
-    const aiPts = card.ai_tier === "High" ? 24 : card.ai_tier === "Hybrid" ? 17 : 10;
-    const outlookPct = Math.max(38, Math.min(98, Math.round(growthScore + shortagePts + aiPts)));
+    // Redistribute missing components. No sector forecast, pay, grade, credential,
+    // HK comparison or AI label may affect someone's preference score.
+    const contextPct = skillPct ?? electivePct;
+    const weights = 70 + (styleFitPct == null ? 0 : 15) + (contextPct == null ? 0 : 15);
+    const base = Math.round((riasecPct * 70 + (styleFitPct ?? 0) * 15 + (contextPct ?? 0) * 15) / weights);
+    const notePoints = hybrid ? 0 : Math.round(nlpDelta >= 0 ? Math.min(13, nlpDelta * 0.45) : Math.max(-28, nlpDelta * 0.85));
+    const totalPct = isFlatProfile ? 0 : Math.max(0, Math.min(100, base + competenceBoost + notePoints));
+    const adjustment = isFlatProfile ? 0 : totalPct - base;
 
-    const nlpScaled =
-      nlpDelta >= 0 ? Math.min(13, nlpDelta * 0.45) : Math.max(-28, nlpDelta * 0.85);
-    const compositeRaw =
-      riasecPct * 0.50 +
-      styleFitPct * 0.18 +
-      electivePct * 0.14 +
-      outlookPct * 0.08 +
-      trackAdj +
-      competenceBoost +
-      nlpScaled;
-    const totalPct = isFlatProfile
-      ? Math.max(30, Math.min(72, Math.round(compositeRaw)))
-      : Math.max(18, Math.min(98, Math.round(compositeRaw)));
-
-    const matchedLabelsEn = matchedElec.map((id) => electiveMap.get(id)?.en || id);
-    const matchedLabelsTc = matchedElec.map((id) => electiveMap.get(id)?.tc || id);
-    const missLabelsEn = missingElec.slice(0, 2).map((id) => electiveMap.get(id)?.en || id);
-    const missLabelsTc = missingElec.slice(0, 2).map((id) => electiveMap.get(id)?.tc || id);
-
-    const penaltyHit = (nlp.penalties.get(card.slug) || 0) > 0;
-    const boostHit = (nlp.boosts.get(card.slug) || 0) > 0;
+    const penaltyHit = !hybrid && (nlp.penalties.get(card.slug) || 0) > 0;
+    const boostHit = !hybrid && (nlp.boosts.get(card.slug) || 0) > 0;
     const rStr = rVal.toFixed(2);
 
     const whyEn = penaltyHit
       ? "Lowered because you noted topics to avoid in your free-text note."
       : isFlatProfile
-      ? "Uniform answers selected — rate activities or play quick duels for accurate O*NET correlation."
+      ? "There is no reliable ranking yet. Treat this as an idea to try."
       : `${fitTierLabel(fitTier, "en")} (r=${rStr}) with your ${archetype.topCode} profile${boostHit ? " + typed interests" : ""}.`;
     const whyTc = penaltyHit
       ? "由於你在補充想法中明確表示想避開相關元素，系統已自動調低此配對。"
       : isFlatProfile
-      ? "你的選項分佈完全平均，建議區分喜歡與不喜歡或完成二選一對決以啟用精準配對。"
+      ? "你的興趣尚未分明，這個職業可作探索起點。"
       : `${fitTierLabel(fitTier, "tc")}（r=${rStr}），吻合你的 ${archetype.topCode} 特質${boostHit ? "並配合關鍵詞" : ""}。`;
 
-    let watchEn = "";
-    let watchTc = "";
-    if (form === "s13") {
-      watchEn = `S1–S3 Tip: Consider ${card.dse
-        .slice(0, 2)
-        .map((id) => electiveMap.get(id)?.en || id)
-        .join(" & ")} for senior secondary.`;
-      watchTc = `初中選科建議：升中四可考慮修讀「${card.dse
-        .slice(0, 2)
-        .map((id) => electiveMap.get(id)?.tc || id)
-        .join("、")}」。`;
-    } else if (matchedLabelsEn.length > 0) {
-      watchEn = `Elective boost: Your ${matchedLabelsEn.join(" + ")} align cleanly.`;
-      watchTc = `選修優勢：你已選修「${matchedLabelsTc.join("、")}」，與此路線十分銜接。`;
-    } else if (missLabelsEn.length > 0) {
-      watchEn = `Watch-out: ${missLabelsEn.join(" / ")} useful; check flexible / VTC entry.`;
-      watchTc = `留意位：建議補充「${missLabelsTc.join("／")}」基礎或留意多元銜接途徑。`;
-    }
-
-    const nextEn = `${card.study_en[0]} · ${card.lwb.shortage ? "2028 HK Shortage Sector" : card.lwb.industry_en}`;
-    const nextTc = `${card.study_tc[0]} · ${card.lwb.shortage ? "2028 人力短缺重點產業" : card.lwb.industry_tc}`;
+    const watchEn = card.hk.family
+      ? "Use the Hong Kong references in Details to check the tasks, pay basis and entry route."
+      : "No local comparison was assigned. Check whether there is a similar role in Hong Kong.";
+    const watchTc = card.hk.family
+      ? "請參閱詳情內的香港資料，核對職責、支薪方式及入職途徑。"
+      : "本卡未配對香港職業組別。可查閱本地是否有類似職位。";
+    const nextEn = careerStep(card, form, selectedSkills, "en");
+    const nextTc = careerStep(card, form, selectedSkills, "tc");
 
     return {
       card,
+      rank: 0,
       totalPct,
-      pearsonR: Number(rVal.toFixed(3)),
+      pearsonR: hybrid ? precise(rVal) : Number(rVal.toFixed(3)),
       fitTier,
       penalized: penaltyHit,
       competenceTag,
       breakdown: {
         riasecPct,
         electivePct,
-        styleNlpPct: Math.max(15, Math.min(100, styleFitPct + trackAdj)),
-        outlookPct,
+        skillPct,
+        styleNlpPct: styleFitPct,
+        adjustment,
       },
       aiNotes: { whyEn, whyTc, watchEn, watchTc, nextEn, nextTc },
     };
   });
 
-  scored.sort(
-    (a, b) =>
-      b.totalPct - a.totalPct ||
-      b.pearsonR - a.pearsonR ||
-      b.breakdown.riasecPct - a.breakdown.riasecPct
-  );
+  if (isFlatProfile) {
+    // Interleave the six families for browsing. The array position is only a
+    // virtualisation key, never a rank on any unscored display.
+    // Pick the first example in each group from a different sector. Leaving
+    // these in data-file order would start with three healthcare occupations.
+    const examples = ["bakers","zoologists_wildlife_biologists","game_animator","physiotherapist","event_producer","archivists"];
+    const groups = RIASEC_KEYS.map((k,i) => {
+      const group = scored.filter(m => m.card.riasec_top3.startsWith(k));
+      const starter = group.findIndex(m => m.card.slug === examples[i]);
+      if (starter>0) group.unshift(...group.splice(starter,1));
+      return group;
+    });
+    const browse: ScoredCareer[] = [];
+    for (let i = 0; i < Math.max(...groups.map(g => g.length)); i++) {
+      for (const group of groups) if (group[i]) browse.push(group[i]);
+    }
+    scored.splice(0, scored.length, ...browse);
+  } else {
+    scored.sort((a, b) => b.totalPct - a.totalPct ||
+      b.pearsonR - a.pearsonR || b.breakdown.riasecPct - a.breakdown.riasecPct);
+  }
+  scored.forEach((match, index) => { match.rank = index + 1; });
   const topMatches = scored.slice(0, 6);
   const topSlugs = new Set(topMatches.map((m) => m.card.slug));
 
-  const wildcardCandidates = scored.filter(
-    (m) => !topSlugs.has(m.card.slug) && !m.penalized && m.card.lwb.shortage
-  );
-  wildcardCandidates.sort(
-    (a, b) =>
-      b.breakdown.riasecPct * 0.65 +
-      (Number(b.card.lwb.annual_pct) || 0) * 5 -
-      (a.breakdown.riasecPct * 0.65 + (Number(a.card.lwb.annual_pct) || 0) * 5)
-  );
-  const wildcard = wildcardCandidates[0] || scored[6] || scored[0];
+  const primaryGroup = scored[0]?.card.soc_group;
+  const wildcard = scored.find(m => !topSlugs.has(m.card.slug) && !m.penalized &&
+    m.card.soc_group !== primaryGroup) || scored[6] || scored[0];
 
-  let validityStatus: ProfileValidity["status"] = "valid";
-  const duelNoteEn = duelsCompleted > 0 ? ` + ${duelsCompleted} Adaptive Duels` : "";
-  const duelNoteTc = duelsCompleted > 0 ? ` + ${duelsCompleted} 題二選一對決` : "";
-  let validityEn =
-    mode === "minip30"
-      ? `Official 30-item O*NET Mini-IP${duelNoteEn} · ${bestFitCount} Best Fit (r≥0.73) & ${goodFitCount} Good Fit cards.`
-      : `Adaptive 18 Tri-Facet${duelNoteEn} (MAP Thurstonian + O*NET r) · ${bestFitCount} Best Fit & ${goodFitCount} Good Fit cards.`;
-  let validityTc =
-    mode === "minip30"
-      ? `官方 30 題 O*NET Mini-IP${duelNoteTc} · 找到 ${bestFitCount} 張最佳契合及 ${goodFitCount} 張良好契合卡牌。`
-      : `精準 18 題三維適性測驗${duelNoteTc} · 找到 ${bestFitCount} 張最佳契合及 ${goodFitCount} 張良好契合卡牌。`;
-
-  if (isFlatProfile) {
-    validityStatus = "flat";
-    validityEn =
-      "Flat profile detected: all 6 traits received identical ratings with no decisive duels, so Pearson correlation cannot separate careers. Retake and rate what you enjoy vs dislike!";
-    validityTc =
-      "偵測到平均／無差異作答：六個維度分數完全相同且未完成二選一，O*NET 相關係數無法區分職業強弱。建議重新測驗並按直覺作答。";
-  } else if (normDiff < 0.11 && duelsCompleted < 2) {
-    validityStatus = "low_diff";
-    validityEn =
-      "Your 6 trait ratings are very close together. Complete the quick head-to-head duels or try the 30-item O*NET Standard mode for sharper separation.";
-    validityTc =
-      "你的六大興趣分數相當接近，建議完成二選一對決或切換「30 題 O*NET 標準模式」獲得更精準排序。";
-  }
+  const close = hybrid?.close ?? (normDiff < 0.11 && duelsCompleted < 2);
+  const validityStatus = isFlatProfile ? "flat" : close ? "low_diff" : "valid";
+  const validityEn = isFlatProfile ? "Explore a mix of careers without a ranking." :
+    close ? "Your leading interests are close. Compare the activities behind them." :
+    "These suggestions reflect your preferences in this activity.";
+  const validityTc = isFlatProfile ? "先探索不同的職業，這次不作排名。" :
+    close ? "你最感興趣的幾個方向相近，可以比較一下相關活動。" : "建議根據你在這次活動的選擇得出。";
 
   const validity: ProfileValidity = {
     status: validityStatus,
@@ -1501,16 +1110,25 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
   const selectedElecEn =
     electives.map((id) => electiveMap.get(id)?.en || id).join(", ") || "Not decided yet";
   const externalPrompt = [
-    `I am a Hong Kong secondary student (${form.toUpperCase()}, track preference: ${track}).`,
-    `My HKDSE electives: ${selectedElecEn}.`,
-    `My client-side ${mode === "minip30" ? "O*NET Mini-IP (30-item)" : "Adaptive HK Tri-Facet (18-item + Thurstonian duels)"} RIASEC scores (0-${maxRawScale}): ${RIASEC_KEYS.map((k) => `${k}:${rawRiasec[k]}/${maxRawScale}`).join(" ")} (Locked Code: ${archetype.topCode} - ${archetype.title_en}).`,
+    postSchool
+      ? form === "university" ? "I am a university student in Hong Kong." : "I am an adult exploring career options in Hong Kong."
+      : `I am a Hong Kong secondary student (${stages[form].en}). My preferred route is ${track}.`,
+    postSchool
+      ? areas.length ? `Skills I want to use include ${areas.map(area => area.en).join(", ")}.` : ""
+      : `My HKDSE electives are ${selectedElecEn}.`,
+    isFlatProfile ? "I have no clear ranking yet. Suggest a mix of careers and activities to try." :
+      `My leading interests in the ${hollandCode.en} framework are ${archetype.topCode.split("").join(", ")}. My relative interest scores are ${RIASEC_KEYS.map(k => k + " " + studentRiasecNorm[k] + "/100").join(", ")}.`,
     strengthTraits.length ? `Self-rated strengths: ${strengthTraits.join(", ")}.` : "",
-    freeText.trim() ? `My stated interests/constraints: "${freeText.trim()}"` : "",
-    `Top matched HK careers (O*NET Pearson r): ${topMatches
+    nlp.labelsPos.length ? `Topics I like include ${nlp.labelsPos.map(x => x.en).join(", ")}.` : "",
+    nlp.labelsNeg.length ? `I prefer to avoid ${nlp.labelsNeg.map(x => x.en).join(", ")}.` : "",
+    `Career ideas from this app include ${topMatches
       .slice(0, 4)
-      .map((m) => `${m.card.title_en} (${m.totalPct}%, r=${m.pearsonR.toFixed(2)}, ${m.fitTier} Fit)`)
+      .map((m) => isFlatProfile ? m.card.title_en : `${m.card.title_en} (${m.totalPct}% exploration score)`)
       .join(", ")}.`,
-    `Help me plan realistic HK S4–S6 portfolio activities and degree/VTC backup steps without storing any personal details.`,
+    "Treat matches as discussion prompts. Do not infer Hong Kong pay, demand, admissions, legal requirements, credentials or suitability from these results. State when evidence is missing.",
+    form === "university" ? "Suggest internships and one course project to test these interests in Hong Kong."
+      : form === "adult" ? "Help me identify transferable skills and plan a low-risk career experiment in Hong Kong."
+      : "Suggest realistic Hong Kong school projects and study pathways for my year group.",
   ]
     .filter(Boolean)
     .join("\n");
@@ -1520,6 +1138,8 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
 
   return {
     quizMode: mode,
+    evidence: hybrid?.evidence,
+    showMatches: !isFlatProfile,
     itemCount: activeItems.length,
     duelsCompleted,
     studentRiasec: studentRiasecNorm,
@@ -1541,14 +1161,23 @@ export function analyzeStudent(data: CareerDataset<SearchableCard>, rawInput: Pa
 }
 
 /**
- * Conversational AI job search for the 64-card deck:
+ * Job search across the full deck
  * understands both natural interests AND negations ("without biology", "不想見血").
  */
 export function conversationalSearch(
-  data: CareerDataset<SearchableCard>,
+  data: CareerDataset,
   rawQuery: string
 ): ConversationalSearchResult {
   const q = rawQuery.trim().toLowerCase();
+  // Printed card numbers and occupation identifiers are exact lookups.
+  const id = q.match(/^(?:hkhc[.·\s#-]*|#)?(\d{1,3})(?:\s*\/\s*923)?$/i)?.[1];
+  if (id || /^\d{2}-\d{4}(?:\.\d\d)?$/.test(q)) {
+    const cards = data.cards.filter(c => id ? c.id === Number(id) : c.soc.startsWith(q));
+    return {
+      hits: cards.map(card => ({ card, score: 100, matchedLabels: [], excludedByNegation: false })),
+      positives: [], negations: [],
+    };
+  }
   if (!q) {
     return {
       hits: data.cards.map((card) => ({
@@ -1574,6 +1203,7 @@ export function conversationalSearch(
   for (const card of data.cards) {
     const penalty = nlp.penalties.get(card.slug) || 0;
     const boost = nlp.boosts.get(card.slug) || 0;
+    const { family, group, monthly, daily, job, post, count, workplace, survey, guides, rank, profile, dictionary } = hkFacts(card);
     const hay = [
       card.title_en,
       card.title_tc,
@@ -1581,17 +1211,22 @@ export function conversationalSearch(
       card.soc,
       card.hook_en,
       card.hook_tc,
-      card.lwb.industry_en,
-      card.lwb.industry_tc,
+      family?.en, family?.tc, group?.en, group?.tc,
+      monthly?.en, monthly?.tc, daily?.en, daily?.tc,
+      job?.en, job?.tc, post?.en, post?.tc, post?.deptEn, post?.deptTc,
+      workplace?.en, workplace?.tc, survey?.en, survey?.tc, count?.en, count?.tc,
+      ...(guides ?? []).flatMap(g => [g.en, g.tc]),
+      rank?.en, rank?.tc, profile?.en, profile?.tc, dictionary?.en, dictionary?.tc,
+      card.hk.family,
+      card.hk.post,
       ...card.tags,
-      ...card.study_en,
-      ...card.study_tc,
-      ...card.skills.map((s) => s.name),
+      ...[...card.skills, ...card.tskills].flatMap((s) => [s.name, skillLabel(s.name, true)]),
     ]
       .join(" ")
       .toLowerCase();
 
-    let lexScore = 0;
+    const titles = [card.title_en, card.title_tc, card.onet_title].map(t => t.toLowerCase());
+    let lexScore = titles.includes(q) ? 150 : titles.some(t => t.includes(q)) ? 44 : 0;
     if (hay.includes(q)) lexScore += 32;
     for (const w of rawWords) {
       if (hay.includes(w)) lexScore += 12;
@@ -1612,7 +1247,7 @@ export function conversationalSearch(
     }
   }
 
-  hits.sort((a, b) => b.score - a.score || b.card.csd.med_hkd - a.card.csd.med_hkd);
+  hits.sort((a, b) => b.score - a.score || a.card.id - b.card.id);
   return {
     hits,
     positives: nlp.labelsPos,
@@ -1622,107 +1257,94 @@ export function conversationalSearch(
 
 export type OfflineAdvisorTopic = "compare" | "portfolio" | "backup" | "aiproof" | "custom";
 
-/** The careers the offline coach talks about. Its reply needs their details. */
-export function advisorTargets(opts: {
-  aiResult: AIAnalysisResult | null;
-  focusCard: CareerCard | null;
-  compareCards: CareerCard[];
-}): CareerCard[] {
-  const { aiResult, focusCard, compareCards } = opts;
-  if (compareCards.length > 0) return compareCards;
-  if (focusCard) return [focusCard];
-  return aiResult ? aiResult.topMatches.slice(0, 3).map((m) => m.card) : [];
+// Only explicit IDs and complete titles count as references. Isolated numbers in
+// a sentence can be ages, grades or pay figures. Prefer the longer matching title.
+function careersInQuestion(query: string, cards: CareerCard[]) {
+  const found: {start:number;end:number;card:CareerCard}[] = [];
+  for (const m of query.matchAll(/(?:hkhc[ .·#–-]*|卡號\s*|#|^\s*)(\d{1,3})(?!\d)/ig)) {
+    if (/^\d/.test(m[0]) && query !== m[0]) continue;
+    const card = cards.find(c => c.id === Number(m[1]));
+    if (card) found.push({start:m.index, end:m.index + m[0].length, card});
+  }
+  for (const card of cards) {
+    for (const title of [card.title_tc, card.title_en.toLowerCase()]) {
+      const start = query.indexOf(title);
+      if (start < 0 || title.length < 2) continue;
+      const end = start + title.length;
+      if (/[a-z]/.test(title[0]) && /[a-z]/.test(query[start - 1] ?? "")) continue;
+      if (/[a-z]/.test(title.at(-1) ?? "") && /[a-z]/.test(query[end] ?? "")) continue;
+      found.push({start, end, card});
+    }
+  }
+  found.sort((a,b)=> a.start-b.start || b.end-a.end);
+  const refs: CareerCard[] = [];
+  let last = -1;
+  for (const item of found) {
+    if (item.start < last || refs.includes(item.card)) continue;
+    refs.push(item.card);
+    if (refs.length === 3) break;
+    last = item.end;
+  }
+  return refs;
 }
 
 export function generateLocalAdvisorReply(
   lang: Lang,
   topic: OfflineAdvisorTopic,
-  targets: DetailedCard[],
-  customQuestion?: string
+  opts: {
+    quiz?: QuizInput;
+    aiResult: AIAnalysisResult | null;
+    focusCard: CareerCard | null;
+    compareCards: CareerCard[];
+    cards?: CareerCard[];
+    customQuestion?: string;
+  }
 ): string {
-  if (targets.length === 0) {
-    return lang === "tc"
-      ? "提示：請先完成上方「AI 快速測驗」配對，或點擊任何職業卡上的「詢問 AI」／加入「對比」，我便能即時根據香港最新統計處及 2028 人力推算數據為你分析！"
-      : "Tip: Run the Quick AI Quiz above or tap 'Ask AI' / 'Compare' on any career card first so I can tailor Hong Kong 2028 & HKDSE advice directly to your deck!";
+  const { focusCard, compareCards, customQuestion } = opts;
+  const tc = lang === "tc";
+  const form = opts.quiz?.form ?? "s45";
+  const q = customQuestion?.toLowerCase().trim() || "";
+  const targets = focusCard ? [focusCard] : compareCards.length > 0 ? compareCards :
+    topic === "custom" ? careersInQuestion(q, opts.cards ?? []) : [];
+  const showMarket = topic === "custom" && /salary|\bpay\b|income|wage|\bearn|酬|薪|收入|工資|月入/.test(q);
+  if (!targets.length) {
+    const say = ui(lang);
+    if (topic === "aiproof" || /\bai\b|人工智能|取代/.test(q)) return say("generalTools");
+    if (topic === "custom") {
+      if (showMarket) return say("generalPay");
+      if (/design|draw|illustrat|paint|sketch|畫|插圖|設計|美術/.test(q)) return say("generalCreative");
+      if (/code|coding|tech|data|math|program|number|電腦|數學|數據|編程|程式|科技/.test(q)) return say("generalData");
+      if (/help|teach|volunteer|caring|照顧|助人|幫人|教學|幫助|義工/.test(q)) return say("generalHelping");
+      if (/craft|repair|engineer|hands.on|build|維修|動手|製作|工程/.test(q)) return say("generalMaking");
+      if (/career change|change career|轉行|轉職|轉工/.test(q)) return say("generalAdult");
+    }
+    if (form === "adult") return say("generalAdult");
+    if (form === "university") return say("generalUni");
+    return say(topic === "portfolio" ? "generalTry" : topic === "backup" ? "generalStudy" : "generalStart");
   }
-
-  const names = targets.map((c) => (lang === "tc" ? c.title_tc : c.title_en));
-
-  if (topic === "compare") {
-    return lang === "tc"
-      ? [
-          `【離線即時對比分析】聚焦職業：${names.join(" vs ")}`,
-          ...targets.map(
-            (c) =>
-              `• ${c.title_tc}（${c.riasec_top3} • HKQF ${c.hkqf}）：統計處組別月入中位數 HKD ${c.csd.med_hkd.toLocaleString()}，2028 產業年均增長 ${c.lwb.annual_pct && c.lwb.annual_pct >= 0 ? "+" : ""}${c.lwb.annual_pct ?? "—"}%（${c.lwb.bal_2028_tc}），AI 抗代性為「${c.ai_tier}」。`
-          ),
-          `下一步建議：若你在意長期增長與抗自動化能力，可優先留意標示「2028 人手短缺」且 AI 抗代為 High 的選項；同時點擊各卡的「HKDSE 選修」比較選科銜接度。`,
-        ].join("\n\n")
-      : [
-          `[Offline Instant Comparison] Focus Cards: ${names.join(" vs ")}`,
-          ...targets.map(
-            (c) =>
-              `• ${c.title_en} (${c.riasec_top3} · HKQF ${c.hkqf}): C&SD group median HKD ${c.csd.med_hkd.toLocaleString()}/mo, 2028 sector growth ${c.lwb.annual_pct && c.lwb.annual_pct >= 0 ? "+" : ""}${c.lwb.annual_pct ?? "—"}%/yr (${c.lwb.bal_2028_en}), AI Resilience: ${c.ai_tier}.`
-          ),
-          `Takeaway: Weigh short-term entry speed (Track / HKQF level) alongside 2028 Hong Kong sector shortages and verify how many HKDSE electives overlap cleanly.`,
-        ].join("\n\n");
-  }
-
-  if (topic === "portfolio") {
-    const primary = targets[0];
-    const gear = primary.software.slice(0, 3).map((s) => s.name).join(", ") || primary.skills.slice(0, 3).map((s) => s.name).join(", ");
-    return lang === "tc"
-      ? [
-          `【中四至中六實用作品集／SLP 行動藍圖 — ${primary.title_tc}】`,
-          `1. 校內與比賽實踐：圍繞「${primary.quests_tc[0]}」設計一項可展示的小型專題，並紀錄你的解難過程。`,
-          `2. 關鍵工具提前熱身：嘗試在課餘接觸業界常用工具（如 ${gear}），把成品或報告放進個人學習概覽（SLP）。`,
-          `3. 真實職場視察：參考卡背的「一日工作微任務」，主動聯絡大學體驗日、VTC 開放日或業界講座印證自己是否真正享受其中細節。`,
-        ].join("\n\n")
-      : [
-          `[S4–S6 Portfolio & SLP Action Plan — ${primary.title_en}]`,
-          `1. Build 1 Concrete Mini-Project: Pick a real task inspired by "${primary.quests_en[0]}" so university interviews or JUPAS/VTC portfolios show genuine initiative.`,
-          `2. Sample Real Industry Tools Early: Explore tools from this card's O*NET stack (${gear}) via free student tutorials before graduation.`,
-          `3. Reality-Check Your Fit: Test the 3 Micro-Quests on the card back at HK school open days or volunteer workshops to confirm daily rhythm fits you.`,
-        ].join("\n\n");
-  }
-
-  if (topic === "backup") {
-    return lang === "tc"
-      ? [
-          `【多元升學及 VTC／應用銜接安全網】`,
-          ...targets.map(
-            (c) => `• ${c.title_tc}：大學領域方向為「${c.study_tc.join("／")}」；另設職專或彈性路徑——${c.alt_tc}`
-          ),
-          `溫馨提示：香港教育階梯多元，高級文憑（HKQF 4）或副學位累積實務經驗後同樣能銜接學士或專業牌照，減低單一公開試風險。`,
-        ].join("\n\n")
-      : [
-          `[Multiple HK Pathways & VTC / Applied Safety Net]`,
-          ...targets.map(
-            (c) => `• ${c.title_en}: University study areas focus on ${c.study_en.join(" / ")}. Alternative/Applied track: ${c.alt_en}`
-          ),
-          `Remember: HKQF Level 4 Higher Diplomas (VTC / IVE / HKDI / university sub-degree) provide real applied career launches AND degree top-up bridges.`,
-        ].join("\n\n");
-  }
-
-  if (topic === "aiproof") {
-    return lang === "tc"
-      ? [
-          `【AI 時代核心抗代力裝備】`,
-          ...targets.map(
-            (c) => `• ${c.title_tc}（${c.ai_tier}）：${c.ai_note_tc}。重點強化 O*NET 核心能力：${c.skills.slice(0, 3).map((s) => s.name).join("、")}。`
-          ),
-        ].join("\n\n")
-      : [
-          `[AI-Era Resilience & Core Transferable Skills]`,
-          ...targets.map(
-            (c) => `• ${c.title_en} (${c.ai_tier} Resilience): ${c.ai_note_en} Double down on: ${c.skills.slice(0, 3).map((s) => s.name).join(", ")}.`
-          ),
-        ].join("\n\n");
-  }
-
-  // Custom question fallback in Offline Coach
-  const top = targets[0];
-  return lang === "tc"
-    ? `針對你的提問「${(customQuestion || "").trim()}」，系統已從本機開放數據庫為「${top.title_tc}」整理核心參考：\n• 統計處中位月薪 HKD ${top.csd.med_hkd.toLocaleString()}｜2028 年增 ${top.lwb.annual_pct ?? "—"}%\n• DSE 提示：${top.dse_note_tc}\n• 出路途徑：${top.alt_tc}\n\n如需更開放的深度追問，可點擊上方切換至「自攜金鑰 BYOK 模式」（支援 Gemini / OpenAI 直連瀏覽器，絕不經任何第三方伺服器儲存）。`
-    : `Based on local open HK data for "${top.title_en}" regarding your question ("${(customQuestion || "").trim()}"):\n• C&SD Group Median: HKD ${top.csd.med_hkd.toLocaleString()}/mo | 2028 Growth: ${top.lwb.annual_pct ?? "—"}%/yr\n• HKDSE Note: ${top.dse_note_en}\n• Applied/Alt Track: ${top.alt_en}\n\nFor free-form multi-turn Q&A, switch tabs above to 'Live BYOK AI' (connects directly from your browser using your own Gemini or OpenAI API key, stored in RAM only).`;
+  const chosen = opts.quiz?.skillFocus ?? [];
+  const comparing = targets.length > 1 && (topic === "compare" || topic === "custom");
+  const replies = targets.map(card => {
+    const title = tc ? card.title_tc : card.title_en;
+    const task = tc ? card.hook_tc : card.hook_en;
+    const skills = skillNames(card, chosen, tc).slice(0, 2);
+    const step = careerStep(card, form, chosen, lang);
+    const line = skills.length
+      ? (tc ? "美國 O*NET 技能參考 · " : "US O*NET skills · ") + skills.join(tc ? "、" : ", ")
+      : (tc ? "未有可用的技能評分。" : "Skill ratings unavailable.");
+    if (showMarket) {
+      return [title, task, marketNote(card, lang), line,
+        tc ? "請在詳情查閱原表及統計範圍。" : "Open Details for the source tables and coverage."].join("\n");
+    }
+    if (comparing) return [title, task, skills.length ? ui(lang)("shortSkills") + " · " + skills.join(tc ? "、" : ", ") : line].join("\n");
+    if (topic === "aiproof") return [title, task, tc
+      ? "目前沒有這個職位的香港 AI 取代風險評分。想想哪個步驟適合用工具輔助，哪些決定要由人負責？"
+      : "No Hong Kong AI replacement rating is available here. Which step could a tool help with, and which decisions should a person check?"].join("\n");
+    if (topic === "backup") return [title, line, pastSchool(form)
+      ? tc ? "找兩則本地招聘廣告，核對經驗要求和可轉移技能。" : "Compare two local job ads for experience requirements and skills you can bring."
+      : tc ? "查閱院校的最新課程及收生資料，分別找出一條學術及一條實務路線。" : "Check current course pages for an academic and a practical route. Compare their entry requirements."].join("\n");
+    return [title, task, line, step].join("\n");
+  });
+  if (comparing && !showMarket) replies.push(ui(lang)("compareReflection"));
+  return replies.join("\n\n");
 }

@@ -5,8 +5,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createCareers } from '../data/careers.ts'
 import { splitCareers } from '../data/split.ts'
-import { advisorTargets, analyzeStudent, conversationalSearch, DEMO_PRESETS, generateLocalAdvisorReply, getActiveQuizItems, RIASEC_KEYS } from './aiEngine.ts'
-import { buildAnonymizedContext } from './byokClient.ts'
+import { analyzeStudent, conversationalSearch, DEMO_PRESETS, generateLocalAdvisorReply, getActiveQuizItems, RIASEC_KEYS } from './aiEngine.ts'
+import { buildCareerContext } from './careerContext.ts'
+import { demoChoices } from './choiceScoring.ts'
 
 const source = JSON.parse(readFileSync(new URL('../data/careers_oss.json', import.meta.url), 'utf8'))
 const careers = createCareers(JSON.parse(JSON.stringify(splitCareers(source))))
@@ -55,17 +56,18 @@ test('every search finds the same careers, in the same order', () => {
 test('the test gives the same result, ranking, reasons and prompt for the same answers', () => {
   const next = random(68)
   const pick = (list) => list[Math.floor(next() * list.length)]
-  const inputs = Object.values(DEMO_PRESETS).flatMap((preset) => [preset, { ...preset, mode: 'minip30' }])
+  const inputs = Object.values(DEMO_PRESETS)
   for (let n = 0; n < 60; n++) {
-    const mode = pick(['adaptive18', 'minip30'])
+    const mode = 'hybrid'
     const answers = getActiveQuizItems(mode).map((item) => [item.id, Math.floor(next() * 5)])
     const [a, b, c] = [...RIASEC_KEYS].sort(() => next() - 0.5)
+    const riasecAnswers = Object.fromEntries(next() < 0.1 ? [] : answers)
     inputs.push({
       mode,
-      form: pick(['s13', 's45', 's6']),
+      form: pick(['s13', 's45', 's6', 'university', 'adult']),
       track: pick(['unsure', 'degree', 'applied']),
       electives: source.electives.map((e) => e.id).filter(() => next() < 0.2),
-      riasecAnswers: Object.fromEntries(next() < 0.1 ? [] : answers),
+      riasecAnswers, pairs: next() < 0.2 ? {} : demoChoices(riasecAnswers),
       duelAnswers: next() < 0.6 ? { [`duel_${a}_${b}`]: pick([a, b, 'tie']), [`verify_${b}_${c}`]: b } : {},
       strengthTraits: next() < 0.5 ? [a, c] : [],
       sliders: { handsDigital: pick([15, 50, 85]), soloPeople: pick([15, 50, 85]), structCreative: pick([15, 50, 85]), fastAcademic: pick([15, 50, 85]) },
@@ -81,8 +83,7 @@ test('the coach says the same, and the context for an AI is the same, in both la
   const quiz = { ...DEMO_PRESETS.creative, step: 5 }
   const withResult = (data) => {
     const aiResult = analyzeStudent(data, quiz)
-    const bySlug = new Map(data.cards.map((c) => [c.slug, c]))
-    const some = ['medical_doctor', 'correctional_officers_jailers', 'ux_ui_designer'].map((slug) => bySlug.get(slug))
+    const some = [data.cards[0], data.cards[44], data.cards[411]]
     return [
       { aiResult: null, focusCard: null, compareCards: [] },
       { aiResult, focusCard: null, compareCards: [] },
@@ -94,16 +95,15 @@ test('the coach says the same, and the context for an AI is the same, in both la
   const is = withResult(loaded)
   for (const lang of ['en', 'tc']) {
     for (const n of was.keys()) {
-      const targets = await careers.loadDetails(advisorTargets(is[n]))
+      const options = (view, data) => ({ ...view, cards: data.cards, quiz, customQuestion: 'Maths?' })
       for (const topic of ['compare', 'portfolio', 'backup', 'aiproof', 'custom']) {
-        const reply = generateLocalAdvisorReply(lang, topic, targets, 'Maths?')
-        assert.equal(reply, generateLocalAdvisorReply(lang, topic, advisorTargets(was[n]), 'Maths?'))
+        const reply = generateLocalAdvisorReply(lang, topic, options(is[n], loaded))
+        assert.equal(reply, generateLocalAdvisorReply(lang, topic, options(was[n], source)))
         assert.doesNotMatch(reply, /undefined|NaN/)
       }
-      const [focus = null] = await careers.loadDetails(is[n].focusCard ? [is[n].focusCard] : [])
       assert.equal(
-        buildAnonymizedContext(lang, quiz, is[n].aiResult, focus, is[n].compareCards),
-        buildAnonymizedContext(lang, quiz, was[n].aiResult, was[n].focusCard, was[n].compareCards),
+        buildCareerContext(lang, quiz, is[n].aiResult, is[n].focusCard, is[n].compareCards),
+        buildCareerContext(lang, quiz, was[n].aiResult, was[n].focusCard, was[n].compareCards),
       )
     }
   }

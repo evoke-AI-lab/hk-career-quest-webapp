@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """
-Empirical Psychometric & Statistical Audit for HK Career Quest Quick Test
+Historical simulation for earlier rating questionnaires. This script cannot validate
+Hybrid 2. Use node scripts/audit-hybrid.cjs for the current software checks.
+
+Simulation for HK Career Quest Quick Test
 against all 923 official O*NET 31.1 Occupational Interest Profiles (OIPs).
 
 Pure Python 3.12 (zero external dependencies) Monte Carlo simulation of

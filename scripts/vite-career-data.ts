@@ -14,7 +14,7 @@ const ID = "virtual:career-data";
 export function careerData({ inline = false } = {}): Plugin {
   let base = "/";
   let isBuild = false;
-  let cardsAddress = "";
+  let firstFile = "";
   const served = new Map<string, string>(); // for the development server
 
   return {
@@ -45,7 +45,7 @@ export function careerData({ inline = false } = {}): Plugin {
         texts: address("career-texts", files.texts),
         details: files.details.map((details, n) => address(`career-details-${n + 1}`, details)),
       };
-      cardsAddress = addresses.cards;
+      firstFile = addresses.cards;
       return `export default ${JSON.stringify(addresses)}`;
     },
     configureServer(server) {
@@ -58,10 +58,24 @@ export function careerData({ inline = false } = {}): Plugin {
     },
     transformIndexHtml: {
       order: "post",
-      // Fetched together with the script, not after it. `crossorigin` makes it the same request as the script's fetch().
+      // WebKit can transfer a <link rel=preload as=fetch> response twice.
+      // Start one request alongside the app and hand its promise to the loader.
+      // A host that disallows inline scripts uses the normal fetch in careers.ts.
       handler: () =>
-        isBuild && cardsAddress
-          ? [{ tag: "link", attrs: { rel: "preload", as: "fetch", crossorigin: true, href: cardsAddress }, injectTo: "head" }]
+        isBuild && firstFile
+          ? [{
+              tag: "script",
+              attrs: { id: "first-careers", "data-file": firstFile },
+              children: `{
+  const tag = document.currentScript;
+  const controller = new AbortController();
+  tag.earlyRead = {
+    controller,
+    response: fetch(tag.dataset.file, { signal: controller.signal }).catch(() => null)
+  };
+}`,
+              injectTo: "head-prepend" as const,
+            }]
           : [],
     },
   };

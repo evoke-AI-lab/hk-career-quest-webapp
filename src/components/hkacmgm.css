@@ -1,0 +1,116 @@
+/* Career Mapping cover colours for the frame and code. The lighter tints
+   below come from the six rows of HKACMGM teacher activity 6F. */
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]), [data-swatch="hkacmgm"] {
+  --hk-r: #ed2124;
+  --hk-i: #fa9928;
+  --hk-a: #f8ef24;
+  --hk-s: #97c03c;
+  --hk-e: #1582ba;
+  --hk-c: #642e90;
+}
+
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) :is(.tcg-suit-r, .tcg-pip-r) { --hk-ink: var(--hk-r); }
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) :is(.tcg-suit-i, .tcg-pip-i) { --hk-ink: var(--hk-i); }
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) :is(.tcg-suit-a, .tcg-pip-a) { --hk-ink: var(--hk-a); }
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) :is(.tcg-suit-s, .tcg-pip-s) { --hk-ink: var(--hk-s); }
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) :is(.tcg-suit-e, .tcg-pip-e) { --hk-ink: var(--hk-e); }
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) :is(.tcg-suit-c, .tcg-pip-c) { --hk-ink: var(--hk-c); }
+
+/* Keep the small trait icons legible against the current theme. */
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) [id^="filter-riasec-"],
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) .modal-sheet .meter-head {
+  --elem-r: color-mix(in srgb, var(--hk-r) 76%, var(--text-primary));
+  --elem-i: color-mix(in srgb, var(--hk-i) 64%, var(--text-primary));
+  --elem-a: color-mix(in srgb, var(--hk-a) 49%, var(--text-primary));
+  --elem-s: color-mix(in srgb, var(--hk-s) 61%, var(--text-primary));
+  --elem-e: color-mix(in srgb, var(--hk-e) 80%, var(--text-primary));
+  --elem-c: color-mix(in srgb, var(--hk-c) 61%, var(--text-primary));
+}
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) .modal-sheet .meter-fill {
+  --elem-r: var(--hk-r);
+  --elem-i: var(--hk-i);
+  --elem-a: var(--hk-a);
+  --elem-s: var(--hk-s);
+  --elem-e: var(--hk-e);
+  --elem-c: var(--hk-c);
+}
+
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) .tcg-card {
+  --suit-bg-top: color-mix(in srgb, var(--hk-ink) 76%, #120f21);
+  --suit-bg-mid: var(--hk-ink);
+  --suit-bg-bot: color-mix(in srgb, var(--hk-ink) 46%, #150d16);
+  --suit-bevel: color-mix(in srgb, var(--hk-ink) 48%, #fff9e9);
+  --suit-accent: color-mix(in srgb, var(--hk-ink) 52%, #1d1220);
+  --suit-badge-bg: var(--suit-bg-bot);
+}
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) :is(.tcg-suit-i, .tcg-suit-a, .tcg-suit-s) .tcg-crest-medallion {
+  color: #151a21;
+  background: radial-gradient(circle at 30% 25%, var(--suit-bevel), var(--suit-bg-mid) 90%);
+}
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) .tcg-card .tcg-mana-pip {
+  background-color: var(--hk-ink);
+  color: black;
+}
+:is([data-art-bg="hkacmgm"], [data-art-bg="frame"]) .tcg-card .tcg-pip-c {
+  color: white;
+}
+
+/* Reuse the card's ranked --art-first/second/third variables. Only the
+   artwork and its swatch get the blended inks, leaving UI colours intact. */
+[data-art-bg="hkacmgm"] [data-riasec-art], [data-swatch="hkacmgm"] {
+  --elem-r: color-mix(in srgb, var(--hk-r) 85%, #efbaa8);
+  --elem-i: color-mix(in srgb, var(--hk-i) 97%, #ffe7a7);
+  --elem-a: color-mix(in srgb, var(--hk-a) 89%, #fffac2);
+  --elem-s: color-mix(in srgb, var(--hk-s) 96%, #e8f1d4);
+  --elem-e: color-mix(in srgb, var(--hk-e) 90%, #d5ebf9);
+  --elem-c: color-mix(in srgb, var(--hk-c) 77%, #e3e2f0);
+  --art-base:
+    radial-gradient(ellipse var(--trial-second, var(--art-second-zone)),
+      var(--art-second) 31%,
+      color-mix(in srgb, var(--art-second) 83%, white) 47%,
+      color-mix(in srgb, color-mix(in srgb, var(--art-second) 52%, #fffef9) 66%, transparent) 72%,
+      #fffef92b 95%, transparent 119%),
+    radial-gradient(ellipse var(--trial-third, var(--art-third-zone)),
+      var(--art-third) 30%,
+      color-mix(in srgb, var(--art-third) 83%, white) 45%,
+      color-mix(in srgb, color-mix(in srgb, var(--art-third) 52%, #fffef9) 66%, transparent) 65%,
+      #fffef92b 88%, transparent 111%),
+    linear-gradient(var(--trial-axis, 165deg), var(--art-first), color-mix(in srgb, var(--art-first) 76%, white) 56%, var(--art-first));
+  --art-light: radial-gradient(ellipse var(--art-focus), #fffcf283, #fffdf238 44%, transparent);
+}
+
+/* Use the same sRGB space for all three trial gradients so the tint and
+   accent weights stay consistent across rendering engines. */
+[data-art-mix="60"] [data-riasec-art],
+:root:has(.mix-review[data-trial-details]) #card-detail-modal [data-riasec-art] {
+  --trial-axis: 165deg in srgb;
+  --trial-second: var(--hk-second-zone) in srgb;
+  --trial-third: var(--hk-third-zone) in srgb;
+}
+
+/* Most cards use the shared placements from artBackground.css. Adjust the
+   exposed colour near hair, hands and equipment for this softer fade. */
+[data-art-bg="hkacmgm"] [data-riasec-art="data_ml_scientist"] {
+  --art-third-zone: 21% 30% at 44% -5%;
+}
+[data-art-bg="hkacmgm"] [data-riasec-art="secondary_teacher"] {
+  --art-third-zone: 27% 33% at -2% -6%;
+}
+[data-art-bg="hkacmgm"] [data-riasec-art="fire_rescue_officer"] {
+  --art-second-zone: 49% 61% at 110% 99%;
+}
+[data-art-bg="hkacmgm"] [data-riasec-art="fashion_designer"] {
+  --art-second-zone: 45% 36% at 104% -6%;
+}
+[data-art-bg="hkacmgm"] [data-riasec-art="env_scientist"] {
+  --art-second-zone: 48% 51% at 110% -11%;
+}
+[data-art-bg="hkacmgm"] [data-riasec-art="executive_chef"] {
+  --art-second-zone: 57% 54% at 107% -11%;
+}
+[data-art-bg="hkacmgm"] [data-riasec-art="music_sound_producer"] {
+  --art-second-zone: 48% 45% at -9% -9%;
+}
+[data-art-bg="hkacmgm"] [data-riasec-art="arbitrator_mediator"] {
+  --art-third-zone: 23% 26% at 80% -5%;
+}

@@ -1,0 +1,502 @@
+{
+  "210-06308A-tc.json": {
+    "sha256": "fe716becc8183e87c451944e0975b35ddfca7f3905563a426072598435f9d474",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06308A&lang=tc&full_series=1"
+  },
+  "210-06308A.json": {
+    "sha256": "069d1496bd38008ecfd449d91912d824e107ce89cc37a4245ce6ffc69e0c0c60",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06308A&lang=en&full_series=1"
+  },
+  "210-06312A-tc.json": {
+    "sha256": "1b1a04d0f5da21aaf523e532b37910919ed5590de501a190e14f78d46ae25f79",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06312A&lang=tc&full_series=1"
+  },
+  "210-06312A.json": {
+    "sha256": "3872f0446fd02c1c2870ce4dd09013283405bb68d6729fa802fa02a8ebb5bb2d",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06312A&lang=en&full_series=1"
+  },
+  "210-06317A-tc.json": {
+    "sha256": "c69dcae61650ba4af8fddcf6d10ce506f29a869ee5cc69f2aff64561c0cc7f9c",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06317A&lang=tc&full_series=1"
+  },
+  "210-06317A.json": {
+    "sha256": "46283c64f195f4c3ca856d374d044a8d9ad674e2115ffe1656e8b1c0026fd68d",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=210-06317A&lang=en&full_series=1"
+  },
+  "215-16003-tc.json": {
+    "sha256": "8262dff51f3cdbb9c1abdb72e47befb18cedca9da66c03440d99ff32e3599289",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=215-16003&lang=tc&full_series=1"
+  },
+  "215-16003.json": {
+    "sha256": "04d553135c565c7dc81b4de23cd71fa6e8b535c4004d4005620fd16fbc18bb87",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=215-16003&lang=en&full_series=1"
+  },
+  "215-16005-tc.json": {
+    "sha256": "693344c37c34ce057dbf1c0d19e5793f4fcb87fbe23f81ea9e99443fa345a53f",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=215-16005&lang=tc&full_series=1"
+  },
+  "215-16005.json": {
+    "sha256": "ea8245480d2da236e4c8ba788293992e70abbc2f871c0cdbaefc008ce6100a4f",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=215-16005&lang=en&full_series=1"
+  },
+  "215-16010-tc.json": {
+    "sha256": "49ec38b06e13b149b48439ae36f8f0cadd1ff74d5ef9c53e723890305d29ead2",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=215-16010&lang=tc&full_series=1"
+  },
+  "215-16010.json": {
+    "sha256": "7298575d7a53e010282ae3ce37e5063b6446c2df7f99952460b756b5712fd958",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=215-16010&lang=en&full_series=1"
+  },
+  "220-19013-tc.json": {
+    "sha256": "9d797f2fccf26760d966a667dd6073c4313c2d53de97940438db5cf4584d35b5",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=220-19013&lang=tc&full_series=1"
+  },
+  "220-19013.json": {
+    "sha256": "4e0140507bb23146d8c0205d4a4eec73569387099a4fcf076bf3ada8243be350",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=220-19013&lang=en&full_series=1"
+  },
+  "220-20001-tc.json": {
+    "sha256": "83fbd4c35cabe96d27e3e01db31083710bc6ba475e9b446c3905ba45fe97ffc6",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=220-20001&lang=tc&full_series=1"
+  },
+  "220-20001.json": {
+    "sha256": "181b00dd1486a6bd2f623776035953f90c5889908e0a32d1d862bb027d08a290",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=220-20001&lang=en&full_series=1"
+  },
+  "220-23014-tc.json": {
+    "sha256": "00304e9590369f26dce3168b71aa00e6307d6a5201d7048279308de59479b6ec",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=220-23014&lang=tc&full_series=1"
+  },
+  "220-23014.json": {
+    "sha256": "bac4f472f9df8ae91140377be68bc09874cd8a8b5bc5ea11f1f184ed0ad7b532",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=220-23014&lang=en&full_series=1"
+  },
+  "930-92082-tc.json": {
+    "sha256": "2d14f2db4ea434d42a5110e382bc3d4ce6a64172843b399437e87d5c89317ef9",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=930-92082&lang=tc&full_series=1"
+  },
+  "930-92082.json": {
+    "sha256": "3171a95d4909dd6a6a0a7bb543c1e5eda0a1d1b38333fce18b6f658f967038ad",
+    "url": "https://www.censtatd.gov.hk/api/get.php?id=930-92082&lang=en&full_series=1"
+  },
+  "boards/dchk-tc.html": {
+    "sha256": "2cfd7199945cac7ba25f5b19d356be29bb67a83e1f2982e76baac9ceb2a94519",
+    "url": "https://www.dchk.org.hk/tc/list/"
+  },
+  "boards/dchk22.pdf": {
+    "sha256": "a91b97339a7f8ce96870112fcb81b657c1ff66d018945268f42bbcd4aa075ca6",
+    "url": "https://www.dchk.org.hk/pdf/annual_report/2022.pdf"
+  },
+  "boards/mchk25Chi.pdf": {
+    "sha256": "33868335fdf6b6591bdb1e50911b63cff8226b695199e6afc898d864c779dfc4",
+    "url": "https://www.mchk.org.hk/files/annual/files/2025/Annual_Report_2025_Chi.pdf"
+  },
+  "boards/mchk25Eng.pdf": {
+    "sha256": "b439e938bd7aaa23ffafd5ca9b6eebe5b8d16a04a1d5fd16245cb8933f299541",
+    "url": "https://www.mchk.org.hk/files/annual/files/2025/Annual_Report_2025_Eng.pdf"
+  },
+  "csb/en20260108.txt": {
+    "sha256": "8fe29b1d9bd9e175e42af3feb45625317b43ef30284169cf1a33d5570e557631",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260108-2305"
+  },
+  "csb/en20260122.txt": {
+    "sha256": "d4cb3dc430a7cecafb4614b038885b643c84ad0b5303226a0ac218c4d89fc8e0",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260122-2308"
+  },
+  "csb/en20260129.txt": {
+    "sha256": "096a28b095f565cdef3f84121863f18c43ed4a0a4e941180a2f605ba2dca0864",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260129-2307"
+  },
+  "csb/en20260201.txt": {
+    "sha256": "bf426fbfe0f7f7d613562cd98aa0fe1ee27434bb9bd9b027017855dca63d5071",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260201-2307"
+  },
+  "csb/en20260222.txt": {
+    "sha256": "ed1fedf49011bbef00261f1a7c01d40feaf6b851d5388f8e60b8fb8884110214",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260222-2309"
+  },
+  "csb/en20260301.txt": {
+    "sha256": "b561ae2e7288d323817603a1b30ef4c49ea2adff7e9f03eba0b424c573d98a8d",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260301-2308"
+  },
+  "csb/en20260308.txt": {
+    "sha256": "faa5f1dd5c35d62756395e3e3431125a2430f9c79eb3288914e76a470e0fe1a9",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260308-2307"
+  },
+  "csb/en20260315.txt": {
+    "sha256": "ee7576dbaf823dc3d145d52c930d92196eb87d907b44b534713a0d96d144c648",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260315-2307"
+  },
+  "csb/en20260322.txt": {
+    "sha256": "df8869c2977eba8fbe0c509809f1c9b6e9a1d825f114bacee1c3fda3d47d4b63",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260322-2308"
+  },
+  "csb/en20260401.txt": {
+    "sha256": "423343b1c9ab835ddbbdc90e69435a78bf73db0ac0f28aec6b2904863a801c05",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260401-2308"
+  },
+  "csb/en20260408.txt": {
+    "sha256": "631338bee30700901083a3c432aa2c8efcce2bf016b23b3833ffc449235fb0b5",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260408-2307"
+  },
+  "csb/en20260415.txt": {
+    "sha256": "7aa4bd061eabdb7c93b467dff99199eac45180b1eab5922640c923d911a9afa2",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260415-2307"
+  },
+  "csb/en20260422.txt": {
+    "sha256": "f65a2b2178b221ccd15186b118da3016d865e21f8f345cc403f37cac26377bfc",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260422-2306"
+  },
+  "csb/en20260429.txt": {
+    "sha256": "1594330ab046f09414a66e0f61123c102bde18bccf3aec70b12d74d6e21f0959",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260429-2306"
+  },
+  "csb/en20260501.txt": {
+    "sha256": "78bc7ad97dba17690d20c7afb82b1b6721144bd56b116b75f35776ee4af57a44",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260501-2307"
+  },
+  "csb/en20260515.txt": {
+    "sha256": "c9e5eb6939040afb696038d3cf13013d26187a36935ddaa5f18197204c6b677f",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260515-2307"
+  },
+  "csb/en20260522.txt": {
+    "sha256": "c63c97d7ed6cce3f93c35273a91f0a5d0cac0cb6ac332b0cb9f8cbceb279409c",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260522-2305"
+  },
+  "csb/en20260529.txt": {
+    "sha256": "ea96e6bf3ed8571db5256e0e4f927852153b32f74d37336532ddd2c4788db71e",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260529-2305"
+  },
+  "csb/en20260601.txt": {
+    "sha256": "db4642b3dd45f6b065c2bcf192e0725db5cb306b4ce47d92990d33ed0ea01b60",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260601-2306"
+  },
+  "csb/en20260608.txt": {
+    "sha256": "30c0bb48a5ab5a0fd0d5fd35e7d0e29be9496cf7334d0b2d1af386a862f959d3",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260608-2307"
+  },
+  "csb/en20260615.txt": {
+    "sha256": "b613d96c583fa1421d460fcbc9e45f1cda76ef00a972f6f6ae02f66e5494a92f",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260615-2305"
+  },
+  "csb/en20260622.txt": {
+    "sha256": "b9f6756a829ea66507926971dcca74d21e9a2a7dfd86457e29e42d6cc7e1c0b4",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260622-2305"
+  },
+  "csb/en20260701.txt": {
+    "sha256": "9ff4195d5e8a020d572b2cd1649bc4ec66f5d6771ead6d0e10e5de9084424ecd",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260701-2305"
+  },
+  "csb/en20260715.txt": {
+    "sha256": "a8a09b23f2ad8c7c191a5168471264ce9db0cf08a6fb30131ee4103e0794e465",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260715-2309"
+  },
+  "csb/en20260722.txt": {
+    "sha256": "a341ca08e16787b01be94fb46ee895efd89b069bcc5daea990ccc97f032df7e5",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260722-2305"
+  },
+  "csb/en20260729.txt": {
+    "sha256": "c0ff0746c485f9133866a189e5d395f9c9e2458b5482f55257659e272925fbc5",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260729-1108"
+  },
+  "csb/en20260815.txt": {
+    "sha256": "184c12f17c8ab4f57f7c6fa703542ab17c95d16625730d85c82eff5764f9c4ba",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260815-2308"
+  },
+  "csb/en20260829.txt": {
+    "sha256": "2c89e0b2326382f8011897b587de6bf86f1ff51e622fd105653c3db1ecd04b68",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260829-2305"
+  },
+  "csb/en20260901.txt": {
+    "sha256": "d14494ad140f66167d520061f794dab8665944631439c0bc00ea3252892b95f5",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260901-2234"
+  },
+  "csb/en20260908.txt": {
+    "sha256": "cfffbb0829f043b46e5c9a8deda7fc748d469d74acfcd8ee72698ec9f8e81cc2",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260908-2316"
+  },
+  "csb/en20260915.txt": {
+    "sha256": "de36efa03ed60ef101c2238c8828e7d0b32ee59ba40506f79deab64dd9cb7b95",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260915-2306"
+  },
+  "csb/en20260922.txt": {
+    "sha256": "76f02f950034adb95c67fdab158706f8e2405b8b833bbe718cf2f5d6d1443811",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20260922-2307"
+  },
+  "csb/en20261001.txt": {
+    "sha256": "496b3c1d1e2852bdf4cfaaa091bc5487ded680f33d406b0abe118b622a31104c",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261001-2307"
+  },
+  "csb/en20261008.txt": {
+    "sha256": "fbaef6e4eddf4b5ab9bb1c34f9d62c5cd6993cf155c5f9e14786217563e9ddb6",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261008-2305"
+  },
+  "csb/en20261015.txt": {
+    "sha256": "319fac3e22cf478a27e7d265dd7121b94a07449e31988e6c7ba332131e799be9",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261015-2307"
+  },
+  "csb/en20261029.txt": {
+    "sha256": "604aba3c95496cad649db493d3018858718a43d08a380f5d863346b5e71ec0ae",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261029-2308"
+  },
+  "csb/en20261101.txt": {
+    "sha256": "7647e1aedd34863240e14759756baa26150ad713c54e0342cbd3b6396c55b9a1",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261101-2309"
+  },
+  "csb/en20261108.txt": {
+    "sha256": "52e6a5eb998be9d29e39e58252e5c135867beaf2246f301f1f660df9b63377ac",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261108-2305"
+  },
+  "csb/en20261115.txt": {
+    "sha256": "838385cf7816f284d8c32144e81f6a4500ba0d064086310b0f53684e66270b85",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261115-2305"
+  },
+  "csb/en20261122.txt": {
+    "sha256": "f340a8aefc7e530a46bfc3180fd46a7c33d168968ebb74489abcb76caf9ae404",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261122-2307"
+  },
+  "csb/en20261129.txt": {
+    "sha256": "e65147e65713f8ebcc0103ad394d0a678f06e4f68381d7ce3d61ed199ea93b66",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261129-2306"
+  },
+  "csb/en20261208.txt": {
+    "sha256": "d7dcfd30be13942550ca3bfa0c5c01ace116fc16b8d15e2204b921d6631019e3",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261208-2309"
+  },
+  "csb/en20261215.txt": {
+    "sha256": "dafc202eff41cbd2d5987dc6fd8b6f86916a4835d2fe2928ddb6f579b2c432f7",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261215-2306"
+  },
+  "csb/en20261222.txt": {
+    "sha256": "8c630b255d5ab684be7c4829bf1f1d4def784257a03bacc655efbd96a0dbb606",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-en.json&time=20261222-2308"
+  },
+  "csb/tc20260108.txt": {
+    "sha256": "13ccfdfa4a612323dd70acc36bfbc097439f010cd1d97b7bba6ea0782108b266",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260108-2306"
+  },
+  "csb/tc20260122.txt": {
+    "sha256": "055d00e7b4e9e17faffc04f8cff7b03272676117422ba1430f73daf04ff3fe1d",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260122-2306"
+  },
+  "csb/tc20260129.txt": {
+    "sha256": "b50c1bc4d4bcbb997459460a28efc4162b86353bd2ffe0c720977bfba3e4db81",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260129-2305"
+  },
+  "csb/tc20260201.txt": {
+    "sha256": "174c67d88e26c0c6eda0db7fff2fe9ba99808b140f630db9ab09eb458dd65bfd",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260201-2305"
+  },
+  "csb/tc20260222.txt": {
+    "sha256": "548c317ce77ab5c0e35e6652953ba4ebd46b61df5ace2bfa6a351ad960cca4c4",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260222-2305"
+  },
+  "csb/tc20260301.txt": {
+    "sha256": "22d7b2b4b93f676fd28885b036a44f89c21b7e7666b9936c7a50aadf5ba41984",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260301-2309"
+  },
+  "csb/tc20260308.txt": {
+    "sha256": "9aec733642a794d87c2d1356c38a690bd2b2c0f773b1ffd6597887b906049210",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260308-2308"
+  },
+  "csb/tc20260315.txt": {
+    "sha256": "b97c93910ebcb1c530fa1e4a0cfbcad1ad369fff82c81c5770a9e8c1b5c3df23",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260315-2308"
+  },
+  "csb/tc20260322.txt": {
+    "sha256": "5d4941b71a5e225f25467177da7db84b2ac6c47405c003a8d1ecba3509167e06",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260322-2306"
+  },
+  "csb/tc20260401.txt": {
+    "sha256": "df31f046a2fc204571394d6c0f9e1f021381e70625f7e7e98dbc1cf07ee2ee5e",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260401-2305"
+  },
+  "csb/tc20260408.txt": {
+    "sha256": "52aaf65210adb95c80f2790a28505a761a26c7ebf7e80e15c324ce02a410eb71",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260408-2306"
+  },
+  "csb/tc20260415.txt": {
+    "sha256": "0a0c725e217df23e2e4f1b29c7291d9bcaa38860c16d116799869a16b95127a2",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260415-2307"
+  },
+  "csb/tc20260422.txt": {
+    "sha256": "36ef656a27c010e2e8e1e33b167f0a45c35e8177cf3c966ab8a4561012630f57",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260422-2307"
+  },
+  "csb/tc20260429.txt": {
+    "sha256": "bae9da851185caba5fb1254aa44d157363b4cd793e1e2881a12437e0ab131dd5",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260429-2306"
+  },
+  "csb/tc20260501.txt": {
+    "sha256": "b36ad7bc69c6fc2fe4e7caab65a6d9dfbc102b7852cc979cc97ab6bcf3cf5e9a",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260501-2308"
+  },
+  "csb/tc20260515.txt": {
+    "sha256": "972696c443dc61ea90373cab1e0f7caaab44b95643678fd191071d0b5fcbaac7",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260515-2306"
+  },
+  "csb/tc20260522.txt": {
+    "sha256": "e2459946c0b614e59f0ad67e6ac380039f6816627c62c36a96ab8b1f24d84e56",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260522-2309"
+  },
+  "csb/tc20260529.txt": {
+    "sha256": "9c28c8c1780ef9a2ee1da87bfc54591212d7d57081a48003c16e90af08ef70b9",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260529-2307"
+  },
+  "csb/tc20260601.txt": {
+    "sha256": "39ca5da57140b47c64dabe83a41978d159a601f88a517942ca28b8fc94e4a866",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260601-2305"
+  },
+  "csb/tc20260608.txt": {
+    "sha256": "d8c6735e49f4475e491af7f393e48aef3ec3b7b1cca6bb8101c2261c73cceac0",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260608-2306"
+  },
+  "csb/tc20260615.txt": {
+    "sha256": "8eac8e681feead7a968db47795fdb14ad53496989956bffa2f272c414ce11f85",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260615-2305"
+  },
+  "csb/tc20260622.txt": {
+    "sha256": "308ac87d27e2515453d8eec88ca1d49a5eac663f8c7dcc7cdd9141cb85dead65",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260622-2306"
+  },
+  "csb/tc20260701.txt": {
+    "sha256": "31bae18ad2ce7ada1d5368c5bd1b4ca21fbb4cfe0cf1230914f63147123fdcc1",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260701-2309"
+  },
+  "csb/tc20260715.txt": {
+    "sha256": "58a3ee38440256424d5c8ed20ce1ea16e0de2b2d977a4cffdd05197275e82346",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260715-2306"
+  },
+  "csb/tc20260722.txt": {
+    "sha256": "dcb2e2d335a788cba62429101bc5ef56a36a22bb45c32951e51513aafd78cb09",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260722-2305"
+  },
+  "csb/tc20260729.txt": {
+    "sha256": "05af3bc97a479196681c7cdb3248883e7d3fb084988127a6d4c548d15241cb6d",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260729-1106"
+  },
+  "csb/tc20260815.txt": {
+    "sha256": "454d5f2d4febc9ad48a1efa265d8c74b7e71ab41927f5a39f2ad45614dcc10fd",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260815-2307"
+  },
+  "csb/tc20260829.txt": {
+    "sha256": "8c8f9ea994099c9f9d0111c1e26108cec5c850619858c0fb8a49a61641b73a99",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260829-2306"
+  },
+  "csb/tc20260901.txt": {
+    "sha256": "a7553300dc2085f66a88d5b47624c1010862086548bd2d0f333d9a402fe8b0b8",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260901-2229"
+  },
+  "csb/tc20260908.txt": {
+    "sha256": "c069365e6fd2d72de57602c8184b2a0960c1748915e5d58204cf766644866598",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260908-2316"
+  },
+  "csb/tc20260915.txt": {
+    "sha256": "84bca469ea888f2a09896b30831eea2cd0d079ff27852783cc7dccc7c97e0fdc",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260915-2309"
+  },
+  "csb/tc20260922.txt": {
+    "sha256": "d590fa227d1894a9b403a2030b96f8eefdcfc7fb913cf1ff5b705df50622b6c8",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20260922-2306"
+  },
+  "csb/tc20261001.txt": {
+    "sha256": "dfb0c340f170abc123e254f4f92c615c1a916a1144afd664f2ea7c14d53a8c75",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261001-2305"
+  },
+  "csb/tc20261008.txt": {
+    "sha256": "8334ed759119b578e9f96c7ac686ed50948d0e8bc8f19a1da0881122787806b6",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261008-2307"
+  },
+  "csb/tc20261015.txt": {
+    "sha256": "be7292474efc905625c71ccc57e68fe4c01d22e465c48c06ab873e536debc8d4",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261015-2305"
+  },
+  "csb/tc20261029.txt": {
+    "sha256": "f59b92a90e83dbb5e06f2449044e2395b2bf8fd166e68c1eb7d46629f0539e7e",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261029-2308"
+  },
+  "csb/tc20261101.txt": {
+    "sha256": "37d93462683c1f2a932e232151df2a6d9ef1ba4d0937da1ddb34195fd4396459",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261101-2307"
+  },
+  "csb/tc20261108.txt": {
+    "sha256": "235abc678352c45bdd5a6cac33de0a367ccc112c6ec4db3e62af9bcf8450d05d",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261108-2305"
+  },
+  "csb/tc20261115.txt": {
+    "sha256": "d81a1b1e863c39f87d8b80ea4b379e1b9d53f0eae3228839dac07e8fb76c22f6",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261115-2308"
+  },
+  "csb/tc20261122.txt": {
+    "sha256": "d4e95dc52ed09b8e34f8c3e9ae13f82794bbfd5ccbb9da8c6e300a10c2b1b012",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261122-2309"
+  },
+  "csb/tc20261129.txt": {
+    "sha256": "2d66cb0370a67c3591ad3856da7261744c760ccd03b0bbe21355ef7f62a277b4",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261129-2307"
+  },
+  "csb/tc20261208.txt": {
+    "sha256": "3fc697370d473395222514443cfcefaa4985c2f9d98a4dbff11d72171fd6fefd",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261208-2308"
+  },
+  "csb/tc20261215.txt": {
+    "sha256": "8a22979ead4c7e66429e2ddbeee142e88996b707ce7677e71b6e59cc978d720e",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261215-2306"
+  },
+  "csb/tc20261222.txt": {
+    "sha256": "b6751ff4bfbf0956376bebe57a157e80ef08e66c5cb64b57ad4812b989b26542",
+    "url": "https://app.data.gov.hk/v1/historical-archive/get-file?url=https%3A%2F%2Fwww.csb.gov.hk%2Fdatagovhk%2Fgov-vacancies%2Fgov-job-vacancies-tc.json&time=20261222-2308"
+  },
+  "db_31_1_excel.zip": {
+    "sha256": "f11c8bb4081d70a3f6a212e06a711347e8388953e23c65d0d64f4d2912dc0eb4",
+    "url": "https://www.onetcenter.org/dl_files/database/db_31_1_excel.zip"
+  },
+  "lwb2.zip": {
+    "sha256": "a41279bc17d45b3f88d926aaaa03bfab1048dbf8df8207ad8e474b493178fdb4",
+    "url": "https://www.censtatd.gov.hk/en/data/stat_report/product/B1050016/att/B1050016E2026XXXXE01.zip"
+  },
+  "lwb3.zip": {
+    "sha256": "69e82a672e0c8a123493a7db4e6263e353027b4d27e0b2035ef784fd5c5e952b",
+    "url": "https://www.censtatd.gov.hk/en/data/stat_report/product/B1050016/att/B1050016C2026XXXXC01.zip"
+  },
+  "swd/42-english.html": {
+    "sha256": "ceabec3eeee30e3d0d5e0cd34f483d7684d4463b92b821e16c1d3a15a0df48f3",
+    "url": "https://www.csb.gov.hk/english/admin/pay/42.html"
+  },
+  "swd/42-tc_chi.html": {
+    "sha256": "a01112ed0c97b5f51df35dbba9c356bf5905de80fd4e969d69da2203d66a0052",
+    "url": "https://www.csb.gov.hk/tc_chi/admin/pay/42.html"
+  },
+  "swd/43-english.html": {
+    "sha256": "616ed7b268d5e333ed4beb2e5bcdcce57c39f9f0548c379bf43ffc6653ae1868",
+    "url": "https://www.csb.gov.hk/english/admin/pay/43.html"
+  },
+  "swd/43-tc_chi.html": {
+    "sha256": "51657e82ace88363bcafee8b5178916f724175514645d7bbcebb7cac5224ab12",
+    "url": "https://www.csb.gov.hk/tc_chi/admin/pay/43.html"
+  },
+  "swd/en.pdf": {
+    "sha256": "31b4e24077b1e3c81ec7de7a24def75a25b9aeade33bc612c6ec6dc3ecb7a961",
+    "url": "https://www.swd.gov.hk/storage/asset/section/586/en/Salary_Scale_of_Common_Posts.pdf"
+  },
+  "swd/tc.pdf": {
+    "sha256": "31b4e24077b1e3c81ec7de7a24def75a25b9aeade33bc612c6ec6dc3ecb7a961",
+    "url": "https://www.swd.gov.hk/storage/asset/section/586/tc/Salary_Scale_of_Common_Posts.pdf"
+  },
+  "teacher-en.csv": {
+    "sha256": "281a7f5d7b9d7f46672394ddc3dfb66d9e5ffcd4a529dcc96a6dc27779cc017f",
+    "url": "https://www.edb.gov.hk/attachment/en/about-edb/publications-stat/figures/teacher-by-sex_EN.csv"
+  },
+  "teacher-tc.csv": {
+    "sha256": "4ff30661e477dfc03ebf73044f089ee2e17d1a1c9492cf6629b77cf154542171",
+    "url": "https://www.edb.gov.hk/attachment/tc/about-edb/publications-stat/figures/teacher-by-sex_TC.csv"
+  },
+  "ugcen.csv": {
+    "sha256": "0525fa940a44397c05bff448482fba91f136aad3ceb1031bf7caa455e733bf4f",
+    "url": "https://www.ugcs.gov.hk/datagovhk/Average_Annual_Salaries_FT_Employment(Eng).csv"
+  },
+  "ugctc.csv": {
+    "sha256": "9d5583ad9de3a36c381c833895ba4920273e065438ac8583b475592ca1bf483f",
+    "url": "https://www.ugcs.gov.hk/datagovhk/Average_Annual_Salaries_FT_Employment(Chi).csv"
+  }
+}

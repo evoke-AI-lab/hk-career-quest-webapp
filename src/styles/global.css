@@ -528,7 +528,7 @@ textarea:focus-visible {
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
-.flip-scene:hover .flip-inner:not(.is-flipped) .tcg-shell {
+.flip-scene:not([data-still]):hover .flip-inner:not(.is-flipped) .tcg-shell {
   transform: translateY(-4px);
   box-shadow:
     0 20px 36px rgba(10, 14, 22, 0.3),
@@ -647,7 +647,9 @@ textarea:focus-visible {
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.01em;
-  overflow-wrap: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tcg-card-sub {
@@ -656,6 +658,9 @@ textarea:focus-visible {
   font-size: 0.67rem;
   font-weight: 600;
   color: #555c68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 [data-theme="dark"] .tcg-card-sub {
@@ -911,6 +916,10 @@ textarea:focus-visible {
   font-size: 0.79rem;
   line-height: 1.38;
   color: #3f4654;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 [data-theme="dark"] .tcg-lore-hook {
@@ -1616,50 +1625,125 @@ textarea:focus-visible {
 }
 
 .modal-banner {
-  position: relative;
   display: grid;
-  min-height: 205px;
-  background: var(--bg-muted);
+  grid-template-columns: min(38%, 336px) minmax(0, 1fr);
+  background: #122a36;
   flex-shrink: 0;
+  color: white;
 }
 
-.modal-banner img {
-  position: absolute;
-  inset: 0;
+.modal-illustration {
+  position: relative;
+  align-self: center;
+}
+
+.modal-illustration img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
 }
 
-.modal-banner-scrim {
+.scene-toggle {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(10, 14, 20, 0.45) 0%, rgba(10, 14, 20, 0.88) 100%);
+  bottom: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  background: rgb(8 25 35 / 88%);
+  border: 1px solid rgb(255 255 255 / 55%);
+  border-radius: 24px;
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.scene-toggle:hover, .scene-toggle:focus-visible {
+  background: #105561;
 }
 
 .modal-banner-content {
-  position: relative;
-  min-width: 0;
-  padding: 14px 18px;
+  padding: 18px 22px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  color: #ffffff;
+  gap: 15px;
+  overflow-wrap: anywhere;
+}
+
+.modal-banner-content > :last-child {
+  margin-block: auto;
+}
+
+#modal-career-title {
+  margin: 0 0 5px;
+  font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 .modal-top-bar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap-reverse;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
 
-.modal-actions {
-  display: flex;
-  gap: 6px;
+@media (max-width: 740px), (max-height: 560px) {
+  .modal-banner {
+    grid-template-columns: min(40%, 200px) minmax(0, 1fr);
+    align-items: center;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .modal-illustration {
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  .modal-banner-content {
+    display: contents;
+  }
+
+  .modal-top-bar {
+    grid-area: 1 / 1 / auto / -1;
+  }
+
+  #modal-career-title {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .scene-toggle {
+    right: 4px;
+    bottom: 4px;
+    padding: 5px 8px;
+    font-size: 0.7rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .modal-top-bar > :last-child {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .modal-top-bar .icon-act {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-height: 560px) {
+  .modal-sheet {
+    overflow-y: auto;
+  }
+
+  .modal-sheet > .modal-body {
+    flex: none;
+  }
 }
 
 .modal-tabs {
@@ -1894,6 +1978,9 @@ textarea:focus-visible {
 
 .cmp-hit-meta strong {
   font-size: 0.86rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cmp-hit-meta small {
@@ -2092,6 +2179,9 @@ textarea:focus-visible {
 .cmp-slot-sub {
   font-size: 0.74rem;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cmp-radar-panel {
@@ -2390,16 +2480,11 @@ textarea:focus-visible {
   backdrop-filter: blur(4px);
   display: flex;
   justify-content: flex-end;
-  container: drawer / size;
 }
 
-/* The panel scrolls as a whole, so the answers get all the room between its head and the question field, however many
-   controls are above them. */
 .drawer-panel {
   width: min(490px, 100vw);
   height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   background: var(--bg-surface);
   color: var(--text-primary);
   border-left: 1px solid var(--border-subtle);
@@ -2408,15 +2493,7 @@ textarea:focus-visible {
   box-shadow: var(--shadow-modal);
 }
 
-.drawer-panel > * {
-  flex-shrink: 0;
-}
-
 .drawer-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--bg-surface);
   padding: 14px 18px;
   border-bottom: 1px solid var(--border-subtle);
   display: flex;
@@ -2436,7 +2513,8 @@ textarea:focus-visible {
 }
 
 .drawer-messages {
-  flex-grow: 1;
+  flex: 1;
+  overflow-y: auto;
   padding: 14px 18px;
   display: flex;
   flex-direction: column;
@@ -2473,66 +2551,11 @@ textarea:focus-visible {
 }
 
 .drawer-compose {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  background: var(--bg-surface);
   padding: 12px 18px;
   border-top: 1px solid var(--border-subtle);
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.drawer-question {
-  display: flex;
-  gap: 7px;
-}
-
-/* On a phone the four quick questions are one row that scrolls sideways */
-@container drawer (max-width: 480px) or (max-height: 480px) {
-  .drawer-compose .chip-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: -18px;
-    padding-inline: 18px;
-  }
-
-  .drawer-compose .filter-chip {
-    flex-shrink: 0;
-    white-space: nowrap;
-  }
-}
-
-/* Above an on-screen keyboard only the question field stays in place */
-@container drawer (max-height: 480px) {
-  .drawer-head {
-    position: static;
-  }
-
-  .drawer-compose {
-    display: contents;
-  }
-
-  .drawer-compose .chip-row {
-    margin-inline: 0;
-    padding-block: 4px;
-  }
-
-  .drawer-question {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    padding: 8px 18px;
-    background: var(--bg-surface);
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  /* The head is not over it here, whatever height the script counted for it */
-  .drawer-messages .chat-msg {
-    scroll-margin-top: 10px !important;
-  }
 }
 
 /* Footer */
@@ -3088,7 +3111,7 @@ textarea:focus-visible {
 }
 
 .vibe-pill {
-  min-height: 44px;
+  min-height: 42px;
   padding: 8px 6px;
   border-radius: 10px;
   border: none;
@@ -3365,12 +3388,12 @@ textarea:focus-visible {
 }
 
 .vault-search-input {
-  min-height: 44px;
+  min-height: 42px;
   border-radius: 999px;
 }
 
 .vault-act-btn {
-  min-height: 44px;
+  min-height: 42px;
   padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--border-subtle);
@@ -3544,7 +3567,7 @@ textarea:focus-visible {
     bottom: 0;
     z-index: 60;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
     backdrop-filter: blur(12px);
     border-top: 1px solid var(--border-subtle);
@@ -3611,6 +3634,10 @@ textarea:focus-visible {
 
   .filter-drawer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .hide-xs {
+    display: none;
   }
 
   .modal-backdrop {
@@ -4710,140 +4737,28 @@ textarea:focus-visible {
   }
 }
 
-/* Something that is loading, or could not be loaded (LoadNotice.tsx) */
-.load-notice {
-  display: flex;
+.colour-toggle {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 0;
-  padding: 14px;
-  color: var(--text-secondary);
-  font-size: 0.86rem;
+  gap: 7px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
-.load-notice.is-failed {
-  flex-direction: column;
-  text-align: center;
+.colour-toggle input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--brand-primary);
+}
+
+.tcg-card[data-layered] .tcg-card-name,
+.tcg-card[data-layered] .tcg-card-sub {
   white-space: normal;
+  text-wrap: balance;
 }
 
-.load-notice.is-failed p {
-  margin: 0;
-  max-width: 46ch;
-}
-
-.load-reload-btn {
-  min-height: 44px;
-  padding: 0 4px;
-  border: 0;
-  background: none;
-  color: var(--brand-primary);
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-.load-spinner {
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--border-strong);
-  border-top-color: var(--brand-primary);
-  border-radius: 50%;
-  animation: load-spin 0.8s linear infinite;
-}
-
-@keyframes load-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
-.load-retry-btn[aria-disabled="true"] {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.load-page {
-  min-height: 50vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-
-/* The two lines a card's text will take */
-.tcg-lore-hook.is-loading {
-  min-height: calc(2 * 1.38em);
-  border-radius: 6px;
-  background: color-mix(in srgb, currentColor 9%, transparent);
-}
-
-/* A finger needs 44 px. Links inside a sentence are the exception. */
-@media (pointer: coarse), (max-width: 1023px) {
-  button,
-  .duel-dot-pill,
-  .input-box,
-  .select-box,
-  a.pill-btn {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  /* An iPhone zooms the page into a field whose letters are smaller than 16 px */
-  .input-box,
-  .select-box,
-  .free-textarea,
-  .cmp-search-box input {
-    font-size: max(16px, 1rem);
-  }
-
-  /* Safari gives a menu that it draws itself its own height, about 22 px. So the arrow is drawn here. A long name in it
-     goes on in a second line. */
-  .select-box {
-    appearance: none;
-    white-space: normal;
-    padding-right: 34px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237c8694' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");
-    background-position: right 12px center;
-    background-repeat: no-repeat;
-  }
-
-  a.pill-btn,
-  .pill-btn {
-    justify-content: center;
-  }
-
-  .modal-banner-content {
-    padding-inline: 12px;
-  }
-}
-
-.byok-model-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 6px;
-}
-
-/* The search field has the row for itself; the six buttons of a career fit next to each other */
-@media (max-width: 480px) {
-  .vault-search-row {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .vault-search-row > :first-child {
-    grid-column: 1 / -1;
-  }
-
-  .vault-act-btn {
-    justify-content: center;
-  }
-
-  #modal-askai-btn {
-    padding-inline: 5px;
-  }
-
-  .modal-actions {
-    gap: 4px;
-  }
+.tcg-card[data-layered] .tcg-nameplate {
+  min-height: 4rem;
 }

@@ -1,32 +1,39 @@
+import { useDetails } from "../data/useCareers.ts";
+import { LoadNotice } from "./LoadNotice.tsx";
+import { HongKongPanel, SourceLink } from "./HongKongPanel.tsx";
+import { hkeaa, hkFacts, localLinks, localStandards, onetURL } from "../utils/hongKong.ts";
+import { cardSkills, careerStep, skillNames } from "../engine/pathways.ts";
+import { useCareerStage } from "./careerContext.ts";
+import { skillLabel } from "../utils/cardCopy.ts";
+import { hollandCode } from "../utils/education.ts";
+import { getArtProps } from "../utils/layeredArt.ts";
 import { useEffect, useState } from "react";
 import {
-  ArrowLeftRight,
+  Columns2,
   Bookmark,
   ChevronLeft,
   ChevronRight,
-  ExternalLink,
+  Images,
   Sparkles,
   X,
 } from "lucide-react";
 import type {
+  CareerCard,
   CareerDataset,
   Lang,
-  ListedCard,
   RiasecKey,
 } from "../types/career.ts";
-import { quietly, useCareers, useDetails } from "../data/useCareers.ts";
+import alternateArt from "../data/alternateArt.json";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
-import { ELEM_COLORS, fmtSigned, getCardArtSrc } from "../utils/format.ts";
-import { LoadNotice } from "./LoadNotice.tsx";
+import { ELEM_COLORS, fmtCardNo } from "../utils/format.ts";
 import {
   TcgCheckIcon,
-  TcgDiamondPip,
   TcgElementCrest,
-  TcgRarityGems,
 } from "./TcgIcons.tsx";
 
 interface CardDetailModalProps {
-  card: ListedCard | null;
+  initialHK?: boolean;
+  card: CareerCard | null;
   data: CareerDataset;
   lang: Lang;
   selectedElectives: string[];
@@ -57,7 +64,37 @@ const RIASEC_SHORT_TC: Record<RiasecKey, string> = {
   C: "秩序 (C)",
 };
 
+function CareerIllustration({ artKey, codes, title, tc }: { artKey: string; codes: string; title: string; tc: boolean }) {
+  const [alternate, setAlternate] = useState(false);
+  const hasAlternate = alternateArt.includes(artKey) &&
+    (!window.__EMBEDDED_CARD_ART__ || !!window.__EMBEDDED_CARD_ART__[`alternate/${artKey}`]);
+
+  return (
+    <div className="modal-illustration">
+      <img
+        {...getArtProps(alternate ? `alternate/${artKey}` : artKey, alternate ? undefined : codes)}
+        alt={title}
+        width={800}
+        height={600}
+      />
+      {hasAlternate && (
+        <button
+          type="button"
+          className="scene-toggle"
+          onClick={() => setAlternate((shown) => !shown)}
+          aria-label={tc ? "切換工作場景" : "Switch work scene"}
+          aria-pressed={alternate}
+        >
+          <Images size={15} />
+          {tc ? "場景" : "Scene"} {alternate ? 2 : 1}/2
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function CardDetailModal({
+  initialHK,
   card,
   data,
   lang,
@@ -71,13 +108,14 @@ export function CardDetailModal({
   onToggleCompare,
   onAskAi,
 }: CardDetailModalProps) {
-  const [tab, setTab] = useState(0);
-  const { search } = useCareers();
-  const { detailed, load: detailsLoad, retry } = useDetails(card ? [card] : []);
+  const { form, postSchool, skillFocus } = useCareerStage();
+  const [tab, setTab] = useState(initialHK ? 1 : 0);
 
   useEffect(() => {
     if (!card) return;
     const onKey = (ev: KeyboardEvent) => {
+      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      if ((ev.target as HTMLElement)?.closest?.('.hk-x')) return;
       if (ev.key === "Escape") onClose();
       else if (ev.key === "ArrowLeft") onStepCard(-1);
       else if (ev.key === "ArrowRight") onStepCard(1);
@@ -86,32 +124,31 @@ export function CardDetailModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [card, onClose, onStepCard]);
 
+  const { detailed, load, retry } = useDetails(card ? [card] : []);
   if (!card) return null;
+  const info = detailed?.[0];
 
   const tc = lang === "tc";
   const primaryTitle = tc ? card.title_tc : card.title_en;
+  if (!info) {
+    return <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={primaryTitle}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-sheet detail-loading">
+        <button type="button" className="pill-btn" onClick={onClose}>{tc ? "關閉" : "Close"}</button>
+        <LoadNotice lang={lang} load={load} onRetry={retry} />
+      </div>
+    </div>;
+  }
   const secondaryTitle = tc ? card.title_en : card.title_tc;
   const primaryR = (card.riasec_top3[0] as RiasecKey) || "I";
-  const tabs = tc
-    ? ["簡介與性格", "薪酬與前景", "升學與技能"]
-    : ["Overview", "Pay & Outlook", "Study & Skills"];
-
+  const tabs = tc ? ["工作簡介", "香港數據", postSchool ? "技能與行動" : "升學與技能"]
+    : ["Overview", "HK data", postSchool ? "Skills & next steps" : "Study & skills"];
+  const { group, monthly, daily, count, post } = hkFacts(card);
+  const standards = localStandards(card, lang);
+  const hasLocal = Boolean(card.hk.guides?.length || card.hk.workplace || card.hk.survey || card.hk.rank || monthly || daily || count || post || localLinks(card, lang).length);
+  const skills = cardSkills(card).slice(0, 6);
   const bySlug = new Map(data.cards.map((c) => [c.slug, c]));
   const elecMap = new Map(data.electives.map((e) => [e.id, tc ? e.tc : e.en]));
-  const aehs = data.meta.aehs_2025;
-
-  const details = detailed?.[0];
-  const hook = tc ? card.hook_tc : card.hook_en;
-  const notice = (
-    <LoadNotice
-      lang={lang}
-      load={details ? search : detailsLoad}
-      onRetry={() => {
-        retry();
-        quietly(search.load());
-      }}
-    />
-  );
 
   return (
     <div
@@ -126,26 +163,27 @@ export function CardDetailModal({
     >
       <div className="modal-sheet">
         <div className="modal-banner">
-          <img src={getCardArtSrc(card.art_key || card.slug)} alt={primaryTitle} />
-          <div className="modal-banner-scrim" />
+          <CareerIllustration
+            key={card.slug}
+            artKey={card.art_key || card.slug}
+            codes={card.riasec_top3}
+            title={primaryTitle}
+            tc={tc}
+          />
           <div className="modal-banner-content">
             <div className="modal-top-bar">
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <span className="riasec-badge">
+                <span className="riasec-badge" title={hollandCode[lang]}>
                   <TcgElementCrest code={primaryR} size={13} />
                   {card.riasec_top3}
                 </span>
-                <span className="riasec-badge">
-                  <TcgRarityGems level={card.hkqf} size={10} />
-                  <span>QF{card.hkqf}</span>
-                </span>
               </div>
-              <div className="modal-actions">
+              <div style={{ display: "flex", gap: 6 }}>
                 <button
                   type="button"
                   id="modal-prev-btn"
                   className="icon-act"
-                  aria-label="Previous card"
+                  aria-label={tc ? "上一張卡" : "Previous card"}
                   onClick={() => onStepCard(-1)}
                 >
                   <ChevronLeft size={16} />
@@ -154,7 +192,7 @@ export function CardDetailModal({
                   type="button"
                   id="modal-next-btn"
                   className="icon-act"
-                  aria-label="Next card"
+                  aria-label={tc ? "下一張卡" : "Next card"}
                   onClick={() => onStepCard(1)}
                 >
                   <ChevronRight size={16} />
@@ -175,7 +213,7 @@ export function CardDetailModal({
                   aria-label={tc ? "對比" : "Compare"}
                   onClick={() => onToggleCompare(card.slug)}
                 >
-                  <ArrowLeftRight size={14} />
+                  <Columns2 size={14} />
                 </button>
                 <button
                   type="button"
@@ -191,7 +229,7 @@ export function CardDetailModal({
                   type="button"
                   id="modal-close-btn"
                   className="icon-act"
-                  aria-label="Close"
+                  aria-label={tc ? "關閉" : "Close"}
                   onClick={onClose}
                 >
                   <X size={16} />
@@ -199,11 +237,11 @@ export function CardDetailModal({
               </div>
             </div>
             <div>
-              <h2 id="modal-career-title" style={{ margin: 0, fontSize: "1.34rem" }}>
+              <h2 id="modal-career-title">
                 {primaryTitle}
               </h2>
-              <span style={{ fontSize: "0.81rem", opacity: 0.9 }}>
-                {secondaryTitle} · {card.soc}
+              <span lang={tc ? "en" : "zh-HK"} style={{ fontSize: "0.81rem", opacity: 0.9 }}>
+                {secondaryTitle} · {fmtCardNo(card.id - 1, data.cards.length)} · SOC {card.soc}
               </span>
             </div>
           </div>
@@ -216,6 +254,16 @@ export function CardDetailModal({
               type="button"
               role="tab"
               aria-selected={tab === idx}
+              aria-controls={tab === idx ? "modal-tabpanel" : undefined}
+              tabIndex={tab === idx ? 0 : -1}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                  e.preventDefault();
+                  const next = (tab + (e.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length;
+                  setTab(next);
+                  document.getElementById("modal-tab-" + next)?.focus();
+                }
+              }}
               id={`modal-tab-${idx}`}
               className={`modal-tab ${tab === idx ? "active" : ""}`}
               onClick={() => setTab(idx)}
@@ -225,31 +273,35 @@ export function CardDetailModal({
           ))}
         </div>
 
-        <div className="modal-body">
-          {/* TAB 0: OVERVIEW & TRAITS */}
-          {tab === 0 && (!details || hook === undefined) && notice}
-          {tab === 0 && details && hook !== undefined && (
+        <div className="modal-body" key={card.slug + tab} id="modal-tabpanel" role="tabpanel" tabIndex={0} aria-labelledby={`modal-tab-${tab}`}>
+          {tab === 0 && (
             <div className="modal-stack">
-              <p className="modal-lead">{hook}</p>
-
+              <p className="modal-lead">{tc ? card.hook_tc : card.hook_en}</p>
+              <button type="button" className="hk-open" onClick={() => {
+                setTab(1);
+                document.getElementById("modal-tab-1")?.focus();
+              }}>
+                <span>
+                  <strong>{tc ? "查看香港數據及出處" : "Check Hong Kong data and sources"}</strong>
+                  <small>{group ? (hasLocal ? tc ? "本地參考及組別資料" : "Local references and group statistics"
+                    : tc ? "僅有組別資料" : "Group statistics only") + " · " + group[lang]
+                    : tc ? "只提供香港背景資料，沒有本地薪酬數據。" : "Local context only. No Hong Kong pay estimate."}</small>
+                </span>
+                <ChevronRight size={20} />
+              </button>
               <div className="ksao-grid">
                 <div className="ksao-block">
-                  <h4>{tc ? "日常會做什麼？" : "What You Do Day-to-Day"}</h4>
-                  <ul className="clean-bullet-list">
-                    {(tc ? details.quests_tc : details.quests_en).map((q) => (
-                      <li key={q}>{q}</li>
-                    ))}
-                  </ul>
-                  <div className="modal-callout">
-                    <strong>
-                      {tc ? `AI 抗代力（${card.ai_tier}）：` : `AI Resilience (${card.ai_tier}): `}
-                    </strong>
-                    {tc ? details.ai_note_tc : details.ai_note_en}
-                  </div>
+                  <h4>{tc ? "工作例子" : "Example tasks"}</h4>
+                  {info.tasks.length ? <ul className="clean-bullet-list">
+                    {(tc ? info.quests_tc : info.quests_en).map(q => <li key={q}>{q}</li>)}
+                  </ul> : <p className="hk-note">{tc ? "此職業未有工作活動評分。" : "No activity ratings available for this occupation."}</p>}
+                  <p className="hk-note">{tc
+                    ? "職稱、場景及工作例子由編輯按美國 O*NET 31.1 改寫。興趣及技能評分來自美國調查。香港職責及註冊要求可能有別。下方列出各例子的原文依據。"
+                    : "Titles, scenes and tasks are editorial examples based on US O*NET 31.1. Ratings use US data. Duties and registration in Hong Kong can differ. Check the task references below."}</p>
+                  <SourceLink href={card.urls.onet} label={`O*NET · ${card.soc}`} />
                 </div>
-
                 <div className="ksao-block">
-                  <h4>{tc ? "適合性格 (RIASEC)" : "Personality Fit (RIASEC)"}</h4>
+                  <h4>{hollandCode[lang]}</h4>
                   {RIASEC_KEYS.map((k) => {
                     const v = card.riasec[k];
                     return (
@@ -274,129 +326,84 @@ export function CardDetailModal({
                   })}
                 </div>
               </div>
+              <details className="hk-details">
+                <summary>{tc ? "核對工作例子 · 美國 O*NET 任務原文" : "Check these examples against the US task records"}</summary>
+                <div lang="en">
+                  <h3 className="hk-source-title">{card.onet_title} · {card.soc}</h3>
+                  <p>{info.description}</p>
+                  <ol className="hk-task-list">{info.tasks.map((t, i) => (
+                    <li key={t.id}><b lang={tc ? "zh-HK" : "en"}>{(tc ? info.quests_tc : info.quests_en)[i]}</b>
+                      <br/>{t.text} <small>· O*NET #{t.id}</small>
+                    </li>
+                  ))}</ol>
+                </div>
+                {info.activities.length > 0 && <p>{tc ? "美國調查中重視的工作活動（重要程度 1 至 5 分）" : "US work activities by importance (1–5)"}<br/>
+                  {info.activities.map(a => (tc ? a.tc : a.name) + " " + a.score.toFixed(2)).join(" · ")}
+                </p>}
+                <SourceLink href={onetURL} label="O*NET® 31.1 · US Department of Labor" />
+              </details>
             </div>
           )}
-
-          {/* TAB 1: HK PAY & 2028 OUTLOOK */}
-          {tab === 1 && (
-            <div className="ksao-grid">
-              <div className="ksao-block">
-                <h4>{tc ? "香港統計處月入中位數" : "HK C&SD Median Pay"}</h4>
-                <div className="modal-kpi tnum">HKD {card.csd.med_hkd.toLocaleString()}/mo</div>
-                <p className="modal-note">
-                  {tc ? card.csd.mocc_tc : card.csd.mocc_en} ·{" "}
-                  <strong className="tnum">{fmtSigned(card.csd.growth_5y_pct, "%")}</strong> (5Y) ·{" "}
-                  <span className="tnum">{card.csd.hours_wk}h/wk</span>
-                </p>
-              </div>
-
-              <div className="ksao-block">
-                <h4>{tc ? `UGC ${card.ugc.year} 畢業生平均月薪` : `UGC ${card.ugc.year} Fresh Grad Avg`}</h4>
-                <div className="modal-kpi tnum">HKD {card.ugc.deg_mo_hkd.toLocaleString()}/mo</div>
-                <p className="modal-note">
-                  {tc ? card.ugc.cat_tc : card.ugc.cat_en} ·{" "}
-                  {tc ? "副學位平均 " : "Sub-degree: "}
-                  <strong className="tnum">HKD {card.ugc.sub_mo_hkd.toLocaleString()}</strong>
-                </p>
-                <p className="modal-note" style={{ opacity: 0.78 }}>
-                  {tc
-                    ? `全港中位參考：高中 HKD ${aehs.upper_sec_p50.toLocaleString()} vs 專上 HKD ${aehs.post_sec_p50.toLocaleString()}`
-                    : `HK Benchmark: Upper Sec HKD ${aehs.upper_sec_p50.toLocaleString()} vs Post-Sec HKD ${aehs.post_sec_p50.toLocaleString()}`}
-                </p>
-              </div>
-
-              <div className="ksao-block">
-                <h4>{tc ? "2028 香港人力需求推算" : "HK 2028 Manpower Outlook"}</h4>
-                <div className="modal-kpi tnum">{fmtSigned(card.lwb.annual_pct, "%/yr")}</div>
-                <p className="modal-note">
-                  <strong>{tc ? card.lwb.industry_tc : card.lwb.industry_en}</strong> ·{" "}
-                  {tc ? card.lwb.bal_2028_tc : card.lwb.bal_2028_en}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: STUDY PATHS, SKILLS & RELATED CARDS */}
-          {tab === 2 && !details && notice}
-          {tab === 2 && details && (
+          {tab === 1 && <HongKongPanel card={card} lang={lang} />}
+          {tab === 2 && (
             <div className="modal-stack">
               <div className="ksao-grid">
                 <div className="ksao-block">
-                  <h4>{tc ? "建議 HKDSE 選修科" : "Helpful HKDSE Subjects"}</h4>
-                  <div className="skill-chip-list" style={{ marginBottom: 8 }}>
-                    {card.dse.map((id) => {
-                      const hit = selectedElectives.includes(id);
-                      return (
-                        <span
-                          key={id}
-                          className="skill-chip"
-                          style={
-                            hit
-                              ? {
-                                  background: "var(--brand-primary-soft)",
-                                  color: "var(--brand-primary)",
-                                  border: "1px solid var(--brand-primary)",
-                                }
-                              : undefined
-                          }
-                        >
-                          {hit ? <TcgCheckIcon size={11} /> : null}
-                          <span>{elecMap.get(id) || id}</span>
-                        </span>
-                      );
-                    })}
-                  </div>
-                  <p className="modal-note">{tc ? details.dse_note_tc : details.dse_note_en}</p>
+                  {postSchool ? <>
+                    <h4>{form === "adult" ? tc ? "可轉移技能" : "Transferable skills" : tc ? "實習準備" : "Preparing for an internship"}</h4>
+                    <div className="skill-chip-list">{skillNames(card, skillFocus, tc).slice(0, 4).map(name =>
+                      <span key={name} className="skill-chip">{name}</span>)}</div>
+                  </> : <>
+                    <h4>{tc ? "可探索的文憑試科目" : "HKDSE subjects to explore"}</h4>
+                    <ul className="hk-knowl">{card.dse.map(id =>
+                      <li key={id}><strong>{selectedElectives.includes(id) && <TcgCheckIcon size={11} />} {elecMap.get(id)}</strong>
+                      <span>O*NET · {skillLabel(info.topicBasis[id], tc)}</span></li>)}</ul>
+                    <p className="hk-note">{card.dse.length ? tc
+                      ? "編輯將 O*NET 重要程度達 3 分（滿分 5 分）的知識領域連結至相關科目，供探索興趣，並無指定入學要求。"
+                      : "We link knowledge areas rated at least 3/5 by O*NET to possible subjects. Check admission requirements with each programme."
+                      : tc ? "本卡暫無足夠依據建議相關科目。" : "No subject suggestions were assigned."}</p>
+                    <SourceLink href={hkeaa(lang)} label={tc ? "考評局 · 科目資訊" : "HKEAA · Subject information"} />
+                  </>}
+                  <p className="hk-note">{careerStep(card, form, skillFocus, lang)}</p>
                 </div>
-
                 <div className="ksao-block">
-                  <h4>{tc ? "香港升學與 VTC 出路" : "HK Study & VTC Routes"}</h4>
-                  <ul className="clean-bullet-list">
-                    {(tc ? card.study_tc : card.study_en).map((s) => (
-                      <li key={s}>{s}</li>
-                    ))}
-                  </ul>
-                  <p className="modal-note" style={{ marginTop: 8 }}>
-                    {tc ? details.alt_tc : details.alt_en}
-                  </p>
-                </div>
-
-                <div className="ksao-block">
-                  <h4>{tc ? "核心技能與常用工具 (O*NET)" : "Core Skills & Tools (O*NET)"}</h4>
-                  {card.skills.slice(0, 4).map((it) => (
+                  <h4>{tc ? "技能重要程度 · 美國 O*NET" : "Skill importance · US O*NET"}</h4>
+                  {skills.map(it => (
                     <div key={it.name} className="meter-row">
                       <div className="meter-head">
-                        <span>{it.name}</span>
-                        <span className="tnum">{it.score.toFixed(1)}</span>
+                        <span>{skillLabel(it.name, tc)}</span>
+                        <span className="tnum">{it.score.toFixed(2)} / 5</span>
                       </div>
-                      <div className="meter-track">
-                        <div
-                          className="meter-fill"
-                          style={{ width: `${Math.min(100, (it.score / 5) * 100)}%` }}
-                        />
-                      </div>
+                      <div className="meter-track"><div className="meter-fill" style={{ width: `${it.score * 20}%` }} /></div>
                     </div>
                   ))}
-                  {details.software.length > 0 && (
-                    <div className="skill-chip-list" style={{ marginTop: 8 }}>
-                      {details.software.slice(0, 5).map((sw) => (
-                        <span key={sw.name} className="skill-chip">
-                          {sw.hot ? <TcgDiamondPip size={6} /> : null}
-                          <span>{sw.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  <p className="hk-note">{skills.length ? tc ? "分數反映該職業對技能的重視程度，並非對你的能力評分。" : "These ratings describe the job. They do not assess your ability."
+                    : tc ? "這個職業沒有可用的技能評分。" : "This occupation has no published skill ratings in this edition."}</p>
+                  <SourceLink href={card.urls.onet} label={`O*NET 31.1 · ${card.soc}`} />
                 </div>
               </div>
-
-              {details.rel_deck.length > 0 && (
+              {standards && <div className="ksao-block">
+                <h4>{tc ? "香港業界重視哪些技能？" : "What do people practise in Hong Kong?"}</h4>
+                <p className="hk-note">{tc
+                  ? "我們選了一個相關行業。可在《能力標準說明》中挑選一項工作，看看需要掌握哪些技能。個別能力單元的級別不能當作整份工作的入職要求。"
+                  : "We selected a related industry. Pick a task in its skills directory and see what it involves. Each level refers to an individual competency. It cannot establish an entry requirement for this whole occupation."}</p>
+                <SourceLink href={standards.url} label={standards.label} />
+              </div>}
+              <div className="ksao-block">
+                <h4>{tc ? "查閱香港課程" : "Look up Hong Kong programmes"}</h4>
+                <p className="hk-note">{tc ? "課程、收生及註冊要求會因院校和職位而異，請向院校及專業團體核實。" : "Check the current course, admissions and registration rules with the institution and professional body."}</p>
+                <div className="hk-links">
+                  <SourceLink href={`https://www.jupas.edu.hk/${lang}/programmes-offered/`} label={tc ? "大學聯招辦法 · 課程" : "JUPAS programmes"} />
+                  <SourceLink href={`https://www.vtc.edu.hk/admission/${lang}/programme/`} label={tc ? "職業訓練局 · 課程" : "VTC programmes"} />
+                </div>
+              </div>
+              {info.rel_deck.length > 0 && (
                 <div className="ksao-block">
-                  <h4>{tc ? "相似職業卡牌" : "Related Career Cards"}</h4>
+                  <h4>{tc ? "相關職業卡 · O*NET" : "Related careers · O*NET"}</h4>
                   <div className="rel-chip-grid">
-                    {details.rel_deck
+                    {info.rel_deck
                       .map((slug) => bySlug.get(slug))
-                      .filter((c) => c !== undefined)
+                      .filter((c): c is CareerCard => Boolean(c))
                       .map((rc) => (
                         <button
                           key={rc.slug}
@@ -406,7 +413,7 @@ export function CardDetailModal({
                         >
                           <strong>{tc ? rc.title_tc : rc.title_en}</strong>
                           <span className="tnum">
-                            {rc.riasec_top3} · HKD {(rc.csd.med_hkd / 1000).toFixed(1)}k
+                            {rc.riasec_top3}
                           </span>
                         </button>
                       ))}
@@ -414,20 +421,6 @@ export function CardDetailModal({
                 </div>
               )}
 
-              <div className="modal-links-row">
-                <a className="pill-btn" href={details.urls.onet} target="_blank" rel="noopener noreferrer">
-                  O*NET <ExternalLink size={12} />
-                </a>
-                <a className="pill-btn" href={details.urls.jupas} target="_blank" rel="noopener noreferrer">
-                  JUPAS <ExternalLink size={12} />
-                </a>
-                <a className="pill-btn" href={details.urls.vtc} target="_blank" rel="noopener noreferrer">
-                  VTC <ExternalLink size={12} />
-                </a>
-                <a className="pill-btn" href={details.urls.hkqf} target="_blank" rel="noopener noreferrer">
-                  HKQF {card.hkqf} <ExternalLink size={12} />
-                </a>
-              </div>
             </div>
           )}
         </div>

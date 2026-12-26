@@ -1,0 +1,41 @@
+Analyzing Data or Information|Analyse data and look for patterns.|分析資料，找出規律。
+Assisting and Caring for Others|Look after people who need support.|照顧有需要的人。
+Coaching and Developing Others|Coach others and give feedback.|指導他人，提供意見。
+Communicating with People Outside the Organization|Talk with people outside the organisation.|與機構以外的人士溝通。
+Communicating with Supervisors, Peers, or Subordinates|Share updates with colleagues.|與同事交流工作進度。
+Controlling Machines and Processes|Control equipment or production processes.|操控設備或生產流程。
+Coordinating the Work and Activities of Others|Coordinate tasks across a team.|協調團隊的分工。
+Developing Objectives and Strategies|Set goals and plan how to reach them.|訂立目標，規劃達標方法。
+Developing and Building Teams|Help a team work together.|促進團隊合作。
+Documenting/Recording Information|Keep records up to date.|記錄和更新資料。
+Drafting, Laying Out, and Specifying Technical Devices, Parts, and Equipment|Draw plans and specify parts.|繪製圖則，訂明零件規格。
+Establishing and Maintaining Interpersonal Relationships|Build working relationships.|建立及維繫工作關係。
+Estimating the Quantifiable Characteristics of Products, Events, or Information|Estimate quantities, time or costs.|估算數量、時間或成本。
+Evaluating Information to Determine Compliance with Standards|Check whether work meets the standards.|核對工作是否符合標準。
+Getting Information|Gather the facts needed for a task.|蒐集工作所需的資料。
+Guiding, Directing, and Motivating Subordinates|Guide and encourage team members.|指導和鼓勵團隊成員。
+Handling and Moving Objects|Handle materials or equipment.|拿取、移動物料或設備。
+Identifying Objects, Actions, and Events|Identify important details or changes.|辨認重要細節或變化。
+Inspecting Equipment, Structures, or Materials|Inspect equipment, structures or materials.|檢查設備、結構或物料。
+Interpreting the Meaning of Information for Others|Explain what the findings mean.|向他人解釋結果的含意。
+Judging the Qualities of Objects, Services, or People|Assess quality or performance.|評估質素或表現。
+Making Decisions and Solving Problems|Weigh options and solve problems.|權衡方案，解決問題。
+Monitoring Processes, Materials, or Surroundings|Watch for changes and spot problems.|留意變化，及早發現問題。
+Monitoring and Controlling Resources|Plan and track the use of resources.|規劃及追蹤資源使用情況。
+Operating Vehicles, Mechanized Devices, or Equipment|Operate vehicles or machinery.|駕駛車輛或操作機械。
+Organizing, Planning, and Prioritizing Work|Plan tasks and decide what comes first.|規劃工作，安排先後次序。
+Performing Administrative Activities|Handle day-to-day administration.|處理日常行政事務。
+Performing General Physical Activities|Carry out tasks that require physical effort.|處理需要體力的工作。
+Performing for or Working Directly with the Public|Work directly with the public.|直接接觸或服務市民。
+Processing Information|Organise and check information.|整理及核對資料。
+Providing Consultation and Advice to Others|Advise others on their options.|分析不同選項，提供意見。
+Repairing and Maintaining Electronic Equipment|Maintain and repair electronic equipment.|保養及維修電子設備。
+Repairing and Maintaining Mechanical Equipment|Maintain and repair machinery.|保養及維修機械。
+Resolving Conflicts and Negotiating with Others|Negotiate and work through disagreements.|與他人協商，化解分歧。
+Scheduling Work and Activities|Arrange timetables and work schedules.|編排工作及活動時間表。
+Selling or Influencing Others|Present an idea, product or service.|推介構思、產品或服務。
+Staffing Organizational Units|Recruit and place staff.|招聘及調配人手。
+Thinking Creatively|Come up with new ideas or methods.|構思新意念或做法。
+Training and Teaching Others|Teach others how to do a task.|教導他人完成工作。
+Updating and Using Relevant Knowledge|Learn and apply new knowledge.|學習並運用新知識。
+Working with Computers|Use computers to carry out tasks.|運用電腦完成工作。

@@ -1,0 +1,90 @@
+{
+  "ah": {
+    "en": "Tree care & horticulture",
+    "tc": "樹藝及園藝"
+  },
+  "automotive": {
+    "en": "Motor vehicles",
+    "tc": "汽車"
+  },
+  "banking": {
+    "en": "Banking",
+    "tc": "銀行"
+  },
+  "bh": {
+    "en": "Beauty & hairdressing",
+    "tc": "美容及美髮"
+  },
+  "cc": {
+    "en": "Catering",
+    "tc": "餐飲"
+  },
+  "ecs": {
+    "en": "Elderly care",
+    "tc": "安老服務"
+  },
+  "ems": {
+    "en": "Electrical & mechanical services",
+    "tc": "機電工程"
+  },
+  "fashion": {
+    "en": "Fashion & clothing",
+    "tc": "時裝及製衣"
+  },
+  "hrm": {
+    "en": "Human resources",
+    "tc": "人力資源"
+  },
+  "ie": {
+    "en": "Import, export & e-commerce",
+    "tc": "進出口及電子商貿"
+  },
+  "ict": {
+    "en": "Information technology & communications",
+    "tc": "資訊科技及通訊"
+  },
+  "insurance": {
+    "en": "Insurance",
+    "tc": "保險"
+  },
+  "jewellery": {
+    "en": "Jewellery",
+    "tc": "珠寶"
+  },
+  "logistics": {
+    "en": "Logistics",
+    "tc": "物流"
+  },
+  "mt": {
+    "en": "Tooling, metals & plastics",
+    "tc": "模具、金屬及塑膠製造"
+  },
+  "pp": {
+    "en": "Publishing & print",
+    "tc": "出版及印刷"
+  },
+  "pm": {
+    "en": "Property management",
+    "tc": "物業管理"
+  },
+  "retail": {
+    "en": "Retail",
+    "tc": "零售"
+  },
+  "security": {
+    "en": "Security services",
+    "tc": "保安服務"
+  },
+  "tic": {
+    "en": "Testing, inspection & certification",
+    "tc": "檢測及認證"
+  },
+  "travel": {
+    "en": "Travel services",
+    "tc": "旅遊服務"
+  },
+  "wc": {
+    "en": "Watches & clocks",
+    "tc": "鐘錶"
+  }
+}

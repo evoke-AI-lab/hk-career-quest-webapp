@@ -1,24 +1,20 @@
-import type { AIAnalysisResult, CareerCard } from "../types/career.ts";
+import type { ConversationalSearchHit } from "../types/career.ts";
+import { hkFacts } from "../utils/hongKong.ts";
 
-export type SortMode = "match" | "pay" | "growth" | "qf" | "alpha";
+export type SortMode = "number" | "group" | "alpha";
 
-/** The order the list is in: "match" needs a result of the test, so until there is one it is by pay. */
-export const orderInUse = (chosen: SortMode, aiResult: AIAnalysisResult | null): SortMode =>
-  chosen === "match" && !aiResult ? "pay" : chosen;
-
-const featuredFirst = (a: CareerCard, b: CareerCard) => Number(Boolean(b.featured)) - Number(Boolean(a.featured));
-
-export function compareByOrder(order: SortMode, aiResult: AIAnalysisResult | null) {
-  const match = (card: CareerCard) => aiResult?.bySlug[card.slug]?.totalPct || 0;
-  const orders: Record<SortMode, (a: CareerCard, b: CareerCard) => number> = {
-    match: (a, b) => match(b) - match(a),
-    pay: (a, b) =>
-      b.csd.med_hkd - a.csd.med_hkd ||
-      featuredFirst(a, b) ||
-      (b.lwb.annual_pct || 0) - (a.lwb.annual_pct || 0),
-    growth: (a, b) => (b.lwb.annual_pct || -99) - (a.lwb.annual_pct || -99) || featuredFirst(a, b),
-    qf: (a, b) => b.hkqf - a.hkqf || featuredFirst(a, b) || b.csd.med_hkd - a.csd.med_hkd,
-    alpha: (a, b) => a.title_en.localeCompare(b.title_en),
+// Library order is independent of the visitor's profile. Only explicit search
+// terms take precedence over the order chosen in the filter panel.
+export function compareByOrder(sortMode: SortMode, query = "") {
+  const searching = Boolean(query.trim());
+  return (a: ConversationalSearchHit, b: ConversationalSearchHit) => {
+    if (searching && b.score !== a.score) return b.score - a.score;
+    if (sortMode === "number") return a.card.id - b.card.id;
+    if (sortMode === "group") {
+      const ag = hkFacts(a.card).group;
+      const bg = hkFacts(b.card).group;
+      return (bg?.amount ?? -1) - (ag?.amount ?? -1) || a.card.id - b.card.id;
+    }
+    return a.card.title_en.localeCompare(b.card.title_en);
   };
-  return orders[order];
 }

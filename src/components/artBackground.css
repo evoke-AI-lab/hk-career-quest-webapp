@@ -1,0 +1,263 @@
+@import "./hkacmgm.css";
+@import "./cardFrame.css";
+@import "./cardSize.css";
+
+:root[data-art-bg="off"] {
+  --preview-paper: #fffdf9;
+}
+
+/* Flat previews paint the full gradient. In the card window the broad colours
+   stay fixed and the highlight shares the illustration's crop and movement. */
+[data-riasec-art], [data-swatch] {
+  --art-focus: 42% 56% at 55% 53%;
+  --art-second-zone: 66% 72% at 0% 0%;
+  --art-third-zone: 56% 64% at 100% 100%;
+  --art-axis: 133deg; --art-start: 28%; --art-end: 78%;
+}
+:is([data-art-bg="hkacmgm"], [data-art-bg="diagonal"], [data-art-bg="glow"], [data-art-bg="mesh"]) [data-riasec-art],
+[data-swatch]:not([data-swatch="solid"]) {
+  background-image: var(--art-light), var(--art-base);
+}
+[data-still] .tcg-art-window[data-riasec-art] {
+  background-image: var(--art-base, none);
+}
+[data-riasec-art] > .relief-subject {
+  background-image: var(--art-light, none);
+}
+
+/* Keep a full-strength area of each accent in the exposed background.
+   Only the primary highlight follows the subject when the card tilts. */
+[data-art-bg="diagonal"] [data-riasec-art], [data-swatch="diagonal"] {
+  --art-base: linear-gradient(var(--art-axis) in oklab,
+    var(--second-ink) calc(var(--art-start) - 11%),
+    var(--second-light) calc(var(--art-start) - 6%),
+    var(--main-ink) calc(var(--art-start) + 6%),
+    var(--main-light),
+    var(--main-ink) calc(var(--art-end) - 6%),
+    var(--third-light) calc(var(--art-end) + 6%),
+    var(--third-ink) calc(var(--art-end) + 11%));
+  --art-light: radial-gradient(ellipse var(--art-focus), var(--main-tint),
+    color-mix(in srgb, var(--main-tint) 49%, transparent) 49%, transparent);
+}
+
+[data-art-bg="glow"] [data-riasec-art], [data-swatch="glow"] {
+  --art-base:
+    radial-gradient(ellipse var(--art-second-zone),
+      var(--second-ink) 37%, color-mix(in oklab, var(--second-ink), var(--second-light)) 59%, transparent),
+    radial-gradient(ellipse var(--art-third-zone),
+      var(--third-ink) 40%, color-mix(in oklab, var(--third-ink), var(--third-light)) 59%,
+      var(--main-shade) 100%, color-mix(in oklab, var(--main-shadow) 49%, var(--main-shade)) 220%);
+  --art-light: radial-gradient(ellipse var(--art-focus),
+    color-mix(in oklab, var(--main-light) 76%, var(--main-tint)), var(--main-ink) 41%, transparent);
+}
+
+[data-art-bg="mesh"] [data-riasec-art], [data-swatch="mesh"] {
+  --art-base:
+    radial-gradient(ellipse var(--art-second-zone),
+      var(--second-ink) 37%, var(--second-light) 62%, transparent),
+    radial-gradient(ellipse var(--art-third-zone),
+      var(--third-ink) 40%, var(--third-light) 62%, transparent),
+    linear-gradient(var(--art-slope, 166deg) in oklab,
+      var(--art-top, color-mix(in oklab, var(--main-ink) 69%, var(--main-shade))),
+      var(--art-centre, var(--main-ink)) 47%,
+      color-mix(in oklab, var(--main-ink) 43%, var(--main-shade)));
+  --art-light: radial-gradient(ellipse var(--art-focus),
+    color-mix(in oklab, var(--main-light) 61%, var(--main-tint)),
+    color-mix(in srgb, var(--main-light) 64%, transparent) 45%, transparent);
+}
+
+/* Focus is relative to the 4:3 cutout. The two ellipses and the diagonal
+   stops are fitted to the gaps around each silhouette, in frame coordinates. */
+[data-riasec-art="robotics_eng"] { /* Gripper and paper crane */
+  --art-focus: 34% 46% at 65% 63%;
+  --art-second-zone: 56% 43% at 106% -9%;
+  --art-third-zone: 66% 110% at -7% -6%;
+  --art-axis: 238deg; --art-start: 20%; --art-end: 54%;
+  --art-slope: 211deg;
+  --art-top: var(--main-shade);
+  --art-centre: color-mix(in oklab, var(--main-ink) 65%, var(--main-shade));
+}
+[data-riasec-art="biotech_scientist"] { /* Pipette barrel above the gold droplet */
+  --art-focus: 36% 76% at 66% 68%;
+  --art-second-zone: 47% 40% at 105% -10%;
+  --art-third-zone: 31% 29% at -1% -4%;
+  --art-axis: 242deg; --art-start: 14%; --art-end: 72%;
+  --art-slope: 224deg;
+  --art-top: color-mix(in oklab, var(--main-ink) 58%, var(--main-light));
+  --art-centre: color-mix(in oklab, var(--main-light) 75%, var(--main-tint));
+}
+[data-riasec-art="executive_chef"] { /* Tossed vegetables above the wok */
+  --art-focus: 32% 42% at 74% 40%;
+  --art-second-zone: 63% 56% at 107% -11%;
+  --art-third-zone: 37% 41% at -6% -5%;
+  --art-axis: 242deg; --art-start: 20%; --art-end: 73%;
+  --art-centre: color-mix(in oklab, var(--main-ink) 47%, var(--main-light));
+}
+[data-riasec-art="game_animator"] { /* Stylus tip and digital ink */
+  --art-focus: 28% 47% at 25% 40%;
+  --art-second-zone: 34% 39% at -8% -7%;
+  --art-third-zone: 35% 50% at 101% 14%;
+  --art-axis: 118deg; --art-start: 12%; --art-end: 54%;
+  --art-centre: color-mix(in oklab, var(--main-ink) 50%, var(--main-light));
+}
+[data-riasec-art="social_worker"] { /* Grocery handover */
+  --art-focus: 43% 54% at 54% 55%;
+  --art-second-zone: 57% 42% at 105% -12%;
+  --art-third-zone: 31% 33% at 0% -8%;
+  --art-axis: 242deg; --art-start: 21%; --art-end: 72%;
+}
+[data-riasec-art="architect"] { /* Roof model under the fingers */
+  --art-focus: 37% 52% at 32% 48%;
+  --art-second-zone: 37% 51% at -10% -9%;
+  --art-third-zone: 46% 74% at 105% -4%;
+  --art-axis: 118deg; --art-start: 13%; --art-end: 65%;
+  --art-slope: 132deg;
+  --art-top: var(--main-shade);
+}
+[data-riasec-art="interpreter_translator"] { /* Microphone capsule */
+  --art-focus: 37% 48% at 68% 64%;
+  --art-second-zone: 50% 61% at 106% -9%;
+  --art-third-zone: 37% 47% at -7% -9%;
+  --art-axis: 242deg; --art-start: 18%; --art-end: 72%;
+}
+[data-riasec-art="ux_ui_designer"] { /* Phone prototype */
+  --art-focus: 37% 52% at 86% 64%;
+  --art-second-zone: 56% 52% at 104% -16%;
+  --art-third-zone: 32% 50% at -8% -7%;
+  --art-axis: 242deg; --art-start: 19%; --art-end: 72%;
+}
+[data-riasec-art="fashion_designer"] { /* Gathered silk */
+  --art-focus: 33% 45% at 73% 42%;
+  --art-second-zone: 50% 42% at 104% -6%;
+  --art-third-zone: 34% 36% at 1% -6%;
+  --art-axis: 242deg; --art-start: 22%; --art-end: 77%;
+  --art-slope: 145deg;
+  --art-top: var(--main-shade);
+}
+[data-riasec-art="airline_pilot"] { /* Flight controls */
+  --art-focus: 43% 48% at 72% 68%;
+  --art-second-zone: 43% 78% at 110% -9%;
+  --art-third-zone: 39% 60% at -13% -2%;
+  --art-axis: 242deg; --art-start: 19%; --art-end: 72%;
+  --art-slope: 140deg;
+  --art-top: var(--main-shade);
+  --art-centre: color-mix(in oklab, var(--main-shade) 72%, var(--main-ink));
+}
+[data-riasec-art="psychologist"] { /* Counsellor’s pencil and notepad */
+  --art-focus: 47% 65% at 49% 69%;
+  --art-second-zone: 48% 29% at 21% -5%;
+  --art-third-zone: 26% 30% at 103% 1%;
+  --art-axis: 118deg; --art-start: 24%; --art-end: 76%;
+  --art-centre: color-mix(in oklab, var(--main-ink) 65%, var(--main-light));
+}
+[data-riasec-art="cybersecurity_analyst"] { /* Network alert */
+  --art-focus: 44% 47% at 83% 56%;
+  --art-second-zone: 35% 28% at 53% -6%;
+  --art-third-zone: 29% 26% at 100% -5%;
+  --art-axis: 62deg; --art-start: 40%; --art-end: 86%;
+}
+[data-riasec-art="env_scientist"] { /* Sample vial */
+  --art-focus: 32% 40% at 70% 40%;
+  --art-second-zone: 51% 54% at 110% -11%;
+  --art-third-zone: 31% 29% at -4% 96%;
+  --art-axis: 236deg; --art-start: 16%; --art-end: 86%;
+  --art-slope: 240deg;
+}
+[data-riasec-art="lawyer"] { /* Raised fingertip */
+  --art-focus: 38% 48% at 61% 30%;
+  --art-second-zone: 41% 77% at -10% 2%;
+  --art-third-zone: 35% 58% at 111% 102%;
+  --art-axis: 122deg; --art-start: 22%; --art-end: 85%;
+}
+[data-riasec-art="secondary_teacher"] { /* Prism */
+  --art-focus: 33% 43% at 28% 26%;
+  --art-second-zone: 33% 34% at 101% -5%;
+  --art-third-zone: 32% 42% at -2% -6%;
+  --art-axis: 242deg; --art-start: 15%; --art-end: 71%;
+  --art-slope: 137deg;
+  --art-top: var(--main-shade);
+}
+[data-riasec-art="music_sound_producer"] { /* Headphones */
+  --art-focus: 45% 54% at 48% 29%;
+  --art-second-zone: 50% 49% at -9% -9%;
+  --art-third-zone: 36% 43% at 106% -10%;
+  --art-axis: 118deg; --art-start: 15%; --art-end: 78%;
+  --art-slope: 229deg;
+  --art-top: var(--main-shade);
+}
+[data-riasec-art="arbitrator_mediator"] { /* Open palm */
+  --art-focus: 45% 53% at 43% 61%;
+  --art-second-zone: 32% 47% at 16% -8%;
+  --art-third-zone: 25% 29% at 83% -7%;
+  --art-axis: 118deg; --art-start: 24%; --art-end: 73%;
+  --art-centre: color-mix(in oklab, var(--main-ink) 59%, var(--main-light));
+}
+[data-riasec-art="data_ml_scientist"] { /* Stylus and circled points */
+  --art-focus: 35% 51% at 26% 65%;
+  --art-second-zone: 30% 52% at -8% 5%;
+  --art-third-zone: 30% 41% at 55% -10%;
+  --art-axis: 62deg; --art-start: 27%; --art-end: 59%;
+  --art-slope: 157deg;
+  --art-centre: color-mix(in oklab, var(--main-ink) 62%, var(--main-light));
+}
+[data-riasec-art="fire_rescue_officer"] { /* Nozzle */
+  --art-focus: 34% 39% at 85% 38%;
+  --art-second-zone: 57% 67% at 110% 97%;
+  --art-third-zone: 36% 41% at -4% -9%;
+  --art-axis: 306deg; --art-start: 25%; --art-end: 87%;
+}
+[data-riasec-art="actuary"] { /* Point on the chart */
+  --art-focus: 44% 53% at 61% 58%;
+  --art-second-zone: 51% 32% at 105% -8%;
+  --art-third-zone: 41% 50% at -10% -7%;
+  --art-axis: 242deg; --art-start: 14%; --art-end: 68%;
+  --art-slope: 218deg;
+  --art-top: var(--main-shade);
+  --art-centre: color-mix(in oklab, var(--main-shade) 50%, var(--main-ink));
+}
+
+.depth-selector.art-backgrounds {
+  max-width: 100%;
+}
+.depth-selector.art-backgrounds button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 9px;
+}
+.art-backgrounds [data-swatch] {
+  width: 19px;
+  height: 16px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #ffffff65, 0 0 0 1px #16192024;
+}
+@media (max-width: 540px) {
+  .depth-selector.art-backgrounds {
+    width: 100%;
+  }
+  .depth-selector.art-backgrounds button {
+    flex: 1 0 auto;
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .art-backgrounds [data-swatch] { width: 16px; height: 15px; }
+}
+@media (max-width: 430px) {
+  .art-backgrounds [data-swatch] { display: none; }
+}
+/* Let the palette use a second row beside the count on small screens. */
+@media (max-width: 900px) {
+  .results-bar:has(.art-backgrounds) {
+    justify-content: flex-start;
+  }
+  .depth-controls:has(.art-backgrounds) {
+    display: contents;
+  }
+  .results-bar:has(.art-backgrounds) #gallery-results-count {
+    margin-inline-end: auto;
+  }
+  .depth-selector.art-backgrounds {
+    margin-inline-start: auto;
+  }
+}

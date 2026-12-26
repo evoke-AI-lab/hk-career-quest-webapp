@@ -6,12 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build && node scripts/compress-dist.mjs",
-    "build:singlefile": "vite build --config vite.singlefile.config.ts",
+    "build:singlefile": "vite build --config vite.singlefile.config.ts && node scripts/offline.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "build:365": "BUILT_FOR_PORTAL=1 VITE_BASE_PATH=/hk-career-quest-webapp/ npm run build",
     "start": "node server.mjs",
-    "test": "node --test",
+    "test": "node --test && npm run verify",
+    "verify": "node scripts/verify.cjs && node scripts/verify-evidence.cjs && node scripts/verify-hybrid.cjs && node scripts/verify-report.cjs",
     "test:server": "node --test server.test.mjs"
   },
   "dependencies": {

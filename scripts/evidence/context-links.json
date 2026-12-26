@@ -1,0 +1,934 @@
+{
+  "https://www.judiciary.hk/doc/en/court_services_facilities/cor.pdf": {
+    "sha256": "2671a8ab7ca38a072f5a7943ef5ff46875c753fe75f9847b37ea112b79b3cf37",
+    "file": "jpdf-en.pdf"
+  },
+  "https://www.judiciary.hk/doc/en/other_information/fc_questions/ja_e_2627.pdf": {
+    "sha256": "20b3536c4135a44fea2bd0c7501eb7ab249b0ecf36cf049169ea9b366fe8cc36",
+    "file": "jud-en.pdf"
+  },
+  "https://www.judiciary.hk/doc/zh/other_information/fc_questions/ja_tc_2627.pdf": {
+    "sha256": "7ee45800ae81e4a7451a5d8a3a844bb2629a7fdee9e62438b3f550d7e8582c18",
+    "file": "jud-tc.pdf"
+  },
+  "https://www.cad.gov.hk/reports/Budget/budget26-27e.pdf": {
+    "sha256": "7fc301b028bcc7c0528318aed13d528b5660e53cf864afec1cd68bc8630b7ab9",
+    "file": "cad-en.pdf"
+  },
+  "https://www.cad.gov.hk/reports/Budget/budget26-27c.pdf": {
+    "sha256": "cfc8c3ff56196012ff48a1e7e6340d9404c95da43b952354b3cd0cf69877d949",
+    "file": "cad-tc.pdf"
+  },
+  "https://www.legco.gov.hk/yr2024/english/panels/tp/papers/tp20240412cb4-406-3-e.pdf": {
+    "sha256": "6fadfaaf85cf91061ee4daca6087aa46c8c901275e98a0f353dd22571ae40e57",
+    "file": "taxi-en.pdf"
+  },
+  "https://www.legco.gov.hk/yr2024/chinese/panels/tp/papers/tp20240412cb4-406-3-c.pdf": {
+    "sha256": "d6ebd31571e699de3315e0a35836e7b93080c64127d08248c5e3828e463bbfc1",
+    "file": "taxi-tc.pdf"
+  },
+  "https://www.info.gov.hk/gia/general/202510/22/P2025102200402.htm": {
+    "sha256": "db702d5700e6276e1450ca630f411d08e98943bf3955f9c29f0ee0867c82baee",
+    "file": "taxitrade-en.html"
+  },
+  "https://www.info.gov.hk/gia/general/202510/22/P2025102200401.htm": {
+    "sha256": "cbb1e8210791eedeca54495ae9e6b7900d0c405d045f7732c74da27f250cb99e",
+    "file": "taxitrade-tc.html"
+  },
+  "https://www.legco.gov.hk/en/about-legco/overview-and-composition.html": {
+    "sha256": "16190927e61e025610799d821c34b9920bd226e05294d9c5e3de71810ff30785",
+    "file": "legco-en.html"
+  },
+  "https://www.legco.gov.hk/tc/about-legco/overview-and-composition.html": {
+    "sha256": "123f27998a479a1963fa590002fa667718543ebea9b8180d3b89e623eb9c32b4",
+    "file": "legco-tc.html"
+  },
+  "https://www.hkfsd.gov.hk/eng/aboutus/organization/": {
+    "sha256": "7950504567aa38fd0ef1933fe2dee9b02d8c082ccab07a12fad95efc7688407c",
+    "file": "fsd-en.html"
+  },
+  "https://www.hkfsd.gov.hk/chi/aboutus/organization/": {
+    "sha256": "d075ae9caafe73319b6803cd14d42a177f422903d5b2f1edfb764e983ff913be",
+    "file": "fsd-tc.html"
+  },
+  "https://www.police.gov.hk/info/doc/police_in_figure/2025/2025_en.html": {
+    "sha256": "26a01c7fa84ce9a6b7ad3316f2fea89a0ea7c63dfcf4e5a8eb3c95435eec9b6e",
+    "file": "pf-en.html"
+  },
+  "https://www.police.gov.hk/info/doc/police_in_figure/2025/2025_tc.html": {
+    "sha256": "8c42d0eed4ed0ec7a32788e0d2f8d42ad6e8f5cecec081ae9d19af59aef8a164",
+    "file": "pf-tc.html"
+  },
+  "https://www.afcd.gov.hk/english/agriculture/agr_hk/agr_hk.html": {
+    "sha256": "06f341aea7e05a825c43bc723fa6fcd187f6e544a7728249b49594783840d2c6",
+    "file": "ag-en.html"
+  },
+  "https://www.afcd.gov.hk/tc_chi/agriculture/agr_hk/agr_hk.html": {
+    "sha256": "2b05cacb68e26b534e7c5380b6fdd0e6aa5078a3c8f465241f5574ab96bb97d1",
+    "file": "ag-tc.html"
+  },
+  "https://www.afcd.gov.hk/english/fisheries/fish_cap/fish_cap_latest/fish_cap_latest.html": {
+    "sha256": "cdb6bf400342369ddd3950aeb668bfc3e680ac22fa16dac56826fe62dc5cc068",
+    "file": "fish-en.html"
+  },
+  "https://www.afcd.gov.hk/tc_chi/fisheries/fish_cap/fish_cap_latest/fish_cap_latest.html": {
+    "sha256": "c194aebf2d542ca406317c01519b251149f075be5a49899066e1a87a1aa42dc4",
+    "file": "fish-tc.html"
+  },
+  "https://www.wsd.gov.hk/en/about-us/climate-change/mitigating/hydropower-plant/index.html": {
+    "sha256": "dd23ea22d3125145bede956fc077f365b28fa9241753c00f392db28d7caf9087",
+    "file": "hydro-en.html"
+  },
+  "https://www.wsd.gov.hk/tc/about-us/climate-change/mitigating/hydropower-plant/index.html": {
+    "sha256": "75246e6e0eb0f3a4662fe7239db35b9ab479cdc43fa0b14d9489f6c07d1d0ffc",
+    "file": "hydro-tc.html"
+  },
+  "https://www.afcd.gov.hk/english/country/cou_lea/our_work.html": {
+    "sha256": "6352c7cbb2fd8a6816175c4d24cdfbefee49334427c06fdbbca4e8993202026a",
+    "file": "tree-en.html"
+  },
+  "https://www.afcd.gov.hk/tc_chi/country/cou_lea/our_work.html": {
+    "sha256": "470d85d0f478f5690c6b6087c9c60d6a5cf6b90351f3a30f5f7b84d5fdcd5ebb",
+    "file": "tree-tc.html"
+  },
+  "https://www.dh.gov.hk/english/main/main_rhp/main_rhp.html": {
+    "sha256": "10e3fa8e2bbd43c36fafc314ffd5657acd7d141559e498a33765d247b3db9c9c",
+    "file": "dh-en.html"
+  },
+  "https://www.dh.gov.hk/tc_chi/main/main_rhp/main_rhp.html": {
+    "sha256": "84187850bfb60911d28b3717658c6a51c6c1349b55162296ea4eebb55c4b7378",
+    "file": "dh-tc.html"
+  },
+  "https://www.dh.gov.hk/english/useful/useful_ar_scheme/useful_ar_scheme.html": {
+    "sha256": "37ab5e9ee989d59b94d2cd441890e5dc78e069234f162be42598d95346408a46",
+    "file": "acc-en.html"
+  },
+  "https://www.dh.gov.hk/tc_chi/useful/useful_ar_scheme/useful_ar_scheme.html": {
+    "sha256": "b580c5ce2639d92398fa45798fab6e380ef6900082d9ff2580622e8c0c700073",
+    "file": "acc-tc.html"
+  },
+  "https://vsbhk.org.hk/english/faq/faq.html": {
+    "sha256": "46d2690e87eb17fff52ea6c2d25051a659207536bfe19192e27817e7c713992f",
+    "file": "vet-en.html"
+  },
+  "https://vsbhk.org.hk/tc_chi/faq/faq.html": {
+    "sha256": "b1fd41d66e6302d8b958895b6d0996dc85620722795f213ca26347e921ea3f5f",
+    "file": "vet-tc.html"
+  },
+  "https://www3.ha.org.hk/pwh/content/patient/Neats_EN.html": {
+    "sha256": "cede80b5ce40eef33c82257d02e971ca0806072695028435209c2fc761422e2f",
+    "file": "patientc-en.html"
+  },
+  "https://www3.ha.org.hk/pwh/content/patient/neats_c.html": {
+    "sha256": "5bf9a11b7db655cc4ea00f7a6641d1276b420c650217daa29e49ffdd77f090d2",
+    "file": "patientc-tc.html"
+  },
+  "https://www.sfc.hk/en/Regulatory-functions/Intermediaries/Licensing/Do-you-need-a-licence-or-registration": {
+    "sha256": "854625ba80bed9d4272933aab2b555c0b233cbe2139ea9ab371d461f753a6c8f",
+    "file": "sfc-en.html"
+  },
+  "https://www.sfc.hk/tc/Regulatory-functions/Intermediaries/Licensing/Do-you-need-a-licence-or-registration": {
+    "sha256": "bed993ab430b68c4ce44500489e9d53dd9a250479cf396f6f74005cfbd7654eb",
+    "file": "sfc-tc.html"
+  },
+  "https://www.hkicpa.org.hk/en/Become-a-Hong-Kong-CPA/Qualification-Programme": {
+    "sha256": "ad332d13cb5ce7be769466efe886a59239cb2cf96cae4cc788a3f769a09da540",
+    "file": "cpa-en.html"
+  },
+  "https://www.hkicpa.org.hk/zh-HK/Become-a-Hong-Kong-CPA/Qualification-Programme": {
+    "sha256": "c9106ba9d0127adaa198c0e623945a331e5b5df3e9e862d9f3517695be81830f",
+    "file": "cpa-tc.html"
+  },
+  "https://www.eaa.org.hk/en-us/Licensing/Licensing-requirements": {
+    "sha256": "93d4e96b0b2bac9cff4ec812fe026ad343d810f60913e4e1bfa80bb0c7a60459",
+    "file": "eaa-en.html"
+  },
+  "https://www.eaa.org.hk/zh-hk/Licensing/Licensing-requirements": {
+    "sha256": "bc61a851489053435c7dca2a1b6f86cb157234d65e381989ea0a9fcb85552c93",
+    "file": "eaa-tc.html"
+  },
+  "https://www.doj.gov.hk/en/legal_dispute/mediation.html": {
+    "sha256": "fa0618c9c2a61edaeff3fc6cafdc36915c9262dd89e3e40caeb7334985342441",
+    "file": "mediation-en.html"
+  },
+  "https://www.doj.gov.hk/tc/legal_dispute/mediation.html": {
+    "sha256": "d4b3be1e66973515c57435c318edd82649f574a8d4e5baabde240bc949ea1d3e",
+    "file": "mediation-tc.html"
+  },
+  "https://www.edb.gov.hk/en/teacher/qualification-training-development/qualification/teacher-registration/": {
+    "sha256": "a365d11549686f08f497799738b34a1a8076c2be2829eb9ce987931fc0a80cc9",
+    "file": "teach-en.html"
+  },
+  "https://www.edb.gov.hk/tc/teacher/qualification-training-development/qualification/teacher-registration/": {
+    "sha256": "9b86c31473e51462dba43cc6eac0169969752eaf3a2aa9144f9599e6605b9e1d",
+    "file": "teach-tc.html"
+  },
+  "https://www.swrb.org.hk/en/hk.asp": {
+    "sha256": "cf2026bd1d613c797f97fb73a0881d81ca201bed0bd9f5d2ec76f78d6faac761",
+    "file": "social-en.html"
+  },
+  "https://www.swrb.org.hk/tc/hk.asp": {
+    "sha256": "0e6be4743e90611209bc6f777ec9cb008e04f6993eee363c852f0b8fda4b6a97",
+    "file": "social-tc.html"
+  },
+  "https://www.bd.gov.hk/en/resources/registration-guides/index_building_professionals.html": {
+    "sha256": "550467daeb80cd436829d786d5a13430e5a3286ac7777167be0f5e980587ad65",
+    "file": "bd-en.html"
+  },
+  "https://www.bd.gov.hk/tc/resources/registration-guides/index_building_professionals.html": {
+    "sha256": "4dbe4e826865dfd9e54745d1826ff3ef058cdee80210bf84af0d8f2bbfa236ea",
+    "file": "bd-tc.html"
+  },
+  "https://www.emsd.gov.hk/en/electricity_safety/how_to_apply/registering_as_an_electrical_worker/index.html": {
+    "sha256": "1490e1e5fc80ec88e8ffafcbaac694a7aaee0e1e053ff849a88f090ffaaaf60e",
+    "file": "em-en.html"
+  },
+  "https://www.emsd.gov.hk/tc/electricity_safety/how_to_apply/registering_as_an_electrical_worker/index.html": {
+    "sha256": "3a087d6481d6a3ca77768a1f63d51d85e39bfdbc8e00f5779b48abf41a423758",
+    "file": "em-tc.html"
+  },
+  "https://www.td.gov.hk/en/public_services/licences_and_permits/driving_test/driving_test_of_commerical_vehicles/index.html": {
+    "sha256": "f1f0eaf56c927053f8e934c659d552c7d368af0d4db30451795223c0f03360ca",
+    "file": "driver-en.html"
+  },
+  "https://www.td.gov.hk/tc/public_services/licences_and_permits/driving_test/driving_test_of_commerical_vehicles/index.html": {
+    "sha256": "65046ba682e94f23064a03f28ca5d0e66abb9d2f749f01ebccd09036c9f95b2f",
+    "file": "driver-tc.html"
+  },
+  "https://www.mardep.gov.hk/en/hksr/seafarers/certifications-and-examinations-for-seafarers/index.html": {
+    "sha256": "2ff2d65de02532bcf7ec877905506c94c3ef4b6e3b1efc3407ab03f8aaffc2ae",
+    "file": "seafarer-en.html"
+  },
+  "https://www.mardep.gov.hk/tc/hksr/seafarers/certifications-and-examinations-for-seafarers/index.html": {
+    "sha256": "6b2e32e2523c9a69ba4432ebbd3e67411ad0661931ebf4e0173eddee8da3d547",
+    "file": "seafarer-tc.html"
+  },
+  "https://www.emsd.gov.hk/energyland/en/energy/renewable/geothermal.html": {
+    "sha256": "4759ac75b5497825a7bcbfaf05bb5c6e9a3069b61f3b984f076ebee98375da44",
+    "file": "geothermal-en.html"
+  },
+  "https://www.emsd.gov.hk/energyland/tc/energy/renewable/geothermal.html": {
+    "sha256": "a2f3ed3d72f166a95d633aa6343c761befee28a4befb61f98e7a1b478ad46cca",
+    "file": "geothermal-tc.html"
+  },
+  "https://www.hko.gov.hk/en/radiation/monitoring/gnps.html": {
+    "sha256": "c2b501bf9e18a2523a6395e60ce982843be435d07fa387d05944ab0d07fc7961",
+    "file": "daya-en.html"
+  },
+  "https://www.hko.gov.hk/tc/radiation/monitoring/gnps.html": {
+    "sha256": "5329469d3a60b9e9d7d290a3535bae4d07cfe8fe2558c3c7229852d4d024443c",
+    "file": "daya-tc.html"
+  },
+  "https://www.hko.gov.hk/en/radiation/monitoring/monitoring_network.html": {
+    "sha256": "4521ec2d4c0f52ee21c86a9c896fd0fe0229d07c4bc45ed737c2951e815b579f",
+    "file": "nuc-en.html"
+  },
+  "https://www.hko.gov.hk/tc/radiation/monitoring/monitoring_network.html": {
+    "sha256": "8abc56c7788daf764d7de911962602c46f9197094875b4a2084f79b2ff1cbe5a",
+    "file": "nuc-tc.html"
+  },
+  "https://www.eeb.gov.hk/en/energy/energy.html": {
+    "sha256": "210eb31be7fd1d0e65c2fb0513addaab9116f03a857b35367d112b6035f346af",
+    "file": "power-en.html"
+  },
+  "https://www.eeb.gov.hk/tc/energy/energy.html": {
+    "sha256": "555e16a776e8cf020300649d30ec890f7ad97be11ec4f28ab1ecc8fa03aa3231",
+    "file": "power-tc.html"
+  },
+  "https://www.emsd.gov.hk/en/gas_safety/natural_gas/": {
+    "sha256": "7168a19a9ed23a8050132cf0dbb04709dac52e93945e848d16593b354ab1a7ab",
+    "file": "gasworks-en.html"
+  },
+  "https://www.emsd.gov.hk/tc/gas_safety/natural_gas/": {
+    "sha256": "7718661e59fab864b5586d9494c66d91d8b58356dfe4b7789a01f09b8717e0fb",
+    "file": "gasworks-tc.html"
+  },
+  "https://www.cedd.gov.hk/eng/about-us/core-business/overview-geotechnical/index.html": {
+    "sha256": "e8a1b8d8193df84a0d42987fee9c8cdcf9af7b1b03c928a4bb24d48c82659fe1",
+    "file": "geo-en.html"
+  },
+  "https://www.cedd.gov.hk/tc/about-us/core-business/overview-geotechnical/index.html": {
+    "sha256": "ededd5b8a3f230097d69c27b4a571dc6a7144eb30dc59d73b8fb75eeea2096fc",
+    "file": "geo-tc.html"
+  },
+  "https://www.hyab.gov.hk/en/policy_responsibilities/District_Community_and_Public_Relations/gambling.htm": {
+    "sha256": "23d7112d464101cce6cb7be62abf1b540b6e16478becf51c02e39c2c970c7123",
+    "file": "gamble-en.html"
+  },
+  "https://www.hyab.gov.hk/tc/policy_responsibilities/District_Community_and_Public_Relations/gambling.htm": {
+    "sha256": "ed6ce5597b94ae96ef6d483435632a795c8d023b0f60a14b7ce8ca0639e2efab",
+    "file": "gamble-tc.html"
+  },
+  "https://www.admwing.gov.hk/eng/links/aab.html": {
+    "sha256": "7adfe947149a031bc65aac5f73d8aee328e016e61be7af4ab3bb759e16f74154",
+    "file": "aab-en.html"
+  },
+  "https://www.admwing.gov.hk/chi/links/aab.html": {
+    "sha256": "f45acfd39789d65753953e9a25c0c7e506e4c6fefdff2ebb1932d2c69eb9daa2",
+    "file": "aab-tc.html"
+  },
+  "https://www.greening.gov.hk/rstmp/en/types_of_registered_tree_management_personnel/index.html": {
+    "sha256": "19d9955c3a5eead7dae2017109d90c4fd18fa2739658e82f53e3706da94b17fc",
+    "file": "green-en.html"
+  },
+  "https://www.greening.gov.hk/rstmp/tc/types_of_registered_tree_management_personnel/index.html": {
+    "sha256": "3839a4983296c02c0966e162e81dcdc90b297993466ff65f4c5451530a8f8dee",
+    "file": "green-tc.html"
+  },
+  "https://www.epd.gov.hk/epd/english/environmentinhk/waste/manage_facility/ypark.html": {
+    "sha256": "369f81e4a6c6ddbb176d3e3f1807e3f0e341d5b19e1836bde51334d85c10c5e0",
+    "file": "ypark-en.html"
+  },
+  "https://www.epd.gov.hk/epd/tc_chi/environmentinhk/waste/manage_facility/ypark.html": {
+    "sha256": "aad86c6b738735f31235a1ed139aab81ae7b8c0e7428d9f83da1eee58343e0f6",
+    "file": "ypark-tc.html"
+  },
+  "https://www.archsd.gov.hk/en/teachingkits/TK1/energy_efficiency_conservation.html": {
+    "sha256": "b074306bc233a7639b34523309a9765a97748114ffc35683bc0b44ac0bdede77",
+    "file": "housing-en.html"
+  },
+  "https://www.archsd.gov.hk/tc/teachingkits/TK1/energy_efficiency_conservation.html": {
+    "sha256": "5f0cfe2f4a5c75cedcb5c7bb67387418f44c57cf5dbfb07cd110797963d34bac",
+    "file": "housing-tc.html"
+  },
+  "https://www.emsd.gov.hk/energyland/en/energy/renewable/wind.html": {
+    "sha256": "160cb8909f4915e4dfc5347bd1af5ba20fa09a13102350bccb52c1527823ca36",
+    "file": "wind-en.html"
+  },
+  "https://www.emsd.gov.hk/energyland/tc/energy/renewable/wind.html": {
+    "sha256": "88e57a606fc09b8b4e316bdb8c283b79ae64cea7c7b5f8d0c66f3171ad8cdff4",
+    "file": "wind-tc.html"
+  },
+  "https://www.emsd.gov.hk/energyland/en/energy/renewable/solar.html": {
+    "sha256": "dab272ad53edcea4329b4bef298e2669cdd4cd8064c7887e54cf3c955a31e918",
+    "file": "solar-en.html"
+  },
+  "https://www.emsd.gov.hk/energyland/tc/energy/renewable/solar.html": {
+    "sha256": "4dc834be6166c1f2e972e7bffaeabeb8792c4b5832b2d7910eae9daa29d3b610",
+    "file": "solar-tc.html"
+  },
+  "https://www.epd.gov.hk/epd/english/environmentinhk/waste/prob_solutions/Sewage_Sludge.html": {
+    "sha256": "d631329dca39b52aa292d0c7b658eb0d466c4615e5600500560d1f06fba7a9e8",
+    "file": "sewage-en.html"
+  },
+  "https://www.epd.gov.hk/epd/tc_chi/environmentinhk/waste/prob_solutions/Sewage_Sludge.html": {
+    "sha256": "fe624ad4a32dfaa00aae5a279b0ef054027bda7acabc66b2d90e4256b5fcc0e7",
+    "file": "sewage-tc.html"
+  },
+  "https://www.fehd.gov.hk/english/statistics/pleasant_environment/statistienh_2022_2025.html": {
+    "sha256": "88d32744552f3142c813d7d2f69ef1b1180b4c4439d13fb1d4dfb3879631aa56",
+    "file": "burial-en.html"
+  },
+  "https://www.fehd.gov.hk/tc_chi/statistics/pleasant_environment/statistienh_2022_2025.html": {
+    "sha256": "cef626b3c5a1e64aaef7d278ce20da64ea0dbdb88e592ffdfb72407908e87455",
+    "file": "burial-tc.html"
+  },
+  "https://www.dsd.gov.hk/EN/Publicity_and_Publications/Publicity/DSD_Sustainability_Reports/20/innovative_technology_for_maintenance.html": {
+    "sha256": "eb2992db30cea8176853511ae2ccb55d637053fc80084ea7b46c75466ce2ff03",
+    "file": "drain-en.html"
+  },
+  "https://www.dsd.gov.hk/TC/Publicity_and_Publications/Publicity/DSD_Sustainability_Reports/20/innovative_technology_for_maintenance.html": {
+    "sha256": "e4ab8f008640a4ec09532e744db06398422cb475049380fa124d226838caf089",
+    "file": "drain-tc.html"
+  },
+  "https://www.swd.gov.hk/en/pubsvc/offdr/cat_communityb/po/index.html": {
+    "sha256": "e036f92e554aa9e17883290bd6f09280c0cc94a0ac4b6e681a39825ad320d113",
+    "file": "probation-en.html"
+  },
+  "https://www.swd.gov.hk/tc/pubsvc/offdr/cat_communityb/po/index.html": {
+    "sha256": "7c2e4dfd771bd7e4291dbdc2bd3ac3802b367ac044c6ddc53ccef6616ac8a5db",
+    "file": "probation-tc.html"
+  },
+  "https://www.eoc.org.hk/en/enquiries-and-complaints/what-is-conciliation": {
+    "sha256": "b320c94d4664bafc47c5253528419e5335cd9f329f4254a0aa542a905fab6e12",
+    "file": "eqc-en.html"
+  },
+  "https://www.eoc.org.hk/zh-hk/enquiries-and-complaints/what-is-conciliation": {
+    "sha256": "3d655bab37286f36a3a11ac28bb4d03f6828464c5444c2c0ff1b72ad8e48dd3c",
+    "file": "eqc-tc.html"
+  },
+  "https://www.td.gov.hk/en/publications_and_press_releases/press_releases/transport_department/index_id_3910.html": {
+    "sha256": "7b7b7af62407b919c8b8eb1119d5edfafc66481d9367aca7495ed5915b8fc683",
+    "file": "escort-en.html"
+  },
+  "https://www.td.gov.hk/tc/publications_and_press_releases/press_releases/transport_department/index_id_3910.html": {
+    "sha256": "8d75df51513963acc42131d1fe217f549f8203e2b62768c40e6646c14171eff0",
+    "file": "escort-tc.html"
+  },
+  "https://www.grs.gov.hk/en/acquisition_of_archival_records.html": {
+    "sha256": "9b62b38a2872045c73dde4315895fc2277047851da0257e5878ef650f0000200",
+    "file": "records-en.html"
+  },
+  "https://www.grs.gov.hk/tc/acquisition_of_archival_records.html": {
+    "sha256": "5d2108f714b00bbd105e4d95ba830ffa07367390f08a15b9dbdffe68b38a1b13",
+    "file": "records-tc.html"
+  },
+  "https://www.govtlab.gov.hk/en/about_us/fsd.html?p=fsd": {
+    "sha256": "9925f063c86263589ac1f12f5c1d12d1a667c25b684f4ae5def20bdf05cc7d80",
+    "file": "forensic-en.html"
+  },
+  "https://www.govtlab.gov.hk/tc/about_us/fsd.html?p=fsd": {
+    "sha256": "2883c1706f988f2eb4221eeee250679c10779ff233eb181e66bb350f07b611f1",
+    "file": "forensic-tc.html"
+  },
+  "https://www.afcd.gov.hk/english/quarantine/qua_pesticide/qua_pes_safe/qua_pes_safe.html": {
+    "sha256": "45417e5f380dd120040b59c7c654c1c9b08952d3bcfaa21280e4b7f9059e1d4a",
+    "file": "pest-en.html"
+  },
+  "https://www.afcd.gov.hk/tc_chi/quarantine/qua_pesticide/qua_pes_safe/qua_pes_safe.html": {
+    "sha256": "5b23df4510840e65479f0a6a3e96130cb3fed0ce8f2dd7087c07822aab67b3c8",
+    "file": "pest-tc.html"
+  },
+  "https://www.amo.gov.hk/en/archaeology/archaeological-work/": {
+    "sha256": "bbb2932dbe66823451b54c963aea2315668dc3ae91c09c0465c220390ed3fa1f",
+    "file": "arch-en.html"
+  },
+  "https://www.amo.gov.hk/tc/archaeology/archaeological-work/": {
+    "sha256": "398481c328ff30586ff07b804863735f33376b1f26929313d51a6684b69abaea",
+    "file": "arch-tc.html"
+  },
+  "https://brdr.hkma.gov.hk/chi/doc-ldg/docId/getPdf/20231207-1-EN/20231207-1-EN.pdf": {
+    "sha256": "66e560188c482d39b334d51a7f444b470dbe6114e876c57667e6df72eb3b53f0",
+    "file": "debt-en.pdf"
+  },
+  "https://www.swd.gov.hk/en/ngo/controlofc/publicsubs/": {
+    "sha256": "e663efd9c204797a6611143629db8a13c86daebf1fcea6959a98b5f48a450480",
+    "file": "fund-en.html"
+  },
+  "https://www.swd.gov.hk/tc/ngo/controlofc/publicsubs/": {
+    "sha256": "5fc8f466a89aed0d538676e2cd9ede730fe6a52ddd23f31ba85c21c9a9a86775",
+    "file": "fund-tc.html"
+  },
+  "https://www.epd.gov.hk/epd/english/environmentinhk/waste/prob_solutions/waste-cooking-oils-faq.html": {
+    "sha256": "128c7d15a7e658d6a098ecc5f8b29467db61fcdfce6bdfe18e517eecf69fb4db",
+    "file": "biofuel-en.html"
+  },
+  "https://www.epd.gov.hk/epd/tc_chi/environmentinhk/waste/prob_solutions/waste-cooking-oils-faq.html": {
+    "sha256": "0b6dd98b9f40c7c3c8d0e3a3495ec7abc94681ec77821d0dccba082e4b9521bc",
+    "file": "biofuel-tc.html"
+  },
+  "https://www.drugoffice.gov.hk/CTEnquiry/clinicalTrials.action": {
+    "sha256": "e3e13abf8594c488766483e745f56546a0987459b4dd76feadd195318ed828d9",
+    "file": "trials-en.html"
+  },
+  "https://www.ugc.edu.hk/doc/eng/ugc/rae/2026/gn_jul24.pdf": {
+    "sha256": "99abb0cb32eaff3f9e139b631d86742cb6d4b195c70c8b1f1754aa056058b9b7",
+    "file": "rae-en.pdf"
+  },
+  "https://www.info.gov.hk/gia/general/202604/27/P2026042700573.htm": {
+    "sha256": "7e9bdac16acc47ab617c9deba0e1200463a70adcb109e35c632fec7351de6386",
+    "file": "hydrogen-en.html"
+  },
+  "https://www.info.gov.hk/gia/general/202604/27/P2026042700571.htm": {
+    "sha256": "e9c84ed2727694111113ef0bb17e7abad27aef21d184010510edf1960bfd320d",
+    "file": "hydrogen-tc.html"
+  },
+  "https://www.info.gov.hk/gia/general/202306/29/P2023062900351.htm": {
+    "sha256": "1205bfc65d01d50a4a223c408f9e0cc291be08a7dc0f18a5587441c9b2e298ab",
+    "file": "genetic-en.html"
+  },
+  "https://www.info.gov.hk/gia/general/202306/29/P2023062900350.htm": {
+    "sha256": "9b4dd9e44336b995dc1cf8b0423f511ce550ceec224a13675e4ef9c91b22d8e3",
+    "file": "genetic-tc.html"
+  },
+  "https://www.herbarium.gov.hk/en/hk-plant-database/index.html": {
+    "sha256": "fa66f5696a4f39268693097988a032bed29771fa3c73f2b9fb3b15ad1a7c534e",
+    "file": "herb-en.html"
+  },
+  "https://www.herbarium.gov.hk/tc/hk-plant-database/index.html": {
+    "sha256": "fe672025c2e04ac0c132942d00603f0de8f00e7bd18189cdae0261210451fae2",
+    "file": "herb-tc.html"
+  },
+  "https://www.lcsd.gov.hk/en/common/images/en/doc/2025/CSTB327E.pdf": {
+    "sha256": "90b13116998db9a468dcb1c11bf73b72e40d052ce3b3e6a34d2dbe96aeb497b9",
+    "file": "sky-en.pdf"
+  },
+  "https://www.gov.hk/en/residents/environment/waste/reduction/ecopark.htm": {
+    "sha256": "48ce754030a5372b25b221a987dcdf0032852d64220cfadeddc25599db353ac0",
+    "file": "eco-en.html"
+  },
+  "https://www.gov.hk/tc/residents/environment/waste/reduction/ecopark.htm": {
+    "sha256": "346238f5433a06a40b3c06c325e373a97293a3cb418263ba13f500f7902cb02e",
+    "file": "eco-tc.html"
+  },
+  "https://www.landsd.gov.hk/en/survey-mapping/mapping/aerial-photo-photogrammetric-products/aerial-photo.html": {
+    "sha256": "d49541d70bdb7746b7572ddbedc4c69ba641b987d2a4a214de0264936a1ef5c5",
+    "file": "map-en.html"
+  },
+  "https://www.landsd.gov.hk/tc/survey-mapping/mapping/aerial-photo-photogrammetric-products/aerial-photo.html": {
+    "sha256": "e7088ef4970d7a7cf270deb26524ef2f146a0cff80ac63a38c3ea2aacb89ca32",
+    "file": "map-tc.html"
+  },
+  "https://www.edb.gov.hk/attachment/en/curriculum-development/kla/pshe/EDBC24016E.pdf": {
+    "sha256": "750e26dae82b78d62da47f7418680cf173072c2065df75cfbc7f2fea9006efae",
+    "file": "faith-en.pdf"
+  },
+  "https://www.edb.gov.hk/attachment/tc/curriculum-development/kla/pshe/EDBC24016C.pdf": {
+    "sha256": "5858e234f7b9b7a251927df1221bd38d71ba2477bdbac4e89563247762b0e48d",
+    "file": "faith-tc.pdf"
+  },
+  "https://www.edb.gov.hk/en/edu-system/other-edu-training/vocational-other-edu-program/even-adu-edu.html": {
+    "sha256": "ddd20c9be087086c1e44eaa78bce7127037cbb0cb87e14ceb766f16599d32306",
+    "file": "night-en.html"
+  },
+  "https://www.edb.gov.hk/tc/edu-system/other-edu-training/vocational-other-edu-program/even-adu-edu.html": {
+    "sha256": "f48cdd6e64d6dec7a935e03589a51d19fdd9f6e14dc9956c2f5e9692d65ac933",
+    "file": "night-tc.html"
+  },
+  "https://cse.hkust.edu.hk/pg/ta/guideline/": {
+    "sha256": "c3d110b3c97e7c07f2c3f6bb2bdd8d7dd077150ec6a05f28e4cb8644c6d1670f",
+    "file": "graduate-en.html"
+  },
+  "https://www.lcsd.gov.hk/en/ssp/sport_captain/captain_intro.html": {
+    "sha256": "4148d35860dd641fbc7cb037782f9f4b9270fdcff1d6f0708e6364707b75d0b0",
+    "file": "sport-en.html"
+  },
+  "https://www.lcsd.gov.hk/tc/ssp/sport_captain/captain_intro.html": {
+    "sha256": "79e019757dbd1d552934f68f07df62c052b550c993d36f74e566a27b24b8105f",
+    "file": "sport-tc.html"
+  },
+  "https://www.judiciary.hk/doc/en/court_services_facilities/pamphlet.pdf": {
+    "sha256": "8dd5c8a2c03e253e9510343a11d7b41435e6dbfd04fc939e7ffd85f6d62f1d5e",
+    "file": "court-en.pdf"
+  },
+  "https://www.police.gov.hk/info/review/2025/html/en/hkpf_04.html": {
+    "sha256": "0e065c25ac4efbc7da56003f0b1aeca420c23e39a976aa8ddf7adf59381bfd17",
+    "file": "patrol-en.html"
+  },
+  "https://www.police.gov.hk/info/review/2025/html/tc/hkpf_04.html": {
+    "sha256": "93b66a0174b0c2bd6ec6b574fd3cb9679663a155e546aef1785ab36f9d621ecd",
+    "file": "patrol-tc.html"
+  },
+  "https://www.td.gov.hk/en/road_safety/road_users_code/index/chapter_2_for_pedestrians/crossing_places_/index.html": {
+    "sha256": "09086bd384ab77c04e0d36ce9594e8565c453eb16bc17c7bfa48081b31247dd1",
+    "file": "guard-en.html"
+  },
+  "https://www.td.gov.hk/tc/road_safety/road_users_code/index/chapter_2_for_pedestrians/crossing_places_/index.html": {
+    "sha256": "d366f846e437cb68002daad3e8c7e0a3737b23786156f00c006a61a43f495054",
+    "file": "guard-tc.html"
+  },
+  "https://www.lcsd.gov.hk/CE/CulturalService/HKFA/documents/18995340/19057015/hkfa_10th.pdf": {
+    "sha256": "5bb5edb29a10e609dd96948f7651e0c50da8eb8722d665759670e012a7a31558",
+    "file": "movie-en.pdf"
+  },
+  "https://www.lcsd.gov.hk/en/swimhandbook/wsa/wsa5.html": {
+    "sha256": "cb16fe2bfb59a02cb834ca6b477ec140be1f09fb6375b0689e858b5479693a69",
+    "file": "pool-en.html"
+  },
+  "https://www.lcsd.gov.hk/tc/swimhandbook/wsa/wsa5.html": {
+    "sha256": "05c8402c219d001a37dddd5d2ea16d2d923c105a79f939ae8f32a9c691d970f5",
+    "file": "pool-tc.html"
+  },
+  "https://sa.hkbu.edu.hk/en/accm/residential-life/student-residence-Halls.html": {
+    "sha256": "7f6b23f5d1bba71baa77df6c1c8036a0e71e67a17397c538840b19ffab14af34",
+    "file": "living-en.html"
+  },
+  "https://www.afcd.gov.hk/english/tender/tender_con/files/AFCDNP0224.pdf": {
+    "sha256": "64337919bf28d989bea04f73c8dd2934bb19223a0d95f86ca3c0b235241f13ae",
+    "file": "cutter-en.pdf"
+  },
+  "https://www.td.gov.hk/mini_site/cic/files/others/code_of_practice_en_rev1.pdf": {
+    "sha256": "6cf06c4716aacef6b0f7f05c1a2d0dfe9026e8c5c9f231305b2219be97d42f70",
+    "file": "bike-en.pdf"
+  },
+  "https://www.td.gov.hk/mini_site/cic/files/others/code_of_practice_tc_rev1.pdf": {
+    "sha256": "71c99d7e0a98b126d6049ce7ec520721396abfe59a887568389357f610cc0320",
+    "file": "bike-tc.pdf"
+  },
+  "https://www.epd.gov.hk/epd/english/environmentinhk/waste/prob_solutions/WFdev_IWMFtech.html": {
+    "sha256": "e82610b7f06ebae777ece5fb9b1e8981303e4e59b770f7a6a0ccd6b3ff9f95c7",
+    "file": "wasteheat-en.html"
+  },
+  "https://www.epd.gov.hk/epd/tc_chi/environmentinhk/waste/prob_solutions/WFdev_IWMFtech.html": {
+    "sha256": "70c044ecca81a348a3cbe07f0de6f37d98066e416329046ab007814b27cf4c45",
+    "file": "wasteheat-tc.html"
+  },
+  "https://www.bd.gov.hk/en/resources/codes-and-references/modular-integrated-construction/index.html": {
+    "sha256": "c8fdd20d5d900e13b9faf3583c9d0c9947d57d13337f66d5008e46b8313e7c53",
+    "file": "mod-en.html"
+  },
+  "https://www.bd.gov.hk/tc/resources/codes-and-references/modular-integrated-construction/index.html": {
+    "sha256": "34bb03187fa04b1c9296c7d5c04ee78f5f2b64bcfbf13fb244dc4c08605a17a3",
+    "file": "mod-tc.html"
+  },
+  "https://www.fehd.gov.hk/english/licensing/Guide_on_Types_of_Licences_Required.html": {
+    "sha256": "f17f9f4238ce263949437b1b8ec4b022d8798ab20ae719bb1771afd77dc70b10",
+    "file": "foodfac-en.html"
+  },
+  "https://www.fehd.gov.hk/tc_chi/licensing/Guide_on_Types_of_Licences_Required.html": {
+    "sha256": "06be30458cdd8c6bcd698cf157fe50cee9e1751430ee669dbe6749823ba866c0",
+    "file": "foodfac-tc.html"
+  },
+  "https://www.hkpl.gov.hk/en/extension-activities/event-detail/282001/model-making-and-colouring-workshops": {
+    "sha256": "e8ad3b1633f88b45ddbc673b4849667439aace28da5f8e74fd7dee4a578cb722",
+    "file": "pattern-en.html"
+  },
+  "https://www.hkpl.gov.hk/tc/extension-activities/event-detail/282001/model-making-and-colouring-workshops": {
+    "sha256": "171a0abcfe353c24d16815d061f413f41ceae70eb4c875f6a794933a4bbc251f",
+    "file": "pattern-tc.html"
+  },
+  "https://www.amo.gov.hk/en/archaeology/prehistoric-period/bronze-age/index.html": {
+    "sha256": "2beed3a881fdf80e709ab66f024e46e4b3f0baca91779372793c719489227bb2",
+    "file": "bronze-en.html"
+  },
+  "https://www.amo.gov.hk/tc/archaeology/prehistoric-period/bronze-age/index.html": {
+    "sha256": "1deb2c4300ff92801e485fa653f6ed22687bdaf6f997b7282172e7f565d06dab",
+    "file": "bronze-tc.html"
+  },
+  "https://www.epd.gov.hk/epd/english/environmentinhk/waste/prob_solutions/chemical_cwtcintro.html": {
+    "sha256": "092f0be7bebed67a1dc0fbafcf6d840364c7ad7402cbf9194ccd63492ab2df30",
+    "file": "chem-en.html"
+  },
+  "https://www.epd.gov.hk/epd/tc_chi/environmentinhk/waste/prob_solutions/chemical_cwtcintro.html": {
+    "sha256": "dae8ac3f573f4f5fdeeff809e3e74b365a6c7a4a0cd185a934e699d4f19d4b3d",
+    "file": "chem-tc.html"
+  },
+  "https://www.wsd.gov.hk/en/core-businesses/operation-and-maintenance-of-waterworks/water-treatment/": {
+    "sha256": "54e3ca0c4d125519dbfbfe37f44bec88f1a94e72c54ce86984938ae3416bd177",
+    "file": "water-en.html"
+  },
+  "https://www.wsd.gov.hk/tc/core-businesses/operation-and-maintenance-of-waterworks/water-treatment/": {
+    "sha256": "0adef02e2a186300e29d9b4a1b275640a2056dfa7b9d5eb332647f4b1bbecce3",
+    "file": "water-tc.html"
+  },
+  "https://www.conservationoffice.gov.hk/en/web/co/airport_display_tea_ceramics_joy.html": {
+    "sha256": "e9137232d9e65850e820c347cc962dae5710bd814d1dc54e067edb194f9e3a06",
+    "file": "ceramics-en.html"
+  },
+  "https://www.conservationoffice.gov.hk/tc/web/co/airport_display_tea_ceramics_joy.html": {
+    "sha256": "55ac338d90db59ce9a90ae748aed55612658e542c56805c67fe1e1e0748c29cb",
+    "file": "ceramics-tc.html"
+  },
+  "https://www.devb.gov.hk/en/publications_and_press_releases/press/index_id_14052.html": {
+    "sha256": "97c02acc54935291747640bddb06d4d12b999ff2c00bca0e3578d1720a238b4a",
+    "file": "bridge-en.html"
+  },
+  "https://www.devb.gov.hk/tc/publications_and_press_releases/press/index_id_14052.html": {
+    "sha256": "7935416e8ecf4657ae334518a4e21cc584f4a81bf9db28ae4cc4470c09f4435c",
+    "file": "bridge-tc.html"
+  },
+  "https://www.hksi.org.hk/training-the-athletes/sports-medicine/sports-medicine-centre": {
+    "sha256": "78186227299e91f363e62dd9f858abb68049a85163dfba9f137ca4f23a5913e5",
+    "file": "ref-sports.html"
+  },
+  "https://www.hksi.org.hk/tc/training-the-athletes/sports-medicine/sports-medicine-centre": {
+    "sha256": "bf5fc45adfe17a0184852090cd580b3f9308a47f5dd9550a571242546ac82dc4",
+    "file": "ref-sportstc.html"
+  },
+  "https://www.hksi.org.hk/training-the-athletes/elite-training-science-technology/scientific-conditioning-centre/": {
+    "sha256": "5a63d2a95746b88434b25795d9ef876d0189592c68ca071aef1b39e0d85b3b58",
+    "file": "ref-physio.html"
+  },
+  "https://www.hksi.org.hk/tc/training-the-athletes/elite-training-science-technology/scientific-conditioning-centre/": {
+    "sha256": "063e50cf87ec3bf66c5decf82197cf538774f5735363cf50678e44cf54403bd6",
+    "file": "ref-physiotc.html"
+  },
+  "https://www.sb.gov.hk/eng/emergency/index.html": {
+    "sha256": "41e411e947711d009c7e621e64e3731d6cabcb4c2c95a3669d8287fadb45813a",
+    "file": "ref-emerg.html"
+  },
+  "https://www.sb.gov.hk/chi/emergency/index.html": {
+    "sha256": "ba279554793af0f224a914eeb73326da5514e0740b716692a64ade89194f807b",
+    "file": "ref-emergtc.html"
+  },
+  "https://www.legco.gov.hk/en/education/understand/brief/factsheet08.html": {
+    "sha256": "3879409c777a04c86c24701a4309548833d0b048fab43490534c007e37d1732d",
+    "file": "ref-budget.html"
+  },
+  "https://www.legco.gov.hk/tc/education/understand/brief/factsheet08.html": {
+    "sha256": "93f4d954ca1990a2fa1535062ad6d0950f64b6e0c937c4acb3ffc71d878067cc",
+    "file": "ref-budgettc.html"
+  },
+  "https://www.oro.gov.hk/eng/faq_usefullinks/usefullinks/debtors_bankrupts.html": {
+    "sha256": "112a42880f90ebec6068ca1a0c8fe3a84b9b78aaf9093b5c73a569ee3df1fa05",
+    "file": "ref-debt.html"
+  },
+  "https://www.oro.gov.hk/cht/faq_usefullinks/usefullinks/debtors_bankrupts.html": {
+    "sha256": "873b23acfb198881e47b8d669a0c8b0ce3dc8e4561b450af05ba61e81911838b",
+    "file": "ref-debtct.html"
+  },
+  "https://www.hkis.org.hk/ufiles/HKIS-Valuation-Standard-2024_final.pdf": {
+    "sha256": "9fb822138690f6121c7820e6db1ff616912b4bf4c046f5bcb2858e84d6205631",
+    "file": "ref-appraise.pdf"
+  },
+  "https://www.afcd.gov.hk/english/agriculture/mod_agrtech/mod_agrtech.html": {
+    "sha256": "03f41a21be3d5db20ba5ad696877664dc0e1a38daa83284e198d9f237d65b35f",
+    "file": "ref-hydroponics.html"
+  },
+  "https://www.afcd.gov.hk/tc_chi/agriculture/mod_agrtech/mod_agrtech.html": {
+    "sha256": "1f19e5a9822a1c1b1f0398a1fa80cba0425a2fb4a1b853a080b4fad416e86281",
+    "file": "ref-hydroponicstc.html"
+  },
+  "https://www.labour.gov.hk/text_alternative/pdf/eng/DisplayScreen.pdf": {
+    "sha256": "c1921a40fa7e903c2cc276552254065a4847cdd95b2621dab97f3735a2581b15",
+    "file": "ref-ergo.pdf"
+  },
+  "https://ece.hkust.edu.hk/research/facilities": {
+    "sha256": "75ee96766408833a2eda31b5a7e82888a6bcf629d74d467ca1183bc99ba52fd8",
+    "file": "ref-optical.html"
+  },
+  "https://nff.hkust.edu.hk/en/equipment-and-process/equipment-and-process-in-nff.html": {
+    "sha256": "42bdb11a4abb2e9c551f986466dd0d505d070b722fc9ade734ec809410d916e4",
+    "file": "ref-nano.html"
+  },
+  "https://www.mrdi.org.hk/en/News/Info/1184": {
+    "sha256": "af8753c095f49666dd5e6e6e4cd887f14a433cfe31d5ee75546eeaf684b6dc52",
+    "file": "ref-chips.html"
+  },
+  "https://www.swd.gov.hk/en/pubsvc/rehab/cat_supportcom/centrebase/rehabilita/": {
+    "sha256": "0c7569004c2df2dfdb44ef00526f3b39cd408f55fd9a21529d84191a3e320618",
+    "file": "ref-visual.html"
+  },
+  "https://www.swd.gov.hk/tc/pubsvc/rehab/cat_supportcom/centrebase/rehabilita/": {
+    "sha256": "f84231012987c635ab873d6d6ca187af61007f516b6242aa59f38730de505fce",
+    "file": "ref-visualtc.html"
+  },
+  "https://www3.ha.org.hk/kch/en/services/occup/index.htm": {
+    "sha256": "48338cf95d913e743ffe38b262143cd2092cd4660ffd51a02b1f8bc97c19451e",
+    "file": "ref-psych.html"
+  },
+  "https://www3.ha.org.hk/kch/ch/services/occup/index.htm": {
+    "sha256": "9a77605c09cc9d513cf4933f767b4f6c5f3a968ecf76682eef5f2a35c1468c1f",
+    "file": "ref-psychtc.html"
+  },
+  "https://www3.ha.org.hk/kch/en/services/audlt-mental/index_ios.htm": {
+    "sha256": "d20eeceeb2178d27c7085c028e2f81f66c945763a8ed1081cdae2aff5ebcaca8",
+    "file": "ref-ment.html"
+  },
+  "https://www3.ha.org.hk/kch/ch/services/audlt-mental/index_ios.htm": {
+    "sha256": "223a9e80eb6a5931498d7e516564e4ae68ef18f0e57d57e767089f8e49333716",
+    "file": "ref-menttc.html"
+  },
+  "https://www3.ha.org.hk/pwh/content/dept/MnT.htm": {
+    "sha256": "42301092db249f0864c624964fb4d54e431f3953eba13c39aadb9874168feefb",
+    "file": "ref-lung.html"
+  },
+  "https://www3.ha.org.hk/pwh/content/dept/Eye.htm": {
+    "sha256": "88baf498b1b6214a9cd1b77f12f2a32171346fefcc9c6a7ec4745a35f5e15ef5",
+    "file": "ref-eye.html"
+  },
+  "https://kec.ha.org.hk/uch/en/Our-Team/Clinical-Services/Department-Of-Ophthalmology.html": {
+    "sha256": "43c3257b1dfdefc90964ddf0d8e9d033b7d5cac7db5398d2ad5354b1aae3fd9e",
+    "file": "ref-eye2.html"
+  },
+  "https://kec.ha.org.hk/uch/tc/Our-Team/Clinical-Services/Department-Of-Ophthalmology.html": {
+    "sha256": "ee463ce2e19c16241af10fdbc6b188753b02e032f4daeb96d9861c8b02780c85",
+    "file": "ref-eye2tc.html"
+  },
+  "https://www3.ha.org.hk/qeh/eng/healthcare-professionals/dept/edu/index.htm": {
+    "sha256": "6f1b360585628cce7233ded3c51d65494720407a5e896e4491b806477897897a",
+    "file": "ref-cardio.html"
+  },
+  "https://www3.ha.org.hk/qeh/tch/healthcare-professionals/dept/edu/index.htm": {
+    "sha256": "f3b78b8633ffac5ee90629b815a979950f725a5558e342b1e95962a5a55cb112",
+    "file": "ref-qeh.html"
+  },
+  "https://hkec.ha.org.hk/pyneh/internet/en/our-services/medical-physics.html": {
+    "sha256": "29ea9c298a3df2cb72891cc62220344bde928352a62bb59679fe7901c8e94bfe",
+    "file": "ref-dose.html"
+  },
+  "https://www3.ha.org.hk/tmh/en/services/02_01_ent.asp?wfa=1": {
+    "sha256": "232c697d99cf4a186a813875def7b811db93ad4a46775c889f51378b2eeadc4c",
+    "file": "ref-hearing.html"
+  },
+  "https://www3.ha.org.hk/tmh/ch/services/02_01_ent.asp?wfa=1": {
+    "sha256": "740f3064697eb72db38a753d1677b29aa27e595b0900dd34622f348eed47baa4",
+    "file": "ref-hearingtc.html"
+  },
+  "https://www3.ha.org.hk/cph/en/services/edu.asp": {
+    "sha256": "fd638b4b5478b3a8e9c8d6ad9d45444fbe027f9bf4ebf4395adddb7485f88b2f",
+    "file": "ref-neuro.html"
+  },
+  "https://www3.ha.org.hk/cph/ch/services/edu.asp": {
+    "sha256": "95ecab967588e5589819daa02158d960ea4d3f2de69bde2d8c2287599958aa3f",
+    "file": "ref-neurotc.html"
+  },
+  "https://www3.ha.org.hk/ehaslink/issue105/en/feature-03.html": {
+    "sha256": "464469e2a65b87329a645e15db994c96de9ec8a1e5a0ad11106d47d2ac582b74",
+    "file": "ref-supply.html"
+  },
+  "https://www3.ha.org.hk/ehaslink/issue105/tc/feature-03-tc.html": {
+    "sha256": "f53aba1b88301977fd9c5f05b09d1720793fe9025fc315b1369a47a540bb4bed",
+    "file": "ref-supplyct.html"
+  },
+  "https://www3.ha.org.hk/ehaslink/issue97/en/staffcorner-04.html": {
+    "sha256": "a38fed40428da80ebaf16c4801e9af8dcb5deb6811c341da020568b2a56282c5",
+    "file": "ref-endoscopy.html"
+  },
+  "https://www3.ha.org.hk/ehaslink/issue97/tc/staffcorner-04-tc.html": {
+    "sha256": "b34ed1d0f41b62f68ea9d0fbf4269354cce89bd9f0439eacdf47c60ac147df71",
+    "file": "ref-endoscopyct.html"
+  },
+  "https://www3.ha.org.hk/qeh/eng/healthcare-professionals/dept/mro/index.htm": {
+    "sha256": "3845f2c49e4f2a05fd2f0fe05801459c18ad7209f182ea459c055e44f33f4a7e",
+    "file": "ref-records.html"
+  },
+  "https://www3.ha.org.hk/qeh/tch/healthcare-professionals/dept/mro/index.htm": {
+    "sha256": "84938df7ac8a33298bde2bdc27e04506f5ecdc3898758a072d1e18d339ac503e",
+    "file": "ref-medicaltc.html"
+  },
+  "https://kec.ha.org.hk/uch/en/Our-Team/Allied-Health-Services/Prosthetic-%26-Orthotic-Department.html": {
+    "sha256": "3274048cc902e08c222cab2feacd90101cf64fe86c39e46cdc4368d2c774bdb8",
+    "file": "ref-limb.html"
+  },
+  "https://kec.ha.org.hk/uch/tc/Our-Team/Allied-Health-Services/Prosthetic-%26-Orthotic-Department.html": {
+    "sha256": "2eff6089b2005bba0f0c5dba9c2f3bcc7f85ca971506184cca019e74907c72d2",
+    "file": "ref-limbtc.html"
+  },
+  "https://www.polyu.edu.hk/so/optometry-clinic/other-services/ophthalmic-dispensing-service/": {
+    "sha256": "1c08b9022e41344a3dc6c5cb684e3e46eae4bbc841af0d9e27bd42baca360595",
+    "file": "ref-lens.html"
+  },
+  "https://www3.ha.org.hk/ehaslink/issue131/en/safeguard-4.html": {
+    "sha256": "ea9f5fee8555ea2e4c166fa1ddd16c7434ebc209396d2f777d61446c0bea64bb",
+    "file": "ref-surge.html"
+  },
+  "https://www3.ha.org.hk/ehaslink/issue131/tc/safeguard-4.html": {
+    "sha256": "1d0457fa543ff5f204fccb34b93ac634df50d18ded464e9315a6d539e6e5b583",
+    "file": "ref-surgezh.html"
+  },
+  "https://www.customs.gov.hk/en/customs-announcement/press-release/index_id_119.html": {
+    "sha256": "efbb631a5ad9a0e8939b5cb60b60565e7329051fd53bfbd1df39f0f6396f82d6",
+    "file": "ref-case.html"
+  },
+  "https://www.customs.gov.hk/tc/customs-announcement/press-release/index_id_119.html": {
+    "sha256": "717e40878104fa353df9ae039e3589d8b4195f3b3295bcd4896a295d9e1f9819",
+    "file": "ref-casetc.html"
+  },
+  "https://www.lcsd.gov.hk/en/hkcc/aboutus/attendingaperformance.html": {
+    "sha256": "a4abe3ab7c9691fe409572209b0d035b9ceeed9cce5c72c3ea7b5de4ca9b5203",
+    "file": "ref-ushers.html"
+  },
+  "https://www.emsd.gov.hk/beeo/en/pee/BEC_2024_ENG.pdf": {
+    "sha256": "9fae5eb2134caa7f5645735d618d82da0cf3f284e576a9f6402de9b8357f95b7",
+    "file": "ref-pipes.pdf"
+  },
+  "https://www.emsd.gov.hk/beeo/tc/pee/BEC_2024_CHI.pdf": {
+    "sha256": "6deff52059ea6c1ccadc9b48c89b8b65f8a707a6751507a2956a85f68f6962e0",
+    "file": "ref-pipestc.pdf"
+  },
+  "https://www.bd.gov.hk/en/building-works/minor-works/minor-works-items/index_mwcs_items_c5.html": {
+    "sha256": "2d4e80b5035269140a9efb82606d06f3121596780e50178f894e14dff5242fdb",
+    "file": "ref-roof.html"
+  },
+  "https://www.bd.gov.hk/tc/building-works/minor-works/minor-works-items/index_mwcs_items_c5.html": {
+    "sha256": "711629c37d338dc41e831984982f08a575ac6be67a0d92dbb87db1c501413f98",
+    "file": "ref-rooftc.html"
+  },
+  "https://www.bd.gov.hk/en/building-works/minor-works/minor-works-items/index_mwcs_item3_62.html": {
+    "sha256": "97ea2266a71afd57d923ef50111a2cda18456c2781cbffddc2183047cbfb7d95",
+    "file": "ref-mesh.html"
+  },
+  "https://www.bd.gov.hk/tc/building-works/minor-works/minor-works-items/index_mwcs_item3_62.html": {
+    "sha256": "7ae9b8ac3c4e0af46db74b3b02e92940fb440b47e85d7f6b15b1f603d84d0af4",
+    "file": "ref-meshtc.html"
+  },
+  "https://www.epd.gov.hk/epd/english/greenproperty/poll_pro/poll_pro_ar.html": {
+    "sha256": "47185b87f5c11f574f4e2e4b282956ee2aefdc5ae62aeff39ca35553307ac157",
+    "file": "ref-asbestos.html"
+  },
+  "https://www.epd.gov.hk/epd/tc_chi/greenproperty/poll_pro/poll_pro_ar.html": {
+    "sha256": "786a7307d8b53f140d0c072bac5e26987cdcf9817d99f94cf9694951509bb88b",
+    "file": "ref-asbestostc.html"
+  },
+  "https://www.hyd.gov.hk/en/information_corner/hyd_factsheets/doc/e_Road_Maintenance.pdf": {
+    "sha256": "d43a435babfdbe579fa109c5758d1f671dc26fef6ab82d86eb5621b6092ca5ac",
+    "file": "ref-roads.pdf"
+  },
+  "https://www.mardep.gov.hk/en/public-services/shipping-directory/shipyard/index.html": {
+    "sha256": "5cb42473210daa216b92b18417c235191986e696e9f48fbcf18ea7d9cae05b16",
+    "file": "ref-boat.html"
+  },
+  "https://hk.canon/en/consumer/web/inspection-and-repair-services": {
+    "sha256": "0ef62d670f16398029d809361224c186854d58f1610407131573b4f0cc334383",
+    "file": "ref-canon.html"
+  },
+  "https://hk.canon/zh_HK/consumer/web/inspection-and-repair-services": {
+    "sha256": "4f9abb8987f97b5f09d9a546ff1c2e5e4bac865dbfac4d0acb803ab8a09bb5ce",
+    "file": "ref-canontc.html"
+  },
+  "https://www.haeco.com/en/services/base-maintenance": {
+    "sha256": "ecc614bc540cb144180b0e11c654ea51a7f4545b98085e53adc83f8dcd097513",
+    "file": "ref-haeco.html"
+  },
+  "https://www.haeco.com/tc/services/base-maintenance": {
+    "sha256": "9cf88dbb6913174ea0e234f9c7dd21cee8e56a27c4c0f97625d4e0939ad9b140",
+    "file": "ref-haecotc.html"
+  },
+  "https://www.cedd.gov.hk/filemanager/environmentalreport/eng/upload/28/CEDD%20Environmental%20Report%202022.pdf": {
+    "sha256": "f00da9ab33b865be4f3f9679732da16a6a7958991280d838f88f6db5294b40a2",
+    "file": "ref-gfrp.pdf"
+  },
+  "https://www.hkdi.edu.hk/en/peec/peec_programme.php?peec_programme=leather-craft-workshop-utility-crossbody-bag": {
+    "sha256": "30e2467187e98c0caa6b65242af359d543178cbaef7431a223ed87236a05d905",
+    "file": "ref-leather.html"
+  },
+  "https://www.polyu.edu.hk/sft/about-sft/facilities/?sc_lang=en": {
+    "sha256": "0195a41f8c9ab2df19bb470031fc0d231da2174e4951b2772fc94b0edbad0214",
+    "file": "ref-fabric.html"
+  },
+  "https://www.johnson-group.com.hk/revive-your-upholstery-with-johnson-group-fabric-furniture-repairing-service/": {
+    "sha256": "be3d250f853bb101d7d254afd30d87e2e57571c915933376617d5d38d82c0b59",
+    "file": "ref-upholstery.html"
+  },
+  "https://www.icho.hk/documents/Intangible-Cultural-Heritage-Inventory/First_hkich_inventory_E.pdf": {
+    "sha256": "bbf53e6383ac77462737158eab665a5467a7f2668f48c907b40367020d4f92f4",
+    "file": "ref-hkhistory.pdf"
+  },
+  "https://www.icho.hk/documents/Intangible-Cultural-Heritage-Inventory/First_hkich_inventory_C.pdf": {
+    "sha256": "22ab3c3851171dad1ff2c21d2d8a54aec4d7a296e83380c212ecd98355cba812",
+    "file": "ref-inventory.pdf"
+  },
+  "https://www.polyu.edu.hk/sd/school/facilities-and-resources/": {
+    "sha256": "c161a5ba09e8fec69a708b0c3d4d84d9b698d6f30117dad6faa4144b2982757c",
+    "file": "ref-photo.html"
+  },
+  "https://www.labour.gov.hk/eng/public/os/C/GN-FL.pdf": {
+    "sha256": "d288b9477eb3e657de39996332fff11e0afa97c6c3dd499b6a57949e705943bc",
+    "file": "ref-adhesive.pdf"
+  },
+  "https://www.labour.gov.hk/text_alternative/pdf/eng/solvent0600.pdf": {
+    "sha256": "a75dd6eb5163f404a2a3ff95593bcd58e0431834f73d81bb6c304179f3a259c3",
+    "file": "ref-solvent.pdf"
+  },
+  "https://www.hkdi.edu.hk/en/peec/peec_programmes/glass-blowing-and-lampworking": {
+    "sha256": "0f9ffd9b539835eeb09452d115e5023415869ba6978af608f75543d3c18d1238",
+    "file": "ref-glass.html"
+  },
+  "https://www.hkdi.edu.hk/tc/peec/peec_programmes/glass-blowing-and-lampworking": {
+    "sha256": "79c2d759bcefe86c24f347569f5f91275d186d7b1ec58b616702f86b13da51a2",
+    "file": "ref-glasstc.html"
+  },
+  "https://www.epd.gov.hk/eia/files/applications/en/pp_104/eia_1598/progress/action_3152/eia_report/pdf/Volume%201/app_a.pdf": {
+    "sha256": "07ba039c62d3778fd7ca0ae36b2a35f9154bdf14d92af7b47457f77058c0a807",
+    "file": "ref-tyres.pdf"
+  },
+  "https://www.td.gov.hk/en/road_safety/road_users_code/index/chapter_6_for_professional_drivers/loads_/": {
+    "sha256": "f457d2c6e2171a6a0c61811b6f42341a16bc41b036fbe98d736cb4ce77c60528",
+    "file": "ref-loading.html"
+  },
+  "https://www.td.gov.hk/tc/road_safety/road_users_code/index/chapter_6_for_professional_drivers/loads_/": {
+    "sha256": "a7852546bc7b1a34bab581e2b49848046747f090b495da8b45aaebd0015ebe50",
+    "file": "ref-loadingtc.html"
+  },
+  "https://www.mtr.com.hk/en/corporate/operations/detail_depots.html": {
+    "sha256": "efa00080657aed84862404a32e059d61e38b6b18665847f7a504f828f8ddda5f",
+    "file": "ref-rail.html"
+  },
+  "https://www.mtr.com.hk/ch/corporate/operations/detail_depots.html": {
+    "sha256": "3ee94c583f886e6ecb3a0d31925670304429bed7470e360b618105db6150922e",
+    "file": "ref-railtc.html"
+  },
+  "https://www.hongkongairport.com/en/transport/parking/valet-parking.page": {
+    "sha256": "ae8dc867ddb39b812e66c9a82c2c54e3d894fd08f48c443aa93e99770daa3574",
+    "file": "ref-airport.html"
+  },
+  "https://www.hongkongairport.com/tc/transport/parking/valet-parking.page": {
+    "sha256": "51a3e1fafda0b669182131ed47d411bfb456ced368e0194b861be20586315584",
+    "file": "ref-airporttc.html"
+  },
+  "https://atc.td.gov.hk/pdf/Users_Guide.pdf": {
+    "sha256": "ec39e0897482d7d592dcf8bfe708e44848d56b41ac5fa30953c5f69073a7478e",
+    "file": "ref-traffic.pdf"
+  }
+}

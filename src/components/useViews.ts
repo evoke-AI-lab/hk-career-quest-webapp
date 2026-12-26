@@ -1,4 +1,6 @@
-import { useSyncExternalStore } from "react";
+import { careers, quietly, useCareers } from "../data/useCareers.ts";
+import { together } from "../data/part.ts";
+import { useEffect, useSyncExternalStore } from "react";
 import { createPart, createSignal } from "../data/part.ts";
 
 /** The file name of the script made from views.ts. The build fills it in (vite.config.ts). */
@@ -17,7 +19,21 @@ export const views = createPart(
   signal.changed
 );
 
-export function useViews() {
+export function useViews(active = false) {
+  useEffect(() => { if (active) quietly(views.load()); }, [active]);
   useSyncExternalStore(signal.subscribe, signal.version);
   return views;
+}
+
+/** Only load the full index when it is needed. An unsuccessful request
+ * leaves the existing gallery, filters, answers and saved cards intact. */
+export function useFullLibrary(active: boolean) {
+  const later = useViews(active);
+  const { search } = useCareers();
+  useEffect(() => { if (active) quietly(search.load()); }, [active, search]);
+  return {
+    extra: search.value ? later.value : null,
+    load: together([later, search]),
+    retry: () => quietly(Promise.all([later.load(), careers.search.load()])),
+  };
 }

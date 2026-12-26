@@ -1,0 +1,2 @@
+# Preserve the exact UTF-8 BOM and CRLF bytes of the published data ledgers.
+public/education/HKHC-sources-*.csv -text whitespace=cr-at-eol

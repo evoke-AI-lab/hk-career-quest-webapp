@@ -1,4 +1,5 @@
 import type { Lang, RiasecKey } from "../types/career.ts";
+import { hollandCode } from "../utils/education.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
 
 export interface RadarSeries {
@@ -31,9 +32,10 @@ export function RiasecRadar({ series, lang, id }: RiasecRadarProps) {
   const radius = 92;
   const labels = lang === "tc" ? LABELS_TC : LABELS_EN;
 
-  const pt = (idx: number, pct: number): [number, number] => {
+  const pt = (idx: number, pct: number, label = false): [number, number] => {
     const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / 6;
-    const r = (Math.max(6, Math.min(100, pct)) / 100) * radius;
+    // Axis labels need their own radius beyond the 100-point polygon.
+    const r = radius * (label ? 1.28 : Math.max(0, Math.min(100, pct)) / 100);
     return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
   };
 
@@ -43,7 +45,7 @@ export function RiasecRadar({ series, lang, id }: RiasecRadarProps) {
       className="radar-svg"
       viewBox="0 0 280 270"
       role="img"
-      aria-label={lang === "tc" ? "RIASEC 性格雷達圖" : "RIASEC Interest Radar Chart"}
+      aria-label={hollandCode[lang] + (lang === "tc" ? "雷達圖" : " radar chart")}
     >
       {[25, 50, 75, 100].map((ring) => {
         const pts = RIASEC_KEYS.map((_, i) =>
@@ -64,7 +66,7 @@ export function RiasecRadar({ series, lang, id }: RiasecRadarProps) {
 
       {RIASEC_KEYS.map((k, i) => {
         const [x2, y2] = pt(i, 100);
-        const [lx, ly] = pt(i, 121);
+        const [lx, ly] = pt(i, 100, true);
         return (
           <g key={k}>
             <line

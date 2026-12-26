@@ -1,61 +1,106 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { changeStage } from "./engine/pathways.ts";
+import { CareerContext } from "./components/careerContext.ts";
+import { entryView } from "./utils/entry.ts";
+import { creator, reprint } from "./utils/education.ts";
+import { CardMotion, useArtBackground } from "./utils/useArtBackground.ts";
+import { t } from "../lib/i18n";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
   Compass,
   Info,
   Layers,
-  Moon,
-  Scale,
+  Columns2,
   Sparkles,
-  Sun,
 } from "lucide-react";
+import { useCareers, quietly } from "./data/useCareers.ts";
+import { visitorLang } from "./utils/lang.ts";
+import { useFullLibrary } from "./components/useViews.ts";
+import { LoadNotice } from "./components/LoadNotice.tsx";
 import type {
+  AIAnalysisResult,
   ByokConfig,
+  CareerCard,
   CareerDataset,
-  ListedCard,
   ChatMessage,
   Lang,
   QuizInput,
 } from "./types/career.ts";
-import {
-  analyzeStudent,
-  createDefaultQuizInput,
-  DEMO_PRESETS,
-} from "./engine/aiEngine.ts";
-import type { SortMode } from "./engine/listOrder.ts";
-import { resultState as stateOfResult } from "./engine/testResult.ts";
-import { LicensePrivacyModal } from "./components/LicensePrivacyModal.tsx";
-import { LoadNotice } from "./components/LoadNotice.tsx";
-import { QuizCompass } from "./components/QuizCompass.tsx";
-import { useViews, views } from "./components/useViews.ts";
-import { together } from "./data/part.ts";
-import { careers, quietly, useCareers } from "./data/useCareers.ts";
-import { visitorLang } from "./utils/lang.ts";
-import { useEscape } from "./utils/useEscape.ts";
+import { createDefaultQuizInput } from "./engine/quizDefaults.ts";
+// Keep the shared header, card and dock metrics in the initial stylesheet.
+// Opening the reverse or a report must never move the card's footer.
+import "./components/quizJourney.css";
+import "./components/hongKong.css";
+import { CardDeckGallery, type GallerySnapshot } from "./components/CardDeckGallery.tsx";
+type AppView = "quiz" | "cards" | "compare" | "deck" | "profiles";
 
-type AppView = "quiz" | "cards" | "compare" | "deck";
+const entry = new URLSearchParams(window.location.search);
+const sampleKey = entry.get("sample") || "";
+const fullEntry = Boolean(entryView(entry, Boolean(sampleKey)) !== "cards" || entry.has("cards") || entry.has("hk"));
+const requestedStage = entry.get("stage");
+const stage = requestedStage === "university" || requestedStage === "adult" ? requestedStage : undefined;
+
+function example(preset: Omit<QuizInput, "step">, mode: QuizInput["mode"], form?: QuizInput["form"]) {
+  const filled: QuizInput = {
+    ...structuredClone(preset), mode, step: 1,
+  };
+  return form ? changeStage(filled, form) : filled;
+}
 
 export function App() {
-  const [lang, setLang] = useState<Lang>(() => visitorLang());
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-  const [view, setView] = useState<AppView>("quiz");
+  const { cards, search } = useCareers();
+  const { extra, load, retry } = useFullLibrary(fullEntry);
+  const preferred = entry.get("lang");
+  const lang = preferred === "en" || preferred === "tc" ? preferred : visitorLang();
+  const data = search.value ?? cards.value;
+  if (!data || (fullEntry && !extra)) return <main className="load-page">
+    <LoadNotice lang={lang} load={fullEntry ? load : cards}
+      onRetry={fullEntry ? retry : () => quietly(cards.load())} />
+  </main>;
+  return <Quest data={data} initialLang={lang} />;
+}
+
+function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: Lang }) {
+  const [detailSlug, setDetailSlug] = useState<string | null>(() =>
+    DATA.cards.find(card => card.id === Number(entry.get("hk")))?.slug ?? null);
+  const [licenseOpen, setLicenseOpen] = useState(false);
+  const [advisorOpen, setAdvisorOpen] = useState(false);
+  const [view, setView] = useState<AppView>(() => entryView(entry, Boolean(sampleKey)));
+  const needsModal = Boolean(detailSlug || licenseOpen || advisorOpen);
+  const { extra: other, load, retry } = useFullLibrary(view !== "cards" || needsModal);
+  const sample = other && Object.hasOwn(other.DEMO_PRESETS, sampleKey) ? other.DEMO_PRESETS[sampleKey] : null;
+  const initialHK = useMemo(() => DATA.cards.find(card => card.id === Number(entry.get("hk"))), [DATA]);
+  const [lang, setLang] = useState<Lang>(initialLang);
+  const [motion, setMotion] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const gallery = useRef<GallerySnapshot | null>(null);
+  useArtBackground();
 
   // Ephemeral RAM-only session state — zero disk persistence
-  const [quiz, setQuiz] = useState<QuizInput>(() => createDefaultQuizInput());
-  // The answers whose result is on the screen; null while the test is open.
-  const [analysed, setAnalysed] = useState<QuizInput | null>(null);
-  const [flippedSlugs, setFlippedSlugs] = useState<Set<string>>(() => new Set());
+  const [quiz, setQuiz] = useState<QuizInput>(() => sample
+    ? example(sample, "hybrid", stage)
+    : changeStage(entry.get("practice") === "1" && entry.get("view") === "quiz"
+      ? {...createDefaultQuizInput(), step:1, practice:true}
+      : createDefaultQuizInput(), stage ?? "s45"));
+  const [storyPage, setStoryPage] = useState(() => sample && entry.get("chapter") === "profile" ? 1 : 0);
+  const [isSample, setSample] = useState(Boolean(sample));
+  useLayoutEffect(() => {
+    window.scrollTo({ top: view === "cards" ? gallery.current?.scroll ?? 0 : 0, behavior: "instant" });
+  }, [view]);
+  const [aiResult, setAiResult] = useState<AIAnalysisResult | null>(() => sample && other ? other.analyzeStudent(DATA, quiz) : null);
+  // Browsing the report does not turn over the same card in the library.
+  const [libraryFaces, setLibraryFaces] = useState<Set<string>>(() => new Set());
+  const [reportFaces, setReportFaces] = useState<Set<string>>(() => new Set());
+  const [flippedSlugs, setFlippedSlugs] = view === "quiz"
+    ? [reportFaces, setReportFaces] as const : [libraryFaces, setLibraryFaces] as const;
   const [savedSlugs, setSavedSlugs] = useState<Set<string>>(() => new Set());
   const [compareSlugs, setCompareSlugs] = useState<string[]>([]);
-  const [sortMode, setSortMode] = useState<SortMode>("pay");
+  const [previewOrder, setPreviewOrder] = useState<string[]>();
+  const [wordsOnly, setWordsOnly] = useState(false);
 
-  const [detailSlug, setDetailSlug] = useState<string | null>(null);
-  const [licenseOpen, setLicenseOpen] = useState(false);
-
-  // Hybrid AI Advisor Drawer (Offline Coach + optional RAM-only BYOK)
-  const [advisorOpen, setAdvisorOpen] = useState(false);
-  const [advisorFocusSlug, setAdvisorFocusSlug] = useState<string | null>(null);
+  // Standalone preview keeps provider settings in memory only.
+  const [advisorCards, setAdvisorCards] = useState<CareerCard[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+
   const [byok, setByok] = useState<ByokConfig>({
     mode: "offline",
     provider: "gemini",
@@ -63,39 +108,15 @@ export function App() {
     model: "gemini-2.5-flash",
     openaiBaseUrl: "https://api.openai.com/v1",
   });
-
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-  }, [theme]);
-
-  // Before the paint, so the page never shows Chinese under index.html's lang="en" (fonts and screen readers go by it).
-  useLayoutEffect(() => {
     document.documentElement.lang = lang === "tc" ? "zh-HK" : "en";
+    document.title = lang === "tc" ? "香港職涯探索卡 · HK Career Quest" : "HK Career Quest · 香港職涯探索卡";
   }, [lang]);
 
-  const { search, cards, empty } = useCareers();
-  const data: CareerDataset<ListedCard> = search.value ?? cards.value ?? empty;
-  const loadingViews = useViews();
-  const loadedViews = loadingViews.value;
-
-  // The first page needs neither the other views nor the careers' texts. They are loaded as soon as it is left, so they
-  // are there before the last question of the test.
-  const leftFirstPage = view !== "quiz" || quiz.step > 0 || advisorOpen;
-  const loadRest = useCallback(() => {
-    quietly(views.load());
-    quietly(careers.search.load());
-  }, []);
-  useEffect(() => {
-    if (leftFirstPage) loadRest();
-  }, [leftFirstPage, loadRest]);
-
-  const aiResult = useMemo(
-    () => (analysed && search.value ? analyzeStudent(search.value, analysed) : null),
-    [analysed, search.value]
+  const bySlug = useMemo(
+    () => new Map(DATA.cards.map((c) => [c.slug, c])),
+    [DATA]
   );
-  const resultState = stateOfResult(analysed, aiResult, search.state);
-
-  const bySlug = useMemo(() => new Map(data.cards.map((c) => [c.slug, c])), [data.cards]);
 
   const toggleFlip = useCallback((slug: string) => {
     setFlippedSlugs((prev) => {
@@ -104,18 +125,7 @@ export function App() {
       else next.add(slug);
       return next;
     });
-  }, []);
-
-  const flipAllToggle = useCallback((slugs: string[], shouldFlip: boolean) => {
-    setFlippedSlugs((prev) => {
-      const next = new Set(prev);
-      for (const s of slugs) {
-        if (shouldFlip) next.add(s);
-        else next.delete(s);
-      }
-      return next;
-    });
-  }, []);
+  }, [setFlippedSlugs]);
 
   const toggleSave = useCallback((slug: string) => {
     setSavedSlugs((prev) => {
@@ -135,96 +145,109 @@ export function App() {
   }, []);
 
   const runAnalysis = () => {
-    setAnalysed(quiz);
-    setSortMode("match");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (!other) return;
+    setSample(false);
+    setStoryPage(0);
+    setReportFaces(new Set());
+    const res = other.analyzeStudent(DATA, quiz);
+    setAiResult(res);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const applyPreset = (presetKey: keyof typeof DEMO_PRESETS) => {
-    const p = DEMO_PRESETS[presetKey];
-    if (!p) return;
-    const activeMode = quiz.mode === "minip30" ? "minip30" : "adaptive18";
-    const totalSteps = activeMode === "minip30" ? 7 : 5;
-    const filled: QuizInput = {
-      ...JSON.parse(JSON.stringify(p)),
-      mode: activeMode,
-      step: totalSteps,
-    };
+  const applyPreset = (presetKey: string) => {
+    if (!other || !Object.hasOwn(other.DEMO_PRESETS, presetKey)) return;
+    const filled = example(other.DEMO_PRESETS[presetKey], quiz.mode, quiz.form);
+    setStoryPage(0);
+    setReportFaces(new Set());
+    setSample(true);
     setQuiz(filled);
-    setAnalysed(filled);
-    setSortMode("match");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setAiResult(other.analyzeStudent(DATA, filled));
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const quickUpdateAndAnalyze = (nextQuiz: QuizInput) => {
+    if (!other) return;
     setQuiz(nextQuiz);
-    setAnalysed(nextQuiz);
-    setSortMode("match");
+    const revised = other.analyzeStudent(DATA, nextQuiz);
+    setAiResult(revised);
   };
 
   const switchToMiniIp = () => {
     setQuiz((prev) => ({
       ...prev,
       mode: "minip30",
-      step: 1,
+      step: 1, editing: false, resumeAt: undefined,
+      duelAnswers: {},
+      riasecAnswers: {},
     }));
-    setAnalysed(null);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setAiResult(null);
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const wipeSession = () => {
-    setQuiz(createDefaultQuizInput(quiz.mode));
-    setAnalysed(null);
-    setFlippedSlugs(new Set());
-    setSavedSlugs(new Set());
-    setCompareSlugs([]);
+  const restartTest = () => {
+    setQuiz(changeStage(createDefaultQuizInput(quiz.mode), quiz.form));
+    setStoryPage(0);
+    setReportFaces(new Set());
+    setSample(false);
+    setAiResult(null);
     setChatMessages([]);
-    setByok((prev) => ({ ...prev, apiKey: "" }));
-    setSortMode("pay");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setByok(prev => ({...prev, mode:"offline", apiKey:""}));
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const openAdvisor = (focusSlug: string | null = null) => {
-    setAdvisorFocusSlug(focusSlug);
+  const openAdvisor = (slug?: string) => {
+    const card = slug && bySlug.get(slug);
+    setAdvisorCards(card ? [card] : []);
     setAdvisorOpen(true);
+  };
+
+  const closeDetail = () => {
+    setDetailSlug(null);
+    setPreviewOrder(undefined);
   };
 
   const detailCard = detailSlug ? bySlug.get(detailSlug) || null : null;
   const stepDetailCard = useCallback(
     (delta: -1 | 1) => {
       if (!detailSlug) return;
-      const idx = data.cards.findIndex((c) => c.slug === detailSlug);
+      const previewIndex = previewOrder?.indexOf(detailSlug) ?? -1;
+      if (previewOrder && previewIndex >= 0) {
+        setDetailSlug(previewOrder[(previewIndex + delta + previewOrder.length) % previewOrder.length]);
+        return;
+      }
+      const idx = DATA.cards.findIndex((c) => c.slug === detailSlug);
       if (idx < 0) return;
-      const next = data.cards[(idx + delta + data.cards.length) % data.cards.length];
+      const next = DATA.cards[(idx + delta + DATA.cards.length) % DATA.cards.length];
       setDetailSlug(next.slug);
     },
-    [detailSlug, data.cards]
+    [detailSlug, previewOrder, DATA]
   );
 
-  const advisorFocusCard = advisorFocusSlug ? bySlug.get(advisorFocusSlug) || null : null;
   const compareCards = compareSlugs
     .map((s) => bySlug.get(s))
     .filter((c): c is NonNullable<typeof c> => Boolean(c));
 
   const tc = lang === "tc";
-
-  // What the view on the screen still waits for: the result needs the careers' texts, the others only the careers.
-  const viewLoad = together(view === "quiz" ? (analysed ? [loadingViews, search] : []) : [loadingViews, cards]);
-  const isWaiting = viewLoad.state !== "ready";
-
-  // The coach closes with Escape by itself; this is for its place while it is loading.
-  useEscape(advisorOpen && !loadedViews, () => setAdvisorOpen(false));
+  const locale = tc ? "zh-HK" : "en";
+  const focused = view === "quiz" && !aiResult && quiz.step > 0;
+  const quizHelp = focused && quiz.mode==="hybrid";
 
   return (
-    <>
+    <CareerContext value={quiz}>
+    <CardMotion value={motion}>
       {/* CLEAN MINIMAL MOBILE-FIRST TOP BAR */}
-      <header className="topbar">
+      <header className={"topbar"+(focused?" topbar-focus":"")}>
         <div className="topbar-inner">
           <button
             type="button"
             className="brand brand-btn"
-            onClick={() => setView("quiz")}
-            aria-label={tc ? "返回首頁" : "Home"}
+            onClick={() => {
+              if (focused) {
+                setQuiz({ ...quiz, step: 0, practice: false, resumeAt: quiz.practice ? undefined : quiz.step });
+              }
+              setView("cards");
+            }}
+            aria-label={t(locale, "openCards")}
           >
             <div className="brand-mark" aria-hidden="true">
               <Compass size={18} />
@@ -234,31 +257,34 @@ export function App() {
             </span>
           </button>
 
-          <nav className="nav-tabs desktop-nav" aria-label="Primary sections">
-            <button
-              type="button"
-              id="nav-quiz-btn"
-              className={`nav-btn ${view === "quiz" ? "active" : ""}`}
-              onClick={() => setView("quiz")}
-            >
-              {tc ? "人格測驗" : "Career Test"}
-            </button>
+          <nav className="nav-tabs desktop-nav" aria-label={tc ? "主要功能" : "Primary sections"}>
             <button
               type="button"
               id="nav-cards-btn"
+              aria-current={view === "cards" ? "page" : undefined}
               className={`nav-btn ${view === "cards" ? "active" : ""}`}
               onClick={() => setView("cards")}
             >
               <Layers size={14} aria-hidden="true" />
-              {tc ? `${data.meta.card_count} 卡庫` : `${data.meta.card_count} Cards`}
+              {t(locale, "libraryTab", { count: String(DATA.meta.card_count) })}
+            </button>
+            <button
+              type="button"
+              id="nav-quiz-btn"
+              aria-current={view === "quiz" ? "page" : undefined}
+              className={`nav-btn ${view === "quiz" ? "active" : ""}`}
+              onClick={() => setView("quiz")}
+            >
+              <Compass size={16} aria-hidden="true" />{aiResult ? (tc ? "我的報告" : "My report") : t(locale, "exploreInterests")}
             </button>
             <button
               type="button"
               id="nav-compare-btn"
+              aria-current={view === "compare" ? "page" : undefined}
               className={`nav-btn ${view === "compare" ? "active" : ""}`}
               onClick={() => setView("compare")}
             >
-              {tc ? "對比" : "Compare"}
+              <Columns2 size={16} aria-hidden="true" />{t(locale, "compare")}
               {compareSlugs.length > 0 ? (
                 <span id="nav-compare-count" className="nav-count">
                   {compareSlugs.length}
@@ -268,6 +294,7 @@ export function App() {
             <button
               type="button"
               id="nav-deck-btn"
+              aria-current={view === "deck" ? "page" : undefined}
               className={`nav-btn ${view === "deck" ? "active" : ""}`}
               onClick={() => setView("deck")}
             >
@@ -284,37 +311,30 @@ export function App() {
             <button
               type="button"
               id="topbar-advisor-btn"
-              className="pill-btn desktop-only-btn"
+              className="pill-btn coach-launch"
               style={{ color: "var(--brand-primary)" }}
-              onClick={() => openAdvisor(detailSlug)}
+              aria-haspopup="dialog" aria-label={t(locale, "advisor")}
+              onClick={() => openAdvisor()}
             >
               <Sparkles size={13} aria-hidden="true" />
-              <span>{tc ? "AI 顧問" : "AI Coach"}</span>
+              <span>{t(locale, "coachButton")}</span>
             </button>
             <button
               type="button"
               id="topbar-lang-btn"
               className="pill-btn"
+              lang={tc ? "en" : "zh-HK"}
+              title={tc ? "Switch to English" : "切換至繁體中文"}
               onClick={() => setLang((l) => (l === "en" ? "tc" : "en"))}
             >
               {lang === "en" ? "繁中" : "EN"}
             </button>
             <button
               type="button"
-              id="topbar-theme-btn"
-              className="icon-pill-btn"
-              aria-label={tc ? "切換深淺主題" : "Toggle theme"}
-              title={tc ? "切換深淺主題" : "Toggle theme"}
-              onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
-            >
-              {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
-            </button>
-            <button
-              type="button"
               id="topbar-license-btn"
               className="icon-pill-btn"
-              aria-label={tc ? "私隱與開源授權" : "Privacy & Open License"}
-              title={tc ? "私隱與開源授權" : "Privacy & Open License"}
+              aria-label={quizHelp ? (tc?"探索指引":"Activity help") : tc ? "教材、授權與私隱" : "Teaching materials, licences and privacy"}
+              title={quizHelp ? (tc?"探索指引":"Activity help") : tc ? "教材、授權與私隱" : "Teaching materials, licences and privacy"}
               onClick={() => setLicenseOpen(true)}
             >
               <Info size={15} />
@@ -323,98 +343,91 @@ export function App() {
         </div>
       </header>
 
-      <main className="page-wrap">
-        {view === "quiz" && !analysed && (
-          <QuizCompass
-            data={data}
-            lang={lang}
-            quiz={quiz}
-            onChangeQuiz={setQuiz}
-            onRunAnalysis={runAnalysis}
-            onApplyPreset={applyPreset}
-            onBrowseAllCards={() => setView("cards")}
-          />
+      <main id="main" data-words-only={quizHelp && wordsOnly || undefined} className={"page-wrap" + (view === "quiz" && !aiResult ? " journey-main" : "")}>
+        {view !== "cards" && !other && <div className="load-page">
+          <LoadNotice lang={lang} load={load} onRetry={retry} />
+        </div>}
+        {view === "profiles" && other && (
+          <other.ProfileGallery lang={lang} initialCode={entry.get("profile")!.toUpperCase()}
+            onStart={() => setView("quiz")} />
         )}
-
-        {isWaiting && (
-          <section className="load-page">
-            <LoadNotice lang={lang} load={viewLoad} isResult={view === "quiz"} onRetry={loadRest} />
-            {view === "quiz" && (
-              <button type="button" id="load-back-btn" className="btn-text-link" onClick={() => setAnalysed(null)}>
-                {tc ? "返回測驗" : "Back to the test"}
-              </button>
-            )}
-          </section>
-        )}
-
-        {view === "quiz" && aiResult && loadedViews && (
-          <loadedViews.QuizResult
-            data={data}
+        {view === "quiz" && other && (
+          <other.QuizCompass
+            storyPage={storyPage}
+            onStoryPage={setStoryPage}
+            isSample={isSample}
+            onEditAnswers={(at = 1) => {
+              setAiResult(null);
+              setSample(false);
+              setQuiz({ ...quiz, step: at, editing: true, resumeAt: undefined });
+              window.scrollTo({ top: 0, behavior: "instant" });
+            }}
+            data={DATA}
             lang={lang}
             quiz={quiz}
             aiResult={aiResult}
             flippedSlugs={flippedSlugs}
             savedSlugs={savedSlugs}
             compareSlugs={compareSlugs}
+            onChangeQuiz={setQuiz}
+            onRunAnalysis={runAnalysis}
             onQuickUpdateAndAnalyze={quickUpdateAndAnalyze}
-            onWipeSession={wipeSession}
+            onApplyPreset={applyPreset}
+            onRestartTest={restartTest}
             onSwitchToMiniIp={switchToMiniIp}
             onToggleFlip={toggleFlip}
             onToggleSave={toggleSave}
             onToggleCompare={toggleCompare}
-            onOpenDetail={(slug) => setDetailSlug(slug)}
-            onOpenAdvisor={(slug) => openAdvisor(slug || null)}
-            onBrowseRanked={() => {
-              setSortMode("match");
-              setView("cards");
+            onOpenDetail={(slug) => {
+              setPreviewOrder(aiResult?.allScored.map(m => m.card.slug));
+              setDetailSlug(slug);
             }}
+            onOpenAdvisor={openAdvisor}
+            onBrowseAllCards={() => setView("cards")}
           />
         )}
 
-        {view === "cards" && !isWaiting && loadedViews && (
-          <loadedViews.CardDeckGallery
-            data={data}
+        {view === "cards" && (
+          <CardDeckGallery
+            data={DATA}
+            snapshot={gallery}
+            motion={motion}
+            onMotion={setMotion}
             lang={lang}
             selectedElectives={quiz.electives}
-            aiResult={aiResult}
-            resultState={resultState}
-            sortMode={sortMode}
-            onChangeSort={setSortMode}
             flippedSlugs={flippedSlugs}
             savedSlugs={savedSlugs}
             compareSlugs={compareSlugs}
             onToggleFlip={toggleFlip}
-            onFlipAllToggle={flipAllToggle}
             onToggleSave={toggleSave}
             onToggleCompare={toggleCompare}
-            onOpenDetail={(slug) => setDetailSlug(slug)}
+            onOpenDetail={(slug, order) => {
+              setPreviewOrder(order);
+              setDetailSlug(slug);
+            }}
             onAskAi={(slug) => openAdvisor(slug)}
           />
         )}
 
-        {view === "compare" && !isWaiting && loadedViews && (
-          <loadedViews.CompareArena
-            data={data}
+        {view === "compare" && other && (
+          <other.CompareArena
+            data={DATA}
             lang={lang}
             compareSlugs={compareSlugs}
-            aiResult={aiResult}
-            resultState={resultState}
             selectedElectives={quiz.electives}
             onToggleCompare={toggleCompare}
             onSetCompareSlugs={(slugs) => setCompareSlugs(slugs.slice(0, 3))}
             onGoCards={() => setView("cards")}
             onOpenDetail={(slug) => setDetailSlug(slug)}
-            onAskAiCompare={() => openAdvisor(null)}
+            onAskAiCompare={() => { setAdvisorCards(compareCards); setAdvisorOpen(true); }}
           />
         )}
 
-        {view === "deck" && !isWaiting && loadedViews && (
-          <loadedViews.SavedDeckView
-            data={data}
+        {view === "deck" && other && (
+          <other.SavedDeckView
+            data={DATA}
             lang={lang}
             selectedElectives={quiz.electives}
-            aiResult={aiResult}
-            resultState={resultState}
             flippedSlugs={flippedSlugs}
             savedSlugs={savedSlugs}
             compareSlugs={compareSlugs}
@@ -430,38 +443,47 @@ export function App() {
       </main>
 
       <footer className="site-footer">
-        <span>MIT Code · O*NET 31.1 (CC BY 4.0) · HK C&amp;SD · DATA.GOV.HK</span>
-        <span>{tc ? "零帳戶 · 僅於本機 RAM 運作" : "Zero accounts · 100% in-browser RAM"}</span>
+        <div>
+          <strong>{creator[lang]}</strong>
+          <span>{reprint[lang]}</span>
+        </div>
+        <button type="button" className="pill-btn" id="footer-licence-btn" onClick={() => setLicenseOpen(true)}>
+          <Info size={15} aria-hidden="true" />
+          {tc ? "下載教材及查看授權" : "Teaching materials and licences"}
+        </button>
       </footer>
 
       {/* NATIVE MOBILE APP BOTTOM TAB BAR */}
-      <nav className="mobile-dock" aria-label="Mobile navigation">
-        <button
-          type="button"
-          id="dock-quiz-btn"
-          className={`dock-item ${view === "quiz" ? "active" : ""}`}
-          onClick={() => setView("quiz")}
-        >
-          <Compass size={20} aria-hidden="true" />
-          <span>{tc ? "測驗" : "Test"}</span>
-        </button>
+      <nav className="mobile-dock" aria-label={t(locale, "mobileNavigation")}>
         <button
           type="button"
           id="dock-cards-btn"
+          aria-current={view === "cards" ? "page" : undefined}
           className={`dock-item ${view === "cards" ? "active" : ""}`}
           onClick={() => setView("cards")}
         >
           <Layers size={20} aria-hidden="true" />
-          <span>{tc ? "923 卡庫" : "Cards"}</span>
+          <span>{t(locale, "cardsTab")}</span>
+        </button>
+        <button
+          type="button"
+          id="dock-quiz-btn"
+          aria-current={view === "quiz" ? "page" : undefined}
+          className={`dock-item ${view === "quiz" ? "active" : ""}`}
+          onClick={() => setView("quiz")}
+        >
+          <Compass size={20} aria-hidden="true" />
+          <span>{aiResult ? (tc ? "報告" : "Report") : t(locale, "quizTab")}</span>
         </button>
         <button
           type="button"
           id="dock-compare-btn"
+          aria-current={view === "compare" ? "page" : undefined}
           className={`dock-item ${view === "compare" ? "active" : ""}`}
           onClick={() => setView("compare")}
         >
           <span className="dock-icon-wrap">
-            <Scale size={20} aria-hidden="true" />
+            <Columns2 size={20} aria-hidden="true" />
             {compareSlugs.length > 0 ? <em className="dock-badge">{compareSlugs.length}</em> : null}
           </span>
           <span>{tc ? "對比" : "Compare"}</span>
@@ -469,6 +491,7 @@ export function App() {
         <button
           type="button"
           id="dock-deck-btn"
+          aria-current={view === "deck" ? "page" : undefined}
           className={`dock-item ${view === "deck" ? "active" : ""}`}
           onClick={() => setView("deck")}
         >
@@ -476,75 +499,68 @@ export function App() {
             <Bookmark size={20} aria-hidden="true" />
             {savedSlugs.size > 0 ? <em className="dock-badge">{savedSlugs.size}</em> : null}
           </span>
-          <span>{tc ? "收藏" : "Deck"}</span>
-        </button>
-        <button
-          type="button"
-          id="dock-ai-btn"
-          className={`dock-item ${advisorOpen ? "active" : ""}`}
-          onClick={() => openAdvisor(detailSlug)}
-        >
-          <Sparkles size={20} aria-hidden="true" />
-          <span>{tc ? "AI 顧問" : "AI"}</span>
+          <span>{tc ? "收藏" : "Saved"}</span>
         </button>
       </nav>
 
-      {loadedViews && (
-        <loadedViews.CardDetailModal
-          key={detailCard?.slug || "closed"}
-          card={detailCard}
-          data={data}
-          lang={lang}
-          selectedElectives={quiz.electives}
-          isSaved={detailCard ? savedSlugs.has(detailCard.slug) : false}
-          isCompared={detailCard ? compareSlugs.includes(detailCard.slug) : false}
-          onClose={() => setDetailSlug(null)}
-          onSelectSlug={(slug) => setDetailSlug(slug)}
-          onStepCard={stepDetailCard}
-          onToggleSave={toggleSave}
-          onToggleCompare={toggleCompare}
-          onAskAi={(slug) => {
-            setDetailSlug(null);
-            openAdvisor(slug);
-          }}
-        />
-      )}
+      {needsModal && !other && <div className="modal-backdrop" role="dialog" aria-modal="true">
+        <div className="modal-sheet detail-loading">
+          <button type="button" className="pill-btn" onClick={() => {
+            closeDetail();
+            setLicenseOpen(false);
+            setAdvisorOpen(false);
+          }}>{tc ? "關閉" : "Close"}</button>
+          <LoadNotice lang={lang} load={load} onRetry={retry} />
+        </div>
+      </div>}
+      {other && <>
+      <other.CardDetailModal
+        key={detailCard ? "open" : "closed"}
+        initialHK={initialHK === detailCard}
+        card={detailCard}
+        data={DATA}
+        lang={lang}
+        selectedElectives={quiz.electives}
+        isSaved={detailCard ? savedSlugs.has(detailCard.slug) : false}
+        isCompared={detailCard ? compareSlugs.includes(detailCard.slug) : false}
+        onClose={closeDetail}
+        onSelectSlug={(slug) => setDetailSlug(slug)}
+        onStepCard={stepDetailCard}
+        onToggleSave={toggleSave}
+        onToggleCompare={toggleCompare}
+        onAskAi={(slug) => {
+          closeDetail();
+          openAdvisor(slug);
+        }}
+      />
 
-      <LicensePrivacyModal
+      <other.LicensePrivacyModal
         open={licenseOpen}
+        quizHelp={quizHelp}
+        wordsOnly={wordsOnly}
+        setWordsOnly={setWordsOnly}
         lang={lang}
         onClose={() => setLicenseOpen(false)}
       />
 
-      {loadedViews && (
-        <loadedViews.ByokAdvisorDrawer
-          open={advisorOpen}
-          lang={lang}
-          quiz={quiz}
-          analysed={analysed}
-          aiResult={aiResult}
-          resultState={resultState}
-          focusCard={advisorFocusCard}
-          compareCards={compareCards}
-          byok={byok}
-          messages={chatMessages}
-          onChangeByok={setByok}
-          onAppendMessage={(msg) => setChatMessages((prev) => [...prev, msg])}
-          onClearMessages={() => setChatMessages([])}
-          onClose={() => setAdvisorOpen(false)}
-        />
-      )}
-      {advisorOpen && !loadedViews && (
-        <div className="drawer-backdrop" role="dialog" aria-modal="true" aria-label={tc ? "AI 顧問" : "AI Coach"}>
-          <aside className="drawer-panel load-page">
-            <LoadNotice lang={lang} load={loadingViews} onRetry={loadRest} />
-            <button type="button" className="btn-text-link" onClick={() => setAdvisorOpen(false)}>
-              {tc ? "關閉" : "Close"}
-            </button>
-          </aside>
-        </div>
-      )}
-    </>
+      <other.ByokAdvisorDrawer
+        open={advisorOpen}
+        lang={lang}
+        quiz={quiz}
+        aiResult={aiResult}
+        cards={DATA.cards}
+        initialCards={advisorCards}
+        compareCards={compareCards}
+        byok={byok}
+        onChangeByok={setByok}
+        messages={chatMessages}
+        onAppendMessage={(msg) => setChatMessages((prev) => [...prev, msg])}
+        onClearMessages={() => setChatMessages([])}
+        onClose={() => setAdvisorOpen(false)}
+      />
+      </>}
+    </CardMotion>
+    </CareerContext>
   );
 }
 
