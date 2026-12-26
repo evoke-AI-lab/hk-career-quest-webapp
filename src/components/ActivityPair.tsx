@@ -4,7 +4,6 @@ import { visiblePair, scaleAnswer } from "../engine/choiceScoring.ts";
 import type { Scene } from "../engine/choiceBank.ts";
 import type { Lang, PairAnswer } from "../types/career.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
-import { HarbourScene } from "./QuestArt.tsx";
 
 type Props = {
   scene: Scene;
@@ -90,7 +89,6 @@ export function Practice({lang, onClose}:{lang:Lang; onClose:(start:boolean)=>vo
       if (/^[1-5]$/.test(e.key)) { e.preventDefault(); setAnswer(scaleAnswer(practice,false,Number(e.key)-1)); }
       if (e.key==="Escape") onClose(false);
     }}>
-    <HarbourScene/>
     <div className="journey-column">
       <div className="journey-current">
         <button type="button" onClick={()=>onClose(false)}><Undo2 aria-hidden="true"/>{tc?"返回":"Back"}</button>

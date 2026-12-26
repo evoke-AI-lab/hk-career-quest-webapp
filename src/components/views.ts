@@ -1,4 +1,5 @@
 export { ProfileGallery } from "./InterestProfile.tsx";
+export { InterestGuide, CharacterDirectory } from "./InterestGuide.tsx";
 export { QuizCompass } from "./QuizCompass.tsx";
 export { CompareArena } from "./CompareArena.tsx";
 export { SavedDeckView } from "./SavedDeckView.tsx";
@@ -10,3 +11,4 @@ export { ReferenceDownloads } from "./HongKongPanel.tsx";
 export { compareByOrder } from "../engine/listOrder.ts";
 export { hkFacts } from "../utils/hongKong.ts";
 export { DEMO_PRESETS, analyzeStudent, conversationalSearch } from "../engine/aiEngine.ts";
+export { explorationSample } from "../utils/explorationSample.ts";

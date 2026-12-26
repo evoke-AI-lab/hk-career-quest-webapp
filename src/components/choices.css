@@ -73,7 +73,7 @@
   color:var(--text-secondary);font:650 1rem/1.35 var(--font-sans);border:0;background:none;
   text-decoration:underline;text-underline-offset:.26em;cursor:pointer}
 .pair-unsure[aria-pressed=true]{color:var(--j-teal)}
-.practice-reply {min-height:2.5em;display:grid;align-items:center;text-wrap:balance;
+.practice-reply {margin:0;min-height:2.5em;display:grid;align-items:center;text-wrap:balance;
   color:var(--j-ink);font:650 1rem/1.25 var(--font-sans)}
 #practice-start {display:flex;justify-content:center;align-items:center;gap:9px;max-width:26rem;
   min-height:52px;background:var(--j-action);color:white;font:730 1.125rem/1.2 var(--font-display);margin:0 auto 7px}
@@ -181,6 +181,9 @@
   .journey-frame:has(.choice-stage) .journey-page {padding-block:10px}
   .journey-frame:has(.choice-stage) .journey-column {padding-block:5px}
   .journey-frame:has(.choice-stage) .journey-exit {margin:0;min-height:32px}
+  .journey-frame[data-quiz-phase="practice"] .choice-art {margin-top:12px}
+  .journey-frame[data-quiz-phase="practice"] .choice-controls {margin-top:14px}
+  .journey-frame[data-quiz-phase="practice"] .action-image {max-height:calc(49svh - 180px)}
 }
 @media(max-width:559px) and (max-height:660px) {
   .journey-frame[data-quiz-phase="practice"] .choice-stage {width:100%}

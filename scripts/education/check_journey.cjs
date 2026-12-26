@@ -186,6 +186,10 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
       await fits("#story-next",height>580);
       assert.equal(await page.locator(".story-score").count(),scored&&[3,4,5].includes(i)?1:0);
       if(!scored)assert.doesNotMatch(await page.innerText(".career-story"),/\d+%/);
+      if(!scored && [1,2,6].includes(i)) {
+        await page.locator(".story-portrait .guide-figure").evaluate(img=>img.decode());
+        assert.equal(await page.locator(".story-portrait [data-character-code]").count(),0);
+      }
       if([1,2,3,6].includes(i))await shot("story"+i);
       if(i===3){await pick("#story-save");await confirm("#story-save");}
       await pick("#story-next");
@@ -201,6 +205,8 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
       assert.equal(await page.locator(".report-bars summary b").first().textContent(),"A");
       assert((await page.locator("#report-grid .match-banner").count())>6);
     } else {
+      await page.locator(".report-intro .guide-figure").evaluate(img=>img.decode());
+      assert.match(await page.innerText(".report-intro h1"),lang==="tc"?/未.*角色/:/no character match/i);
       assert.equal(await page.locator(".match-banner,.match-more,.match-rank").count(),0);
       assert.equal(await page.locator("#review-pairs").count(),1);
     }

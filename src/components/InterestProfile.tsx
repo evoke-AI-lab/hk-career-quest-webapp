@@ -1,12 +1,17 @@
-import { useState, type CSSProperties } from "react";
-import { ArrowRight, ArrowLeftRight, ChevronDown, Sparkles } from "lucide-react";
+import { useRef, useState, type CSSProperties } from "react";
+import { ArrowLeft, ArrowLeftRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { families, profiles, interestName } from "../engine/interestNames.ts";
 import type { ArchetypeProfile, Lang, RiasecKey } from "../types/career.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
+import type { OpenGuide } from "../utils/entry.ts";
+import { ExplorationGuide, PaperScene, type GuideProp } from "./PaperScene.tsx";
 import "./interestProfile.css";
 
-type GalleryProps = { lang: Lang; initialCode: string; onStart?: () => void };
+type GalleryProps = {
+  lang: Lang; initialCode: string; onStart?: () => void; startLabel?: string;
+  onSelectCode?: (code: string) => void; onGuide?: OpenGuide;
+};
 type Variant = (typeof profiles)[number];
 
 export function Catchphrase({ text, lang }: { text: Record<Lang,string>; lang: Lang }) {
@@ -15,19 +20,21 @@ export function Catchphrase({ text, lang }: { text: Record<Lang,string>; lang: L
   </div>;
 }
 
-function PaperCharacter({ item, lang }: { item: Variant; lang: Lang }) {
+export function PaperCharacter({ item, lang, lazy }: { item: Variant; lang: Lang; lazy?: boolean }) {
   const [failed, setFailed] = useState(false);
   const base = location.protocol === "file:" ? "./" : import.meta.env.BASE_URL;
   return <span className="paper-character" data-character-code={item.code}>
     {failed ? <b>{item.code}</b> :
       <img width={640} height={960} src={base + "characters/" + item.character + ".webp"}
         alt={item.title[lang] + " · " + item.motif[lang]} referrerPolicy="no-referrer"
-        draggable={false} onError={() => setFailed(true)}/>}
+        loading={lazy ? "lazy" : "eager"} draggable={false} onError={() => setFailed(true)}/>}
   </span>;
 }
 
-export function ProfileCharacters({ items, lang }: { items: Variant[]; lang: Lang }) {
-  if (!items.length) return null;
+export function ProfileCharacters({ items, lang, prop = "balloon" }: {
+  items: Variant[]; lang: Lang; prop?: GuideProp;
+}) {
+  if (!items.length) return <ExplorationGuide lang={lang} prop={prop}/>;
   return <div className="profile-cast" data-count={items.length}>
     {items.map(item => <div key={item.code} className="profile-figure">
       <PaperCharacter item={item} lang={lang}/>
@@ -36,16 +43,34 @@ export function ProfileCharacters({ items, lang }: { items: Variant[]; lang: Lan
   </div>;
 }
 
-function NameCard({ item, lang }: { item: Variant; lang: Lang }) {
+// Wrap short Chinese clauses together when space allows. Long text can always reflow.
+export function ProfileSummary({ text, lang }: { text: string; lang: Lang }) {
+  if (lang === "en") return text;
+  return text.split(/(?<=[，。？！])/u).map((part,index) =>
+    part && part.length <= 13 ? <span className="short-clause" key={index}>{part}</span> : part);
+}
+
+function NameCard({ item, lang, browse }: { item: Variant; lang: Lang; browse?: (delta:number) => void }) {
+  const Name = browse ? "h1" : "h2";
   const tc = lang === "tc";
   return <article className="name-card" aria-live="polite" aria-atomic="true" data-profile={item.code}>
     <div className="name-sticker">
-      <PaperCharacter key={item.code} item={item} lang={lang}/>
+      <PaperScene sky="harbour">
+        <ProfileCharacters items={[item]} lang={lang}/>
+        {browse && <>
+          <button type="button" id="character-prev" aria-label={tc ? "上一個角色" : "Previous character"} onClick={()=>browse(-1)}>
+            <ChevronLeft size={23} aria-hidden="true"/>
+          </button>
+          <button type="button" id="character-next" aria-label={tc ? "下一個角色" : "Next character"} onClick={()=>browse(1)}>
+            <ChevronRight size={23} aria-hidden="true"/>
+          </button>
+        </>}
+      </PaperScene>
     </div>
     <div className="name-lead">
-      <h2>{item.title[lang]}</h2>
+      <Name>{item.title[lang]}</Name>
       <Catchphrase text={item.family.tagline} lang={lang}/>
-      <p>{item.summary[lang]}</p>
+      <p><ProfileSummary text={item.summary[lang]} lang={lang}/></p>
     </div>
     <div className="name-interests">
       <span>{hollandCode[lang]}</span>
@@ -62,25 +87,40 @@ const flip = (code: string) => code[1] + code[0] + code[2];
 
 // The gallery is a separate, local preview. Its selection never becomes
 // an answer, a match filter or a personalised URL.
-export function ProfileGallery({ lang, initialCode, onStart }: GalleryProps) {
-  const [selection, select] = useState(initialCode);
+export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide, onSelectCode }: GalleryProps) {
+  const [selection, setSelection] = useState(initialCode);
+  const stage = useRef<HTMLDivElement>(null);
+  function select(code: string) {
+    setSelection(code);
+    onSelectCode?.(code);
+    // Reveal the new portrait when the picker sits below it on a small screen.
+    if (stage.current && stage.current.getBoundingClientRect().top < 0) {
+      stage.current.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+    }
+  }
   const item = interestName(selection) ?? profiles[0];
   const tc = lang === "tc";
   const options = profiles.filter(p => p.family === item.family);
-  const copy = tc ? "首兩項興趣決定基本稱呼。對調次序或更改第三項，看看角色和例子有甚麼分別。"
-    : "The first two interests share a nickname. Swap them or change the third interest to meet a different character.";
+  function adjacent(delta: number) {
+    const index = (profiles.indexOf(item) + delta + profiles.length) % profiles.length;
+    select(profiles[index].code);
+  }
+  const copy = tc ? "首兩項興趣決定角色類型。對調次序或更改第三項，看看你會遇上誰。"
+    : "The first two interests give you a character type. Swap them or change the third to meet another character.";
   return <div className="name-gallery">
-    {onStart && <div className="name-heading">
-      <div>
-        <span className="name-eyebrow"><Sparkles size={16} aria-hidden="true"/>{tc ? "興趣組合示例" : "Sample interest profiles"}</span>
-        <h1>{tc ? "15 個稱呼，120 個角色" : "15 nicknames, 120 characters"}</h1>
-      </div>
-      <button type="button" className="name-cta" onClick={onStart}>{tc ? "開始興趣探索" : "Explore my interests"}<ArrowRight size={18} aria-hidden="true"/></button>
+    {onGuide && <div className="guide-links">
+      <button type="button" id="profile-library" onClick={() => onGuide("characters")}>
+        <ArrowLeft size={16} aria-hidden="true"/>{tc ? "角色圖鑑" : "Characters"}
+      </button>
+      <button type="button" onClick={() => onGuide("riasec")}>RIASEC</button>
+      <button type="button" id="profile-resume" className="guide-primary" onClick={onStart}>{startLabel}</button>
     </div>}
-    <div className="name-stage">
+    <div className="name-stage" ref={stage}>
+      <NameCard item={item} lang={lang} browse={onGuide ? adjacent : undefined}/>
       <div className="name-controls">
+        {onStart && <h2 className="name-heading">{tc ? "試試其他興趣組合" : "Explore other combinations"}</h2>}
         <div className="name-switch">
-          <label><span>{tc ? "基本稱呼" : "Nickname"}</span>
+          <label><span>{tc ? "角色類型" : "Character type"}</span>
             <select className="name-family" value={item.family.key} onChange={event => {
               const group = families.find(f => f.key === event.target.value);
               const variants = profiles.filter(p => p.family === group);
@@ -107,11 +147,10 @@ export function ProfileGallery({ lang, initialCode, onStart }: GalleryProps) {
             onClick={()=>select(p.code)}><b>{p.code}</b><span>{p.title[lang]}</span></button>)}
         </div>
       </div>
-      <NameCard item={item} lang={lang}/>
     </div>
     <p className="name-note">{tc
-      ? "這些稱呼由 Starling Mind Limited 創作，方便你記住和討論自己的興趣。職業配對會參考全部六項興趣，稱呼本身不計分。"
-      : "Starling Mind Limited created these nicknames to help you talk about your interests. Career matching uses all six interests. The nicknames carry no points."}</p>
+      ? "Starling Mind Limited 創作這些角色，方便你跟別人分享自己的興趣。職業配對會參考全部六項興趣，角色名稱不計分。"
+      : "Starling Mind Limited created these characters to help you talk about your interests. Career matching uses all six interests. The names carry no points."}</p>
   </div>;
 }
 
@@ -145,7 +184,7 @@ export function ProfileNotes({ profile, lang }: { profile: ArchetypeProfile; lan
       <div><strong>{tc ? "想像一下" : "Picture this"}</strong> {active.example[lang]}</div>
     </div>}
     <details onToggle={event=>setOpen(event.currentTarget.open)}>
-      <summary>{tc ? "瀏覽全部 120 個興趣角色" : "Meet all 120 interest characters"}</summary>
+      <summary>{tc ? "試試其他興趣組合" : "Try different combinations"}</summary>
       {open && <ProfileGallery key={active.code} lang={lang} initialCode={active.code}/>}
     </details>
   </section>;

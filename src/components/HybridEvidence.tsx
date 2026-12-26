@@ -41,10 +41,10 @@ export function HybridMethod({ lang }: { lang: Lang }) {
     <p>{tc?"回答不足、偏好不明顯、大多選同一邊、選擇不一致或兩次以上在新情境改選另一方向時，只列出探索例子。若至少四題暖身選了不太想或完全不想，其餘最多選一般，也會暫停排名。"
       :"We leave careers unranked when there are too few comparisons, unclear preferences, strong side bias, a mixed pattern or two or more reversals in new scenes. We also pause ranking after four or more negative warm-ups with no positive ones."}</p>
     <h3>{tc?"怎樣配對角色？":"How did I get my character?"}</h3>
-    <p>{tc?"首兩項興趣決定基本稱呼，共有 15 種。首三項興趣的次序決定你會遇見哪個摺紙角色，共有 120 個。得分相同時，你可以比較不同角色。職業配對會參考全部六項興趣。"
-      :"Your first two interests share one of 15 nicknames. The order of your top three gives you one of 120 paper characters. If interests tie, you can compare characters. Career matching uses all six interests."}</p>
-    <p>{tc?"Starling Mind Limited 創作這些角色和稱呼，方便大家討論興趣。它們並非霍蘭德理論的正式分類，也不代表能力或影響配對分數。"
-      :"Starling Mind Limited created these characters and nicknames to help you discuss your interests. They carry no scoring or diagnostic weight and are separate from the official Holland categories."}</p>
+    <p>{tc?"首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序決定你會遇見哪個摺紙角色，共有 120 個。得分相同時，你可以比較不同角色。職業配對會參考全部六項興趣。"
+      :"Your first two interests identify one of 15 character types. The order of your top three gives you one of 120 paper characters. If interests tie, you can compare characters. Career matching uses all six interests."}</p>
+    <p>{tc?"Starling Mind Limited 創作這些角色和名稱，方便大家討論興趣。它們並非霍蘭德理論的正式分類，也不代表能力或影響配對分數。"
+      :"Starling Mind Limited created these characters and names to help you discuss your interests. They carry no scoring or diagnostic weight and are separate from the official Holland categories."}</p>
     <h3>{tc?"由興趣到職業":"From interests to careers"}</h3>
     <p>{tc?"先看六項興趣的次序。差距少於 8 分的兩項會按差距大小計算，減少輕微改動對排名的影響。再跟每個職業的興趣分布比較。回答較少、偏好差異較小或選擇較不一致時，分數會調低。"
       :"We compare the order of your six interests with each career’s interest pattern. Gaps under 8 points count in proportion to their size. This softens the effect of small changes. Fewer comparisons, weaker preferences and inconsistent choices reduce the score."}</p>

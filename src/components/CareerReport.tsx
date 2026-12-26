@@ -1,6 +1,9 @@
-import { Catchphrase, ProfileCharacters, ProfileNotes } from "./InterestProfile.tsx";
+import { ArrowDown, ChevronRight, RotateCcw } from "lucide-react";
+import { InterestTrail } from "./InterestTrail.tsx";
+import { PaperScene } from "./PaperScene.tsx";
+import { Catchphrase, ProfileCharacters, ProfileNotes, ProfileSummary } from "./InterestProfile.tsx";
 import { charactersFor } from "../engine/interestNames.ts";
-import { openMessage } from "../utils/profileMessage.ts";
+import { openProfileCopy } from "../utils/profileMessage.ts";
 import { ui } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { hasMiniIp, RIASEC_KEYS } from "../engine/aiEngine.ts";
@@ -34,6 +37,19 @@ function Interests({ report }: {report: ReportProps}) {
   const flat = result.validity.status === "flat";
   const e = result.evidence;
   const [selected, setSelected] = useState(0);
+  const bars = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = bars.current;
+    if (!node || flat || !window.IntersectionObserver || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        node.classList.add("bars-revealed");
+        observer.disconnect();
+      }
+    }, {threshold: .1});
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [flat]);
   const match = result.allScored[selected];
   const values = Object.fromEntries(RIASEC_KEYS.map(k => [k, match.card.riasec[k] / 7 * 100])) as Record<RiasecKey, number>;
   const signals = pastSchool(quiz.form)
@@ -53,7 +69,7 @@ function Interests({ report }: {report: ReportProps}) {
         <p>{flat ? (tc ? "點開各項回顧你的選擇。這次不會顯示配對百分比。" : "Open each area to revisit your choices. This time we’re leaving match percentages out.")
           : e ? (tc ? "點開各項回顧你選過的活動。數字表示你在這六項中較偏好甚麼，與能力無關。" : "Tap an interest to see your choices. Scores compare your preferences across the six areas. They don’t measure ability.")
           : tc ? "點開各項，查看哪些活動影響了分數。分數反映興趣，與能力無關。" : "Open each area to see what shaped it. Scores reflect your interest in activities, independent of ability."}</p>
-        <div className="report-bars" data-unranked={flat || undefined}>
+        <div className="report-bars" ref={bars} data-unranked={flat || undefined}>
           {result.traitBreakdown.map(t => {
             const drivers = tc ? t.driversTc : t.driversEn;
             return (
@@ -79,8 +95,8 @@ function Interests({ report }: {report: ReportProps}) {
         {!flat && result.archetype.options.length === 1 && (result.traitBreakdown[2].pct <= 50 ||
           result.traitBreakdown[2].pct - result.traitBreakdown[3].pct < 3) &&
           <p className="report-fine">{result.traitBreakdown[2].pct <= 50
-            ? (tc ? "稱呼按相對排名首三項而定。排第三的活動未必特別吸引你，值得再看看自己的選擇。"
-              : "Your nickname uses your three highest relative scores. Third place can still mean limited interest. Revisit those choices to see how you feel.")
+            ? (tc ? "角色按首三項興趣配對。排第三的活動未必特別吸引你，值得再看看自己的選擇。"
+              : "Your character reflects your top three interests. Third place can still mean limited interest. Revisit those choices to see how you feel.")
             : (tc ? "第三和第四項得分接近，不妨比較兩項的活動。"
               : "Third and fourth are close. Compare the activities in both.")}</p>}
         {needs.map(item => <div className="report-need" key={item.label}><b>{item.label}</b><span>{item.items.join(tc ? "、" : ", ")}</span></div>)}
@@ -141,6 +157,8 @@ function FullReport(props: ReportProps) {
   const [clipboard, setClipboard] = useState<{ text: string; ok: boolean }>();
   const verify = result.closeRunnerUp;
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const restartButton = useRef<HTMLButtonElement>(null);
+  const restartDialog = useRef<HTMLDialogElement>(null);
   const prompt = tc ? [
     `我在香港，現階段是${stages[quiz.form].tc}。`,
     flat ? "這次的結果未能顯示明確的喜好次序，請提供不同方向讓我嘗試。" : `按${hollandCode.tc}，我較有興趣的方向包括 ${result.archetype.topCode.split("").join("、")}。`,
@@ -158,6 +176,7 @@ function FullReport(props: ReportProps) {
   const copied = clipboard?.text === prompt && clipboard.ok;
   const manual = clipboard?.text === prompt && !clipboard.ok;
   const characters = charactersFor(result.archetype);
+  const guidance = flat ? openProfileCopy(result,lang) : null;
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({preventScroll:true});
@@ -173,30 +192,79 @@ function FullReport(props: ReportProps) {
   return (
     <div className="career-report" id="view-quiz">
       <header className="report-intro" data-characters={characters.length || undefined}>
-        <div>
-          <span className="report-small">{stages[quiz.form][lang]} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "完整報告" : "Full report")}</span>
-          <h1 tabIndex={-1} ref={titleRef}>{flat ? (tc ? "職涯興趣報告" : "Your career report")
+        <PaperScene sky="sunset">
+          <ProfileCharacters items={characters} lang={lang}/>
+        </PaperScene>
+        <div className="report-cover">
+          <span className="report-small">{stages[quiz.form][lang]} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "我的興趣報告" : "My interest report")}</span>
+          <h1 tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
             : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
           {result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
-          {!flat && <p className="profile-sentence">{tc ? result.archetype.summary_tc : result.archetype.summary_en}</p>}
-          <div className="report-code"><span>{result.archetype.options.length > 1
-            ? (tc ? "主要興趣（同分見下方）" : "Leading interests · ties below") : hollandCode[lang]}</span>
-            {flat ? <strong>{tc ? "尚未分明" : "Still open"}</strong> : result.traitBreakdown.slice(0, result.archetype.topCode.length).map(({key}) => (
-              <b key={key} className="interest-coin" style={ink(key)} data-letter={key}>{key}</b>))}
+          <p className="profile-sentence">{guidance ? guidance.explanation
+            : <ProfileSummary text={tc ? result.archetype.summary_tc : result.archetype.summary_en} lang={lang}/>}</p>
+          {!flat && <InterestTrail key={result.archetype.topCode} result={result} lang={lang} placement="report"/>}
+          <div className="report-tools">
+            <button type="button" className="report-btn filled" id="report-jump" onClick={() => {
+              document.getElementById("report-rankings")?.scrollIntoView();
+              document.getElementById("ranked-heading")?.focus({preventScroll:true});
+            }}>
+              {tc ? `瀏覽 ${result.allScored.length} 張卡` : `All ${result.allScored.length} careers`}<ArrowDown size={17} aria-hidden="true"/>
+            </button>
+            <button type="button" className="report-btn" id="report-replay" onClick={() => props.onStoryPage(0)}>
+              <RotateCcw size={16} aria-hidden="true"/>{tc ? "重溫故事" : "Replay story"}
+            </button>
           </div>
         </div>
-        <ProfileCharacters items={characters} lang={lang}/>
-        <div className="report-tools">
-          <button type="button" className="report-btn filled" id="report-jump" onClick={() => document.getElementById("report-rankings")?.scrollIntoView()}>{tc ? `瀏覽 ${result.allScored.length} 張卡` : `All ${result.allScored.length} careers`}</button>
-          <button type="button" className="report-btn" id="report-replay" onClick={() => props.onStoryPage(0)}>{tc ? "重溫故事" : "Replay story"}</button>
-          <button type="button" className="report-btn" id="report-edit" onClick={()=>props.onEditAnswers()}>{tc ? "修改答案" : "Edit answers"}</button>
-          <button type="button" className="report-btn" id="report-restart" onClick={props.onRestartTest}>
-            {isSample ? (tc ? "自己試做" : "Take the test") : (tc ? "重做測驗" : "New test")}
-          </button>
+        <div className="report-paths">
+          <div>
+            <button type="button" id="report-guide" onClick={()=>props.onGuide("riasec")}>
+              {tc ? "認識 RIASEC" : "About RIASEC"}<ChevronRight size={16} aria-hidden="true"/>
+            </button>
+            <button type="button" id="report-characters" onClick={()=>props.onGuide("characters")}>
+              {tc ? "120 個角色" : "120 characters"}<ChevronRight size={16} aria-hidden="true"/>
+            </button>
+          </div>
+          <div>
+            <button type="button" id="report-edit" onClick={()=>props.onEditAnswers()}>{tc ? "修改答案" : "Edit answers"}</button>
+            <button type="button" id="report-restart" ref={restartButton}
+              aria-haspopup={isSample ? undefined : "dialog"}
+              onClick={isSample ? props.onRestartTest : () => restartDialog.current?.showModal()}>
+              {isSample ? (tc ? "自己試做" : "Take the test") : (tc ? "重做測驗" : "New test")}
+            </button>
+          </div>
         </div>
       </header>
-      {status !== "valid" && <div className="report-guidance" role="note"><p>{flat
-        ? openMessage(result,lang)
+      {!isSample && (
+        <dialog id="report-restart-dialog" className="report-restart-dialog" ref={restartDialog}
+          aria-labelledby="report-restart-title" aria-describedby="report-restart-warning"
+          onClose={() => restartButton.current?.focus({ preventScroll: true })}
+          onKeyDown={event => {
+            // WebKit can skip buttons on Tab. Both directions cycle the two choices.
+            if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+            event.preventDefault();
+            const [keep, start] = event.currentTarget.querySelectorAll("button");
+            (event.target === keep ? start : keep).focus();
+          }}>
+          <h2 id="report-restart-title">{tc ? "要開始新測驗嗎？" : "Start a new test?"}</h2>
+          <p id="report-restart-warning">{tc
+            ? "開始新測驗會清除本次答案和報告，無法復原。"
+            : "Starting a new test will clear your answers and this report. You can’t undo this."}</p>
+          <div className="report-tools">
+            <button type="button" className="report-btn filled" id="report-keep"
+              onClick={() => restartDialog.current?.close()}>
+              {tc ? "保留報告" : "Keep report"}
+            </button>
+            <button type="button" className="report-btn" id="report-start-new" onClick={() => {
+              props.onRestartTest();
+              requestAnimationFrame(() => document.getElementById("hero-start-quiz-btn")?.focus());
+            }}>
+              {tc ? "開始新測驗" : "Start new test"}
+            </button>
+          </div>
+        </dialog>
+      )}
+      {status !== "valid" && <div className="report-guidance" role="note"><p>{guidance
+        ? guidance.tip
         : (tc ? "首兩項興趣得分接近。點開看看你選過的活動，再想想最想試哪一項。" : "Your top interests are close. Open them to compare the activities you chose.")}</p>
         {flat && result.evidence && !isSample && <button type="button" className="report-btn" id="review-pairs"
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
