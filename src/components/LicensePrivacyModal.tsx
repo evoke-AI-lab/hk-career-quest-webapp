@@ -53,7 +53,7 @@ export function LicensePrivacyModal({ open, lang, onClose, quizHelp, wordsOnly, 
       <div className="education-content">
         <header>
           <BookOpen size={21} aria-hidden="true" />
-          <h2 id="lic-modal-title">{quizHelp ? (tc?"探索指引":"Activity help") : tc ? "教材、授權與私隱" : "Teaching materials and licences"}</h2>
+          <h2 id="lic-modal-title">{quizHelp ? (tc?"探索指引 · 混合版 2":"Activity help · Hybrid 2") : tc ? "教材、授權與私隱" : "Teaching materials and licences"}</h2>
           <button
             type="button"
             id="lic-close-btn"

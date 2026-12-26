@@ -1,6 +1,7 @@
 import { ui } from "../../lib/i18n.ts";
 import { warmUps } from "./choiceBank.ts";
-import { choiceProfile, demoChoices } from "./choiceScoring.ts";
+import { precise } from "./scoreMath.ts";
+import { choiceProfile, closeInterests, demoChoices } from "./choiceScoring.ts";
 import { hkFacts, marketNote } from "../utils/hongKong.ts";
 import { careerStep, pastSchool, skillAreas, skillFit, skillNames, stages } from "./pathways.ts";
 import { MINI_IP_ITEMS } from "./miniIp.ts";
@@ -206,7 +207,7 @@ export interface StyleSliderDef {
 export const STYLE_SLIDERS: StyleSliderDef[] = [
   { id: "handsDigital", left_en: "Less computer work", left_tc: "少用電腦", right_en: "More computer work", right_tc: "多用電腦" },
   { id: "soloPeople", left_en: "Less people contact", left_tc: "少與人接觸", right_en: "More people contact", right_tc: "常與人接觸" },
-  { id: "structCreative", left_en: "Familiar methods", left_tc: "沿用熟悉方法", right_en: "Creative thinking", right_tc: "構思新方法" },
+  { id: "structCreative", left_en: "Less time inventing methods", left_tc: "少花時間構思新方法", right_en: "Creative thinking", right_tc: "構思新方法" },
   { id: "fastAcademic", left_en: "Less data analysis", left_tc: "較少分析資料", right_en: "More data analysis", right_tc: "經常分析資料" },
 ];
 
@@ -864,6 +865,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   const selectedSkills = areas.map(area => area.id);
   const answers = rawInput.riasecAnswers || {};
   const duelAnswers = hybrid ? {} : rawInput.duelAnswers || {};
+  const activeDuels = new Set(hybrid ? [] : computeAdaptiveDuels(mode, answers).map(d => d.id));
   const strengthTraits: RiasecKey[] = Array.isArray(rawInput.strengthTraits)
     ? rawInput.strengthTraits.filter((k): k is RiasecKey => RIASEC_KEYS.includes(k))
     : [];
@@ -904,6 +906,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const m = /^(duel|verify)_([RIASEC])_([RIASEC])$/.exec(key);
     if (!m) continue;
     const prefix = m[1];
+    if (prefix === "duel" && !activeDuels.has(key)) continue;
     const kA = m[2] as RiasecKey;
     const kB = m[3] as RiasecKey;
     if (prefix === "verify") verifiedPairIds.add(getDuelPairId(kA, kB, "verify"));
@@ -950,7 +953,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
 
   const isFlatProfile = hybrid ? !!hybrid.evidence.reason :
     (parsedDuels.length === 0 ? lnSd < 0.05 : postSd < 0.04);
-  const stuVec = hybrid || parsedDuels.length > 0 ? posteriorVec : likertWithNudge;
+  const stuVec = hybrid?.matchVector ?? (parsedDuels.length > 0 ? posteriorVec : likertWithNudge);
 
   const studentRiasecNorm = {} as Record<RiasecKey, number>;
   const rawRiasec = {} as Record<RiasecKey, number>;
@@ -958,7 +961,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const k = RIASEC_KEYS[i];
     rawRiasec[k] = Number(rawDim[k].toFixed(1));
     if (hybrid) {
-      studentRiasecNorm[k] = isFlatProfile ? 50 : Math.round(50 + 50 * hybrid.scores[k]);
+      studentRiasecNorm[k] = isFlatProfile ? 50 : Math.round(precise(50 + 50 * hybrid.scores[k]));
     } else if (parsedDuels.length > 0) {
       // Anchor around student's actual Likert elevation while reflecting Bayesian posterior spacing
       const basePct = (pureMean / maxRawScale) * 100;
@@ -983,7 +986,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const nextPost = rankPos < 5 ? posteriorVec[rankedIdx[rankPos + 1]] : posteriorVec[dimIdx] - 1;
     const prevPost = rankPos > 0 ? posteriorVec[rankedIdx[rankPos - 1]] : posteriorVec[dimIdx] + 1;
     const minMargin = Math.min(Math.abs(posteriorVec[dimIdx] - nextPost), Math.abs(prevPost - posteriorVec[dimIdx]));
-    const confidence: TraitBreakdown["confidence"] = isFlatProfile || (hybrid && minMargin < .06)
+    const confidence: TraitBreakdown["confidence"] = isFlatProfile || (hybrid && closeInterests(minMargin,0))
       ? "close"
       : hybrid ? "strong"
       : minMargin >= 0.45
@@ -1081,7 +1084,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const distances = card.style.flatMap((v, idx) => v === null || stuStyle[idx] === .5
       ? [] : [Math.abs((v - 1) / 4 - stuStyle[idx])]);
     const styleFitPct = distances.length
-      ? Math.round(100 * (1 - distances.reduce((a,b) => a+b, 0) / distances.length)) : null;
+      ? Math.round(precise(100 * (1 - distances.reduce((a,b) => a+b, 0) / distances.length))) : null;
 
     let nlpDelta = (nlp.boosts.get(card.slug) || 0) - (nlp.penalties.get(card.slug) || 0);
     if (!hybrid && freeText.trim()) {
@@ -1144,7 +1147,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
       card,
       rank: 0,
       totalPct,
-      pearsonR: Number(rVal.toFixed(3)),
+      pearsonR: hybrid ? precise(rVal) : Number(rVal.toFixed(3)),
       fitTier,
       penalized: penaltyHit,
       competenceTag,
@@ -1191,10 +1194,10 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   const close = hybrid?.close ?? (normDiff < 0.11 && duelsCompleted < 2);
   const validityStatus = isFlatProfile ? "flat" : close ? "low_diff" : "valid";
   const validityEn = isFlatProfile ? "Explore a mix of careers without a ranking." :
-    close ? "Some interests are close. Compare the activities behind them." :
+    close ? "Your leading interests are close. Compare the activities behind them." :
     "These suggestions reflect your preferences in this activity.";
   const validityTc = isFlatProfile ? "先探索不同的職業，這次不作排名。" :
-    close ? "部分興趣相近，看看你選了哪些活動。" : "建議根據你在這次活動的選擇得出。";
+    close ? "你最感興趣的幾個方向相近，可以比較一下相關活動。" : "建議根據你在這次活動的選擇得出。";
 
   const validity: ProfileValidity = {
     status: validityStatus,

@@ -130,6 +130,10 @@ export interface ChoiceEvidence {
   reason?: ProfileCaution;
   equal: number;
   skipped: number;
+  /** Answered scenes include Equal. Rechecks require both scenes to have an answer. */
+  answered: number;
+  rechecked: number;
+  reversals: number;
   directional: number;
   core: number;
   extra: number;

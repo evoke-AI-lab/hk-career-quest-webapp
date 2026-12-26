@@ -46,7 +46,7 @@ function Interests({ report }: {report: ReportProps}) {
   return (
     <section className="report-section report-profile">
       <div className="profile-list">
-        <span className="report-small">{e ? (tc ? `暖身 ${result.itemCount} 題 · 比較 ${e.core + e.extra} 次` : `${result.itemCount} warm-ups · ${e.core + e.extra} pairs`) : tc ? `${result.itemCount} 項活動 · ${result.duelsCompleted} 次二選一` : `${result.itemCount} activities · ${result.duelsCompleted} head-to-head choices`}</span>
+        <span className="report-small">{e ? (tc ? `暖身 ${result.itemCount} 題 · 已答 ${e.answered} 組 · 略過 ${e.skipped} 組` : `${result.itemCount} warm-ups · ${e.answered} answered · ${e.skipped} skipped`) : tc ? `${result.itemCount} 項活動 · ${result.duelsCompleted} 次二選一` : `${result.itemCount} activities · ${result.duelsCompleted} head-to-head choices`}</span>
         <h2>{tc ? "六項興趣分布" : "Your six interests"}</h2>
         <p>{flat ? (tc ? "點開各項回顧你的選擇。這次不會顯示配對百分比。" : "Open each area to revisit your choices. This time we’re leaving match percentages out.")
           : e ? (tc ? "點開各項回顧你選過的活動。數字表示你在這六項中較偏好甚麼，與能力無關。" : "Tap an interest to see your choices. Scores compare your preferences across the six areas. They don’t measure ability.")
@@ -72,8 +72,8 @@ function Interests({ report }: {report: ReportProps}) {
             );
           })}
         </div>
-        {e && <p className="report-fine">{tc ? `有所偏好 ${e.directional} 次 · 一樣 ${e.equal} 次 · 略過 ${e.skipped} 次` : `Preferred one ${e.directional} · Equal ${e.equal} · Skipped ${e.skipped}`}</p>}
-        {!flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。超過 50 表示你相對較常選這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
+        {e && <p className="report-fine">{tc ? `選了其中一項 ${e.directional} 次 · 兩項一樣 ${e.equal} 次` : `Preferred one ${e.directional} · Equal ${e.equal}`}</p>}
+        {!flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。高於 50 表示你較偏好這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
         {needs.map(item => <div className="report-need" key={item.label}><b>{item.label}</b><span>{item.items.join(tc ? "、" : ", ")}</span></div>)}
       </div>
       {flat ? <OpenIdeas result={result} lang={lang} onDetail={report.onOpenDetail}/> :
@@ -172,7 +172,7 @@ function FullReport(props: ReportProps) {
           </div>
         </div>
         <div className="report-tools">
-          <button type="button" className="report-btn filled" id="report-jump" onClick={() => document.getElementById("report-rankings")?.scrollIntoView()}>{tc ? `查看 ${result.allScored.length} 個職業` : `See all ${result.allScored.length} careers`}</button>
+          <button type="button" className="report-btn filled" id="report-jump" onClick={() => document.getElementById("report-rankings")?.scrollIntoView()}>{tc ? `瀏覽 ${result.allScored.length} 張卡` : `See all ${result.allScored.length} careers`}</button>
           <button type="button" className="report-btn" id="report-replay" onClick={() => props.onStoryPage(0)}>{tc ? "重溫故事" : "Replay story"}</button>
           <button type="button" className="report-btn" id="report-edit" onClick={()=>props.onEditAnswers()}>{tc ? "修改答案" : "Edit answers"}</button>
           <button type="button" className="report-btn" id="report-restart" onClick={props.onRestartTest}>
@@ -182,7 +182,7 @@ function FullReport(props: ReportProps) {
       </header>
       {status !== "valid" && <div className="report-guidance" role="note"><p>{flat
         ? openMessage(result,lang)
-        : (tc ? "幾項興趣的分數相近，先比較工作內容，再考慮排名。" : "Several interests are close. Compare the daily work before relying on the order.")}</p>
+        : (tc ? "首兩項興趣得分接近。點開看看你選過的活動，再想想最想試哪一項。" : "Your top interests are close. Open them to compare the activities you chose.")}</p>
         {flat && result.evidence && !isSample && <button type="button" className="report-btn" id="review-pairs"
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
           {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}

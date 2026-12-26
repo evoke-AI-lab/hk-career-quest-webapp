@@ -7,6 +7,7 @@ import { activityPictures, journeyFor } from "../engine/quizJourney.ts";
 import type { AIAnalysisResult, CareerDataset, Lang, QuizInput, RiasecKey } from "../types/career.ts";
 import { StagePicker } from "./StagePicker.tsx";
 import { ActivityPair, Practice } from "./ActivityPair.tsx";
+import { interestScale } from "../engine/choiceBank.ts";
 import { onRoute, scaleAnswer } from "../engine/choiceScoring.ts";
 import { ProjectChoice } from "./ProjectChoice.tsx";
 import { CareerReport } from "./CareerReport.tsx";
@@ -41,11 +42,11 @@ export interface QuizCompassProps {
 }
 
 const feelings = [
-  {tc:"完全不想", en:"No way", path:"M10 26q8-10 16 0"},
-  {tc:"不太想", en:"Not keen", path:"M11 25q7-5 14 0"},
-  {tc:"一般", en:"Neutral", path:"M12 23h12"},
-  {tc:"有點想", en:"Yes", path:"M10 21q8 9 16 0"},
-  {tc:"很想", en:"Love it", path:"M9 20h18a9 9 0 0 1-18 0Z"},
+  {...interestScale[0], path:"M10 26q8-10 16 0"},
+  {...interestScale[1], path:"M11 25q7-5 14 0"},
+  {...interestScale[2], path:"M12 23h12"},
+  {...interestScale[3], path:"M10 21q8 9 16 0"},
+  {...interestScale[4], path:"M9 20h18a9 9 0 0 1-18 0Z"},
 ] as const;
 
 function Expression({value}:{value: number}) {
@@ -72,7 +73,7 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
         <h1 id="hero-main-heading">{tc ? <>你會喜歡<br/><em>哪種工作？</em></> : <>What would you <br/><em>love to do?</em></>}</h1>
         <p>{resume ? (tc ? "進度會保留至你重新整理或關閉分頁。" : "Your answers stay here until you refresh or close this tab.")
           : extended ? (tc ? "30 題改編自 O*NET® Mini-IP，另有二選一活動。" : "30 activities adapted from O*NET® Mini-IP, plus a few comparisons.")
-          : tc ? "先用 6 題暖身，再看圖選你較想做的事。" : "Rate six activities, then choose between picture pairs."}</p>
+          : tc ? "先試 6 題暖身，再看圖選活動。假設有人教你，哪樣最想試？" : "Rate six activities, then choose between pictures. Imagine someone can show you how."}</p>
       </div>
       <div className="launch-options">
         {hasMiniIp && !resume && <div className="journey-mode" role="group" aria-label={tc ? "活動版本" : "Question set"}>
@@ -114,7 +115,7 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
 function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: finish}: QuizCompassProps) {
   const tc = lang === "tc";
   const {step, phase, index, count, questions, legacy, pairs, preference, firstChoice, firstPreference,
-    firstOptional, section, sections} = journeyFor(quiz);
+    firstOptional, pendingPairStep, section, sections} = journeyFor(quiz);
   const rating = phase === "ratings";
   const choice = phase === "choice" || phase === "refine";
   const item = questions[index];
@@ -125,7 +126,6 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
   const gate = useRef<ReturnType<typeof window.setTimeout> | null>(null);
   const current = useRef<HTMLElement>(null);
   const hasAnswers = questions.every(q=>quiz.riasecAnswers[q.id] !== undefined);
-  const missingPair = pairs.findIndex(p => quiz.pairs?.[p.id] == null);
   const titles:Record<string,string> = tc
     ? { ratings:"暖身", choice:"選擇", refine:"再試試", style:"工作偏好", ready:"完成", optional:"補充資料" }
     : { ratings:"Warm-up", choice:"Choices", refine:"More pairs", style:"Style", ready:"Done", optional:"Extras" };
@@ -167,7 +167,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
   const answer = (v: number) => {
     const next = { ...quiz, riasecAnswers:{...quiz.riasecAnswers,[item.id]:v},
       duelAnswers:active===v ? quiz.duelAnswers : {}, skippedChoiceAt:undefined };
-    advance(quiz.mode==="hybrid" ? onRoute(next) : next);
+    advance(!isAdapted ? onRoute(next) : next);
   };
   const graded = (v: ReturnType<typeof scaleAnswer>) => {
     if (scene) advance(onRoute({...quiz, pairs:{...quiz.pairs,[scene.id]:v}}));
@@ -257,15 +257,19 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
         </div>
       </div>
       <div className="journey-exit">
-        {rating && !quiz.editing && <p className="journey-hint">{tc?"跟著直覺選，不用考慮經驗。":"Go with your gut. No experience needed."}</p>}
+        {rating && !quiz.editing && <p className="journey-hint">{tc?"想想自己有多想試，無需經驗。":"Choose by interest. No experience needed."}</p>}
         {choice && !scene && <button type="button" className="quiet-action" id="quiz-next-btn" disabled={locked} onClick={()=>go({...quiz,skippedChoiceAt:step},firstPreference)}>{tc?"略過餘下回合":"Skip remaining choices"}</button>}
         {!rating && !choice && !ready && preference!=="note" && <button type="button" className="quiet-action" id="quiz-skip-preferences" disabled={locked} onClick={finish}>
-          {tc?"略過餘下偏好，查看結果":"Skip the rest and see results"}
+          {quiz.editing
+            ? (tc?"沿用目前偏好，查看結果":"Keep current preferences and see results")
+            : (tc?"略過餘下偏好，查看結果":"Skip the rest and see results")}
         </button>}
         {quiz.editing && hasAnswers && (rating || choice) && <div className="edit-jumps">
           {rating && <button type="button" disabled={locked} onClick={()=>go(quiz,firstChoice)}>{titles.choice}</button>}
-          {missingPair >= 0
-            ? <button type="button" disabled={locked} id="review-next" onClick={()=>go(quiz,firstChoice+missingPair)}>
+          {pendingPairStep === step
+            ? <p className="journey-hint">{tc?"這是新配對，請選擇或略過。":"New pair. Choose an option or skip."}</p>
+            : pendingPairStep !== null
+            ? <button type="button" disabled={locked} id="review-next" onClick={()=>go(quiz,pendingPairStep)}>
                 {tc?"回答新配對":"See new pairs"}
               </button>
             : <>

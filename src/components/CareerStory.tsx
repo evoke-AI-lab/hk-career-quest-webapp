@@ -23,8 +23,8 @@ const leadLines: Record<RiasecKey, Record<Lang, string>> = {
   R: { en: "You want to get your hands on it.", tc: "你喜歡親手試，親手做。" },
   I: { en: "You want to know why.", tc: "你喜歡追問『為甚麼』。" },
   A: { en: "You see what could be.", tc: "你想把靈感變成作品。" },
-  S: { en: "You notice who needs a hand.", tc: "你留意到誰需要幫忙。" },
-  E: { en: "You bring people on board.", tc: "你喜歡號召大家，一起行動。" },
+  S: { en: "You enjoy helping others.", tc: "你喜歡幫助別人。" },
+  E: { en: "You like getting people involved.", tc: "你喜歡號召大家，一起行動。" },
   C: { en: "You find order in the details.", tc: "你喜歡把事情整理得井井有條。" },
 };
 
@@ -90,7 +90,8 @@ export function CareerStory(props: ReportProps) {
   const last = page === STORY_LENGTH - 1;
   const top = result.traitBreakdown[0];
   const flat = result.validity.status === "flat";
-  const close = Math.abs(top.pct - result.traitBreakdown[1].pct) < 6;
+  const close = result.validity.status === "low_diff";
+  const tiedLeaders = result.traitBreakdown.filter(t => top.posterior - t.posterior < .06);
   const codes = flat ? RIASEC_KEYS : result.archetype.topCode.split("") as RiasecKey[];
   const lead = result.allScored[0];
   const other = flat ? undefined : discoveries[0];
@@ -136,6 +137,8 @@ export function CareerStory(props: ReportProps) {
     title = flat ? (tc ? "你的興趣還有很多可能。" : "Your options are wide open.")
       : (tc ? "你的興趣不只一面。" : "It’s a close call.");
     line = flat ? openMessage(result,lang)
+      : tiedLeaders.length > 2 ? (tc ? "幾個方向同樣吸引你。回想剛才的活動，哪兩項最想一起試？"
+        : "Several interests stand out together. Which two activities would you like to try together?")
       : (tc ? `「${sparks[top.key].tc}」和「${sparks[result.traitBreakdown[1].key].tc}」的得分很接近，兩個方向都值得一試。`
         : `Your scores for ${sparks[top.key].en} and ${sparks[result.traitBreakdown[1].key].en} are close. Both are worth exploring.`);
   }
@@ -157,13 +160,13 @@ export function CareerStory(props: ReportProps) {
       line = tc ? `你可以找一些既能${sparks[codes[0]].tc}，又有機會${sparks[codes[1]].tc}和${sparks[codes[2]].tc}的工作。`
         : `Look for work that combines ${sparks[codes[0]].en}, ${sparks[codes[1]].en} and ${sparks[codes[2]].en}.`;
     } else {
-      title = tc ? "有幾個方向很接近。" : "A few interests sit close together.";
-      line = tc ? "它們的分數相近。你最想把哪兩個方向放在同一份工作裏？" : "Several scores are close. Which two interests would you like to combine in one job?";
+      title = tc ? "這些方向也值得一試。" : "There’s more to explore.";
+      line = tc ? "有些方向的分數相近。你想把哪兩個方向放在同一份工作裏？" : "Several scores are close. Which two interests would you like to combine in one job?";
     }
   } else if (match) {
     title = storyTitle(match.card, lang);
-    label = page === 2 ? (flat ? (tc ? "第一個探索方向" : "A starting point") : (tc ? "偏好最相近" : "Your closest match"))
-      : page === 3 ? (tc ? "另一份可能合適的工作" : "Another possibility") : (tc ? "跨界探索" : "A different field");
+    label = page === 2 ? (flat ? (tc ? "第一個探索方向" : "A starting point") : (tc ? "值得一試的職業" : "One career to explore"))
+      : page === 3 ? (tc ? "另一個探索方向" : "Another career to explore") : (tc ? "跨界探索" : "A different field");
     line = page === 4 && other?.sharedSkill ? (tc ? `這份工作跟第一個職業都需要「${skillLabel(other.sharedSkill, true)}」。換個環境，你還想試嗎？`
       : `This role and your first match both use ${other.sharedSkill.toLowerCase()}. Would you try it in this setting?`) : matchLine(match, props);
     if (flat) {

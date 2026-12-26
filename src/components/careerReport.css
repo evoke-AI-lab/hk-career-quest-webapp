@@ -187,3 +187,8 @@
 @media (max-width: 480px) {
   .bar-evidence {padding-inline-start: 0}
 }
+
+@media (max-width:360px) {
+  .report-intro .report-tools { gap:6px }
+  .report-intro .report-btn { min-width:0; padding-inline:4px; text-wrap:balance }
+}

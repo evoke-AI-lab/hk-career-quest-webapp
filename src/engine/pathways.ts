@@ -1,4 +1,5 @@
 import type { CareerCard, CareerStage, Lang, QuizInput, RiasecKey, ScoredCareer } from "../types/career.ts";
+import { precise } from "./scoreMath.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
 import { storyTitle } from "../utils/storyTitles.ts";
 
@@ -47,7 +48,7 @@ export function skillFit(card: CareerCard, selected: string[]) {
   const matched = relevant.flatMap(skill => skill && skill.score >= 3 ? [skill.name] : []);
   // One strongest published importance per chosen area. Missing means omitted.
   const ratings = relevant.flatMap(skill => skill ? [skill.score] : []);
-  const pct = ratings.length ? Math.round(25 * (ratings.reduce((sum,n) => sum+n, 0) / ratings.length - 1)) : null;
+  const pct = ratings.length ? Math.round(precise(25 * (ratings.reduce((sum,n) => sum+n, 0) / ratings.length - 1))) : null;
   return { matched, pct };
 }
 

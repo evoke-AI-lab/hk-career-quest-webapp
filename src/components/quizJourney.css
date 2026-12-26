@@ -560,3 +560,9 @@
   .launch-options:has(.journey-mode) .start-secondary { justify-content:center; }
   .launch-rail:has(.journey-mode) .stage-options button { font-size: .842rem; }
 }
+
+/* Keep all five rating labels distinct on narrow phones and at larger text sizes. */
+.feeling > span:last-child { max-width:100%; white-space:normal; text-wrap:balance; line-height:1.2 }
+@media (max-width:390px) {
+  .feeling:lang(en) > span:last-child { max-width:3.7em; min-height:2.4em; display:grid; align-items:center }
+}

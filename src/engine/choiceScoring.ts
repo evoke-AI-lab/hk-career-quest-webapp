@@ -1,8 +1,11 @@
+import { precise } from "./scoreMath.ts";
 import { roundRobin, newScenes, warmUps, type Scene } from "./choiceBank.ts";
 import type { ChoiceEvidence, PairAnswer, QuizInput, RiasecKey as Area } from "../types/career.ts";
 
-// HKHC exploratory rules v1. All constants are design choices, not calibrated
+// HKHC exploratory rules v2. All constants are design choices, not calibrated
 // item parameters. See public/education/hybrid.html for worked examples and the pilot protocol.
+export const closeInterests = (x: number, y: number) => precise(Math.abs(x - y)) < .06;
+const MIN_AGREEMENT = .60;
 const KEYS: Area[] = ["R", "I", "A", "S", "E", "C"];
 const byArea = <T,>(f: (key: Area) => T) => Object.fromEntries(KEYS.map(k => [k, f(k)])) as Record<Area, T>;
 const mean = (v: number[]) => v.reduce((a,b) => a+b, 0) / Math.max(1, v.length);
@@ -33,6 +36,7 @@ function collect(input: Answers, follow: Scene[]) {
   const values = byArea(() => [] as number[]);
   const comparisons: {first: Area; second: Area; contrast: number[]}[] = [];
   let core = 0, extra = 0, skipped = 0, equal = 0, directional = 0;
+  let rechecked = 0, reversals = 0;
   let sideA = 0, sideB = 0, observed = 0, distinct = 0;
   for (const [i, scene] of roundRobin.entries()) {
     const contrast: number[] = [];
@@ -62,6 +66,10 @@ function collect(input: Answers, follow: Scene[]) {
       contrast.push((answer.pick === first ? 1 : -1) * answer.strength / 2);
     }
     if (!contrast.length) continue;
+    if (contrast.length === 2) {
+      rechecked++;
+      if (contrast[0] * contrast[1] < 0) reversals++;
+    }
     comparisons.push({ first, second, contrast });
     const effect = mean(contrast);
     observed++;
@@ -74,7 +82,7 @@ function collect(input: Answers, follow: Scene[]) {
     areas[k].preference = preference;
     // Centring means an identical set of warm-up ratings contributes zero.
     const anchor = ((ratings[k] ?? ratingMean) - ratingMean) / 4;
-    return .8 * preference + .2 * anchor;
+    return precise(.8 * preference + .2 * anchor);
   });
   // Can one profile describe these choices? For a complete six-area round
   // robin, mean signed preference × 5/6 is the least-squares potential
@@ -87,9 +95,9 @@ function collect(input: Answers, follow: Scene[]) {
     residual += mean(contrast.map(v => (v - expected) ** 2));
     energy += mean(contrast.map(v => v ** 2));
   }
-  const agreement = energy > 0 ? Math.max(0, 1 - residual / energy) : 0;
+  const agreement = energy > 0 ? precise(Math.max(0, 1 - residual / energy)) : 0;
   const evidence: ChoiceEvidence = { areas, ratingMean, core, extra, equal, directional, skipped,
-    observed, agreement };
+    observed, agreement, answered: directional + equal, rechecked, reversals };
   return { scores, evidence, known, sideA, sideB, observed, distinct, values };
 }
 
@@ -110,19 +118,36 @@ export function followUps(input: Answers): Scene[] {
   const { scores, evidence } = collect(input, []);
   const leader = Math.max(...Object.values(scores));
   const ordered = Object.values(scores).sort((a,b) => b-a);
-  const count = 3 + Number(ordered[0]-ordered[1] < .12 || evidence.skipped > 0)
-    + Number(ordered[2]-ordered[3] < .12 || evidence.skipped > 1);
+  const count = 3 + Number(precise(ordered[0]-ordered[1]) < .12 || evidence.skipped > 0)
+    + Number(precise(ordered[2]-ordered[3]) < .12 || evidence.skipped > 1);
   const priority = roundRobin.map(scene => {
     const a = scores[scene.a.area], b = scores[scene.b.area];
     const ans = validAnswer(input, scene);
-    const gap = Math.abs(a - b);
+    const gap = precise(Math.abs(a - b));
     const missing = ans === undefined || ans === "skip";
-    return (missing ? 6 : ans === "equal" ? .8 : 0) +
-      (leader - Math.max(a,b) < .12 && gap < .16 ? 1 : 0) - gap;
+    return precise((missing ? 6 : ans === "equal" ? .8 : 0) +
+      (precise(leader - Math.max(a,b)) < .12 && gap < .16 ? 1 : 0) - gap);
   });
-  const sum = (group: number[]) => group.reduce((v,i) => v + priority[i], 0);
-  const best = matchings.reduce((cur,next) => sum(next) > sum(cur) ? next : cur);
-  const rank = (i: number,j: number) => priority[j] - priority[i] || i - j;
+  const sum = (group: number[]) => precise(group.reduce((v,i) => v + priority[i], 0));
+  // A fixed file-order tie-break repeatedly picked the earliest scenes.
+  // Rotate only exact ties, using the sequence of core activity choices.
+  // Ignore strength, language, side, stage and all follow-up answers. This
+  // never changes the priority or adds a random term to any score.
+  let state = roundRobin.reduce((n, scene) => {
+    const v = validAnswer(input,scene);
+    const digit = !v || v === "skip" ? 0 : v === "equal" ? 1 : v.pick === scene.a.area ? 2 : 3;
+    return 4*n + digit;
+  }, 0);
+  function tieKey() {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state;
+  }
+  const totals = matchings.map(sum);
+  const highest = Math.max(...totals);
+  const candidates = matchings.filter((_,i) => totals[i] === highest);
+  const best = candidates[Math.floor(tieKey() / 2**32 * candidates.length)];
+  const ties = priority.map(tieKey);
+  const rank = (i: number,j: number) => priority[j] - priority[i] || ties[i] - ties[j];
   const chosen = best.slice().sort(rank);
   const other = roundRobin.map((_,i) => i).filter(i => !chosen.includes(i)).sort(rank);
   for (const i of other) {
@@ -140,7 +165,8 @@ export function onRoute(input: QuizInput): QuizInput {
 }
 
 export function choiceProfile(input: Answers) {
-  const {scores,evidence,known,sideA,sideB,observed,distinct,values} = collect(input, followUps(input));
+  const route = followUps(input);
+  const {scores,evidence,known,sideA,sideB,observed,distinct,values} = collect(input, route);
   const vector = KEYS.map(k => scores[k]);
   const centre = mean(vector);
   const spread = Math.sqrt(mean(vector.map(v => (v-centre)**2)));
@@ -149,17 +175,28 @@ export function choiceProfile(input: Answers) {
   // Five consistent wins against all other areas are meaningful, even
   // when every comparison between the remaining five was answered Equal.
   const focused = KEYS.some(k => values[k].length===5 && values[k].every(v => v > 0));
-  if (known.length < 6 || observed < 12 || KEYS.some(k => values[k].length < 3)) evidence.reason = "insufficient";
+  // An explicit skip can be replaced by a new scene. An unanswered or
+  // invalid response on the current route is an unfinished questionnaire.
+  const complete = evidence.core === roundRobin.length && evidence.extra === route.length;
+  const littleAppeal = known.every(v => v <= 2) && known.filter(v => v <= 1).length >= 4;
+  if (!complete || known.length < 6 || observed < 12 || evidence.rechecked < 2 ||
+      KEYS.some(k => values[k].length < 3)) evidence.reason = "insufficient";
   else if (main >= 10 && Math.max(sideA,sideB) / main >= .9) evidence.reason = "oneSide";
-  else if (known.every(v => v <= 1)) evidence.reason = "lowInterest";
-  else if ((distinct < 6 && !focused) || spread < .11) evidence.reason = "similar";
-  else if (evidence.agreement < .4) evidence.reason = "mixed";
-  // Choosing a side can create false precision. Shrink correlations near
-  // the floor and as coverage falls. A completely open result has no ranks.
-  const signal = evidence.reason ? 0 : (observed / 15) * spread / Math.hypot(spread, .15)
-    * Math.min(1, evidence.agreement / .75);
-  const close = [0,1,2].some(i => rawOrder[i]-rawOrder[i+1] < .06);
-  return { scores, vector, spread, evidence, signal, close };
+  else if (littleAppeal) evidence.reason = "lowInterest";
+  else if ((distinct < 6 && !focused) || precise(spread) < .11) evidence.reason = "similar";
+  else if (evidence.reversals >= 2 || evidence.agreement < MIN_AGREEMENT) evidence.reason = "mixed";
+
+  // Magnitude contributes to separation, never to a probability estimate.
+  const signal = evidence.reason ? 0 : (observed / 15) * spread / Math.hypot(spread, .20)
+    * Math.sqrt(evidence.agreement);
+  // For careers use the order of the six interests. Give partial credit
+  // for gaps under 8 index points (0.16 on the centred scale). This keeps
+  // ties tied and avoids a large jump when two close scores cross. Strength
+  // still affects both the six displayed scores and signal above.
+  const matchVector = vector.map(x => precise(vector.reduce((sum, y) =>
+    sum + Math.max(-1, Math.min(1, (x-y) / .16)), 0) / 5));
+  const close = !evidence.reason && closeInterests(rawOrder[0],rawOrder[1]);
+  return { scores, vector, matchVector, spread, evidence, signal, close };
 }
 
 export function demoChoices(ratings: Record<string,number>) {

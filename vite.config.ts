@@ -60,7 +60,8 @@ export default defineConfig({
     VitePWA({
       // The portal refuses every app's service worker, because all apps share its address. So a build for it has none, and
       // no manifest either: the app cannot be installed or used offline there.
-      disable: builtForPortal,
+      // Restricted previews serve fresh assets and do not install an offline cache.
+      disable: builtForPortal || process.env.RESTRICTED_PREVIEW === "1",
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "icons/*.png"],
       manifest: {

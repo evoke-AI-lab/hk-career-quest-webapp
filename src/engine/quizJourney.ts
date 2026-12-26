@@ -1,6 +1,6 @@
 import { roundRobin, warmUps } from "./choiceBank.ts";
 import { followUps } from "./choiceScoring.ts";
-import { computeAdaptiveDuels, getActiveQuizItems, STYLE_SLIDERS } from "./aiEngine.ts";
+import { computeAdaptiveDuels, getActiveQuizItems, hasMiniIp, STYLE_SLIDERS } from "./aiEngine.ts";
 import { pastSchool } from "./pathways.ts";
 import type { QuizInput, SliderPrefs } from "../types/career.ts";
 
@@ -10,11 +10,13 @@ export type PreferencePage = "year" | "strengths" | "skills" | "subjects" | "rou
 
 export function journeyFor(quiz: QuizInput) {
   const questions = getActiveQuizItems(quiz.mode);
-  const hybrid = quiz.mode === "hybrid";
+  const hybrid = !hasMiniIp || quiz.mode !== "minip30";
   const legacy = hybrid ? [] : computeAdaptiveDuels(quiz.mode, quiz.riasecAnswers);
   const extra = hybrid ? followUps(quiz) : [];
   const pairs = hybrid ? [...roundRobin, ...extra] : [];
   const firstChoice = questions.length + 1;
+  const firstMissing = pairs.findIndex(p => quiz.pairs?.[p.id] == null);
+  const pendingPairStep = firstMissing < 0 ? null : firstChoice + firstMissing;
   const firstExtra = firstChoice + (hybrid ? roundRobin.length : legacy.length);
   const firstPreference = firstExtra + extra.length;
   const ready = firstPreference + STYLE_SLIDERS.length;
@@ -37,7 +39,7 @@ export function journeyFor(quiz: QuizInput) {
   const index = step - start;
   const preference: PreferencePage = phase === "style" ? STYLE_SLIDERS[index].id : optional[index];
   return { step, phase, index, count, questions, legacy, pairs, preference, firstChoice,
-    firstPreference, firstOptional, firstExtra, end, section, sections };
+    firstPreference, firstOptional, firstExtra, pendingPairStep, end, section, sections };
 }
 
 // Just the foreground art is used while answering, with a shared neutral

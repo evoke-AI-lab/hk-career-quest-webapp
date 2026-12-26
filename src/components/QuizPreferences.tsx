@@ -95,15 +95,20 @@ export function QuizPreferences({page, data, lang, quiz, onUpdate, onAdvance, on
       const slider = STYLE_SLIDERS.find(s => s.id===page)!;
       Icon = {handsDigital: Laptop,soloPeople: MessagesSquare,structCreative: Lightbulb,fastAcademic: ChartNoAxesCombined}[page];
       const prompts = {
-        handsDigital: ["How often would you like to work on a computer?", "你希望經常用電腦工作嗎？"],
-        soloPeople: ["How much time would you like to spend with people?", "工作時，你想有多少時間與人接觸？"],
-        structCreative: ["How do you like to solve a problem?", "遇到難題時，你喜歡怎樣解決？"],
-        fastAcademic: ["How often would you like to analyse data?", "你希望經常分析數據嗎？"],
+        handsDigital: ["How much computer work would you like?", "你希望工作中有多少部分需要用電腦？"],
+        soloPeople: ["How much contact with people would you like at work?", "工作時，你希望有多少時間與人交流？"],
+        structCreative: ["How much time would you like to spend inventing new ways to work?", "你想花多少時間構思新的工作方法？"],
+        fastAcademic: ["How much data analysis would you like in your work?", "你希望工作中有多少部分需要分析數據？"],
       };
       title = prompts[page][tc ? 1 : 0];
-      const names = page === "structCreative"
-        ? [tc ? slider.left_tc : slider.left_en, tc ? "兩者都可以" : "A mix of both", tc ? slider.right_tc : slider.right_en]
-        : tc ? ["偶爾", "都可以", "經常"] : ["Occasionally", "No preference", "Often"];
+      const hints = {
+        handsDigital: ["For example, preparing a document or using software.", "例如編寫文件或操作軟件。"],
+        soloPeople: ["Include conversations in person, by phone and online.", "包括見面、通電話和網上交流。"],
+        structCreative: ["Imagine you know the usual method and can try another.", "假設你已熟悉原有做法，也有機會嘗試新方法。"],
+        fastAcademic: ["Imagine looking for patterns in a chart, with help if needed.", "例如從圖表找出規律，有需要時可以請人指導。"],
+      };
+      instruction = hints[page][tc ? 1 : 0];
+      const names = tc ? ["少量", "沒有偏好", "大量"] : ["A little", "No preference", "A lot"];
       const recent = quiz.sliders[slider.id];
       options = [15,50,85].map((v,i)=>({
         id: `quiz-style-${page}-${i}`, name: names[i], selected:i===(recent<=33?0:recent>=67?2:1),

@@ -22,14 +22,25 @@ test("default library order survives scoring and the report is optional", () => 
   const flat=analyzeStudent(data, createDefaultQuizInput())
   assert.equal(flat.showMatches,false)
 })
-test("the 923 similarities measure the distance between profiles with a discount for weak evidence", () => {
+test("all 923 similarities use the order of the six interests, partial gaps and the evidence discount", () => {
   const profile=choiceProfile(quiz)
   const unit = values => {
     const mean=values.reduce((sum,v)=>sum+v,0)/values.length
     const centred=values.map(x=>x-mean)
     return centred.map(x=>x/Math.hypot(...centred))
   }
-  const student=unit(profile.vector)
+  // Independent pair-by-pair calculation in index points. Do not reuse
+  // the vector computed by the matcher as the expected answer.
+  const points=profile.vector.map(x=>50+50*x)
+  const contrasts=points.map((x,i)=>{
+    let total=0
+    points.forEach((y,j)=>{
+      if(i!==j) total+=Math.sign(x-y)*Math.min(8,Math.abs(x-y))
+    })
+    return total/40
+  })
+  assert(contrasts.every((x,i)=>Math.abs(x-profile.matchVector[i])<1e-10))
+  const student=unit(contrasts)
   const found=analyzeStudent(data,quiz).allScored
   for(const match of found) {
     const occupation=unit(keys.map(k=>match.card.riasec[k]))

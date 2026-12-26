@@ -31,7 +31,7 @@ export function ActivityPair({scene, mirror = false, answer, onAnswer, lang, pro
       <h1 className="journey-question" id="quest-prompt" tabIndex={-1}>
         <span className="reader-only">{progress} </span>
         <span className="scene-label"><Sparkles aria-hidden="true"/>{scene[lang]}</span>
-        <span>{tc ? "你較想做哪一項？" : "Which would you rather do?"}</span>
+        <span>{tc ? "你較想試哪一項？" : "Which would you rather do?"}</span>
       </h1>
     </header>
     <div className="choice-art">
@@ -66,7 +66,7 @@ export function ActivityPair({scene, mirror = false, answer, onAnswer, lang, pro
       {demo && <p className="practice-reply" role="status">{chosen < 0
         ? tc?"試選一次，答案不計分。":"Try a choice. This round is unscored."
         : chosen === 5 ? tc?"這題會略過，不作比較。":"Skipped. Neither option counts."
-        : chosen === 2 ? tc?"兩項一樣吸引，兩邊都不加分。":"Both appeal equally. Neither gets an edge."
+        : chosen === 2 ? tc?"你對兩項的興趣相同，兩邊都不佔優。":"You feel the same about both. Neither has an edge."
         : (names[chosen]+(tc?"。你可以再試一次。":". Try a different choice."))}</p>}
     </div>
   </div>;
