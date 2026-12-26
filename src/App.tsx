@@ -81,7 +81,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     : changeStage(entry.get("practice") === "1" && entry.get("view") === "quiz"
       ? {...createDefaultQuizInput(), step:1, practice:true}
       : createDefaultQuizInput(), stage ?? "s45"));
-  const [storyPage, setStoryPage] = useState(0);
+  const [storyPage, setStoryPage] = useState(() => sample && entry.get("chapter") === "profile" ? 1 : 0);
   const [isSample, setSample] = useState(Boolean(sample));
   useLayoutEffect(() => {
     window.scrollTo({ top: view === "cards" ? gallery.current?.scroll ?? 0 : 0, behavior: "instant" });
@@ -348,7 +348,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           <LoadNotice lang={lang} load={load} onRetry={retry} />
         </div>}
         {view === "profiles" && other && (
-          <other.ProfileGallery lang={lang} cards={DATA.cards} initialCode={entry.get("profile")!.toUpperCase()}
+          <other.ProfileGallery lang={lang} initialCode={entry.get("profile")!.toUpperCase()}
             onStart={() => setView("quiz")} />
         )}
         {view === "quiz" && other && (

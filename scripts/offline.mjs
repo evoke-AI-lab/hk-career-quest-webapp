@@ -4,7 +4,8 @@ const template = readFileSync(new URL("../index.html", import.meta.url), "utf8")
 const dir = new URL("../dist-single/", import.meta.url)
 const js = "bundle.iife.js"
 const css = "hk-career-quest-webapp.css"
-for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html"]) {
+const characters = Array.from({ length: 120 }, (_, i) => "characters/" + String(i + 1).padStart(2, "0") + ".webp")
+for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html", ...characters]) {
   if (!existsSync(new URL(file, dir))) throw Error("Offline asset missing " + file)
 }
 const html = template.replaceAll('href="/', 'href="./')

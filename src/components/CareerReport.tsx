@@ -1,4 +1,5 @@
-import { Catchphrase, ProfileNotes } from "./InterestProfile.tsx";
+import { Catchphrase, ProfileCharacters, ProfileNotes } from "./InterestProfile.tsx";
+import { charactersFor } from "../engine/interestNames.ts";
 import { openMessage } from "../utils/profileMessage.ts";
 import { ui } from "../../lib/i18n";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -156,6 +157,7 @@ function FullReport(props: ReportProps) {
   ].filter(Boolean).join("\n") : result.externalPrompt;
   const copied = clipboard?.text === prompt && clipboard.ok;
   const manual = clipboard?.text === prompt && !clipboard.ok;
+  const characters = charactersFor(result.archetype);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({preventScroll:true});
@@ -170,7 +172,7 @@ function FullReport(props: ReportProps) {
   }
   return (
     <div className="career-report" id="view-quiz">
-      <header className="report-intro">
+      <header className="report-intro" data-characters={characters.length || undefined}>
         <div>
           <span className="report-small">{stages[quiz.form][lang]} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "完整報告" : "Full report")}</span>
           <h1 tabIndex={-1} ref={titleRef}>{flat ? (tc ? "職涯興趣報告" : "Your career report")
@@ -183,8 +185,9 @@ function FullReport(props: ReportProps) {
               <b key={key} className="interest-coin" style={ink(key)} data-letter={key}>{key}</b>))}
           </div>
         </div>
+        <ProfileCharacters items={characters} lang={lang}/>
         <div className="report-tools">
-          <button type="button" className="report-btn filled" id="report-jump" onClick={() => document.getElementById("report-rankings")?.scrollIntoView()}>{tc ? `瀏覽 ${result.allScored.length} 張卡` : `See all ${result.allScored.length} careers`}</button>
+          <button type="button" className="report-btn filled" id="report-jump" onClick={() => document.getElementById("report-rankings")?.scrollIntoView()}>{tc ? `瀏覽 ${result.allScored.length} 張卡` : `All ${result.allScored.length} careers`}</button>
           <button type="button" className="report-btn" id="report-replay" onClick={() => props.onStoryPage(0)}>{tc ? "重溫故事" : "Replay story"}</button>
           <button type="button" className="report-btn" id="report-edit" onClick={()=>props.onEditAnswers()}>{tc ? "修改答案" : "Edit answers"}</button>
           <button type="button" className="report-btn" id="report-restart" onClick={props.onRestartTest}>
@@ -199,7 +202,7 @@ function FullReport(props: ReportProps) {
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
           {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}
       </div>}
-      {!flat && <ProfileNotes profile={result.archetype} lang={lang} cards={props.data.cards} key={result.archetype.options.join("-")}/>}
+      {!flat && <ProfileNotes profile={result.archetype} lang={lang} key={result.archetype.options.join("-")}/>}
       <Interests report={props}/>
       {verify && !checked && <details className="report-section report-optional">
         <summary>{tc ? "兩項興趣接近。再選一次，微調結果" : "Two interests are close. Try one more choice"}</summary>

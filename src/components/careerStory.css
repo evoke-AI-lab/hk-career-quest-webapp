@@ -216,6 +216,42 @@
   .story-navigation button {min-height: 40px; padding-block: 4px}
   .career-story .story-actions {margin-top: 4px}
 }
+.story-artwork.story-portrait {
+  height: clamp(260px, 57svh, 555px);
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  container-type: size;
+}
+.story-portrait .profile-cast {
+  --sun: min(43cqw, 35cqh);
+  background: radial-gradient(circle at 50% 49%, #fff8df var(--sun), transparent calc(var(--sun) + 1px));
+}
+.story-portrait .profile-cast::before {
+  content: ""; position: absolute; inset: -5%; pointer-events: none;
+  background: repeating-radial-gradient(circle at 50% 49%, transparent 0 11px, #9779ed75 11px 12px);
+  mask-image: radial-gradient(circle at 50% 49%, transparent var(--sun), black calc(var(--sun) + 2px), transparent calc(var(--sun) + 24%));
+}
+.story-portrait .profile-cast:not([data-count="1"]) {--sun: min(42cqw, 46cqh); max-height: 90cqw}
+.story-portrait .profile-cast[data-count="3"] {max-height: 68cqw; --sun: min(32cqw, 40cqh)}
+.story-portrait .profile-cast[data-count="4"] {max-height: none}
+.story-portrait .profile-cast:is([data-count="5"],[data-count="6"]) {max-height: none}
+.story-interests {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 5px clamp(6px,2.8cqw,18px);
+  position: relative; margin-top: 6px;
+}
+.story-interests span {display: flex; align-items: center; gap: .3em; font-size: clamp(.76rem,3.55cqw,1.07rem); font-weight: 740}
+.story-interests .interest-coin {width: 1.74em; font-size: 1.1em}
+@media (max-width: 640px) and (orientation: portrait), (max-width: 540px) {
+  .story-artwork.story-portrait {height: 100%; min-height: 155px}
+  .story-interests:lang(en) {gap: 5px 2cqw}
+  .story-interests span:lang(en) {font-size: clamp(.72rem, 3.45cqw, .94rem)}
+  .story-interests .interest-coin:lang(en) {width: 1.55em}
+  .story-interests:lang(zh) span {font-size: clamp(.87rem, 4.4cqw, 1rem)}
+}
+@media (max-height: 670px) and (max-width: 540px) {
+  .story-artwork.story-portrait {min-height: 121px}
+  .story-interests {margin-top: 0}
+}
 @media (prefers-reduced-motion: reduce) {
   .story-artwork, .story-copy {animation: none}
 }

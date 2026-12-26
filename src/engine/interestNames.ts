@@ -6,14 +6,20 @@ export { families };
 // A shared noun for each of the 15 unordered pairs, then an adjective
 // written for each of the eight ordered three-letter variations.
 const byPair = new Map(families.flatMap(f => [[f.key, f], [f.key[1]+f.key[0], f]] as const));
-export const profiles = combinations.map(({code, adjective, summary, example, illustration}) => {
+export const profiles = combinations.map(({code, adjective, summary, example, character, motif}) => {
   const pair = code.slice(0,2);
   const family = byPair.get(pair)!;
   const title = { en: adjective.en + " " + family.noun.en, tc: adjective.tc + family.noun.tc };
-  return { code, family, title, summary, example, illustration };
+  return { code, family, title, summary, example, character, motif };
 });
 const byCode = new Map(profiles.map(p => [p.code, p]));
 export function interestName(code: string) { return byCode.get(code); }
+
+// Show every compatible character together, or leave the choice to the
+// report picker for large groups. Never break a tie by array order.
+export function charactersFor(profile: ArchetypeProfile) {
+  return profile.options.length <= 6 ? profile.options.map(code => byCode.get(code)!) : [];
+}
 
 type Score = Pick<TraitBreakdown, "key" | "pct">;
 

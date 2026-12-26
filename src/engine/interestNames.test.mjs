@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { analyzeStudent, createDefaultQuizInput, RIASEC_KEYS } from "./aiEngine.ts";
 import { roundRobin, warmUps } from "./choiceBank.ts";
 import { followUps } from "./choiceScoring.ts";
-import { families, interestName, profiles, describeInterests } from "./interestNames.ts";
+import { families, interestName, profiles, describeInterests, charactersFor } from "./interestNames.ts";
 
 const codes = RIASEC_KEYS.flatMap(a => RIASEC_KEYS.flatMap(b => RIASEC_KEYS.map(c => a+b+c)))
   .filter(code => new Set(code).size === 3);
@@ -20,7 +20,6 @@ test("15 shared nicknames each have eight distinct ordered names, examples and t
     for (const f of families) {
       const members = profiles.filter(p => p.family === f);
       assert.equal(members.length, 8);
-      assert.equal(new Set(members.map(p=>p.illustration)).size,8);
       for (const p of members) {
         assert.ok(p.title[lang].endsWith(f.noun[lang]));
         assert.ok(p.title[lang] !== f.noun[lang]);
@@ -58,6 +57,22 @@ test("a ranked third can sit below the midpoint, but a tied third cannot decide 
   assert.equal(flat.tagline,undefined);
 });
 
+test("the portrait group keeps all small ties equal, and leaves large ties for the picker", () => {
+  for (const [scores, count] of [
+    [[90,70,49,49,25,17], 2],
+    [[90,70,49,49,49,17], 3],
+    [[90,70,49,49,49,49], 4],
+    [[90,90,90,49,25,17], 6],
+    [[90,90,90,90,25,17], 24],
+  ]) {
+    const profile = describeInterests(rank("AERSIC", scores), false);
+    assert.equal(profile.options.length, count);
+    assert.deepEqual(charactersFor(profile).map(p => p.code), count <= 6 ? profile.options : []);
+  }
+  const flat = describeInterests(rank("AERSIC",Array(6).fill(50)),true);
+  assert.deepEqual(charactersFor(flat), []);
+});
+
 function answer(order) {
   const input = createDefaultQuizInput();
   warmUps.forEach(q => {input.riasecAnswers[q.id] = 2;});
@@ -72,6 +87,7 @@ test("all 120 clear hybrid patterns carry the same top three from scoring to bot
     const result = analyzeStudent({cards:[],electives:[]}, answer(order));
     assert.equal(result.archetype.topCode,code);
     assert.deepEqual(result.archetype.options,[code]);
+    assert.deepEqual(charactersFor(result.archetype),[interestName(code)]);
     assert.equal(result.archetype.title_tc,interestName(code).title.tc);
     assert.equal(result.archetype.title_en,interestName(code).title.en);
     assert.equal(result.archetype.tagline, interestName(code).family.tagline);
@@ -91,12 +107,39 @@ test("the same nickname and top three never replace the other three interests in
   assert.notDeepEqual(scores("AERISC"),scores("AERCSI"));
 });
 
-test("names avoid doubled words and every selected picture belongs to an existing card", () => {
-  const dataset = JSON.parse(readFileSync(new URL("../data/careers_oss.json",import.meta.url)));
-  const cards = new Set(dataset.cards.map(c=>c.id));
+test("names avoid doubled words", () => {
   for (const p of profiles) {
     const modifier = p.title.tc.slice(0,-p.family.noun.tc.length);
     assert.ok(![...modifier].some(c=>p.family.noun.tc.includes(c)),p.title.tc);
-    assert.ok(cards.has(p.illustration),p.code);
   }
+});
+
+test("each ordered profile has its own bilingual paper character in the approved artwork order", () => {
+  const sheet = [
+    "ASR ECA SIA RAI IAS CRE ACI RIE EAI SRA",
+    "IEA CIA ERC AIS REA SEA IRC CSA RSE AEC",
+    "RIA RIS RIC REI RES REC RSI RSA RSC RAS",
+    "RAE RAC RCI RCA RCS RCE ISR ISA ISE ISC",
+    "IRA IRS IRE IAR IAE IAC ICR ICA ICS ICE",
+    "IER IES IEC AER AEI AES AIR AIE AIC ASI",
+    "ASE ASC ARI ARS ARE ARC ACR ACS ACE SIR",
+    "SIE SIC SER SEI SEC SAR SAI SAE SAC SRI",
+    "SRE SRC SCR SCI SCA SCE EAR EAS EAC ESR",
+    "ESI ESA ESC ERI ERA ERS EIR EIA EIS EIC",
+    "ECR ECI ECS CIR CIS CIE CSR CSI CSE CRI",
+    "CRA CRS CAR CAI CAS CAE CER CEI CEA CES",
+  ].join(" ").split(" ");
+  assert.deepEqual([...sheet].sort(), [...codes].sort());
+  const files = new Set();
+  for (const [i, code] of sheet.entries()) {
+    const p = interestName(code);
+    const id = String(i + 1).padStart(2, "0");
+    assert.equal(p.character, id, code);
+    assert.ok(p.motif.en.trim() && p.motif.tc.trim(), code);
+    const image = readFileSync(new URL("../../public/characters/" + id + ".webp", import.meta.url));
+    assert.equal(image.toString("ascii", 0, 4), "RIFF");
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
+    files.add(image.toString("base64"));
+  }
+  assert.equal(files.size, 120);
 });

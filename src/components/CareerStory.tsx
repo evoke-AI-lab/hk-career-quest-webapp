@@ -1,4 +1,5 @@
-import { Catchphrase } from "./InterestProfile.tsx";
+import { Catchphrase, ProfileCharacters } from "./InterestProfile.tsx";
+import { charactersFor } from "../engine/interestNames.ts";
 import { openMessage } from "../utils/profileMessage.ts";
 import { ui } from "../../lib/i18n";
 import { useEffect, useRef, type CSSProperties } from "react";
@@ -56,8 +57,21 @@ function matchLine(match: ScoredCareer, props: ReportProps) {
     : `This role involves ${skill.toLowerCase()}. Would you enjoy using that skill regularly?`;
 }
 
-function StoryArtwork({ art, codes, lang, page }: {art: string; codes: RiasecKey[]; lang: Lang; page: number}) {
+function StoryArtwork({ art, codes, lang, page, characters }: {
+  art: string; codes: RiasecKey[]; lang: Lang; page: number; characters: ReturnType<typeof charactersFor>;
+}) {
   const fan = page === 1;
+  if (fan && characters.length) {
+    return <div className="story-artwork story-portrait">
+      <ProfileCharacters items={characters} lang={lang}/>
+      {characters.length === 1 && <div className="story-interests">
+        {codes.map(key => <span key={key}>
+          <b className="interest-coin" data-letter={key} style={{ "--ink": `var(--hk-${key.toLowerCase()})` } as CSSProperties}>{key}</b>
+          {interestLabels[key][lang]}
+        </span>)}
+      </div>}
+    </div>;
+  }
   return (
     <div className="story-artwork" aria-hidden={!fan}>
       <svg viewBox="0 0 500 500" aria-hidden="true" className="story-rhythm">
@@ -94,6 +108,7 @@ export function CareerStory(props: ReportProps) {
   const close = result.validity.status === "low_diff";
   const tiedLeaders = result.traitBreakdown.filter(t => top.posterior - t.posterior < .06);
   const codes = flat ? RIASEC_KEYS : result.archetype.topCode.split("") as RiasecKey[];
+  const characters = charactersFor(result.archetype);
   const lead = result.allScored[0];
   const other = flat ? undefined : discoveries[0];
   const picked = result.evidence?.areas[top.key].activities[0];
@@ -153,9 +168,11 @@ export function CareerStory(props: ReportProps) {
       title = tc ? profile.title_tc : profile.title_en;
       line = tc ? profile.summary_tc : profile.summary_en;
       if (profile.options.length > 1) {
-        label = profile.options.length <= 3
-          ? (tc ? "同分組合 · " : "Tied · ") + profile.options.join(" / ")
-          : tc ? "有多項興趣同分" : "Some interests are tied";
+        label = tc ? `${profile.options.length} 個同分組合` : `${profile.options.length} tied combinations`;
+        if (!characters.length) {
+          line = tc ? "有多項興趣同分。打開完整報告，逐一看看適合你的角色和例子。" :
+            "Several interests are tied. Open your full report to explore each character and example.";
+        }
       }
     }
   } else if (match) {
@@ -224,7 +241,7 @@ export function CareerStory(props: ReportProps) {
             </button>
           </div>}
         </div>
-        <StoryArtwork art={art} codes={codes} lang={lang} page={page} />
+        <StoryArtwork art={art} codes={codes} lang={lang} page={page} characters={characters} />
       </div>
       <div className="story-navigation">
         {page > 0 ? <button type="button" id="story-back" onClick={() => onStoryPage(page - 1)}>{tc ? "上一頁" : "Back"}</button>
