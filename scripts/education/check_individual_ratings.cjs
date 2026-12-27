@@ -285,6 +285,11 @@ async function run(browser,{lang,width,height,type,stage}) {
       await inspect("compare");
       await nav("quiz");
       await verifySix(scores);
+      await nav("characters");
+      await loc("#view-characters").waitFor();
+      assert.equal(await loc("[data-library-code]").count(),120);
+      await nav("quiz");
+      await verifySix(scores);
       await tap("#interest-I summary");
     }
     await tap("#interest-I .rating-record li:first-child button");

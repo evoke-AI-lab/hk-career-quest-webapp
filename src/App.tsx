@@ -13,6 +13,7 @@ import {
   House,
   Info,
   Layers,
+  UsersRound,
   Columns2,
   Sparkles,
 } from "lucide-react";
@@ -318,6 +319,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
 
   const tc = lang === "tc";
   const locale = tc ? "zh-HK" : "en";
+  const inCharacters = view === "characters" || view === "profiles";
   const compareNotice = notice && (
     <div key={attempt} role="alert" className="compare-notice">{t(locale, notice)}</div>
   );
@@ -365,6 +367,16 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             >
               <Layers size={14} aria-hidden="true" />
               {t(locale, "libraryTab", { count: String(DATA.meta.card_count) })}
+            </button>
+            <button
+              type="button"
+              id="nav-characters-btn"
+              aria-current={inCharacters ? "page" : undefined}
+              className={`nav-btn ${inCharacters ? "active" : ""}`}
+              onClick={() => setView("characters")}
+            >
+              <UsersRound size={16} aria-hidden="true" />
+              {t(locale, "charactersTab")}
             </button>
             <button
               type="button"
@@ -575,6 +587,17 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         >
           <Layers size={20} aria-hidden="true" />
           <span>{t(locale, "cardsTab")}</span>
+        </button>
+        <button
+          type="button"
+          id="dock-characters-btn"
+          aria-label={t(locale, "charactersTab")}
+          aria-current={inCharacters ? "page" : undefined}
+          className={`dock-item ${inCharacters ? "active" : ""}`}
+          onClick={() => setView("characters")}
+        >
+          <UsersRound size={20} aria-hidden="true" />
+          <span>{t(locale, "charactersShort")}</span>
         </button>
         <button
           type="button"

@@ -64,15 +64,17 @@
 .topbar.topbar-focus .top-actions .coach-launch {display:none}
 #root :is(.btn-primary,.btn-secondary,.report-btn,.load-more-btn,.select-box,.input-box,.filter-chip,.vault-act-btn) {border-radius:var(--control-radius)}
 #root :is(.btn-primary,.btn-secondary,.report-btn,.load-more-btn) {min-height:44px;font-weight:700;touch-action:manipulation}
-#root .mobile-dock {grid-template-columns:repeat(4,minmax(0,1fr))}
 #root .mobile-dock .dock-item {border-radius:12px;margin:0 3px}
 #root .mobile-dock .dock-item.active {background:var(--bg-accent-soft); color:var(--brand-primary)}
 #view-cards .infinite-footer {text-align:center;padding:24px 0}
 #view-cards #vault-top-btn {bottom:calc(16px + var(--nav-space))}
 #report-rankings .report-search {max-width:520px;width:100%}
-@media screen and (max-width:1000px) and (min-width:769px) {
+@media screen and (max-width:1060px) and (min-width:769px) {
   .topbar .topbar-inner .top-actions .coach-launch span {display:none}
   .topbar .topbar-inner .brand-title {font-size:.94rem}
+}
+@media screen and (max-width:400px) {
+  #root .mobile-dock .dock-item {margin-inline:1px;padding-inline:1px}
 }
 @media screen and (max-width:800px) {
   .library-filter-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

@@ -12,6 +12,7 @@ async function test(browser, width, height, lang) {
   page.setDefaultTimeout(8500);
   page.on("pageerror",e=>errors.push(e.message));
   const click = s => mobile ? page.locator(s).tap() : page.locator(s).click();
+  const charactersTab = mobile ? "#dock-characters-btn" : "#nav-characters-btn";
   const checkWidth = async () => assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   try {
     await page.goto(base+"?view=quiz&lang="+lang);
@@ -28,6 +29,13 @@ async function test(browser, width, height, lang) {
     assert.equal(await page.locator(".journey-harbour,.journey-sparks,.start-ticket").count(),0);
     assert.ok(await page.locator("#quiz-guide").isVisible());
     assert.ok(await page.locator("#quiz-characters").isVisible());
+    assert.ok(await page.locator(charactersTab).isVisible());
+    await click(charactersTab);
+    await page.waitForSelector("#view-characters");
+    assert.equal(await page.getAttribute(charactersTab,"aria-current"),"page");
+    assert.equal(await page.locator("[data-library-code]").count(),120);
+    await page.goBack();
+    await page.waitForSelector("#hero-start-quiz-btn");
     if (width<=500) {
       const bottom = await page.locator("#quiz-characters").evaluate(n => n.getBoundingClientRect().bottom);
       const dock = await page.locator(".mobile-dock").evaluate(n => n.getBoundingClientRect().top);
@@ -95,6 +103,12 @@ async function test(browser, width, height, lang) {
     await find.fill("rci");
     await click('[data-library-code="RCI"]');
     await page.waitForSelector('.name-card[data-profile="RCI"]');
+    assert.ok(await page.locator(charactersTab+".active[aria-current]").isVisible());
+    await click(charactersTab);
+    await find.waitFor();
+    assert.equal(await find.inputValue(),"rci");
+    await click('[data-library-code="RCI"]');
+    await page.waitForSelector('.name-card[data-profile="RCI"]');
     await checkWidth();
     assert.equal(await page.textContent(".name-card h1"),tc ? "現實策略家" : "Practical Strategist");
     assert.ok(await page.locator(".name-card h1").evaluate(el => el.getBoundingClientRect().bottom < innerHeight-65));
@@ -119,6 +133,7 @@ async function test(browser, width, height, lang) {
     await click("#guide-start");
     await click("#hero-start-quiz-btn");
     await page.waitForSelector("#activity-0-2");
+    assert.equal(await page.locator(charactersTab).isVisible(),false);
     assert.equal(await page.locator("#library-guide,#quiz-guide,#view-riasec,#view-characters,.profile-cast").count(),0);
     await click("#activity-0-2");
     await click("#app-home");
