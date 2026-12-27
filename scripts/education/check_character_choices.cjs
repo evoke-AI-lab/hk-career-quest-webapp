@@ -25,6 +25,10 @@ async function check(browser,sample,lang,width,height) {
     assert.equal(!!await page.locator("#report-grid .match-banner").count(),active);
     if(!active) assert.equal(await page.locator(".match-rank,.match-value,.match-more").count(),0);
   };
+  // The question and its answer take turns. Neither stays behind.
+  const blocks = async (question,answer) => assert.deepEqual(
+    [await page.locator(".tie-choice").count(),await page.locator(".tie-reset").count(),await page.locator(".name-notes").count()],
+    [question,answer,1]);
   const fit = async suffix => {
     const overflow=await page.evaluate(async()=>{
       await document.fonts.ready;
@@ -82,12 +86,21 @@ async function check(browser,sample,lang,width,height) {
       const id=mixed ? "IRS" : "AEI";
       await portrait(".report-intro",id);
       await page.locator("#tie-reset").waitFor();
+      await blocks(0,1);
       assert.deepEqual(await code(".report-intro"),[id]);
       assert.equal(await page.innerText(".report-intro h1"),interestName(id).title[lang]);
       assert.equal(await page.locator(".provisional-label").count(),Number(mixed));
       assert.equal((await page.locator(".report-intro [data-letter]").allTextContents()).join(""),id);
       await rank(!mixed);
       await fit("after");
+      // On the same page, without leaving the report in between.
+      await click("#tie-reset");
+      await page.locator("#tie-title").waitFor();
+      await blocks(1,0);
+      if(mixed) await tie("I");
+      await tie(mixed ? "S" : "I");
+      await page.locator("#tie-reset").waitFor();
+      await blocks(0,1);
       await click("#topbar-lang-btn");
       assert.equal(await page.innerText(".report-intro h1"),interestName(id).title[lang==="en"?"tc":"en"]);
       await click("#report-replay");

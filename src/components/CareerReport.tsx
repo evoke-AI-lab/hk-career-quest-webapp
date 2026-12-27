@@ -280,14 +280,14 @@ function FullReport(props: ReportProps) {
         </dialog>
       )}
       {result.archetype.options.length > 1 && result.evidence && <TieChoice
-        key={result.archetype.chosen ?? result.archetype.options.join("-")}
+        key={"tie-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}
         profile={result.archetype} lang={lang} onChoose={props.onTieChoice}/>}
       {tip && <div className="report-guidance" role="note"><p>{tip}</p>
         {!result.showMatches && result.evidence && !isSample && <button type="button" className="report-btn" id="review-pairs"
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
           {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}
       </div>}
-      {!flat && <ProfileNotes profile={result.archetype} lang={lang} key={result.archetype.chosen ?? result.archetype.options.join("-")}/>}
+      {!flat && <ProfileNotes profile={result.archetype} lang={lang} key={"notes-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}/>}
       <Interests report={props}/>
       {verify && !checked && <details className="report-section report-optional">
         <summary>{tc ? "兩項興趣接近。再選一次，微調結果" : "Two interests are close. Try one more choice"}</summary>
