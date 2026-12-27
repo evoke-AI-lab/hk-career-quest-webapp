@@ -44,6 +44,8 @@ const viewsFile: Plugin = {
 
 export default defineConfig({
   base,
+  // For src/components/PortalBar.tsx.
+  define: { "import.meta.env.BUILT_FOR_PORTAL": JSON.stringify(builtForPortal) },
   build: {
     rolldownOptions: {
       output: {

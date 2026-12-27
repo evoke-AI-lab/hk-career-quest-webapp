@@ -1,0 +1,5 @@
+.portal-bar {display:flex;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right));border-bottom:1px solid var(--border-subtle);background:var(--bg-surface)}
+.portal-bar a {display:inline-flex;align-items:center;gap:6px;min-width:44px;min-height:44px;font-size:.9rem;font-weight:680;touch-action:manipulation}
+.portal-bar a:focus-visible {outline:2px solid var(--brand-primary);outline-offset:-2px;border-radius:8px}
+@media (max-width:768px) {.portal-bar {padding-inline:max(13px,env(safe-area-inset-left)) max(13px,env(safe-area-inset-right))}}
+@media print {.portal-bar {display:none}}
