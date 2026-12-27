@@ -38,6 +38,7 @@ export function buildCareerContext(
   } else if (aiResult) {
     lines.push(
       `${hollandCode[lang]} (0-100): ${RIASEC_KEYS.map((k) => `${k}:${aiResult.studentRiasec[k]}`).join(" ")}`,
+      aiResult.archetype.options.length > 1 ? "Some leading interests are tied. Treat them as equally strong." :
       aiResult.validity.status === "flat" ? "No clear ordering of interests." : `Leading interests ${aiResult.archetype.topCode.split("").join(", ")}`,
       "Describe preferences only. Never report ranks, fit percentages, ability or hiring predictions."
     );

@@ -1,3 +1,5 @@
+import { getArtProps } from "../utils/layeredArt.ts";
+import { InterestBadge } from "./InterestBadge.tsx";
 import { ExternalLink, Search } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
 import { ui } from "../../lib/i18n";
@@ -44,22 +46,14 @@ function MatchDetails({ item, report }: {item: InterestComparison; report: Repor
 }
 
 function MatchCard({item, report}: {item: InterestComparison; report: ReportProps}) {
-  const {card, percent, rank} = item;
+  const {card, rank} = item;
   const {lang, quiz, data} = report;
   const tc = lang === "tc";
   const slug = card.slug;
   return (
     <div className="ranked-entry" role="group" aria-label={tc ? card.title_tc : card.title_en} data-position={rank ?? undefined}>
       <div className="matched-card" data-rank={rank ?? undefined}>
-        <div className="match-banner" data-tentative={rank === null || undefined}>
-          <div className="match-caption">
-            {rank === null ? <span>{tc ? "暫供參考" : "Tentative"}</span>
-              : <span className="match-rank">{ui(lang)("prefRank",{n:String(rank)})}</span>}
-            <span className="match-label">{ui(lang)("similarity")}</span>
-          </div>
-          <strong className="match-value tnum">{percent}<span>%</span></strong>
-          <span className="match-meter" aria-hidden="true"><span style={{width:percent+"%"}}/></span>
-        </div>
+        <InterestBadge item={item} lang={lang}/>
         <CareerCard3D card={card} cardIndex={card.id-1} totalCards={data.cards.length}
           lang={lang} electives={data.electives} selectedElectives={quiz.electives}
           isFlipped={report.flippedSlugs.has(slug)} isSaved={report.savedSlugs.has(slug)}
@@ -72,19 +66,79 @@ function MatchCard({item, report}: {item: InterestComparison; report: ReportProp
   );
 }
 
+const PAGE_SIZE = 24;
+
+function SimilarityIndex({items, report}: {items: InterestComparison[]; report: ReportProps}) {
+  const {lang, onOpenDetail} = report;
+  const tc = lang === "tc";
+  const [page, setPage] = useState(0);
+  const start = page*PAGE_SIZE;
+  const visible = items.slice(start,start+PAGE_SIZE);
+  const pages = Math.ceil(items.length/PAGE_SIZE);
+  const move = (index: number) => {
+    setPage(index);
+    const target = document.getElementById("index-summary");
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:"start"});
+  };
+  const controls = (location: "top"|"bottom") => pages>1 && <div className="index-controls">
+    <button type="button" id={"index-prev-"+location} disabled={!page} onClick={()=>move(page-1)}>
+      {tc?"上一頁":"Previous"}</button>
+    <select aria-label={tc ? "跳至頁數" : "Jump to page"} id={"index-page-"+location}
+      value={page} onChange={e=>move(Number(e.target.value))}>
+      {Array.from({length:pages},(_,i)=><option key={i} value={i}>{tc ? `第 ${i+1} / ${pages} 頁` : `Page ${i+1} of ${pages}`}</option>)}
+    </select>
+    <button type="button" id={"index-next-"+location} disabled={page>=pages-1} onClick={()=>move(page+1)}>
+      {tc?"下一頁":"Next"}</button>
+  </div>;
+  if (!items.length) return null;
+  return <div className="match-index">
+    <div className="index-row">
+      <p id="index-summary" role="status" tabIndex={-1}>
+        {tc ? `顯示第 ${start+1} 至 ${start+visible.length} 個，共 ${items.length} 個職業` :
+          `Showing ${start+1}–${start+visible.length} of ${items.length} careers`}
+      </p>
+      {controls("top")}
+    </div>
+    <ul className="index-grid" id="similarity-list">
+      {visible.map(item => {
+        const {card, percent, rank} = item;
+        return <li key={card.slug} data-career={card.slug}>
+          <button type="button" className="match-summary" aria-haspopup="dialog" onClick={()=>onOpenDetail(card.slug,items.length>1 ? items.map(m=>m.card.slug) : undefined)}>
+            <img src={getArtProps(card.art_key || card.slug).src} loading="lazy" alt="" width="72" height="64"/>
+            <span>
+              <span className="match-name">{tc ? card.title_tc : card.title_en}</span>
+              <small>HKHC {String(card.id).padStart(3,"0")} · {onetCode(card)}</small>
+            </span>
+            <span className="index-percent" data-tentative={rank===null || undefined}>
+              <span className="reader-only">{ui(lang)("similarity")}</span>
+              <strong>{percent}%</strong>
+              <small>{rank===null ? (tc ? "暫供參考" : "Tentative") : ui(lang)("prefRank",{n:String(rank)})}</small>
+            </span>
+          </button>
+          <MatchDetails item={item} report={report}/>
+        </li>;
+      })}
+    </ul>
+    {controls("bottom")}
+  </div>;
+}
+
 export function RankedCareers({ report }: { report: ReportProps }) {
   const { aiResult, lang, data, comparisons } = report;
   const tc = lang === "tc";
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(SHORTLIST_SIZE);
+  const [expanded, setExpanded] = useState(false);
   const searching = !!query.trim();
   // A lookup runs across the full library, without changing the shortlist or shared card filters.
   const results = useMemo(() => {
-    if (!query.trim()) return comparisons.picks;
-    const found = new Set(conversationalSearch(data, query).hits.map(item => item.card.slug));
-    return comparisons.all.filter(item => found.has(item.card.slug));
-  }, [comparisons, data, query]);
+    if (!expanded && !query.trim()) return comparisons.picks;
+    const found = query.trim() ? new Set(conversationalSearch(data, query).hits.map(item => item.card.slug)) : null;
+    return found ? comparisons.all.filter(item => found.has(item.card.slug)) : comparisons.all;
+  }, [comparisons, data, query, expanded]);
   const heading = searching ? (tc ? "搜尋結果" : "Search results")
+    : expanded ? (tc ? "所有職業的興趣相似度" : "Interest similarity for every career")
     : aiResult.showMatches ? (tc ? "興趣最相近的職業" : "Your closest interest matches")
       : (tc ? "六個職業的興趣相似度" : "Six careers to compare");
   const searchLabel = tc ? "搜尋其他職業或卡號" : "Find a career or card number";
@@ -125,6 +179,14 @@ export function RankedCareers({ report }: { report: ReportProps }) {
           {tc ? "核對 O*NET 職業興趣資料" : "Check O*NET career interest data"} <ExternalLink size={14} aria-hidden="true"/>
         </a>
       </details>
+      <div className="match-view" role="group" aria-label={tc ? "選擇檢視方式" : "Career list view"}>
+        <button type="button" id="match-six" aria-pressed={!expanded} onClick={()=>{
+          setQuery(""); setExpanded(false); setLimit(SHORTLIST_SIZE);
+        }}>{tc ? "六張職業卡" : "Six career cards"}</button>
+        <button type="button" id="match-all" aria-pressed={expanded} onClick={()=>{
+          setQuery(""); setExpanded(true);
+        }}>{tc ? `全部 ${comparisons.all.length} 個相似度` : `All ${comparisons.all.length} percentages`}</button>
+      </div>
       {searching && <div className="lookup-state">
         <span role="status">{results.length
           ? tc ? "找到 " + results.length + " 個職業" : results.length + (results.length === 1 ? " career found" : " careers found")
@@ -133,13 +195,13 @@ export function RankedCareers({ report }: { report: ReportProps }) {
           setQuery("");
           setLimit(SHORTLIST_SIZE);
           document.getElementById("report-career-search")?.focus();
-        }}>{tc ? "返回六個職業" : "Back to six careers"}</button>
+        }}>{expanded ? (tc ? "清除搜尋" : "Clear search") : (tc ? "返回六個職業" : "Back to six careers")}</button>
       </div>}
-      <div id="report-grid" className="card-grid">
+      {expanded ? <SimilarityIndex key={query} report={report} items={results}/> : <div id="report-grid" className="card-grid">
         {results.slice(0,limit).map(item => <MatchCard key={item.card.slug} item={item} report={report}/>)}
-      </div>
+      </div>}
       <div className="report-end">
-        {searching && limit < results.length &&
+        {!expanded && searching && limit < results.length &&
           <button type="button" className="report-btn" id="report-load-more" onClick={()=>setLimit(n=>n+SHORTLIST_SIZE)}>
             {tc ? "顯示更多搜尋結果" : "Show more results"}
           </button>}

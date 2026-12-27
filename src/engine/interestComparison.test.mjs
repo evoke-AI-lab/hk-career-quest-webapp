@@ -78,7 +78,8 @@ for (const c of fixtures.cases) {
       const reference=unit(m.card.riasec);
       const distance=Math.hypot(...student.map((v,j)=>v-reference[j]));
       assert.equal(m.percent,Math.round(100*(1-distance/2)),m.card.soc);
-      if (i) assert.ok(m.percent<=all[i-1].percent);
+      if (i && r.showMatches) assert.ok(m.percent<=all[i-1].percent);
+      if (i && !r.showMatches) assert.ok(m.card.id>all[i-1].card.id);
       if (!i || m.percent!==all[i-1].percent) rank=i+1;
       assert.equal(m.rank,r.showMatches?rank:null);
     }
@@ -108,4 +109,31 @@ test("optional context cannot alter a six-interest percentage or its place in th
 test("every job chart uses the same endpoints and midpoint for the O*NET 1–7 scale", () => {
   assert.deepEqual([1, 4, 7].map(interestScale), [0, 50, 100]);
   assert.ok(Math.abs(interestScale(6.29) - 88.166666667) < 1e-8);
+});
+
+test("the library, saved cards and detail views share the report percentage for every occupation", async () => {
+  const { compareByOrder } = await import("./listOrder.ts");
+  const { individualItems } = await import("./individualRatings.ts");
+  const { createDefaultQuizInput } = await import("./aiEngine.ts");
+  const input = createDefaultQuizInput("ratings");
+  const values = {R:1,I:4,A:3,S:2,E:1,C:0};
+  input.riasecAnswers = Object.fromEntries(individualItems.map(q=>[q.id,values[q.dim]]));
+  const result = analyzeStudent(data,input);
+  const scores = reportComparisons(result);
+  assert.equal(scores.bySlug.size,923);
+  const reference = unit(result.studentRiasec);
+  for (const card of data.cards) {
+    const job = unit(card.riasec);
+    const distance = Math.hypot(...job.map((v,i)=>v-reference[i]));
+    const match = scores.bySlug.get(card.slug);
+    assert.equal(match.percent,Math.round(100*(1-distance/2)),card.soc);
+  }
+  const hits = data.cards.map(card=>({card,score:1})).reverse();
+  assert.deepEqual([...hits].sort(compareByOrder("similarity","",scores)).map(h=>h.card.slug),scores.all.map(m=>m.card.slug));
+  const first = hits.find(h=>h.card.slug===scores.all.at(-1).card.slug);
+  first.score=4;
+  assert.equal([...hits].sort(compareByOrder("similarity","find",scores))[0],first);
+  for(const context of [undefined, reportComparisons(varying()), reportComparisons(analyzeStudent(data,explorationSample("insufficient")))]) {
+    assert.equal([...hits].sort(compareByOrder("similarity","",context))[0].card.id,1);
+  }
 });

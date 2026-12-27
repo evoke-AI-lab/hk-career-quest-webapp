@@ -8,6 +8,7 @@ export { LicensePrivacyModal } from "./LicensePrivacyModal.tsx";
 export { CardDetailModal } from "./CardDetailModal.tsx";
 export { GroupReference, LocalHighlight } from "./HongKongStrip.tsx";
 export { ReferenceDownloads } from "./HongKongPanel.tsx";
+export { reportComparisons } from "../engine/interestComparison.ts";
 export { compareByOrder } from "../engine/listOrder.ts";
 export { hkFacts } from "../utils/hongKong.ts";
 export { DEMO_PRESETS, analyzeStudent, conversationalSearch } from "../engine/aiEngine.ts";

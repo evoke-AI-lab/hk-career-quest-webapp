@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowLeftRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { families, profiles, interestName } from "../engine/interestNames.ts";
+import { individualItems } from "../engine/individualRatings.ts";
 import { warmUps } from "../engine/choiceBank.ts";
 import { getCharacterArtSrc } from "../utils/format.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
@@ -158,7 +159,8 @@ export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide
 
 // Ask only about letters that actually tie. A tie at a lower position
 // cannot displace a higher, untied interest.
-export function TieChoice({ profile, lang, onChoose }: {
+export function TieChoice({ profile, lang, onChoose, ratings }: {
+  ratings?: Record<string,number>;
   profile: ArchetypeProfile; lang: Lang; onChoose: (code?: string) => void;
 }) {
   const tc = lang === "tc";
@@ -167,7 +169,8 @@ export function TieChoice({ profile, lang, onChoose }: {
   const pool = profile.options.filter(code=>code.startsWith(prefix));
   const slot = [0,1,2].find(i=>pool.some(code=>code[i] !== pool[0][i]));
   if (slot === undefined) return null;
-  const activities = warmUps.filter(item=>pool.some(code=>code[slot] === item.dim));
+  const activities = warmUps.filter(item=>pool.some(code=>code[slot] === item.dim)).map(item=>
+    ratings ? individualItems.filter(q=>q.dim===item.dim).sort((a,b)=>ratings[b.id]-ratings[a.id])[0] : item);
   const choose = (letter: RiasecKey) => {
     const next = pool.filter(code=>code[slot] === letter);
     if (next.length === 1) onChoose(next[0]);
@@ -189,7 +192,8 @@ export function TieChoice({ profile, lang, onChoose }: {
       {prefix ? (tc ? "接着想試哪一項？" : "What would you try next?") :
         (tc ? "你想先試哪一項？" : "What would you try first?")}
     </h2>
-    <p>{profile.provisional
+    <p>{ratings ? (tc ? "選擇同分項目的次序，看看相應的角色。職業相似度和六項分數維持不變。" :
+      "Choose which tied interest to explore first. This changes only the character. Your ratings and career similarities stay the same.") : profile.provisional
       ? (tc ? "喜好隨情境而變。選一項可查看暫定角色，職業仍不作排名。" :
         "Your choices varied. Pick an activity to see a provisional character. Careers stay unranked.")
       : (tc ? "選擇同分項目的次序，查看角色和職業排名。六項分數維持不變。" :

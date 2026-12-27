@@ -7,6 +7,7 @@ import { activityPictures, journeyFor } from "../engine/quizJourney.ts";
 import type { AIAnalysisResult, CareerDataset, Lang, QuizInput, RiasecKey } from "../types/career.ts";
 import { StagePicker } from "./StagePicker.tsx";
 import { ActivityPair, Practice } from "./ActivityPair.tsx";
+import { ratingScale, SKIP_RATING } from "../engine/individualRatings.ts";
 import { interestScale } from "../engine/choiceBank.ts";
 import { onRoute, scaleAnswer } from "../engine/choiceScoring.ts";
 import { ProjectChoice } from "./ProjectChoice.tsx";
@@ -15,6 +16,7 @@ import { QuizPreferences } from "./QuizPreferences.tsx";
 import { PaperScene } from "./PaperScene.tsx";
 import { ActivityScene, WelcomeCast } from "./QuestArt.tsx";
 import "./choices.css";
+import "./individual.css";
 import type { OpenGuide } from "../utils/entry.ts";
 
 export interface QuizCompassProps {
@@ -40,7 +42,7 @@ export interface QuizCompassProps {
   onToggleFlip: (slug: string) => void;
   onToggleSave: (slug: string) => void;
   onToggleCompare: (slug: string) => void;
-  onOpenDetail: (slug: string) => void;
+  onOpenDetail: (slug: string, order?: string[]) => void;
   onOpenAdvisor: (focusSlug?: string) => void;
   onBrowseAllCards: () => void;
 }
@@ -64,6 +66,7 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
   const tc=lang==="tc";
   const [confirm,setConfirm] = useState(false);
   const resume=quiz.resumeAt;
+  const direct=quiz.mode==="ratings";
   const extended=hasMiniIp && quiz.mode==="minip30";
   const reset=()=> {
     onChangeQuiz(changeStage(createDefaultQuizInput(quiz.mode),quiz.form));
@@ -77,25 +80,32 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
           <span className="edition-mark">{tc ? "興趣探索" : "Interest quiz"}</span>
           <h1 id="hero-main-heading">{tc ? <>甚麼令你<em>着迷？</em></> : <>What sparks <em>your interest?</em></>}</h1>
           <p>{resume ? (tc ? "重新整理或關閉分頁前，你都可以繼續上次的進度。" : "Pick up where you left off before you refresh or close this tab.")
+            : direct ? (tc ? "逐一為 30 項活動評分，想想自己有多喜歡每一項。" :
+              "Rate 30 activities by how much you’d enjoy each one.")
             : extended ? (tc ? "30 題改編自 O*NET® Mini-IP，另有二選一活動。" : "30 activities adapted from O*NET® Mini-IP, plus a few comparisons.")
-            : tc ? <><span className="short-clause">先答 6 題，再看圖選活動。</span><span className="short-clause">哪個角色最像你？</span></>
-              : "Try six warm-ups, then choose between pictures. Which character will you meet?"}</p>
+            : tc ? "先為 6 項活動評分，再比較 18 至 20 組圖片。"
+              : "Rate six activities, then compare 18–20 pairs."}</p>
         </div>
         <div className="cover-actions">
-        {hasMiniIp && !resume && <div className="journey-mode" role="group" aria-label={tc ? "活動版本" : "Question set"}>
-          {(["hybrid","minip30"] as const).map(mode=><button type="button" id={"quiz-mode-"+mode} key={mode}
-            aria-pressed={mode===quiz.mode}
-            onClick={()=>onChangeQuiz(changeStage(createDefaultQuizInput(mode),quiz.form))}>
-            {mode==="hybrid" ? (tc?"圖像二選一":"Picture pairs") : tc?"30 題改編版":"30 adapted activities"}
-          </button>)}
+        {!resume && <div className="quiz-formats">
+          <span id="quiz-format-label">{tc ? "作答方式" : "Question format"}</span>
+          <div className="stage-options" role="group" aria-labelledby="quiz-format-label">
+            {(["ratings","hybrid","minip30"] as const).filter(mode=>mode!=="minip30" || hasMiniIp).map(mode=>
+              <button type="button" id={"quiz-mode-"+mode} key={mode}
+                aria-pressed={mode===quiz.mode}
+                onClick={()=>onChangeQuiz(changeStage(createDefaultQuizInput(mode),quiz.form))}>
+                {mode==="ratings" ? (tc?"逐項評分":"Individual ratings") :
+                  mode==="hybrid" ? (tc?"圖像配對":"Picture pairs") : tc?"30 題改編版":"30 adapted activities"}
+              </button>)}
+          </div>
         </div>}
         {!resume && <StagePicker quiz={quiz} lang={lang} onChange={onChangeQuiz} compact />}
         <button type="button" id="hero-start-quiz-btn" className="journey-primary"
-          onClick={()=>onChangeQuiz({...quiz,step:resume || 1,resumeAt:undefined,mirror:resume ? quiz.mirror : Math.random()<.5})}>
+          onClick={()=>onChangeQuiz({...quiz,step:resume || 1,resumeAt:undefined,mirror:direct ? undefined : resume ? quiz.mirror : Math.random()<.5})}>
           {resume ? tc ? "繼續探索" : "Resume" : tc ? "開始探索" : "Start exploring"}<ArrowRight size={20} aria-hidden="true"/>
         </button>
         <div className="start-secondary">
-          {!resume && !extended ? <button id="practice-pair" type="button" onClick={()=>onChangeQuiz({...quiz,step:1,practice:true})}>
+          {!resume && !direct && !extended ? <button id="practice-pair" type="button" onClick={()=>onChangeQuiz({...quiz,step:1,practice:true})}>
             {tc?"試玩 A/B":"Try a question"}</button> :
           <button type="button" id="hero-browse-cards-btn" onClick={onBrowseAllCards}>{tc ? `瀏覽 ${data.cards.length} 張卡` : `Browse ${data.cards.length} cards`}</button>}
           {resume ? <button type="button" onClick={()=>setConfirm(true)}>{tc?"重新開始":"Start over"}</button>
@@ -117,6 +127,10 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
           <button type="button" id="quiz-guide" onClick={()=>onGuide("riasec")}>{tc ? "認識 RIASEC" : "About RIASEC"}<ChevronRight size={16} aria-hidden="true"/></button>
           <button type="button" id="quiz-characters" onClick={()=>onGuide("characters")}>{tc ? "120 個角色" : "120 characters"}<ChevronRight size={16} aria-hidden="true"/></button>
         </div>
+        {!resume && <a className="format-link" target="_blank" rel="noopener noreferrer"
+          href={(location.protocol==="file:" ? "./" : import.meta.env.BASE_URL)+"education/hybrid.html#"+lang}>
+          {tc?"兩種作答方式有何分別？":"How do the two formats differ?"}
+        </a>}
       </div>
     </div>
   </section>;
@@ -126,6 +140,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
   const tc = lang === "tc";
   const {step, phase, index, count, questions, legacy, pairs, preference, firstChoice, firstPreference,
     firstOptional, pendingPairStep, section, sections} = journeyFor(quiz);
+  const direct = quiz.mode === "ratings";
   const rating = phase === "ratings";
   const choice = phase === "choice" || phase === "refine";
   const item = questions[index];
@@ -137,8 +152,8 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
   const current = useRef<HTMLElement>(null);
   const hasAnswers = questions.every(q=>quiz.riasecAnswers[q.id] !== undefined);
   const titles:Record<string,string> = tc
-    ? { ratings:"暖身", choice:"選擇", refine:"再試試", style:"工作偏好", ready:"完成", optional:"補充資料" }
-    : { ratings:"Warm-up", choice:"Choices", refine:"More pairs", style:"Style", ready:"Done", optional:"Extras" };
+    ? { ratings:direct ? "活動評分" : "暖身", choice:"選擇", refine:"再試試", style:"工作偏好", ready:"完成", optional:"補充資料" }
+    : { ratings:direct ? "Activities" : "Warm-up", choice:"Choices", refine:"More pairs", style:"Style", ready:"Done", optional:"Extras" };
   const progress = ((index + 1) / count)*100;
   const stages = phase==="optional" ? [sections[section]] : sections.slice(0,-2);
   const active = rating ? quiz.riasecAnswers[item.id] : undefined;
@@ -178,7 +193,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
   const answer = (v: number) => {
     const next = { ...quiz, riasecAnswers:{...quiz.riasecAnswers,[item.id]:v},
       duelAnswers:active===v ? quiz.duelAnswers : {}, skippedChoiceAt:undefined };
-    advance(!isAdapted ? onRoute(next) : next);
+    advance(direct || isAdapted ? next : onRoute(next));
   };
   const graded = (v: ReturnType<typeof scaleAnswer>) => {
     if (scene) advance(onRoute({...quiz, pairs:{...quiz.pairs,[scene.id]:v}}));
@@ -202,7 +217,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
   const isAdapted = quiz.mode==="minip30" && hasMiniIp;
   const label = ready ? titles.ready : tc ? `${titles[phase]}第 ${index+1} 題，共 ${count} 題`
     : `${titles[phase]}, ${index+1} of ${count}`;
-  return <section id="view-quiz" className="journey-frame" data-quiz-phase={phase} ref={current}
+  return <section id="view-quiz" className="journey-frame" data-quiz-phase={phase} data-format={quiz.mode} ref={current}
     onKeyDown={e=>{
       if(e.repeat && ["Enter"," "].includes(e.key)) e.preventDefault();
       if(e.repeat || locked || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.nativeEvent.isComposing || e.target instanceof HTMLTextAreaElement) return;
@@ -230,6 +245,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
           {rating ? <>
             <ActivityScene picture={activityPictures[item.id]}/>
             <div className="journey-reply">
+              {direct && <p className="rate-stem" id="rate-stem">{tc?"你會有多喜歡這項活動？":"How much would you enjoy this activity?"}</p>}
               {isAdapted && <p className="adapted-intro">{tc?"你有多想試試？":"How much would you enjoy this?"}</p>}
               <h1 className="journey-question" id="quest-prompt" tabIndex={-1}>
                 <span className="reader-only">{label}{tc?"。":". "}</span>
@@ -237,13 +253,16 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
                   <span>{item.phrases_tc[0]}</span><span>{item.phrases_tc[1]}</span>
                 </span> : item[lang]}
               </h1>
-              <div className="feelings" role="group" aria-labelledby="quest-prompt" id={"activity-row-"+index}>
+              <div className="feelings" role="group" aria-labelledby={direct ? "rate-stem quest-prompt" : "quest-prompt"} id={"activity-row-"+index}>
                 {feelings.map((f,n)=><button type="button" className="feeling" key={n} id={`activity-${index}-${n}`}
                   aria-pressed={active===n} aria-keyshortcuts={String(n+1)} onClick={()=>answer(n)}>
                   <span className="expression">{active===n?<Check strokeWidth={3} aria-hidden="true"/>:<Expression value={n}/>}</span>
-                  <span>{f[lang]}</span>
+                  <span>{direct ? ratingScale[n][lang] : f[lang]}</span>
                 </button>)}
               </div>
+              {direct && <button type="button" id="rate-skip" className="pair-unsure" aria-pressed={active===SKIP_RATING}
+                onClick={()=>answer(SKIP_RATING)}>{active===SKIP_RATING && <Check aria-hidden="true" size={16}/>}
+                {tc ? "未能判斷，略過這題" : "Can’t tell yet · Skip this activity"}</button>}
             </div>
           </> : scene ? <ActivityPair scene={scene} lang={lang} progress={label}
             mirror={quiz.mirror} answer={quiz.pairs?.[scene.id]} onAnswer={graded}/>
@@ -267,7 +286,8 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
         </div>
       </div>
       <div className="journey-exit">
-        {rating && !quiz.editing && <p className="journey-hint">{tc?"想想自己有多想試，無需經驗。":"Choose by interest. No experience needed."}</p>}
+        {rating && !quiz.editing && <p className="journey-hint">{direct ? (tc?"按喜好作答，暫時不用考慮經驗、薪酬或入職要求。":"Focus on enjoyment. Set aside experience, pay and qualifications.")
+          : tc?"想想自己有多想試，無需經驗。":"Choose by interest. No experience needed."}</p>}
         {choice && !scene && <button type="button" className="quiet-action" id="quiz-next-btn" disabled={locked} onClick={()=>go({...quiz,skippedChoiceAt:step},firstPreference)}>{tc?"略過餘下回合":"Skip remaining choices"}</button>}
         {!rating && !choice && !ready && preference!=="note" && <button type="button" className="quiet-action" id="quiz-skip-preferences" disabled={locked} onClick={finish}>
           {quiz.editing
@@ -275,7 +295,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
             : (tc?"略過餘下偏好，查看結果":"Skip the rest and see results")}
         </button>}
         {quiz.editing && hasAnswers && (rating || choice) && <div className="edit-jumps">
-          {rating && <button type="button" disabled={locked} onClick={()=>go(quiz,firstChoice)}>{titles.choice}</button>}
+          {rating && !direct && <button type="button" disabled={locked} onClick={()=>go(quiz,firstChoice)}>{titles.choice}</button>}
           {pendingPairStep === step
             ? <p className="journey-hint">{tc?"這是新配對，請選擇或略過。":"New pair. Choose an option or skip."}</p>
             : pendingPairStep !== null

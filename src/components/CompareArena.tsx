@@ -2,6 +2,7 @@ import { interestScale, onetCode } from "../data/onetCode.ts";
 import { useDetails } from "../data/useCareers.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
 import { ui } from "../../lib/i18n";
+import { InlineSimilarity } from "./InterestBadge.tsx";
 import { useCareerStage } from "./careerContext.ts";
 import { cardSkills, careerStep, skillNames } from "../engine/pathways.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
@@ -330,6 +331,7 @@ export function CompareArena({
                     <ArrowUpRight size={14} />
                   </button>
                   <div className="cmp-slot-sub">{tc ? card.title_en : card.title_tc}</div>
+                  <InlineSimilarity slug={card.slug} lang={lang}/>
                 </div>
               </div>
             );

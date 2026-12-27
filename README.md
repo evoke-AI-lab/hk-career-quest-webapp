@@ -4,19 +4,29 @@
 
 使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
 
-**興趣探索（混合版 2）**先有六題暖身，再逐組展示 15 組圖像及 3 至 5 組跟進題。用下方五個選項表示偏好，亦可略過。問卷在報告階段才揭示興趣分類。配對分數反映偏好相似程度，無法預測能力、取錄或就業機會。卡庫維持卡號排序，篩選及排序由使用者決定。
+**逐項評分**是預設方式。逐一評價 30 項活動，每個興趣方向有五題。選「一般」表示沒有特別喜惡，略過的活動不計入平均分。點開報告中的興趣項目，可以逐題核對和修改評分。
+
+**圖像配對（混合版 2）**先有六題暖身，再逐組展示 15 組圖像及 3 至 5 組跟進題。用下方五個選項表示偏好，亦可略過。問卷在報告階段才揭示興趣分類。配對分數反映偏好相似程度，無法預測能力、取錄或就業機會。卡庫維持卡號排序，篩選及排序由使用者決定。
 
 **摺紙角色**　首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序對應 120 個角色。故事第二頁和完整報告會顯示同一個角色。喜好隨情境而變時，報告可顯示暫定角色，職業不作排名。若同分影響角色代碼，可在完整報告自行比較活動。線索不足時，探索嚮導會說明原因並提供下一步建議。
 
-**職業興趣相似度**　報告先列出六張職業卡。輸入職業名稱或卡號，可查閱其餘職業的比較結果。點開「比較六項興趣」，可核對你的六項分數及 O*NET 31.1 的六項職業評分。職業代碼只列出 O*NET 選定的一至三項興趣。相似度由本程式計算，暫定角色只顯示參考百分比，不設排名。
+**職業興趣相似度**　報告先列出六張職業卡。選擇「全部 923 個相似度」可逐頁查看，也可按職業名稱或卡號搜尋。點開「比較六項興趣」，可核對你的六項分數及 O*NET 31.1 的六項職業評分。職業代碼只列出 O*NET 選定的一至三項興趣。相似度由本程式計算，暫定角色只顯示參考百分比，不設排名。
 
-## Try Hybrid 2
+## Choose a question format
+
+Open `?view=quiz&stage=adult&lang=en` for **Individual ratings**. Rate each of 30 original activities independently. Each interest has five questions. Neutral counts as two out of four, and skipping leaves the question out of the average. Open any interest in the report to check or change its ratings. If interests tie, choosing a character leaves the career percentages unchanged.
+
+Open `?sample=creative&format=ratings&stage=adult&chapter=report&lang=en` for a worked example. Use `lang=tc` for Traditional Chinese. The report’s link to the other format opens a new tab without sharing the answers. Keep the first tab open to compare results. The app holds your answers only in that tab’s memory.
+
+### Picture pairs (Hybrid 2)
+
+Open `?view=quiz&format=pairs&lang=en` or select **Picture pairs** before starting.
 
 Start with six activities. Pick between 15 illustrated pairs, then try 3–5 more in new settings. Tapping **Equal** records a tie. **Skip** leaves the comparison open. You can edit earlier answers and see any new questions before updating your report. The optional questions cover working conditions and subjects or skills.
 
 When choices vary, you may see a provisional character and unranked career ideas. Try `?sample=varied&chapter=report&lang=en` for the RSC example. An optional comparison can clarify a tie without changing the six scores. Career rankings still require the original evidence checks.
 
-**Interest similarity** compares the six displayed scores with an occupation’s six O*NET 31.1 interest ratings. The report shows six cards and lets you look up others by name or number. Expand **Compare six interests** to check the underlying values. The app calculates the percentage. O*NET publishes the job ratings and one to three leading letters. Provisional comparisons have no rank. A guide or an unresolved tie has no percentage.
+**Interest similarity** compares the six displayed scores with an occupation’s six O*NET 31.1 interest ratings. The report starts with six cards. Choose **All 923 percentages** to browse every comparison, or search by name or number. Scores also appear in the card library, saved deck, career detail and comparison views. Expand **Compare six interests** to check the underlying values. The app calculates the percentage. O*NET publishes the job ratings and one to three leading letters. Provisional comparisons have no rank. A guide or an unresolved picture-pair tie has no percentage.
 
 [How we tested the questionnaire · 問卷測試紀錄](docs/hybrid-checks.md)
 
@@ -80,5 +90,5 @@ For browser checks, use a test environment with Playwright and Chromium or WebKi
 
 - [Hong Kong data and calculations](public/education/HKHC-923-References.xlsx) · [繁中來源](public/education/HKHC-sources-tc.csv) · [English sources](public/education/HKHC-sources-en.csv). Each reference identifies its date, population and scope. Group income describes the published group. A missing local comparison is left unfilled.
 - The [source audit guide](scripts/evidence/README.md) explains how to reproduce this edition. `npm run verify` checks the saved records, images, reports and question routing offline. The earlier top-level Python scripts in `scripts/` target a historical schema. Use `scripts/evidence/` for this edition.
-- The [activity notes](public/education/hybrid.html) describe the original picture pairs, scoring and proposed pilot. This is an exploratory activity inspired by the Holland Code (RIASEC) / 霍蘭德職業興趣代碼（RIASEC）. The separately licensed optional item bank is excluded.
+- The [activity notes](public/education/hybrid.html) describe both formats, how an interest can change places, the scoring and the proposed pilot. This is an exploratory activity inspired by the Holland Code (RIASEC) / 霍蘭德職業興趣代碼（RIASEC）. The separately licensed optional item bank is excluded.
 - Created by **Starling Mind Limited**. 由 Starling Mind Limited 製作。教育用途可按[授權及鳴謝](DATA_LICENSE.md)複印及翻印。 See the [MIT licence](LICENSE), [software notices](THIRD_PARTY_NOTICES.txt) and [font notices](public/education/Font-Licences.txt).

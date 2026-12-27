@@ -123,7 +123,13 @@ export interface SliderPrefs {
   fastAcademic: number;
 }
 
-export type QuizMode = "hybrid" | "minip30";
+export type QuizMode = "ratings" | "hybrid" | "minip30";
+export interface IndividualEvidence {
+  answered: number;
+  skipped: number;
+  reason?: "insufficient" | "similar" | "lowInterest";
+  areas: Record<RiasecKey, { count: number; sum: number }>;
+}
 export type PairAnswer = "equal" | "skip" | { pick: RiasecKey; strength: 1 | 2 };
 export type ProfileCaution = "insufficient" | "oneSide" | "similar" | "lowInterest" | "mixed";
 export interface ChoiceEvidence {
@@ -273,6 +279,7 @@ export interface ArchetypeProfile {
 export interface AIAnalysisResult {
   quizMode: QuizMode;
   evidence?: ChoiceEvidence;
+  individual?: IndividualEvidence;
   showMatches: boolean;
   itemCount: number;
   duelsCompleted: number;

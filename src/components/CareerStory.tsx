@@ -94,7 +94,7 @@ export function CareerStory(props: ReportProps) {
   const top = result.traitBreakdown[0];
   const unranked = !result.showMatches;
   const guidance = !result.archetype.options.length ? openProfileCopy(result,lang) : null;
-  const pending = !!result.evidence && awaitingChoice(result.archetype);
+  const pending = !!(result.evidence || result.individual) && awaitingChoice(result.archetype);
   const provisional = result.archetype.provisional ? provisionalCopy(result,lang) : null;
   const close = result.validity.status === "low_diff";
   const tiedLeaders = result.traitBreakdown.filter(t => top.posterior - t.posterior < .06);
@@ -141,6 +141,11 @@ export function CareerStory(props: ReportProps) {
   const driver = (tc ? top.driversTc : top.driversEn)[0];
   let line = driver ? (tc ? `你選了與「${driver}」有關的活動。想像一下，每天都有機會這樣做。` : `You picked activities around ${driver}. Imagine making that part of your day.`)
     : (tc ? `從你的選擇看來，你可能會享受${sparks[top.key].tc}的過程。` : `Your choices suggest you might enjoy ${sparks[top.key].en}.`);
+  if (result.individual && driver) {
+    label = tc ? "你喜歡的活動" : "An activity you liked";
+    line = tc ? `你喜歡「${driver}」。這件事最吸引你的地方是甚麼？` :
+      `You liked “${driver}”. What about it appeals to you?`;
+  }
   if (picked) {
     label = tc ? "你選過的活動" : "A choice you made";
     line = tc ? `「${picked.tc}」\n哪一步最吸引你？` : `You chose “${picked.en}”. Which part sounds the most fun?`;

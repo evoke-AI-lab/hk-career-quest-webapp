@@ -39,6 +39,8 @@ export function HybridMethod({ lang }: { lang: Lang }) {
       :"A strong choice gives +1 to that side and −1 to the other. A slight preference gives +½ and −½. Equal counts as zero and skips are left out. We average repeated pairs first. The relative index combines comparisons (80%) with the warm-up score relative to your own average (20%)."}</p>
     <p>{tc?"回答不足、偏好不明顯、大多選同一邊、選擇不一致或兩次以上在新情境改選另一方向時，只列出探索例子。若至少四題暖身選了不太想或完全不想，其餘最多選一般，也會暫停排名。"
       :"We leave careers unranked when there are too few comparisons, unclear preferences, strong side bias, a mixed pattern or two or more reversals in new scenes. We also pause ranking after four or more negative warm-ups with no positive ones."}</p>
+    <p>{tc?"成人、大學生和中學生的計分方法相同。A、B 的位置不代表任何興趣。首 15 組中，若至少有 10 次選了其中一項，當中九成或以上都選同一邊，程式會暫停配對。毋須刻意交替選邊。"
+      :"All stages use the same scoring. A and B have no fixed link to an interest. In the first 15 pairs, if at least 10 choices favour one activity and 90% or more of those picks are on the same side, we pause matching. You don’t need to alternate sides."}</p>
     <h3>{tc?"怎樣配對角色？":"How did I get my character?"}</h3>
     <p>{tc?"首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序決定你會遇見哪個摺紙角色，共有 120 個。職業配對則參考全部六項興趣。"
       :"Your first two interests identify one of 15 character types. The order of your top three gives you one of 120 paper characters. Career matching uses all six interests."}</p>

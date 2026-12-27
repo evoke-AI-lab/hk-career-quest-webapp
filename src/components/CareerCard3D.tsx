@@ -8,6 +8,8 @@ import { useContext, type MouseEvent } from "react";
 import { ui } from "../../lib/i18n";
 import { CardMotion } from "../utils/useArtBackground";
 import "./matchCards.css";
+import { InterestBadge } from "./InterestBadge.tsx";
+import { useComparisons } from "./careerContext.ts";
 import { useCareerStage } from "./careerContext.ts";
 import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
 import { creator, hollandCode, reprint } from "../utils/education.ts";
@@ -74,6 +76,16 @@ interface CareerCard3DProps {
   onToggleCompare: (slug: string) => void;
   onOpenDetail: (slug: string) => void;
   onAskAi: (slug: string) => void;
+}
+
+export function LibraryCard(props: CareerCard3DProps) {
+  const item = useComparisons()?.bySlug.get(props.card.slug);
+  if (!item) return <CareerCard3D {...props}/>;
+  return <div className="matched-card library-match" data-rank={item.rank ?? undefined}
+    role="group" aria-label={props.lang === "tc" ? props.card.title_tc : props.card.title_en}>
+    <InterestBadge item={item} lang={props.lang}/>
+    <CareerCard3D {...props}/>
+  </div>;
 }
 
 export function CareerCard3D({

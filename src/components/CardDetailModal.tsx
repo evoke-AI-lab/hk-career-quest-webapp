@@ -4,6 +4,7 @@ import { LoadNotice } from "./LoadNotice.tsx";
 import { HongKongPanel, SourceLink } from "./HongKongPanel.tsx";
 import { hkeaa, hkFacts, localLinks, localStandards, onetURL } from "../utils/hongKong.ts";
 import { cardSkills, careerStep, skillNames } from "../engine/pathways.ts";
+import { InlineSimilarity } from "./InterestBadge.tsx";
 import { useCareerStage } from "./careerContext.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
@@ -268,6 +269,7 @@ export function CardDetailModal({
           </div>
         </div>
 
+        <InlineSimilarity slug={card.slug} lang={lang}/>
         <div className="modal-tabs" role="tablist">
           {tabs.map((lbl, idx) => (
             <button

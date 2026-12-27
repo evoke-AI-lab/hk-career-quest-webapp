@@ -107,7 +107,9 @@ export function QuizPreferences({page, data, lang, quiz, onUpdate, onAdvance, on
         structCreative: ["Imagine you know the usual method and can try another.", "假設你已熟悉原有做法，也有機會嘗試新方法。"],
         fastAcademic: ["Imagine looking for patterns in a chart, with help if needed.", "例如從圖表找出規律，有需要時可以請人指導。"],
       };
-      instruction = hints[page][tc ? 1 : 0];
+      instruction = page==="handsDigital"
+        ? (tc ? "以下四題可略過，工作偏好不會改變興趣相似度。" : "These four work preferences are optional. They won’t change your interest percentages.")
+        : hints[page][tc ? 1 : 0];
       const names = tc ? ["少量", "沒有偏好", "大量"] : ["A little", "No preference", "A lot"];
       const recent = quiz.sliders[slider.id];
       options = [15,50,85].map((v,i)=>({

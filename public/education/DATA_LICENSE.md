@@ -48,8 +48,8 @@ The team selected the related roles and groups, translated or shortened labels, 
 
 ## Other components · 其他材料
 
-The education source package includes the project's original picture-pair activity. The activity draws on Holland's interest framework. It does not reproduce the Self-Directed Search, JVIS or O*NET Interest Profiler. The scoring rules are provisional and for educational exploration only. The optional adapted 30-item O\*NET® Mini Interest Profiler question bank is separate and excluded from this package. Where installed locally, it incorporates translations and follow-up choices. Consult the [O\*NET® Tools Developer License](https://www.onetcenter.org/license_toolsdev.html) for its separate use, validation and distribution conditions. The database licence does not cover the assessment.
+The education source package includes two original activities, 30 individual ratings and a picture-pair task. Both draw on Holland's interest framework. Neither reproduces the Self-Directed Search, JVIS or O*NET Interest Profiler. The scoring rules are provisional and for educational exploration only. The optional adapted 30-item O\*NET® Mini Interest Profiler question bank is separate and excluded from this package. Where installed locally, it incorporates translations and follow-up choices. Consult the [O\*NET® Tools Developer License](https://www.onetcenter.org/license_toolsdev.html) for its separate use, validation and distribution conditions. The database licence does not cover the assessment.
 
-教育版原始碼套件包含本項目參考霍蘭德興趣理論編寫的原創圖像配對活動。活動沒有複製 SDS、JVIS 或 O*NET Interest Profiler 的題目。計分規則屬暫定，只供教育探索。選用的 30 題 O\*NET® Mini Interest Profiler 改編題庫另受授權條款規管，套件並無收錄。本機版本如裝有該題庫，已加入翻譯及配對題。使用、驗證及分發條件請參閱上述工具授權。
+教育版原始碼套件包含本項目參考霍蘭德興趣理論編寫的兩項原創活動，分別為 30 題逐項評分及圖像配對。兩者均沒有複製 SDS、JVIS 或 O*NET Interest Profiler 的題目。計分規則屬暫定，只供教育探索。選用的 30 題 O\*NET® Mini Interest Profiler 改編題庫另受授權條款規管，套件並無收錄。本機版本如裝有該題庫，已加入翻譯及配對題。使用、驗證及分發條件請參閱上述工具授權。
 
 The source package includes third-party notices for the icons and runtime libraries it uses. Each dependency retains its own licence. Additional developer tools installed through npm carry their respective licence files.

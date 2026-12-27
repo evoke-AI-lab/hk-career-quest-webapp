@@ -66,6 +66,17 @@ async function check(browser, lang, width, sample) {
     if (tentative) {
       assert.equal(initial[0],"91%");
       assert.equal(await first.locator(".serial-number b").innerText(),"546");
+      await tap("#match-all");
+      const rows = loc("#similarity-list li");
+      await rows.first().waitFor();
+      const order = await rows.evaluateAll(nodes => nodes.slice(0,2).map(n=>n.dataset.career));
+      assert.deepEqual(order,deck.slice().sort((a,b)=>a.id-b.id).slice(0,2).map(c=>c.slug));
+      await tap(rows.first().locator(".match-summary"));
+      await tap("#modal-next-btn");
+      const second=deck.find(card=>card.slug===order[1]);
+      await loc("#modal-career-title").filter({hasText:tc?second.title_tc:second.title_en}).waitFor({timeout:6000});
+      await tap("#modal-close-btn");
+      await tap("#match-six");
       for (const [id,code,pct] of known) {
         const number = String(id).padStart(3,"0");
         const card = deck.find(c=>c.id===id);
@@ -135,7 +146,11 @@ async function check(browser, lang, width, sample) {
     }
     await tap("#report-library");
     await loc("#gallery-grid article").first().waitFor();
-    assert.equal(await loc(".match-banner").count(),0);
+    const badges = loc("#gallery-grid .match-banner");
+    await badges.first().waitFor();
+    assert.equal(await badges.count(),await loc("#gallery-grid article").count());
+    assert.equal(await loc("#gallery-order-match").count(),tentative ? 0 : 1);
+    assert.ok((await loc("#gallery-grid .match-value").allTextContents()).every(v=>/^\d+%$/.test(v)));
   } finally {
     await page.close();
     assert.deepEqual(errors,[]);

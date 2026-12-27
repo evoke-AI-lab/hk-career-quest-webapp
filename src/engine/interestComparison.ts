@@ -46,7 +46,10 @@ export function reportComparisons(result: AIAnalysisResult) {
       groups.add(group);
       picks.push(m);
     }
+    // Provisional results offer varied examples. Keep the full list and the
+    // next/previous detail controls in card order without suggesting a rank.
+    if (tentative) all.sort((a,b)=>a.card.id-b.card.id);
   }
-  return { all, picks };
+  return { all, picks, bySlug: new Map(all.map(m=>[m.card.slug,m])) };
 }
 export type ReportComparisons = ReturnType<typeof reportComparisons>;

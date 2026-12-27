@@ -21,7 +21,7 @@ export function InterestTrail({ result, lang, placement }: {
   const choices = result.evidence?.areas;
   const activity = open && choices?.[open].activities[0];
   // A deterministic sort order on equal scores is not a chosen code.
-  if (result.evidence && awaitingChoice(profile)) return null;
+  if ((result.evidence || result.individual) && awaitingChoice(profile)) return null;
   const label = flat || awaitingChoice(profile) ? (tc ? "興趣方向" : "Interest areas") : hollandCode[lang];
 
   return <div className={"interest-trail " + (placement === "story" ? "story-interests" : "report-code")}>
@@ -32,6 +32,16 @@ export function InterestTrail({ result, lang, placement }: {
           <b className="interest-coin" data-letter={key} style={{"--ink":"var(--hk-" + key.toLowerCase()+")"} as CSSProperties}>{key}</b>
           <span>{name}</span>
         </>;
+        if (result.individual && placement==="report") return <button type="button" className="trail-tag" key={key}
+          aria-label={key+" · "+name+(tc ? "，查看五項活動評分" : ", see all five activity ratings")}
+          onClick={()=>{
+            const row=document.querySelector<HTMLDetailsElement>("#interest-"+key);
+            if (row) {
+              row.open=true;
+              row.scrollIntoView({block:"center"});
+              row.querySelector("summary")?.focus({preventScroll:true});
+            }
+          }}>{content}<ChevronDown size={15} aria-hidden="true"/></button>;
         if (!choices?.[key].activities.length) return <div className="trail-tag" key={key}>{content}</div>;
         const expanded = open === key;
         return <button type="button" key={key} className="trail-tag" aria-expanded={expanded}

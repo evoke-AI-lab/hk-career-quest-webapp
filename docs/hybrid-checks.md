@@ -1,10 +1,18 @@
-# Hybrid 2 | 混合版 2
+# Individual ratings and Hybrid 2 | 逐項評分及圖像配對
 
 **27 December 2026 · 2026 年 12 月 27 日**
 
 This activity helps people choose work activities to explore. A percentage describes similarity to the preferences in this session. It cannot estimate ability, eligibility, success or the chance of getting hired. The thresholds are provisional. A Hong Kong study with participants is still needed to measure repeatability and validity, including equivalence across languages.
 
 這項活動協助使用者找出想嘗試的工作。百分比表示職業與本次偏好的相似程度，無法推算能力、入學資格、工作表現或獲聘機會。計分門檻仍在試行，尚待香港參加者的重測、效度及中英文等值研究。
+
+## Choosing a format | 選擇作答方式
+
+Start with `?view=quiz&stage=adult&lang=en`. Individual ratings presents 30 activities, five for each interest. Scores equal the mean of the valid ratings multiplied by 25, rounded once. At least four ratings per interest, at least one mean above neutral and a range of at least half a rating step are required for comparison. These are provisional safeguards. The six scores remain independent of a character tie choice. Both formats use the same occupation comparison. The optional work style questions and stage affect advice only.
+
+預設的逐項評分共有 30 項活動，每個方向各有五項。有效評分取平均值後乘以 25，最後才四捨五入。每個方向至少要有四項評分，至少一個方向的平均分要高於「一般」，最高和最低平均分要相差至少半分。這些均為試行準則。兩種方式均用同一方法比較職業興趣。階段及工作偏好只影響建議。
+
+Try `?view=quiz&stage=adult&format=pairs&lang=tc` to run the original picture-pair checks below. With six neutral warm-ups, swapping the two decisions between helping and building in the dog and gear examples can move the third letter from S to R. The other four scores do not move. This is a synthetic example.
 
 ## Paper characters and names | 摺紙角色及名稱
 
@@ -53,7 +61,7 @@ The fixtures in `scripts/education/characterCases.cjs` reconstruct unspecified c
 | Choose the same side every time. Try a second run with every comparison skipped. Check that each report explains the different reason and hides percentages. | 先試每次都選同一邊，再試每組都略過。兩份報告會說明不同原因，均不顯示配對百分比。 |
 | Follow an activity you enjoy even when its side changes. Look inside the six interests in the report to see the choices behind each one. | 即使圖像左右對調，仍按自己喜歡的活動選擇。點開報告的六項興趣，重看各項選擇。 |
 | Edit an answer. If new follow-ups appear, answer or skip them before updating. Discarded questions no longer count. | 修改答案。如有新配對，先選擇或略過，再更新報告。舊路線上已移除的題目不會計分。 |
-| Compare school, university and adult paths. Stage changes the next steps. Adding subjects or skills can affect the job list without changing the six interests. | 比較中學、大專和成人路線。各階段有不同建議。選填科目或技能可影響職業排序，六項興趣分數維持不變。 |
+| Compare school, university and adult paths. Stage changes the next steps. Subjects and skills leave the interest percentages and their order unchanged. | 比較中學、大專和成人路線。各階段有不同建議。選填科目或技能不影響興趣相似度和排序。 |
 
 ## Reproduce the software checks | 重現測試
 
@@ -78,6 +86,7 @@ node scripts/education/check_result_story.cjs
 node scripts/education/check_open_results.cjs
 node scripts/education/check_character_cases.cjs
 node scripts/education/check_interest_matches.cjs
+node scripts/education/check_individual_ratings.cjs
 node scripts/education/check_character_choices.cjs
 node scripts/education/check_report_restart.cjs
 node scripts/education/check_compare.cjs
@@ -104,9 +113,9 @@ Random choices can form consistent patterns by chance. The simulation results ar
 
 The digital cards use the one to three **IH** positions in [O*NET 31.1 Career Interest Types](https://www.onetcenter.org/dictionary/31.1/excel/career_interest_types.html). In the original study deck, the riasec_top3 field lists the three highest ratings. It can include additional letters. The personal character still uses three interests. The comparison uses all six **OI** ratings and the six integer scores visible to the learner, in RIASEC order.
 
-The report calculates Pearson r across these two vectors. Its percentage is 100 × (1 − √((1 − r) / 2)), rounded once. This app-specific transform equals 100 minus 50 times the distance between centred unit profiles. O*NET publishes the occupation data. Neither a percentage nor a one-point difference estimates success or statistical significance. The older context-weighted scores remain internal. Ranks in a clear report use the new percentage, with ties sharing rank. Provisional examples use different major occupation groups and have no rank. A guide, unresolved tie, missing value or constant vector supplies no personal percentage.
+The report calculates Pearson r across these two vectors. Its percentage is 100 × (1 − √((1 − r) / 2)), rounded once. This app-specific transform equals 100 minus 50 times the distance between centred unit profiles. O*NET publishes the occupation data. Neither a percentage nor a one-point difference estimates success or statistical significance. The older context-weighted scores remain internal. Ranks in a clear report use the new percentage, with ties sharing rank. Provisional examples use different major occupation groups and have no rank. A guide, unresolved picture-pair tie, missing profile value or constant vector supplies no personal percentage.
 
-Download the [source CSV](https://www.onetcenter.org/dl_files/database/db_31_1_csv/career_interest_types.csv) as /tmp/career_interest_types.csv. The Python check compares all 923 identifiers and titles, 5,538 OI values and 2,769 IH positions. It independently recomputes the percentages from the official values using decimal arithmetic for the seven usable synthetic examples. No student records are needed.
+Download the [source CSV](https://www.onetcenter.org/dl_files/database/db_31_1_csv/career_interest_types.csv) as /tmp/career_interest_types.csv. The Python check compares all 923 identifiers and titles, 5,538 OI values and 2,769 IH positions. It independently recomputes the percentages from the official values using decimal arithmetic for seven usable picture-pair examples and four individual-rating examples. No student records are needed.
 
 ```sh
 node scripts/evidence/interest_examples.mjs > /tmp/hkhc-synthetic-reports.json

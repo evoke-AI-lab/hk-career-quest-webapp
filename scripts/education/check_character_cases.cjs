@@ -18,7 +18,7 @@ async function check(browser,c,lang) {
   const code = c.id === "mixed" ? (baseline ? "" : "RSC") : c.reason ? "" : c.id;
   const page = await browser.newPage({ viewport:{width:390,height:844}, hasTouch:true, isMobile:true,
     reducedMotion: c.id === "mixed" ? "no-preference" : "reduce" });
-  page.setDefaultTimeout(9000);
+  page.setDefaultTimeout(process.env.SERIAL_QA ? 45000 : 9000);
   const errors=[];
   page.on("pageerror",e => errors.push(e.message));
   const tap = async sel => page.locator(sel).tap();
@@ -57,6 +57,7 @@ async function check(browser,c,lang) {
     // Fix only the screen orientation in this isolated synthetic browser.
     await page.addInitScript(mirror => { Math.random = () => mirror ? .25 : .75; }, quiz.mirror);
     await page.goto(url.href);
+    if (!baseline) await tap("#quiz-mode-hybrid");
     await tap("#stage-"+c.stage);
     await next("#hero-start-quiz-btn");
     for (const [i,value] of ratings.entries()) await next("#activity-"+i+"-"+value);
@@ -123,7 +124,7 @@ async function check(browser,c,lang) {
         try { await check(browser,c,lang); } catch(error) { failures.push(c.id+" "+lang); console.error("FAIL",c.id,lang,error); }
       }
     }
-    await Promise.all([worker(),worker(),worker()]);
+    await Promise.all(Array.from({length:process.env.SERIAL_QA ? 1 : 3},worker));
     assert.deepEqual(failures,[]);
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

@@ -232,7 +232,10 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
     await pick(width<=768?"#dock-cards-btn":"#nav-cards-btn");
     await page.waitForSelector("#gallery-grid article");
     assert.equal(await page.locator("#gallery-grid article").first().getAttribute("data-slug"),"medical_doctor");
-    assert.equal(await page.locator(".match-banner,.match-rank,.match-value,#gallery-scope-select").count(),0);
+    assert.equal(await page.locator("#gallery-scope-select").count(),0);
+    const count = scored ? await page.locator("#gallery-grid article").count() : 0;
+    for (const selector of [".match-banner",".match-rank",".match-value"])
+      assert.equal(await page.locator("#gallery-grid "+selector).count(),count);
     await pick(width<=768?"#dock-quiz-btn":"#nav-quiz-btn");
     await page.waitForSelector("#report-jump");
     assert.equal(await page.locator("#report-grid .ranked-entry").count(),scored ? 6 : 0);

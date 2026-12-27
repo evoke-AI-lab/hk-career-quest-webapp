@@ -11,6 +11,7 @@ import "./education.css";
 interface LicensePrivacyModalProps {
   open: boolean;
   quizHelp: boolean;
+  individual: boolean;
   wordsOnly: boolean;
   setWordsOnly: (v:boolean)=>void;
   lang: Lang;
@@ -25,7 +26,7 @@ const resources = [
   { file: "HKHC-5.pdf", icon: FileDown, en: "Print five sample cards", tc: "列印五張樣本卡" },
 ];
 
-export function LicensePrivacyModal({ open, lang, onClose, quizHelp, wordsOnly, setWordsOnly }: LicensePrivacyModalProps) {
+export function LicensePrivacyModal({ open, lang, onClose, quizHelp, individual, wordsOnly, setWordsOnly }: LicensePrivacyModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const files: Record<string, number> = bundledFiles;
   const tc = lang === "tc";
@@ -53,7 +54,7 @@ export function LicensePrivacyModal({ open, lang, onClose, quizHelp, wordsOnly, 
       <div className="education-content">
         <header>
           <BookOpen size={21} aria-hidden="true" />
-          <h2 id="lic-modal-title">{quizHelp ? (tc?"探索指引 · 混合版 2":"Activity help · Hybrid 2") : tc ? "教材、授權與私隱" : "Teaching materials and licences"}</h2>
+          <h2 id="lic-modal-title">{quizHelp ? (tc?"探索指引":"Activity help") : tc ? "教材、授權與私隱" : "Teaching materials and licences"}</h2>
           <button
             type="button"
             id="lic-close-btn"
@@ -68,13 +69,18 @@ export function LicensePrivacyModal({ open, lang, onClose, quizHelp, wordsOnly, 
           {quizHelp ? <>
             <h3>{tc ? "想像自己正在做這件事" : "Picture yourself doing the activity"}</h3>
             <p>{tc ? "假設你有機會學習，想做就選。暫時放下成績、經驗和別人的期望。"
-              : "Imagine you could learn either activity. Set aside grades, experience and other people’s expectations."}</p>
-            <p>{tc ? "暖身時，按表情表示有多想試。兩項活動都吸引你時，想想只有一小時會先試哪一項。"
+              : "Imagine you could learn each activity. Set aside grades, experience and other people’s expectations."}</p>
+            {individual ? <>
+              <p>{tc ? "請逐項評分，多項活動可以同樣喜歡。選「一般」表示沒有特別喜惡，會計入平均分。未能判斷可略過，該題不計分。"
+                : "Rate each activity on its own. You can like several equally. Neutral counts as the midpoint. If you can’t judge an activity, skip it and it won’t count."}</p>
+              <p>{tc ? "每個方向有五項活動。每項分數只影響一個方向。每個方向至少要評分四項，才可比較職業。"
+                : "Each interest has five activities. A rating only affects one interest. Rate at least four in each area to compare careers."}</p>
+            </> : <><p>{tc ? "暖身時，按表情表示有多想試。兩項活動都吸引你時，想想只有一小時會先試哪一項。"
               : "In the warm-up, tap a face to show how keen you are. If you like both choices in a pair, imagine you have one free hour. What would you try first?"}</p>
-            <p>{ui(lang)("pairHelp")}</p>
+            <p>{ui(lang)("pairHelp")}</p></>}
             <label className="quiz-picture-switch">
               <input id="quiz-words-only" type="checkbox" checked={wordsOnly} onChange={e=>setWordsOnly(e.target.checked)}/>
-              {tc ? "比較活動時只顯示文字" : "Use text only for the A/B pairs"}
+              {tc ? "只顯示活動文字" : "Show activities without pictures"}
             </label>
             <p>{tc ? "按「返回」可以改答案。暫停後可在這個分頁繼續，重新整理會清除答案。"
               : "Use Back to change a choice. After pausing, resume in this tab. Reloading clears the answers."}</p>

@@ -2,7 +2,7 @@ import type { Lang } from "../types/career.ts";
 
 export type GuideView = "riasec" | "characters" | "profiles";
 export type OpenGuide = (view: "riasec" | "characters") => void;
-const launchKeys = ["sample", "chapter", "view", "profile", "practice", "stage", "hk", "cards"];
+const launchKeys = ["sample", "chapter", "view", "profile", "practice", "stage", "hk", "cards", "format"];
 const validCode = (code: string) => /^[RIASEC]{3}$/.test(code) && new Set(code).size === 3;
 
 function clearLaunch(params: URLSearchParams, language: Lang) {
@@ -42,6 +42,15 @@ export function guideUrl(current: URL, language: Lang, view: GuideView | "quiz",
   if (url.protocol === "file:") url.hash = "#" + page + "-" + language;
   else url.searchParams.set(validCode(page) ? "profile" : "view", page);
   return url;
+}
+
+// Older links identify picture-pair examples. A new visitor starts with individual ratings.
+export function entryFormat(params: URLSearchParams) {
+  const sample = params.get("sample");
+  if (params.get("practice") === "1" || params.get("format") === "pairs") return "hybrid";
+  if (sample && (params.get("format") !== "ratings" ||
+      !["tech","creative","applied","healthNoBlood"].includes(sample))) return "hybrid";
+  return "ratings";
 }
 
 export function entryView(params: URLSearchParams, hasSample: boolean) {

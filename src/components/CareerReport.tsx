@@ -1,5 +1,5 @@
 import { interestScale } from "../data/onetCode.ts";
-import { reportComparisons } from "../engine/interestComparison.ts";
+import { useComparisons } from "./careerContext.ts";
 import { ArrowDown, ChevronRight, RotateCcw } from "lucide-react";
 import { InterestTrail } from "./InterestTrail.tsx";
 import { PaperScene } from "./PaperScene.tsx";
@@ -19,13 +19,14 @@ import { RankedCareers } from "./RankedCareers.tsx";
 import { ProjectChoice } from "./ProjectChoice.tsx";
 import { RiasecRadar } from "./RiasecRadar.tsx";
 import type { QuizCompassProps } from "./QuizCompass.tsx";
+import { RatingMethod, RatingRecord } from "./RatingEvidence.tsx";
 import { ActivityRecord, HybridMethod, OpenIdeas } from "./HybridEvidence.tsx";
 import { journeyFor } from "../engine/quizJourney.ts";
 import "./careerReport.css";
 
 export function CareerReport(props: QuizCompassProps & { aiResult: AIAnalysisResult }) {
   const result = props.aiResult;
-  const comparisons = useMemo(() => reportComparisons(result), [result]);
+  const comparisons = useComparisons()!;
   const discoveries = useMemo(() => result.showMatches
     ? explorationPicks(comparisons.all.map(m => result.bySlug[m.card.slug])) : [], [result, comparisons]);
   const report = { ...props, comparisons, discoveries };
@@ -39,6 +40,7 @@ function Interests({ report }: {report: ReportProps}) {
   const tc = lang === "tc";
   const flat = !result.archetype.options.length;
   const e = result.evidence;
+  const direct = result.individual;
   const [selected, setSelected] = useState(0);
   const bars = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -69,26 +71,27 @@ function Interests({ report }: {report: ReportProps}) {
   return (
     <section className="report-section report-profile">
       <div className="profile-list">
-        <span className="report-small">{e ? (tc ? `暖身 ${result.itemCount} 題 · 已答 ${e.answered} 組 · 略過 ${e.skipped} 組` : `${result.itemCount} warm-ups · ${e.answered} answered · ${e.skipped} skipped`) : tc ? `${result.itemCount} 項活動 · ${result.duelsCompleted} 次二選一` : `${result.itemCount} activities · ${result.duelsCompleted} head-to-head choices`}</span>
+        <span className="report-small">{direct ? (tc ? `逐項評分 · 已評 ${direct.answered} 項 · 略過 ${direct.skipped} 項` : `Individual ratings · ${direct.answered} rated · ${direct.skipped} skipped`) : e ? (tc ? `暖身 ${result.itemCount} 題 · 已答 ${e.answered} 組 · 略過 ${e.skipped} 組` : `${result.itemCount} warm-ups · ${e.answered} answered · ${e.skipped} skipped`) : tc ? `${result.itemCount} 項活動 · ${result.duelsCompleted} 次二選一` : `${result.itemCount} activities · ${result.duelsCompleted} head-to-head choices`}</span>
         <h2 id="interest-heading" tabIndex={-1}>{tc ? "六項興趣分布" : "Your six interests"}</h2>
         <p>{result.archetype.provisional ? (tc ? "這些數字反映你這次的選擇，可能隨情境改變。點開各項看看自己選過的活動。"
           : "These scores describe this session and may vary with the situation. Open each interest to see your choices.")
           : flat ? (tc ? "這次的選擇還不足以可靠地比較興趣，因此暫時沒有相似度百分比。點開各項回顧你的選擇。" : "Your choices don’t yet give a clear enough pattern for a reliable percentage. Open each area to review your choices.")
           : e ? (tc ? "點開各項回顧你選過的活動。數字表示你在這六項中較偏好甚麼，與能力無關。" : "Tap an interest to see your choices. Scores compare your preferences across the six areas. They don’t measure ability.")
           : tc ? "點開各項，查看哪些活動影響了分數。分數反映興趣，與能力無關。" : "Open each area to see what shaped it. Scores reflect your interest in activities, independent of ability."}</p>
-        <div className="report-bars" ref={bars} data-unranked={flat || undefined}>
+        <div className="report-bars" ref={bars} data-unranked={(flat && !direct) || undefined}>
           {result.traitBreakdown.map(t => {
             const drivers = tc ? t.driversTc : t.driversEn;
             return (
-              <details key={t.key} style={ink(t.key)}>
+              <details key={t.key} id={"interest-"+t.key} style={ink(t.key)}>
                 <summary>
                   <b className="interest-coin" data-letter={t.key}>{t.key}</b>
                   <strong>{interestLabels[t.key][lang]}</strong>
-                  {!flat && <><span className="interest-bar"><i style={{width: t.pct + "%"}} /></span>
+                  {direct && direct.areas[t.key].count<4 ? <><span/><span className="tnum">–</span></> :
+                    (!flat || direct) && <><span className="interest-bar"><i style={{width: t.pct + "%"}} /></span>
                   <span className="tnum">{t.pct}</span></>}
                 </summary>
                 <div className="bar-evidence">
-                  {e ? <ActivityRecord area={t.key} lang={lang} result={result}/> : <>
+                  {direct ? <RatingRecord area={t.key} report={report}/> : e ? <ActivityRecord area={t.key} lang={lang} result={result}/> : <>
                   {drivers.length > 0 && <div>{tc ? "喜歡的活動　" : "Activities you liked · "}{drivers.join(tc ? "、" : ", ")}</div>}
                   {tc ? `活動評分 ${t.rawScore} / ${t.maxRaw}　對決中選了 ${t.duelWins} 次` : `Activity ratings ${t.rawScore} / ${t.maxRaw} · Picked in ${t.duelWins} head-to-head choices`}</>}
                   {t.isStrength && <div>{tc ? "你也選了這方面作為強項。" : "You also picked this as a strength."}</div>}
@@ -98,7 +101,8 @@ function Interests({ report }: {report: ReportProps}) {
           })}
         </div>
         {e && <p className="report-fine">{tc ? `選了其中一項 ${e.directional} 次 · 兩項一樣 ${e.equal} 次` : `Preferred one ${e.directional} · Equal ${e.equal}`}</p>}
-        {!flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。高於 50 表示你較偏好這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
+        {direct ? <p className="report-fine">{tc ? "每個方向按活動平均分換算為 0 至 100 分，50 分代表「一般」。略過的活動不計分。" :
+          "Each score is an average on a 0–100 scale. Neutral is 50. Skips do not count."}</p> : !flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。高於 50 表示你較偏好這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
         {!flat && result.archetype.options.length === 1 && (result.traitBreakdown[2].pct <= 50 ||
           result.traitBreakdown[2].pct - result.traitBreakdown[3].pct < 3) &&
           <p className="report-fine">{result.traitBreakdown[2].pct <= 50
@@ -163,7 +167,7 @@ function FullReport(props: ReportProps) {
   const hasComparisons = props.comparisons.picks.length > 0;
   const flat = !result.archetype.options.length;
   const provisional = result.archetype.provisional ? provisionalCopy(result,lang) : null;
-  const pending = !!result.evidence && awaitingChoice(result.archetype);
+  const pending = !!(result.evidence || result.individual) && awaitingChoice(result.archetype);
   const [checked, setChecked] = useState(false);
   const [clipboard, setClipboard] = useState<{ text: string; ok: boolean }>();
   const verify = result.closeRunnerUp;
@@ -173,8 +177,9 @@ function FullReport(props: ReportProps) {
   const careerExamples = (hasComparisons ? props.comparisons.picks : result.allScored).slice(0, 4);
   const prompt = tc ? [
     `我在香港，現階段是${stages[quiz.form].tc}。`,
-    !result.showMatches ? "請提供不同方向讓我嘗試，職業建議不分排名。" : `按${hollandCode.tc}，我較有興趣的方向包括 ${result.archetype.topCode.split("").join("、")}。`,
-    !result.showMatches ? "" : `六項相對興趣指數為 ${result.traitBreakdown.map(t => t.key + " " + t.pct).join("、")}。`,
+    !result.showMatches ? "請提供不同方向讓我嘗試，職業建議不分排名。" :
+      result.archetype.options.length > 1 ? "我較有興趣的方向當中有幾項同分，請把同分項目視為同樣重要。" : `按${hollandCode.tc}，我較有興趣的方向包括 ${result.archetype.topCode.split("").join("、")}。`,
+    !result.showMatches ? "" : `六項${result.individual ? "活動興趣評分" : "相對興趣指數"}為 ${result.traitBreakdown.map(t => t.key + " " + t.pct).join("、")}。`,
     quiz.skillFocus?.length ? `我想運用的技能包括${skillAreas.filter(a => quiz.skillFocus?.includes(a.id)).map(a => a.tc).join("、")}。` : "",
     quiz.electives.length ? `我的選修科目包括${props.data.electives.filter(e => quiz.electives.includes(e.id)).map(e => e.tc).join("、")}。` : "",
     result.detectedInterests.length ? `我想探索${result.detectedInterests.map(x => x.tc).join("、")}。` : "",
@@ -214,7 +219,7 @@ function FullReport(props: ReportProps) {
           <ProfileCharacters items={characters} lang={lang}/>
         </PaperScene>
         <div className="report-cover">
-          <span className="report-small">{stages[quiz.form][lang]} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "我的興趣報告" : "My interest report")}</span>
+          <span className="report-small">{stages[quiz.form][lang]} · {result.individual ? (tc ? "逐項評分" : "Individual ratings") : (tc ? "圖像配對" : "Picture pairs")} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "我的興趣報告" : "My interest report")}</span>
           {provisional && !pending && <span className="provisional-label">{provisional.label}</span>}
           <h1 tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
             : pending ? (tc ? `有 ${result.archetype.options.length} 個可能角色` : `${result.archetype.options.length} possible characters`)
@@ -293,9 +298,9 @@ function FullReport(props: ReportProps) {
           </div>
         </dialog>
       )}
-      {result.archetype.options.length > 1 && result.evidence && <TieChoice
+      {result.archetype.options.length > 1 && (result.evidence || result.individual) && <TieChoice
         key={"tie-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}
-        profile={result.archetype} lang={lang} onChoose={props.onTieChoice}/>}
+        profile={result.archetype} lang={lang} onChoose={props.onTieChoice} ratings={result.individual ? quiz.riasecAnswers : undefined}/>}
       {tip && <div className="report-guidance" role="note"><p>{tip}</p>
         {!result.showMatches && result.evidence && !isSample && <button type="button" className="report-btn" id="review-pairs"
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
@@ -321,7 +326,15 @@ function FullReport(props: ReportProps) {
         {hasMiniIp && quiz.mode !== "minip30" && <button type="button" className="report-btn" onClick={props.onSwitchToMiniIp}>{tc ? "試做 30 題版" : "Try 30 questions"}</button>}
       </div>
       {manual && <textarea aria-label={tc ? "職涯提問" : "Coaching prompt"} readOnly rows={5} onFocus={e => e.target.select()} value={prompt} />}
-      {result.evidence ? <HybridMethod lang={lang}/> : <details className="report-section report-optional report-method">
+      <div className="format-retry">
+        <a id="other-format" target="_blank" rel="noopener noreferrer"
+          href={"?view=quiz&lang="+lang+"&format="+(result.individual ? "pairs" : "ratings")}>
+          {result.individual ? (tc ? "在新分頁試試圖像配對" : "Try picture pairs in a new tab")
+            : (tc ? "在新分頁試試逐項評分" : "Try individual ratings in a new tab")}</a>
+        <span>{tc ? "保留此分頁即可比較兩份報告。重新整理會清除答案。" :
+          "Keep this tab open to compare reports. Refreshing clears your answers."}</span>
+      </div>
+      {result.individual ? <RatingMethod lang={lang}/> : result.evidence ? <HybridMethod lang={lang}/> : <details className="report-section report-optional report-method">
         <summary>{tc ? "如何理解配對百分比？" : "How do match percentages work?"}</summary>
         <p>{tc ? "興趣相似度只反映你與這份工作的興趣分布有多接近，無法預測受聘機會或工作表現。" : "The percentage compares your interest pattern with a role’s. It cannot predict hiring or performance."}</p>
         <p>{tc ? "本程式按六項興趣分數和 O*NET 職業評分的分布計算相似度。科目、技能和工作模式不計入相似度。" : "The app compares all six displayed interests with O*NET occupational ratings. Subjects, skills and work style are separate."}</p>
