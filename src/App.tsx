@@ -176,10 +176,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const [previewOrder, setPreviewOrder] = useState<string[]>();
   const [wordsOnly, setWordsOnly] = useState(false);
 
-  // Standalone preview keeps provider settings in memory only.
   const [advisorCards, setAdvisorCards] = useState<CareerCard[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
+  // Only a copy that runs on its own uses these, and keeps them in memory only.
   const [byok, setByok] = useState<ByokConfig>({
     mode: "offline",
     provider: "gemini",

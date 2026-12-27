@@ -20,7 +20,10 @@ if (builtForPortal && base === "/") {
 const portalBuildMarker: Plugin = {
   name: "365-build-marker",
   apply: "build",
-  generateBundle() {
+  generateBundle(_options, bundle) {
+    // docs/365.md promises it: under the portal there is one way to an AI, and nobody is asked for a key.
+    const ownKey = Object.values(bundle).find((file) => file.type === "chunk" && /generativelanguage\.googleapis\.com|byok-key-input/.test(file.code));
+    if (ownKey) this.error(`${ownKey.fileName} of a portal build has the coach for a visitor's own key in it`);
     this.emitFile({
       type: "asset",
       fileName: "365-build.json",

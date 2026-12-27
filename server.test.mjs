@@ -110,7 +110,7 @@ async function start(options) {
 }
 
 /** A raw request: the path is sent exactly as given (fetch would normalise `..`). */
-function request(origin, path, { method = 'GET', headers = {} } = {}) {
+function request(origin, path, { method = 'GET', headers = {}, body } = {}) {
   const { hostname, port } = new URL(origin)
   return new Promise((resolve, reject) => {
     const req = http.request({ hostname, port, path, method, headers }, (res) => {
@@ -119,7 +119,7 @@ function request(origin, path, { method = 'GET', headers = {} } = {}) {
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') }))
     })
     req.on('error', reject)
-    req.end()
+    req.end(body)
   })
 }
 
@@ -454,6 +454,143 @@ describe('portal mode (PORTAL_URL set, portal build)', () => {
     })
     const r = await request(origin, `${BASE}api/health`)
     assert.equal(r.status, 200)
+  })
+})
+
+describe('the AI coach, by way of the portal', () => {
+  const COACH = `${BASE}api/coach`
+  const question = { lang: 'tc', question: '怎樣入行？', context: 'HKHC 001' }
+  const answered = (content) => Response.json({ choices: [{ message: { content } }] })
+
+  /** The app with a stand-in for the portal's AI, and what that was asked. */
+  async function coach(answer) {
+    const asked = []
+    const logged = []
+    const origin = await start({
+      distDir: portalDist,
+      env: { PORTAL_URL: portalUrl },
+      log: (line) => logged.push(line),
+      fetch: async (url, init) => {
+        if (!String(url).endsWith('/chat/completions')) return fetch(url, init)
+        asked.push({ url, init, body: JSON.parse(init.body) })
+        return answer(init)
+      },
+    })
+    const token = await sign(keyA, claims())
+    const ask = (body, headers = {}) =>
+      request(origin, COACH, {
+        method: 'POST',
+        headers: { ...withToken(token).headers, 'content-type': 'application/json', ...headers },
+        body: typeof body === 'string' ? body : JSON.stringify(body),
+      })
+    return { origin, asked, logged, token, ask }
+  }
+
+  test("asks the portal as the visitor, with the rules apart from the visitor's words, and gives the answer", async () => {
+    const { asked, token, ask } = await coach(() => answered(' 先做一個小專題。 '))
+    const r = await ask(question)
+    assert.equal(r.status, 200)
+    assert.deepEqual(JSON.parse(r.body), { reply: '先做一個小專題。' })
+    assert.equal(r.headers['cache-control'], 'no-store')
+    assert.equal(asked.length, 1)
+    assert.equal(asked[0].url, `${portalUrl}/api/ai/v1/chat/completions`)
+    assert.equal(asked[0].init.headers.authorization, `Bearer ${token}`)
+    const { messages, max_completion_tokens: limit } = asked[0].body
+    assert.deepEqual(messages.map((m) => m.role), ['system', 'user', 'user'])
+    assert.match(messages[0].content, /Traditional Chinese/)
+    assert.doesNotMatch(messages[0].content, /HKHC 001|怎樣入行/)
+    assert.match(messages[1].content, /HKHC 001/)
+    assert.equal(messages[2].content, '怎樣入行？')
+    assert.ok(limit > 0 && limit <= 1000)
+  })
+
+  test('a question without a summary is sent alone', async () => {
+    const { asked, ask } = await coach(() => answered('Yes'))
+    assert.equal((await ask({ lang: 'en', question: 'Hello?', context: '' })).status, 200)
+    assert.deepEqual(asked[0].body.messages.map((m) => m.role), ['system', 'user'])
+  })
+
+  test('nobody asks without a valid token, and only with POST', async () => {
+    const { origin, asked, token } = await coach(() => answered('Yes'))
+    const headers = { 'content-type': 'application/json' }
+    const body = JSON.stringify(question)
+    for (const over of [{}, withToken('nonsense').headers, withToken(await sign(keyA, claims({ aud: 'another-app' }))).headers]) {
+      const r = await request(origin, COACH, { method: 'POST', headers: { ...headers, ...over }, body })
+      assert.equal(r.status, 401)
+      assert.deepEqual(JSON.parse(r.body), { error: { code: 'unauthenticated' } })
+    }
+    const got = await request(origin, COACH, withToken(token))
+    assert.equal(got.status, 405)
+    assert.equal(got.headers.allow, 'POST')
+    assert.equal(asked.length, 0)
+  })
+
+  test('a form of another site, an empty question and one that is too long cost nothing', async () => {
+    const { asked, ask } = await coach(() => answered('Yes'))
+    assert.equal((await ask(question, { 'content-type': 'text/plain' })).status, 415)
+    for (const bad of ['', 'not json', 'null', '[]', { ...question, question: '  ' }, { ...question, question: 'x'.repeat(4001) },
+      { ...question, question: 7 }, { ...question, context: 'x'.repeat(8001) }, { ...question, context: null }, { ...question, lang: 'fr' }]) {
+      const r = await ask(bad)
+      assert.equal(r.status, 400, JSON.stringify(bad).slice(0, 60))
+      assert.deepEqual(JSON.parse(r.body), { error: { code: 'invalid_request' } })
+    }
+    assert.equal((await ask('x'.repeat(100_000))).status, 413)
+    assert.equal((await ask('x'.repeat(100_000), { 'transfer-encoding': 'chunked' })).status, 413)
+    assert.equal(asked.length, 0)
+  })
+
+  test("the portal's reason reaches the visitor as a code, and nothing else of its answer does", async () => {
+    for (const [status, code] of [[402, 'credit_exhausted'], [403, 'app_without_ai'], [429, 'rate_limited'], [503, 'ai_paused']]) {
+      const { ask, logged } = await coach(() => Response.json({ error: { code, message: 'SECRET-DETAIL' } }, { status }))
+      const r = await ask(question)
+      assert.equal(r.status, status)
+      assert.deepEqual(JSON.parse(r.body), { error: { code } })
+      assert.deepEqual(logged, [])
+    }
+  })
+
+  test('an answer that is no answer is an error, and neither the question nor the token is logged', async () => {
+    for (const answer of [
+      () => new Response('<h1>SECRET-DETAIL</h1>', { status: 503 }),
+      () => Response.json({ error: { code: 'made_up' } }, { status: 402 }),
+      () => Response.json({ error: { code: 'credit_exhausted' } }, { status: 500 }),
+      () => Response.json({ choices: [] }),
+      () => answered('  '),
+      () => { throw new Error('connect ECONNREFUSED') },
+    ]) {
+      const { ask, logged, token } = await coach(answer)
+      const r = await ask(question)
+      assert.equal(r.status, 502)
+      assert.deepEqual(JSON.parse(r.body), { error: { code: 'upstream_error' } })
+      assert.equal(logged.length, 1)
+      assert.ok(!logged[0].includes(token) && !logged[0].includes('怎樣入行') && !logged[0].includes('SECRET-DETAIL'))
+    }
+  })
+
+  test('a visitor who leaves stops the question, and that is no error', async () => {
+    let stopped
+    const isStopped = new Promise((resolve) => (stopped = resolve))
+    const { origin, asked, logged, token } = await coach(({ signal }) => new Promise((_, reject) => {
+      signal.addEventListener('abort', () => { reject(signal.reason); stopped() })
+    }))
+    const page = new AbortController()
+    const waiting = fetch(origin + COACH, {
+      method: 'POST',
+      headers: { ...withToken(token).headers, 'content-type': 'application/json' },
+      body: JSON.stringify(question),
+      signal: page.signal,
+    })
+    assert.ok(await eventually(() => asked.length === 1))
+    page.abort()
+    await assert.rejects(waiting)
+    await isStopped
+    assert.deepEqual(logged, [])
+  })
+
+  test('a copy that runs on its own has no such address', async () => {
+    const origin = await start({ distDir: standaloneDist, env: {} })
+    const r = await request(origin, '/api/coach', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(question) })
+    assert.equal(r.status, 405)
   })
 })
 

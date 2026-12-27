@@ -1,5 +1,7 @@
+import { coachRules } from "../../coach-rules.mjs";
 import type { ByokConfig, ChatMessage, Lang } from "../types/career.ts";
 
+/** The coach of a copy that runs on its own, with the visitor's own key. The portal build has src/engine/portalCoach.ts instead. */
 export async function callByokAdvisor(
   config: ByokConfig,
   anonymizedContext: string,
@@ -34,16 +36,7 @@ export async function callByokAdvisor(
     redirect: "error", cache: "no-store",
   };
 
-  const systemPrompt = [
-    "You are a practical Hong Kong career adviser. Tailor your advice to the given life stage.",
-    "Use only the supplied information for factual claims. Distinguish group statistics from individual salaries.",
-    "Report only the supplied figures with period, unit, population and source. Never equate government advertisements, pay groups or US ratings with local occupation salaries, demand or AI risk. If unknown, say so.",
-    "Suggest a feasible next step. Do not invent admissions scores, employer openings or qualifications.",
-    "Do not assign ranks or fit percentages. Never ask for identifiers such as a name, school, employer, phone number or HKID.",
-    `Respond clearly and concisely in ${lang === "tc" ? "Traditional Chinese (繁體中文，香港用語)" : "English"}.`,
-    "",
-    anonymizedContext,
-  ].join("\n");
+  const systemPrompt = [coachRules(lang), "", anonymizedContext].join("\n");
 
   try {
     if (config.provider === "gemini") {

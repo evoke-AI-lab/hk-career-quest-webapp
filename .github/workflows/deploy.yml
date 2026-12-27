@@ -54,7 +54,7 @@ jobs:
       - run: npm ci
       - name: Build for the portal
         run: npm run build:365
-      - name: Package dist/, server.mjs and package.json
+      - name: Package the app
         run: node scripts/package-azure.mjs
       - name: Deploy to Azure App Service
         uses: azure/webapps-deploy@v3

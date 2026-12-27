@@ -60,11 +60,11 @@ For a direct report preview, use `?sample=oneSide&chapter=report&lang=tc` or `?s
 ### Review checklist
 
 1. Search by title, skill or card number. Switch language, flip a card twice, save it and compare two careers. The bottom controls stay in place. Toggle animation from the library.
-2. Try a general question in the offline coach. Attach up to three cards without changing the comparison. Online requests require the user's own key and explicit selection of any summaries to share.
+2. Try a general question in the offline coach. Attach up to three cards without changing the comparison. Online requests need an explicit selection of any summaries to share. Under the 365 portal they use the portal's AI and the visitor's AI credit; in a copy that runs on its own, the visitor's own key.
 3. Take the illustrated activity as a secondary student, university student or adult. Individual ratings uses seven levels. Picture pairs offers five comparison choices, including Equal. Both allow skipping. Interests are revealed in the report.
 4. Try equally positive or neutral answers. A weak signal gives ideas to explore. With sufficient evidence the report shows a story, a full profile and progressively loaded matches. Similarity reflects preferences and is meant for exploration. The card library keeps its own order and shows available percentages.
 
-The browser holds answers, messages and saved cards in memory. Reloading resets them. Fonts and illustrations ship with the app. The 365 edition uses the existing identity check without a service worker or portal AI credits.
+The browser holds answers, messages and saved cards in memory. Reloading resets them. Fonts and illustrations ship with the app. The 365 edition uses the existing identity check without a service worker.
 
 ## Development
 

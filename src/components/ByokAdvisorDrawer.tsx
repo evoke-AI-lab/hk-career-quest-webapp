@@ -7,7 +7,17 @@ import type { OfflineAdvisorTopic } from '../engine/aiEngine.ts'
 import { CoachCards } from './CoachCards'
 import { contextToSend, offlineAnswer } from '../engine/coach.ts'
 import { callByokAdvisor } from '../engine/byokClient.ts'
+import { askPortalCoach } from '../engine/portalCoach.ts'
 import type { AIAnalysisResult, CareerCard, ChatMessage, ByokConfig, Lang, QuizInput } from '../types/career.ts'
+
+/**
+ * Under the portal the online coach is the portal's AI: no key, and the portal counts each question. A copy that runs on its own
+ * asks with the visitor's own key. The build knows which one it is, and leaves the other way out.
+ */
+const UNDER_PORTAL = import.meta.env.BUILT_FOR_PORTAL
+const ONLINE: Record<'name' | 'hint' | 'send', Key> = UNDER_PORTAL
+  ? { name: 'portalCoach', hint: 'portalHint', send: 'sendPortal' }
+  : { name: 'ownKeyCoach', hint: 'onlineHint', send: 'sendOnline' }
 
 interface AdvisorProps {
   open: boolean
@@ -42,10 +52,11 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
   const [draft, setDraft] = useState('')
   const [partial, setPartial] = useState<string | null>(null)
   const [copyMessage, setCopyMessage] = useState<Key>('copySummary')
+  const [refusal, setRefusal] = useState<Key | null>(null)
   const locale = lang === 'tc' ? 'zh-HK' : 'en'
   const label = (key: Key) => t(locale, key)
   const busy = partial !== null
-  const onlineName = lang === "tc" ? "自備 AI 金鑰" : "Use my API key"
+  const onlineName = label(ONLINE.name)
   const snapshot = { lang, selected, quiz, aiResult }
   const summary = online ? contextToSend(snapshot, includeCards, includeProfile) : ''
   const preview = online ? summary : contextToSend(snapshot, true, true)
@@ -69,7 +80,7 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
   }, [modal])
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
-  }, [messages.length, partial])
+  }, [messages.length, partial, refusal])
 
   const answer = (content: string) => onAppendMessage({
     id: String(Date.now()) + "-assistant", role: 'assistant', content,
@@ -80,6 +91,7 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
     if (request.current || !prompt) return
     onAppendMessage({ id: String(Date.now()) + "-user", role: 'user', content: prompt })
     setDraft('')
+    setRefusal(null)
     if (!online) {
       answer(offlineAnswer(snapshot, cards, topic, prompt))
       return
@@ -88,6 +100,16 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
     request.current = controller
     setPartial('')
     try {
+      if (UNDER_PORTAL) {
+        const result = await askPortalCoach(summary, prompt, lang, controller.signal)
+        if (controller.signal.aborted) return
+        if (result.ok) answer(result.reply)
+        else {
+          setRefusal(result.error)
+          setDraft(prompt)
+        }
+        return
+      }
       const result = await callByokAdvisor(byok,summary,[{id:String(Date.now()), role:"user",content:prompt}],lang,controller.signal)
       if (!controller.signal.aborted) answer(result.ok ? result.reply : result.error)
     } catch {
@@ -119,8 +141,8 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
         <button type="button" className={'filter-chip' + (online ? ' active' : '')} disabled={busy} aria-pressed={online}
           id="advisor-mode-online" onClick={() => setOnline(true)}>{onlineName}</button>
       </div>
-      <span>{label(online ? 'onlineHint' : 'localHint')}</span>
-      {online && <div className="provider-options">
+      <span>{label(online ? ONLINE.hint : 'localHint')}</span>
+      {!UNDER_PORTAL && online && <div className="provider-options">
         <select id="byok-provider-select" disabled={busy} aria-label={lang==="tc"?"供應商":"Provider"} className="select-box" value={byok.provider}
           onChange={e => {
             const provider = e.target.value === "gemini" ? "gemini" : "openai";
@@ -161,10 +183,16 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
         {msg.sourceLabel && <span className="chat-meta">{msg.sourceLabel}</span>}{msg.content}
       </div>)}
       {busy && <div className="chat-msg assistant">{partial || label('answering')}</div>}
+      {refusal && <div className="chat-msg assistant" role="alert">
+        {label(refusal)}
+        {/* The portal's own page, in a new tab: leaving this one would lose the answers and the conversation. */}
+        {refusal === 'noCredit' && <><br /><a href="/credit" target="_blank" rel="noopener noreferrer">
+          {label('creditPage')}<span className="reader-only">{label('newTab')}</span></a></>}
+      </div>}
     </div>
     <div className="drawer-compose">
       <div className="chip-row">
-        {messages.length > 0 && <button type="button" className="pill-btn" disabled={busy} onClick={onClearMessages}>{label('clearChat')}</button>}
+        {messages.length > 0 && <button type="button" className="pill-btn" disabled={busy} onClick={() => { onClearMessages(); setRefusal(null) }}>{label('clearChat')}</button>}
         {selected.length > 0 && <button type="button" className="filter-chip" id="advisor-quick-pay" disabled={busy}
           onClick={() => online ? setDraft(label('askMoney')) : submit('custom',label('askMoney'))}>{label('askMoney')}</button>}
         {topics.map(([topic, key]) => <button type="button" key={topic} id={'advisor-quick-' + topic}
@@ -178,7 +206,7 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
           answer(label('cancelled'))
         }}>{label('stop')}</button> :
           <button id="advisor-send-btn" type="submit" className="btn-primary" disabled={!draft.trim()}
-            aria-label={label(online ? 'sendOnline' : 'send')}><Send size={17} /></button>}
+            aria-label={label(online ? ONLINE.send : 'send')}><Send size={17} /></button>}
       </form>
     </div>
   </dialog>
