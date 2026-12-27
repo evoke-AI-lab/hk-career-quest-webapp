@@ -25,8 +25,7 @@ interface CompareArenaProps {
   lang: Lang;
   compareSlugs: string[];
   selectedElectives: string[];
-  onToggleCompare: (slug: string) => void;
-  onSetCompareSlugs: (slugs: string[]) => void;
+  onUpdateComparison: (choice: string | string[]) => boolean;
   onGoCards: () => void;
   onOpenDetail: (slug: string) => void;
   onAskAiCompare: () => void;
@@ -71,8 +70,7 @@ export function CompareArena({
   lang,
   compareSlugs,
   selectedElectives,
-  onToggleCompare,
-  onSetCompareSlugs,
+  onUpdateComparison,
   onGoCards,
   onOpenDetail,
   onAskAiCompare,
@@ -168,7 +166,7 @@ export function CompareArena({
                   type="button"
                   id="cmp-clear-btn"
                   className="pill-btn"
-                  onClick={() => onSetCompareSlugs([])}
+                  onClick={() => onUpdateComparison([])}
                 >
                   <Trash2 size={13} />
                   {tc ? "清空" : "Clear"}
@@ -206,7 +204,7 @@ export function CompareArena({
           </div>
 
           {query.trim().length > 0 && (
-            <div id="cmp-search-results" className="cmp-search-dropdown" role="listbox">
+            <div id="cmp-search-results" className="cmp-search-dropdown" role="group" aria-label={ui(lang)("compareSearch")}>
               {searchHits.length === 0 ? (
                 <div className="cmp-search-empty">
                   {tc ? "找不到相符職業，請試試其他關鍵字。" : "No matching occupations found."}
@@ -218,10 +216,10 @@ export function CompareArena({
                     <button
                       key={c.slug}
                       type="button"
+                      aria-pressed={isAdded}
                       className={`cmp-search-hit ${isAdded ? "is-added" : ""}`}
                       onClick={() => {
-                        onToggleCompare(c.slug);
-                        setQuery("");
+                        if (onUpdateComparison(c.slug)) setQuery("");
                       }}
                     >
                       <img
@@ -259,8 +257,7 @@ export function CompareArena({
               id={`cmp-preset-${p.id}`}
               className="cmp-preset-chip"
               onClick={() => {
-                onSetCompareSlugs(p.slugs);
-                setQuery("");
+                if (onUpdateComparison(p.slugs)) setQuery("");
               }}
             >
               {tc ? p.tc : p.en}
@@ -305,7 +302,7 @@ export function CompareArena({
                   <button
                     type="button"
                     className="cmp-slot-remove"
-                    onClick={() => onToggleCompare(card.slug)}
+                    onClick={() => onUpdateComparison(card.slug)}
                     aria-label={tc ? "移除對比" : "Remove from compare"}
                   >
                     <X size={13} />
@@ -396,8 +393,9 @@ export function CompareArena({
               <SourceLink href={table("210-06308A",lang)} label={tc ? "就業人數" : "Employment"} />
             </div>
           </div>
-          <div className="compare-table-wrap" tabIndex={0}>
-            <table className="compare-table">
+          <div className="compare-table-wrap" tabIndex={0} role="region"
+            aria-label={tc ? "職業對比表" : "Career comparison table"}>
+            <table className="compare-table" style={{ "--careers": picked.length } as React.CSSProperties}>
               <thead>
                 <tr>
                   <th>{tc ? "比較項目" : "Compare"}</th>

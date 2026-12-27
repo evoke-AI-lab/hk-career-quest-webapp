@@ -7,7 +7,7 @@ import { useCareerStage } from "./careerContext.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Columns2,
   Bookmark,
@@ -39,6 +39,7 @@ interface CardDetailModalProps {
   selectedElectives: string[];
   isSaved: boolean;
   isCompared: boolean;
+  compareNotice: React.ReactNode;
   onClose: () => void;
   onSelectSlug: (slug: string) => void;
   onStepCard: (delta: -1 | 1) => void;
@@ -101,6 +102,7 @@ export function CardDetailModal({
   selectedElectives,
   isSaved,
   isCompared,
+  compareNotice,
   onClose,
   onSelectSlug,
   onStepCard,
@@ -110,34 +112,48 @@ export function CardDetailModal({
 }: CardDetailModalProps) {
   const { form, postSchool, skillFocus } = useCareerStage();
   const [tab, setTab] = useState(initialHK ? 1 : 0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const open = Boolean(card);
+  useLayoutEffect(() => {
+    const modal = dialog.current;
+    if (!open || !modal) return;
+    modal.showModal();
+    return () => modal.close();
+  }, [open]);
 
   useEffect(() => {
     if (!card) return;
     const onKey = (ev: KeyboardEvent) => {
       if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey) return;
       if ((ev.target as HTMLElement)?.closest?.('.hk-x')) return;
-      if (ev.key === "Escape") onClose();
-      else if (ev.key === "ArrowLeft") onStepCard(-1);
+      if (ev.key === "ArrowLeft") onStepCard(-1);
       else if (ev.key === "ArrowRight") onStepCard(1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [card, onClose, onStepCard]);
+  }, [card, onStepCard]);
 
   const { detailed, load, retry } = useDetails(card ? [card] : []);
-  if (!card) return null;
   const info = detailed?.[0];
+  useLayoutEffect(() => {
+    // The loading sheet's focused Close button disappears when details arrive.
+    const modal = dialog.current;
+    if (info && modal && !modal.contains(document.activeElement)) {
+      modal.querySelector<HTMLButtonElement>("#modal-close-btn")?.focus({ preventScroll: true });
+    }
+  }, [info]);
+  if (!card) return null;
 
   const tc = lang === "tc";
   const primaryTitle = tc ? card.title_tc : card.title_en;
   if (!info) {
-    return <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label={primaryTitle}
+    return <dialog ref={dialog} onCancel={onClose} className="modal-backdrop" aria-modal="true" aria-label={primaryTitle}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal-sheet detail-loading">
         <button type="button" className="pill-btn" onClick={onClose}>{tc ? "關閉" : "Close"}</button>
         <LoadNotice lang={lang} load={load} onRetry={retry} />
       </div>
-    </div>;
+    </dialog>;
   }
   const secondaryTitle = tc ? card.title_en : card.title_tc;
   const primaryR = (card.riasec_top3[0] as RiasecKey) || "I";
@@ -151,16 +167,18 @@ export function CardDetailModal({
   const elecMap = new Map(data.electives.map((e) => [e.id, tc ? e.tc : e.en]));
 
   return (
-    <div
+    <dialog
+      ref={dialog}
+      onCancel={onClose}
       id="card-detail-modal"
       className="modal-backdrop"
-      role="dialog"
       aria-modal="true"
       aria-labelledby="modal-career-title"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
+      {compareNotice}
       <div className="modal-sheet">
         <div className="modal-banner">
           <CareerIllustration
@@ -200,6 +218,7 @@ export function CardDetailModal({
                 <button
                   type="button"
                   id="modal-save-btn"
+                  aria-pressed={isSaved}
                   className={`icon-act ${isSaved ? "active-save" : ""}`}
                   aria-label={tc ? "收藏" : "Save"}
                   onClick={() => onToggleSave(card.slug)}
@@ -209,6 +228,7 @@ export function CardDetailModal({
                 <button
                   type="button"
                   id="modal-cmp-btn"
+                  aria-pressed={isCompared}
                   className={`icon-act ${isCompared ? "active-cmp" : ""}`}
                   aria-label={tc ? "對比" : "Compare"}
                   onClick={() => onToggleCompare(card.slug)}
@@ -425,6 +445,6 @@ export function CardDetailModal({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -1,8 +1,53 @@
-// The portal and standalone home pages open the same full library.
-// Never route an active quiz or a sample report through the name preview.
+import type { Lang } from "../types/career.ts";
+
+export type GuideView = "riasec" | "characters" | "profiles";
+export type OpenGuide = (view: "riasec" | "characters") => void;
+const launchKeys = ["sample", "chapter", "view", "profile", "practice", "stage", "hk", "cards"];
+const validCode = (code: string) => /^[RIASEC]{3}$/.test(code) && new Set(code).size === 3;
+
+function clearLaunch(params: URLSearchParams, language: Lang) {
+  for (const key of launchKeys) params.delete(key);
+  params.set("lang", language);
+}
+
+// file: permits changing only the fragment without reloading the app. Read the
+// offline route before loading a sample, a selection or its chapter.
+export function entryParams(url: URL) {
+  const params = new URLSearchParams(url.search);
+  const route = /^#(home|quiz|riasec|characters|[RIASEC]{3})-(en|tc)$/.exec(url.hash);
+  if (url.protocol === "file:" && route) {
+    const [, page, lang] = route;
+    clearLaunch(params, lang === "tc" ? "tc" : "en");
+    if (validCode(page)) params.set("profile", page);
+    else if (page !== "home") params.set("view", page);
+  }
+  return params;
+}
+
+export function homeUrl(current: URL, language: Lang) {
+  const url = new URL(current);
+  if (url.protocol === "file:") url.hash = "home-" + language;
+  else {
+    clearLaunch(url.searchParams, language);
+    url.hash = "";
+  }
+  return url;
+}
+
+// Only explicit public directory selections may set a profile URL.
+// The quiz never routes a student's result through this function.
+export function guideUrl(current: URL, language: Lang, view: GuideView | "quiz", code?: string) {
+  const url = homeUrl(current, language);
+  const page = view === "profiles" ? (code && validCode(code) ? code : "characters") : view;
+  if (url.protocol === "file:") url.hash = "#" + page + "-" + language;
+  else url.searchParams.set(validCode(page) ? "profile" : "view", page);
+  return url;
+}
+
 export function entryView(params: URLSearchParams, hasSample: boolean) {
-  if (hasSample || params.get("view") === "quiz") return "quiz";
-  const code = params.get("profile")?.toUpperCase() || "";
-  if (/^[RIASEC]{3}$/.test(code) && new Set(code).size === 3) return "profiles";
+  const view = params.get("view");
+  if (hasSample || view === "quiz") return "quiz";
+  if (view === "characters" || view === "riasec") return view;
+  if (validCode(params.get("profile")?.toUpperCase() || "")) return "profiles";
   return "cards";
 }

@@ -1,45 +1,15 @@
 .career-report {display: grid; gap: 18px; grid-template-columns: minmax(0,1fr)}
-.report-intro,.report-section {
+.report-section {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 22px;
   padding: clamp(18px, 3vw, 34px);
 }
-.report-intro {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: #241c59;
-  color: #fffdf5;
-  border-color: #241c59;
-}
 .report-small {display: block; color: var(--brand-primary); font-size: .92rem; font-weight: 780; letter-spacing: .02em}
-.report-intro .report-small {color: #d9fd64}
-.report-intro h1, .story-copy h1[tabindex] {outline: none}
-.report-intro h1 {margin: .16em 0 .32em; font-size: clamp(2.2rem, 4.6vw, 4rem); letter-spacing: -.05em; line-height: 1.16}
-.report-code {display: flex; align-items: center; font-weight: 700; flex-wrap: wrap; gap: 6px}
-.report-code span {margin-right: 6px}
+.report-intro h1[tabindex="-1"], .story-copy h1[tabindex="-1"] {outline: none}
 .interest-coin {display: inline-grid; place-items: center; border-radius: 50%; width: 2rem; aspect-ratio: 1; background: var(--ink); color: #060815; font-weight: 800}
 .interest-coin[data-letter=C]{color: #fff}
 .report-tools,.report-heading,.report-end {display: flex; align-items: center; gap: 10px; flex-wrap: wrap}
-.report-intro .report-tools {display: grid; grid-template-columns: repeat(2,minmax(max-content,1fr))}
-.report-intro[data-characters] {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) minmax(170px, 23%) auto;
-  align-items: center;
-}
-.report-intro .profile-cast {
-  height: clamp(225px, 23vw, 310px);
-  background: radial-gradient(ellipse closest-side, #8978e04a, transparent);
-}
-.report-intro .profile-figure .paper-character {filter: drop-shadow(0 2px 4px #130c3a66)}
-.report-intro .profile-cast[data-count="1"] {
-  background: radial-gradient(circle closest-side, #fff5d9 0% 90%, transparent 91% 96%, #a69ce999 97%, transparent 98%);
-}
-.report-intro:not([data-characters="1"])[data-characters] {grid-template-columns: minmax(0,1fr) 34% auto}
-.report-intro .profile-cast:not([data-count="1"]) {height: clamp(150px, 17vw, 230px)}
-.report-intro .profile-cast:is([data-count="4"],[data-count="5"],[data-count="6"]) {height: 310px}
 .report-btn {
   border-radius: 50px;
   background: transparent;
@@ -51,10 +21,21 @@
   min-height: 44px;
 }
 .report-btn:hover {background: color-mix(in srgb, currentColor 9%, transparent)}
-.report-intro .report-btn {--border-strong: #928bbb}
-.report-intro .report-btn:focus-visible {outline-color: #fff}
 .report-btn.filled {background: #d9fd64; border-color: transparent; color: #241c59}
 .report-btn.filled:hover {background: #ecfea4}
+.report-restart-dialog {
+  width: min(26rem, 92vw);
+  padding: clamp(18px, 5vw, 26px);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  box-shadow: var(--shadow-modal);
+}
+.report-restart-dialog::backdrop {background: rgb(20 15 54 / 60%)}
+.report-restart-dialog h2 {font-size: 1.35rem; margin: 0}
+.report-restart-dialog p {margin: .65rem 0 1.25rem; line-height: 1.55; text-wrap: balance}
+.report-restart-dialog button {flex: 1 0 auto}
 .report-profile {display: grid; grid-template-columns: 1.14fr 1fr; gap: 5%; align-items: center}
 .profile-list,.profile-radar,.ranked-entry {min-width: 0}
 .report-section h2,.report-heading h2 {
@@ -154,13 +135,6 @@
 .match-more dd {font-weight: 750}
 .match-more p {font-size: .94rem}
 .report-end {justify-content: center; margin: 24px auto 8px}
-@media (max-width: 1120px) {
-  .report-intro[data-characters], .report-intro:not([data-characters="1"])[data-characters] {
-    grid-template-columns: minmax(0,1fr) 33%;
-    gap: 12px 16px;
-  }
-  .report-intro[data-characters] .report-tools {grid-column: 1/-1; grid-template-columns: repeat(4, minmax(0,1fr))}
-}
 @media (max-width: 1060px) {
   .discovery-jobs button {grid-template-columns: minmax(0,1fr); grid-template-rows: auto 1fr}
   .discovery-jobs span {align-self: start}
@@ -169,28 +143,11 @@
 }
 @media (max-width: 860px) {
   .report-profile {grid-template-columns: minmax(0,1fr)}
-  .report-intro {align-items: start; flex-direction: column}
-  .report-intro .report-tools {display: flex}
   .profile-radar {padding: 18px 12px}
 }
 @media (max-width: 640px) {
-  .report-intro[data-characters] {gap: 10px 8px; grid-template-columns: minmax(0,1fr) 37%}
-  .report-intro[data-characters] > div:first-child {display: contents}
-  .report-intro[data-characters] .report-small, .report-intro[data-characters] .profile-sentence,
-  .report-intro[data-characters] .report-code {grid-column: 1 / -1}
-  .report-intro[data-characters] h1 {align-self: end; margin: 0; text-wrap: pretty; font-size: clamp(1.4rem,6.8vw,2.5rem)}
-  .report-intro[data-characters] h1:lang(zh) {font-size: clamp(1.6rem,8vw,2.5rem)}
-  .report-intro[data-characters] .profile-quote {align-self: start; margin-bottom: 0}
-  .report-intro[data-characters] .profile-sentence {margin-bottom: .2rem}
-  .report-intro[data-characters] .profile-cast {grid-area: 2 / 2 / 4 / 3; height: clamp(137px, 42vw, 210px)}
-  .report-intro:not([data-characters="1"])[data-characters] {grid-template-columns: minmax(0,1fr)}
-  .report-intro .profile-cast:not([data-count="1"]) {grid-area: 2 / 1 / 3 / -1; height: min(43vw,200px)}
-  .report-intro .profile-cast:is([data-count="4"],[data-count="5"],[data-count="6"]) {height: 250px}
-  .report-intro[data-characters] .report-tools {grid-template-columns: 1fr 1fr; margin-top: 5px}
   .career-report {gap: 12px}
-  .report-intro .report-tools {display: grid; grid-template-columns: 1fr 1fr; width: 100%; gap: 8px}
   .report-btn {padding-inline: 10px; font-size: .89rem}
-  .report-code span {flex: 0 0 100%}
   .report-bars summary {gap: 6px; font-size: .94rem}
   .bar-evidence {padding-left: 0}
   .discovery-jobs {grid-template-columns: 1fr; gap: 10px}
@@ -224,7 +181,84 @@
   .bar-evidence {padding-inline-start: 0}
 }
 
+/* Keep the keepsake at the top. A student can go straight to the list or revisit their choices. */
+.career-report {color:#152e4a;max-width:1150px;margin:auto}
+.report-intro {
+  --pop:#076c61;display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.12fr);
+  border-radius:26px;overflow:clip;isolation:isolate;
+  box-shadow:0 0 0 1px #19345314,0 4px 0 #d9e2ea,0 16px 40px #1833500e;
+  background:#fffdf6
+}
+.report-cover {min-width:0;overflow-wrap:anywhere;padding:clamp(25px,3.7vw,47px)}
+.report-cover .report-small {font-size:.98rem;color:var(--pop);font-weight:780;letter-spacing:.04em}
+.report-intro h1 {font:805 clamp(2.05rem,3.9vw,3.45rem)/1.08 var(--font-display);letter-spacing:-.028em;margin:.21em 0 .2em;text-wrap:balance}
+.report-intro .profile-quote {font-size:clamp(1.1rem,1.84vw,1.32rem);margin-bottom:.5em}
+.report-intro .profile-sentence {font-size:1.08rem;line-height:1.57;color:#374c66;margin:0;text-wrap:pretty}
+.report-intro .report-tools {display:grid;grid-template-columns:1.15fr 1fr;gap:10px;margin-top:20px;max-width:500px}
+.report-intro .report-btn {
+  display:flex;justify-content:center;align-items:center;gap:8px;min-height:47px;padding:9px;
+  line-height:1.23;border-radius:14px;font-size:1rem;border:1px solid #bccde1;background:#fff;color:#173e6d
+}
+.report-intro .report-btn:hover {border-color:currentColor}
+.report-intro #report-jump {background:#144d90;border-color:transparent;color:white;box-shadow:0 3px 0 #0e3664}
+.report-intro #report-jump:hover {background:#0d3e79}
+.report-intro .report-btn svg {flex:none}
+.report-paths,.report-paths>div,.report-paths button {display:flex;align-items:center;gap:4px}
+.report-paths {grid-column:1/-1;border-top:1px solid #e0e0d5;padding:6px clamp(17px,3.7vw,47px);justify-content:space-between}
+.report-paths>div {gap:clamp(12px,2vw,36px)}
+.report-paths button {color:#0b5d58;justify-content:center;min-height:44px;padding:5px 0;border:none;background:none;font-weight:750;font-size:.95rem}
+.report-paths>div:last-child button {color:#425874;font-weight:660}
+.report-paths button:hover {text-decoration:underline;text-underline-offset:.22em}
+.career-report .report-section,.career-report .ranked-careers {
+  border-color:#162c471a;box-shadow:0 3px 0 #172f4b09,0 7px 24px #12315205
+}
+.career-report .report-small {text-wrap:pretty}
+.career-report .name-notes {background:#fffefa}
+.career-report .name-scene {font-size:1.055rem;color:#273d57}
+.career-report .name-scene strong {color:#086559}
+.career-report .name-notes:not(:has(details[open])) {padding-block:clamp(15px,2vw,23px)}
+.career-report .name-notes summary {display:inline-flex;align-items:center;gap:10px;line-height:1.33}
+.career-report .name-notes summary::after {
+  content:"";width:7px;height:7px;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:-4px 0 0 2px
+}
+.career-report .name-notes details[open]>summary::after {transform:rotate(225deg);margin:3px 0 0 2px}
+.report-profile .profile-radar {background:#f1f6fa}
+.report-profile .interest-bar {height:10px;background:#e8eef3}
+#ranked-heading:focus {outline:none}
+@media (prefers-reduced-motion:no-preference) {
+  .report-cover {animation:line-in .4s ease-out}
+  .bars-revealed .interest-bar i {transform-origin:left;animation:meter-grow .7s .05s cubic-bezier(.15,.75,.25,1) backwards}
+  .bars-revealed details:nth-child(2) i {animation-delay:.11s}
+  .bars-revealed details:nth-child(3) i {animation-delay:.17s}
+  .bars-revealed details:nth-child(4) i {animation-delay:.23s}
+  .bars-revealed details:nth-child(5) i {animation-delay:.29s}
+  .bars-revealed details:nth-child(6) i {animation-delay:.35s}
+}
+@media (max-width:940px) {
+  .report-intro {grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+  .report-cover {padding:24px}
+  .report-intro .report-btn {font-size:.93rem;gap:6px;padding-inline:6px}
+}
+@media (max-width:760px) {
+  .report-intro {grid-template-columns:minmax(0,1fr);border-radius:22px}
+  .report-intro>.paper-scene {height:clamp(173px,min(57vw,29svh),320px)}
+  .report-cover {text-align:center;padding:18px clamp(14px,4vw,24px) 21px}
+  .report-cover .report-small {font-size:.86rem}
+  .report-intro .report-code,.report-intro .report-tools {max-width:485px;margin:15px auto 0}
+  .report-intro h1,.report-intro h1:lang(zh) {font-size:clamp(1.76rem,8vw,2.45rem);margin:.14em 0}
+  .report-intro .profile-quote {font-size:1.06rem;margin:0 0 7px}
+  .report-intro .profile-sentence {font-size:1rem;line-height:1.47}
+  .report-intro .report-btn {min-height:44px}
+  .report-paths {display:grid;grid-template-columns:minmax(0,1fr);padding:4px 12px;gap:0}
+  .report-paths>div {display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .report-paths>div:last-child {border-top:1px dashed #e0e0d7}
+  .report-paths button {font-size:.92rem;gap:1px}
+  .career-report .name-scene {font-size:1rem;margin-bottom:4px}
+  .career-report .name-notes:not(:has(details[open])) {padding-bottom:6px}
+}
 @media (max-width:360px) {
-  .report-intro .report-tools { gap:6px }
-  .report-intro .report-btn { min-width:0; padding-inline:4px; text-wrap:balance }
+  .report-intro .report-tools {gap:6px}
+  .report-intro .report-btn {font-size:.88rem;min-width:0;padding-inline:4px}
+  .report-intro .report-btn svg {display:none}
+  .report-paths button {font-size:.85rem}
 }

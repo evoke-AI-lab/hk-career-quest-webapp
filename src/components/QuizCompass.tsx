@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, Dices, Layers, Pause, Play, Sparkles, Undo2 } from "lucide-react";
+import { ArrowRight, Check, ChevronRight, Pause, Sparkles, Undo2 } from "lucide-react";
 import { getArtProps } from "../utils/layeredArt.ts";
 import { changeStage } from "../engine/pathways.ts";
 import { createDefaultQuizInput, DEMO_PRESETS, hasMiniIp } from "../engine/aiEngine.ts";
@@ -12,10 +12,13 @@ import { onRoute, scaleAnswer } from "../engine/choiceScoring.ts";
 import { ProjectChoice } from "./ProjectChoice.tsx";
 import { CareerReport } from "./CareerReport.tsx";
 import { QuizPreferences } from "./QuizPreferences.tsx";
-import { ActivityScene, FirstHand, HarbourScene } from "./QuestArt.tsx";
+import { PaperScene } from "./PaperScene.tsx";
+import { ActivityScene, WelcomeCast } from "./QuestArt.tsx";
 import "./choices.css";
+import type { OpenGuide } from "../utils/entry.ts";
 
 export interface QuizCompassProps {
+  onGuide: OpenGuide;
   storyPage: number;
   onStoryPage: (page: number) => void;
   onEditAnswers: (at?: number) => void;
@@ -56,7 +59,7 @@ function Expression({value}:{value: number}) {
   </svg>;
 }
 
-function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCards}:QuizCompassProps) {
+function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCards, onGuide}:QuizCompassProps) {
   const tc=lang==="tc";
   const [confirm,setConfirm] = useState(false);
   const resume=quiz.resumeAt;
@@ -65,17 +68,19 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
     onChangeQuiz(changeStage(createDefaultQuizInput(quiz.mode),quiz.form));
     setConfirm(false);
   };
-  return <section id="view-quiz" className="journey-launch" data-quiz-phase="start">
-    <HarbourScene/>
-    <div className="launch-rail">
-      <FirstHand data={data} lang={lang} />
-      <div className="launch-copy">
-        <h1 id="hero-main-heading">{tc ? <>你會喜歡<br/><em>哪種工作？</em></> : <>What would you <br/><em>love to do?</em></>}</h1>
-        <p>{resume ? (tc ? "進度會保留至你重新整理或關閉分頁。" : "Your answers stay here until you refresh or close this tab.")
-          : extended ? (tc ? "30 題改編自 O*NET® Mini-IP，另有二選一活動。" : "30 activities adapted from O*NET® Mini-IP, plus a few comparisons.")
-          : tc ? "先試 6 題暖身，再看圖選活動。假設有人教你，哪樣最想試？" : "Rate six activities, then choose between pictures. Imagine someone can show you how."}</p>
-      </div>
-      <div className="launch-options">
+  return <section id="view-quiz" className="quiz-start" data-quiz-phase="start">
+    <div className="quiz-book">
+      <PaperScene sky="harbour"><WelcomeCast lang={lang}/></PaperScene>
+      <div className="quiz-cover">
+        <div className="cover-copy">
+          <span className="edition-mark">{tc ? "興趣探索" : "Interest quiz"}</span>
+          <h1 id="hero-main-heading">{tc ? <>甚麼令你<em>着迷？</em></> : <>What sparks <em>your interest?</em></>}</h1>
+          <p>{resume ? (tc ? "重新整理或關閉分頁前，你都可以繼續上次的進度。" : "Pick up where you left off before you refresh or close this tab.")
+            : extended ? (tc ? "30 題改編自 O*NET® Mini-IP，另有二選一活動。" : "30 activities adapted from O*NET® Mini-IP, plus a few comparisons.")
+            : tc ? <><span className="short-clause">先答 6 題，再看圖選活動。</span><span className="short-clause">哪個角色最像你？</span></>
+              : "Try six warm-ups, then choose between pictures. Which character will you meet?"}</p>
+        </div>
+        <div className="cover-actions">
         {hasMiniIp && !resume && <div className="journey-mode" role="group" aria-label={tc ? "活動版本" : "Question set"}>
           {(["hybrid","minip30"] as const).map(mode=><button type="button" id={"quiz-mode-"+mode} key={mode}
             aria-pressed={mode===quiz.mode}
@@ -86,18 +91,17 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
         {!resume && <StagePicker quiz={quiz} lang={lang} onChange={onChangeQuiz} compact />}
         <button type="button" id="hero-start-quiz-btn" className="journey-primary"
           onClick={()=>onChangeQuiz({...quiz,step:resume || 1,resumeAt:undefined,mirror:resume ? quiz.mirror : Math.random()<.5})}>
-          {resume ? <Play size={20} aria-hidden="true"/> : <Sparkles size={21} aria-hidden="true" />}
-          {resume ? tc ? "繼續探索" : "Resume" : tc ? "開始探索" : "Start exploring"}
+          {resume ? tc ? "繼續探索" : "Resume" : tc ? "開始探索" : "Start exploring"}<ArrowRight size={20} aria-hidden="true"/>
         </button>
         <div className="start-secondary">
           {!resume && !extended ? <button id="practice-pair" type="button" onClick={()=>onChangeQuiz({...quiz,step:1,practice:true})}>
-            <Layers size={17} aria-hidden="true"/>{tc?"試玩 A/B":"Try an A/B choice"}</button> :
-          <button type="button" id="hero-browse-cards-btn" onClick={onBrowseAllCards}><Layers size={17} aria-hidden="true"/>{tc ? `瀏覽 ${data.cards.length} 張卡` : `Browse ${data.cards.length} cards`}</button>}
+            {tc?"試玩 A/B":"Try a question"}</button> :
+          <button type="button" id="hero-browse-cards-btn" onClick={onBrowseAllCards}>{tc ? `瀏覽 ${data.cards.length} 張卡` : `Browse ${data.cards.length} cards`}</button>}
           {resume ? <button type="button" onClick={()=>setConfirm(true)}>{tc?"重新開始":"Start over"}</button>
           : <details className="launch-samples">
-            <summary><Dices size={17} aria-hidden="true"/>{tc?"示範報告":"Sample story"}</summary>
+            <summary>{tc?"示範報告":"Sample story"}</summary>
             <div>
-              {([["tech","創科編程","AI & tech"],["healthNoBlood","關懷他人","Helping people"],["creative","創意設計","Design"],["applied","航空工程","Aviation"]] as const).map(([key,zh,en])=>
+              {([["tech","創科編程","AI & tech"],["healthNoBlood","關懷他人","Helping people"],["creative","創意設計","Design"],["applied","動手製作","Hands-on"]] as const).map(([key,zh,en])=>
                 <button type="button" id={"demo-preset-"+key} key={key} onClick={()=>onApplyPreset(key)}>{tc?zh:en}</button>)}
             </div>
           </details>}
@@ -107,6 +111,11 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
           <button type="button" onClick={()=>setConfirm(false)}>{tc?"保留":"Keep"}</button>
           <button type="button" onClick={reset}>{tc?"清除":"Clear"}</button>
         </div>}
+        </div>
+        <div className="cover-links">
+          <button type="button" id="quiz-guide" onClick={()=>onGuide("riasec")}>{tc ? "認識 RIASEC" : "About RIASEC"}<ChevronRight size={16} aria-hidden="true"/></button>
+          <button type="button" id="quiz-characters" onClick={()=>onGuide("characters")}>{tc ? "120 個角色" : "120 characters"}<ChevronRight size={16} aria-hidden="true"/></button>
+        </div>
       </div>
     </div>
   </section>;
@@ -145,7 +154,8 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
     if (gate.current !== null) return;
     // Show a single, deliberate selection before moving. Store the answer
     // immediately, so switching language or leaving never loses the tap.
-    update(next);
+    // Home can be tapped during the short animation before the timer fires.
+    update({ ...next, resumeAt: step + 1 });
     lock(true);
     gate.current = window.setTimeout(()=>{
       gate.current=null;
@@ -199,7 +209,6 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
       else if(scene && /^[1-5]$/.test(e.key)) { e.preventDefault(); graded(scaleAnswer(scene,!!quiz.mirror,Number(e.key)-1)); }
       else if(e.key==="Escape") { e.preventDefault();pause(); }
     }}>
-    <HarbourScene/>
     <div className="journey-column" data-busy={locked || undefined} aria-busy={locked || undefined}>
       <div className="journey-current">
         <button type="button" id="quiz-prev-btn" onClick={previous} disabled={locked}><Undo2 aria-hidden="true"/>{tc?"返回":"Back"}</button>
@@ -243,7 +252,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
             </h1>
             <ProjectChoice pair={[pair.a,pair.b]} scene={pair.scenarioIdx} lang={lang} choice={quiz.duelAnswers[pair.id]} onPick={pick} short/>
           </div> : ready ? <div className="choice-ready">
-            <FirstHand data={data} lang={lang}/>
+            <div className="start-art"><PaperScene sky="sunset"/></div>
             <h1 className="journey-question" id="quest-prompt" tabIndex={-1}>{tc?"你的職涯故事準備好了！":"Your career story is ready"}</h1>
             <button className="journey-primary" id="view-story" type="button" onClick={finish}>
               <Sparkles aria-hidden="true" size={21}/>{tc?"看我的職涯故事":"See my career story"}

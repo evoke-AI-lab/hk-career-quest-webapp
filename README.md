@@ -1,12 +1,12 @@
 # 香港職涯探索卡 · HK Career Quest
 
-[下載離線版 · Open offline](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/download/webapp-923-review-4/HK-Career-Quest-Offline.zip) · [繁中測試指引](README-zh-HK.md) · [測試版下載 · Review builds](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/tag/webapp-923-review-4) · [365 integration](docs/365.md)
+[舊版離線包 · Review 4](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/download/webapp-923-review-4/HK-Career-Quest-Offline.zip) · [繁中測試指引](README-zh-HK.md) · [測試版下載 · Review builds](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/tag/webapp-923-review-4) · [365 integration](docs/365.md)
 
 使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
 
 **興趣探索（混合版 2）**先有六題暖身，再逐組展示 15 組圖像及 3 至 5 組跟進題。用下方五個選項表示偏好，亦可略過。問卷在報告階段才揭示興趣分類。配對分數反映偏好相似程度，無法預測能力、取錄或就業機會。卡庫維持卡號排序，篩選及排序由使用者決定。
 
-**摺紙角色**　首兩項興趣決定基本稱呼，共有 15 種。首三項興趣的次序對應 120 個角色。故事第二頁和完整報告會顯示同一個角色。出現同分時，可在完整報告比較不同組合。偏好尚未分明時，系統會保留探索空間。職業配對仍會參考全部六項興趣。
+**摺紙角色**　首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序對應 120 個角色。故事第二頁和完整報告會顯示同一個角色。出現同分時，可在完整報告比較不同組合。暫未能配對角色時，故事和完整報告會顯示戴黃帽的探索嚮導，說明原因並提供下一步建議。職業配對仍會參考全部六項興趣。
 
 ## Try Hybrid 2
 
@@ -14,7 +14,9 @@ Start with six activities. Pick between 15 illustrated pairs, then try 3–5 mor
 
 [How we tested the questionnaire · 問卷測試紀錄](docs/hybrid-checks.md)
 
-Extract the entire offline ZIP and open `index.html` in a browser. Keep the cards, characters and education folders alongside it. No Node installation, account or AI key is required.
+Extract the entire offline ZIP and open `index.html` in a browser. Keep the cards, characters, scenes and education folders alongside it. No Node installation, account or AI key is required.
+
+The links below are the archived Review 4 packages. To try the illustrated guide in this branch, run `npm run build:singlefile` and open `dist-single/index.html`.
 
 | Package | Use |
 |---|---|
@@ -27,9 +29,13 @@ Extract the entire offline ZIP and open `index.html` in a browser. Keep the card
 
 For a sample result, append `?sample=applied&chapter=profile&lang=tc` or `?sample=applied&chapter=profile&lang=en` to the app URL. Choose **完整報告** or **Full report**. You should see the same character in both places. Try `?sample=creative&chapter=profile&lang=tc` to compare a tied result.
 
-For the gallery, append `?profile=AER&lang=tc` or `?profile=EAR&lang=en` to the app URL. Swap the leading pair or try the other six variants. In a completed report you can also open the gallery without changing answers or rankings.
+Open `?view=quiz&lang=tc` to start, `?view=riasec&lang=tc` for the six interests or `?view=characters&lang=tc` for the searchable directory. Change `lang=tc` to `lang=en` for English. The guide uses a school concert to illustrate six ways to take part.
 
-Each of the 120 ordered three-letter codes has its own paper character. The leading pair determines one of 15 shared nicknames. An adjective reflects all three positions. The story and full report keep equal-score alternatives visible. An unclear response pattern gets no personal nickname. These labels are original memory aids for this app. The matching engine uses all six interests.
+Open `?profile=RCI&lang=tc` for 現實策略家 (Practical Strategist), or try `?profile=AER&lang=en` and swap the leading pair. Home returns to the career library. Use the quiz or report tab to resume in the same session. The public guides and character pages work before and after the quiz. Reloading clears answers and saved cards.
+
+Each of the 120 ordered three-letter codes has its own paper character. The leading pair determines one of 15 character types. An adjective reflects all three positions. The story and full report keep equal-score alternatives visible. When a result cannot support a character match, an illustrated guide explains why. The guide has no RIASEC code and does not affect scores. These labels are original memory aids for this app. The matching engine uses all six interests.
+
+For a direct report preview, use `?sample=oneSide&chapter=report&lang=tc` or `?sample=mixed&chapter=report&lang=en`. Select **Replay story** for all six chapters. These examples use synthetic answers. A real report stays in memory and never puts answers in the URL.
 
 ### Review checklist
 

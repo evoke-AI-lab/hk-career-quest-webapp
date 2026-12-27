@@ -10,7 +10,7 @@ const codes = RIASEC_KEYS.flatMap(a => RIASEC_KEYS.flatMap(b => RIASEC_KEYS.map(
   .filter(code => new Set(code).size === 3);
 const rank = (order, pct) => [...order].map((key, i) => ({key, pct: pct[i]}));
 
-test("15 shared nicknames each have eight distinct ordered names, examples and two localisations", () => {
+test("15 character families each have eight distinct ordered names, examples and two localisations", () => {
   assert.equal(families.length, 15);
   assert.deepEqual(profiles.map(p => p.code).sort(), [...codes].sort());
   for (const lang of ["en","tc"]) {
@@ -23,7 +23,8 @@ test("15 shared nicknames each have eight distinct ordered names, examples and t
       for (const p of members) {
         assert.ok(p.title[lang].endsWith(f.noun[lang]));
         assert.ok(p.title[lang] !== f.noun[lang]);
-        assert.ok(p.title.tc.length <= 8);
+        assert.match(p.title.tc, /^[\p{Script=Han}]{4}[家者]$/u, p.code);
+        assert.ok(p.title.en.length <= 26, p.code);
         assert.ok(f.tagline[lang].length && p.summary[lang].length && p.example[lang].length);
         assert.equal(interestName(p.code), p);
         assert.deepEqual([...p.code.slice(0,2)].sort(), [...f.key].sort());
@@ -32,8 +33,9 @@ test("15 shared nicknames each have eight distinct ordered names, examples and t
     }
   }
   for (const key of ["","RA","RRA","ACEI","XYZ","__proto__","toString"]) assert.equal(interestName(key), undefined);
-  assert.equal(interestName("AER").title.tc, "創意橋王");
-  assert.equal(interestName("EAR").title.tc, "實務橋王");
+  assert.deepEqual(interestName("RCI").title, { tc: "現實策略家", en: "Practical Strategist" });
+  assert.equal(interestName("AER").title.tc, "創意先行者");
+  assert.equal(interestName("EAR").title.tc, "實幹先行者");
   assert.equal(interestName("AER").family.tagline.tc, "我有條橋！");
   assert.notEqual(interestName("AER").summary.tc,interestName("EAR").summary.tc);
 });
@@ -41,13 +43,13 @@ test("15 shared nicknames each have eight distinct ordered names, examples and t
 test("a ranked third can sit below the midpoint, but a tied third cannot decide a name", () => {
   const clear = describeInterests(rank("AERSIC",[90,70,49,41,33,17]),false);
   assert.equal(clear.topCode, "AER");
-  assert.equal(clear.title_tc, "創意橋王");
+  assert.equal(clear.title_tc, "創意先行者");
   const third = describeInterests(rank("AERSIC",[90,70,49,49,25,17]),false);
-  assert.equal(third.title_tc,"橋王");
+  assert.equal(third.title_tc,"先行者");
   assert.deepEqual([...third.options].sort(),["AER","AES"]);
   const first = describeInterests(rank("EARISC",[85,85,60,35,20,15]),false);
   assert.deepEqual([...first.options].sort(),["AER","EAR"]);
-  assert.equal(first.title_tc, "橋王");
+  assert.equal(first.title_tc, "先行者");
   const second = describeInterests(rank("RISACE",[85,65,65,35,30,20]),false);
   assert.deepEqual([...second.options].sort(),["RIS","RSI"]);
   assert.equal(second.tagline, undefined);
@@ -95,10 +97,10 @@ test("all 120 clear hybrid patterns carry the same top three from scoring to bot
   }
 });
 
-test("the same nickname and top three never replace the other three interests in career matching", () => {
+test("the same character name and top three never replace the other three interests in career matching", () => {
   const scores = order => {
     const result = analyzeStudent(dataset, answer(order));
-    assert.equal(result.archetype.title_tc, "創意橋王");
+    assert.equal(result.archetype.title_tc, "創意先行者");
     assert.equal(result.archetype.topCode, "AER");
     assert.equal(result.allScored.length,923);
     return result.allScored.map(m => [m.card.id, m.breakdown.riasecPct, m.totalPct]);

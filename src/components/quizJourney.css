@@ -41,8 +41,7 @@
   .blind-projects .duel-card-hook {font-size:.925rem;line-height:1.45}
   .blind-projects .duel-card {border-radius:12px}
 }
-/* A harbour postcard sits behind the deck. Question pages leave the centre
-   still and quiet so the activity and scale sit in the same place each time. */
+/* Keep the activity and scale stationary while choosing. */
 :root {
   --j-ink: #102748; --j-teal: #006c68; --j-soft: #d8f4ef;
   --j-sky: #dfedff; --j-wash: #f8fcff; --j-shadow: #163b6714;
@@ -81,7 +80,7 @@
 .page-wrap.journey-main {padding:0;max-width:none}
 .journey-main :is(button,summary), .topbar button, .mobile-dock button {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .journey-main :is(button,summary,textarea):focus-visible {outline:3px solid var(--brand-primary);outline-offset:4px}
-.journey-launch,.journey-frame {
+.journey-frame {
   position:relative;isolation:isolate;
   display:flex;align-items:center;justify-content:center;
   color:var(--j-ink);
@@ -90,46 +89,7 @@
   background:linear-gradient(165deg,var(--j-sky),var(--j-wash) 47%,var(--j-wash) 66%,var(--j-sky));
   overflow:clip;
 }
-.journey-launch {min-height:calc(100svh - var(--top-space) - var(--nav-space));padding:clamp(26px,6vh,92px) 5vw clamp(72px,15vh,210px)}
-.journey-main :is(h1,p,ol,ul) {margin:0}
-.journey-harbour {
-  --city:#a9cee5;--mist:#dbebf9;--far:#c1dfee;--cloud:#fff;--ivory:#fffcdd;--sail:#ef6d54;
-  --mast:#386891;--water:#bbdfed;--foam:#e3f8fd;--window:#d1edff;
-  position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;
-  background:
-    radial-gradient(circle at 76% 34%,#fff3cfab,transparent 31%),
-    radial-gradient(ellipse at 32% 95%,#cbf0ef80,transparent 47%);
-}
-[data-theme="dark"] .journey-harbour {
-  --city:#244474;--mist:#192d4d;--far:#20395b;--cloud:#42619a;--sail:#eb6b63;--mast:#7694c2;--water:#15355a;--foam:#284875;--window:#9e8057;
-  background:radial-gradient(circle at 76% 34%,#204a6f70,transparent 35%),radial-gradient(1px 1px at 30% 25%,#bddcff55 90%,transparent) 0 0 / 109px 127px;
-}
-.journey-harbour::before {
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(circle,var(--city) .95px,transparent 1.25px) 0 0/8px 8px;
-  mask-image:linear-gradient(133deg,#0006,transparent 23%,transparent 74%,#000a);
-}
-.journey-harbour > svg {position:absolute;bottom:0;left:0;width:100%;height:clamp(170px,16.8vw,31vh);mask-image:linear-gradient(0deg,black 0% 53%,#0005 75%,transparent 99%)}
-.journey-frame .journey-harbour {opacity:.43}
-.journey-frame .journey-harbour>svg {height:min(22vw,240px);mask-image:linear-gradient(90deg,#0008,transparent 31%,transparent 74%,#0009)}
 .journey-frame {background:radial-gradient(ellipse 84% 100% at 50% 56%,var(--j-wash) 50%,var(--j-sky))}
-.launch-rail {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);align-items:center;column-gap:2.5%;width:min(100%,1112px)}
-.launch-copy {align-self:end}
-.launch-copy h1 {
-  position:relative;
-  font:800 clamp(2.25rem,4.55vw,3.7rem)/1.06 var(--font-display);
-  letter-spacing:-.028em;text-wrap:balance;
-}
-.launch-copy h1:lang(zh) {font-size:clamp(2.9rem,5.25vw,4.45rem);letter-spacing:.016em;line-height:1.17}
-.launch-copy h1 em {color:var(--j-teal);font-style:normal;position:relative;white-space:nowrap}
-.launch-copy h1 em::after {
-  position:absolute; content:""; inset:95% 3% auto -1%; aspect-ratio:18;
-  border-top:solid .08em #ffc54e;border-radius:50%;transform:rotate(-2deg);z-index:-1;
-}
-.launch-copy p {line-height:1.53;font-size:clamp(1rem,1.48vw,1.2rem);font-weight:540;color:var(--text-secondary);max-width:23em;margin:1.35rem 0 1.7rem;text-wrap:pretty}
-.launch-options {align-self:start;width:min(100%,423px)}
-.launch-options .stage-pick {margin:0;width:100%;max-width:none}
-.launch-options .stage-pick .choice-group-lbl {font-size:.96rem;font-weight:720;color:var(--j-ink);margin:0 0 .64rem}
 .stage-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .stage-options button {
   border:1.5px solid var(--j-rule);border-radius:15px;background:var(--j-surface);color:var(--j-ink);
@@ -150,7 +110,6 @@
 .journey-primary:hover{transform:translateY(-2px)}
 .journey-primary:active{transform:translateY(2px)}
 .journey-primary svg{color:#ffe677;fill:#ffe677}
-.launch-options .journey-primary {width:100%;margin-top:1.25rem}
 .start-secondary {margin-top:.96rem;display:flex;gap:1.5rem;align-items:start;position:relative;justify-content:center}
 .start-secondary :is(button,summary),.launch-reset button {background:none;border:none;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0;color:var(--brand-primary);font-size:.95rem;font-weight:710;cursor:pointer}
 .start-secondary :is(button,summary):hover,.launch-reset button:hover{text-decoration:underline}
@@ -160,36 +119,6 @@
 .launch-reset,.journey-mode {display:flex;align-items:center;justify-content:center;gap:.9rem;margin:0 0 1rem}
 .journey-mode button {min-height:44px;padding:8px;border:1px solid var(--j-rule);border-radius:12px;background:var(--j-surface);font-weight:640}
 .journey-mode button[aria-pressed=true] {border-color:var(--brand-primary);color:var(--brand-primary);background:var(--bg-accent-soft)}
-/* Fanned, hard-edged miniature covers */
-.start-art {
-  grid-area:1 / 2 / span 2;position:relative;aspect-ratio:1.19;align-self:center;
-  container-type:inline-size;pointer-events:none;isolation:isolate;
-}
-.start-art::before {content:"";position:absolute;inset:-2% 3% -1%;border-radius:50%;background:radial-gradient(ellipse at 40% 70%,#82dfd822 25%,transparent 69%),repeating-radial-gradient(closest-side,#8acad844 0 1px,transparent 1px 22%);mask-image:linear-gradient(150deg,transparent 15%,black 55%,transparent)}
-.start-ticket {
-  position:absolute;top:9%;left:27.5%;width:45%;aspect-ratio:63/88;
-  border:1.15cqw solid #10172d;border-radius:3.35cqw;
-  background:var(--a);padding:1.29cqw;display:flex;flex-direction:column;
-  box-shadow:0 .74cqw #09162e,0 3.3cqw 4cqw -.5cqw #11295045,inset 0 0 0 .26cqw #fff9;
-  transform-origin:center 88%;overflow:hidden;
-}
-.start-ticket:nth-child(2) {transform:translate(-48%,3%) rotate(-16deg) scale(.85)}
-.start-ticket:nth-child(3) {transform:translate(48%,3%) rotate(16deg) scale(.85)}
-.start-ticket:nth-child(4) {transform:rotate(-4deg);z-index:2}
-.ticket-portrait {flex:1;position:relative;min-height:0;border:1.26cqw solid var(--b);border-radius:1.65cqw 1.65cqw 0 0;
-  background:var(--card-texture) center/cover,var(--a);box-shadow:inset 0 0 0 .68cqw var(--c),0 0 0 .27cqw #10172d;overflow:hidden}
-.ticket-portrait img {position:absolute;inset:.7cqw;width:calc(100% - 1.4cqw);height:calc(100% - 1.4cqw);object-fit:cover;object-position:50% 50%}
-.start-ticket:nth-child(2) img {object-position:24% center}
-.start-ticket:nth-child(3) img {object-position:83% center}
-.start-ticket:nth-child(4) img {object-position:82% center}
-.ticket-name,.ticket-tail {display:flex;align-items:center;background:#101932;color:white;padding:1.25cqw 1.1cqw;gap:1.3cqw;letter-spacing:-.02em;font:780 3.4cqw/1.08 var(--font-display)}
-.ticket-name:lang(zh){font-size:3.48cqw;letter-spacing:.01em}
-.ticket-name svg {width:7.4cqw;height:7.4cqw;flex:none}
-.ticket-tail {font:750 2.45cqw/1 var(--font-display);justify-content:space-between;padding:.85cqw 1.6cqw;color:#14213b;letter-spacing:.08em;background:#fff7e4;border-radius:0 0 1.4cqw 1.4cqw;}
-.ticket-tail span+span {color:#a46426}
-.journey-sparks {position:absolute;inset:-2% -4%;width:108%;height:104%;color:var(--j-ink);pointer-events:none;z-index:3}
-.start-art .journey-sparks{inset:-6% -4%;color:var(--j-teal)}
-
 /* One activity per page. Keep five steady targets, even if the question
    wraps. They act as answer buttons with a visible, reversible selection. */
 .journey-column {
@@ -228,7 +157,6 @@
 }
 .activity-window::before {content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff9 0 .35cqw,transparent .4cqw) 0 0/1.85cqw 1.85cqw;mask-image:linear-gradient(142deg,#111,transparent 46%,#0004)}
 .activity-window img {position:absolute;inset:auto 0 0;width:100%;height:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 2px 3px #3753881e)}
-.activity-scene .journey-sparks {color:var(--j-teal);width:117%;inset:0 -8.5%;overflow:visible}
 .adapted-intro {text-align:center;font-size:1.1rem;line-height:1.2;color:var(--text-secondary);font-weight:600}
 .feelings {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:clamp(18px,4.1svh,49px) auto 0;width:min(100%,640px);isolation:isolate;--largest:clamp(55px,min(12.2vw,9.4svh),88px);position:relative}
 .feelings::before {content:"";position:absolute;left:10%;right:10%;top:calc(var(--largest)/2 + 2px);height:2px;background:linear-gradient(to right,var(--j-plum),var(--j-rule) 44%,var(--j-rule) 56%,var(--j-teal));opacity:.34;z-index:-1}
@@ -329,20 +257,9 @@
   .brand {gap:6px}
   .mobile-dock .dock-item {font-size:.765rem;min-height:46px;}
   .mobile-dock .dock-item.active svg {stroke-width:2.65}
-  .journey-launch {padding:1.4rem 16px clamp(2.5rem,7svh,5rem)}
-  .launch-rail {display:flex;flex-direction:column;align-items:center;gap:0}
-  .launch-rail .launch-copy,.launch-rail .launch-options {align-self:center;text-align:center}
-  .launch-copy h1 {font-size:clamp(2rem,7.4vw,2.85rem)}
-  .launch-copy h1:lang(zh) {font-size:clamp(1.9rem,7.9vw,2.6rem);line-height:1.25}
-  .launch-copy h1:lang(zh) br {display:none}
-  .launch-copy p {font-size:1rem;line-height:1.45;margin:14px auto 18px;max-width:350px;text-wrap:balance}
-  .start-art {order:-1;width:min(91%,36svh,368px);margin:0 auto 1.4svh}
-  .journey-harbour>svg {width:100%;height:auto;min-width:0;min-height:0;mask-image:linear-gradient(to top,#000 47%,transparent 99%)}
-  .journey-frame .journey-harbour>svg {height:auto;mask-image:linear-gradient(90deg,black,transparent 23%,transparent 77%,black)}
   .start-secondary {gap:1rem}
   .start-secondary :is(button,summary) {font-size:.91rem;gap:5px}
   .journey-mode{margin-bottom:.55rem}
-  .launch-options .stage-pick .choice-group-lbl {font-size:.92rem;margin-bottom:7px}
   .stage-options {gap:8px}
   .stage-options button {min-height:72px;font-size:.9375rem;padding:8px 2px;gap:6px}
   .stage-options button svg {width:23px;height:23px}
@@ -385,14 +302,8 @@
   .journey-pair .duel-vs-badge {top:29%;width:30px;height:30px;font-size:.87rem}
 }
 @media (max-width:380px), (max-height:745px) and (max-width:768px) {
-  .journey-launch {padding:10px 14px clamp(2.7rem,7vh,3.5rem)}
-  .start-art {width:min(84%,30svh,290px);margin-bottom:6px}
-  .launch-copy h1 {font-size:1.84rem}
-  .launch-copy h1:lang(zh) {font-size:1.8rem}
-  .launch-copy p {font-size:.965rem;margin:10px 0 12px;line-height:1.36}
   .stage-options button {font-size:.875rem;min-height:62px;padding:6px 1px;gap:4px}
   .stage-options button svg {height:21px;width:21px}
-  .launch-options .journey-primary {margin-top:14px;min-height:48px}
   .start-secondary {margin-top:6px}
   .start-secondary :is(button,summary) {font-size:.88rem}
   .journey-column {width:calc(100% - 24px)}
@@ -408,7 +319,6 @@
   .topbar .brand {gap:4px}
   .topbar .brand .brand-title {font-size:.89rem}
   .topbar .top-actions {gap:0}
-  .launch-copy p {font-size:.935rem}
   .stage-options {gap:5px}
   .start-secondary :is(button,summary) {font-size:.855rem}
   .feeling {letter-spacing:-.035em}
@@ -442,9 +352,6 @@
 
 
 @media(min-width:769px){
- .launch-options .stage-pick .choice-group-lbl {display:block}
- .journey-launch .journey-harbour svg {mask-image:linear-gradient(0deg,#000 0 45%,transparent 96%)}
- .journey-launch .start-secondary {justify-content:flex-start;padding-left:4px;gap:1.6rem}
  .start-secondary :is(button,summary) {color:var(--brand-primary)}
  .launch-samples>div {left:0}
  .journey-pair {max-width:min(760px,88svh)}
@@ -458,17 +365,8 @@
  .journey-preference .preference-option {padding-block:10px}
  .journey-preference .journey-primary {margin-top:16px}
  .journey-main .journey-page {padding-block:14px}
- .journey-launch .journey-harbour svg {mask-image:linear-gradient(0deg,black 20%,transparent 64%)}
 }
 @media(max-width:358px) {
-  .launch-rail .launch-copy p {margin:8px auto}
-  .launch-rail .launch-copy h1:lang(zh){font-size:1.68rem}
-  .launch-rail .launch-copy h1:lang(en) {font-size:1.62rem}
-  .launch-options .stage-pick .choice-group-lbl {margin-bottom:3px}
-  .launch-rail .launch-options .stage-options button {font-size:.825rem}
-  .launch-rail .launch-options .stage-options svg {width:20px;height:20px}
-  .launch-rail .start-art {width:min(75%,27svh)}
-  .launch-options .start-secondary {gap:12px}
 }
 @media(max-width:570px){
   .journey-preference[data-page=subjects] .preference-option {padding-block:7px;min-height:45px}
@@ -486,21 +384,6 @@
 /* A wider, shallower opening spread fits the artwork beside the choices
    on a phone turned sideways. Keep the main button above the home area. */
 @media (min-width: 560px) and (max-height: 570px) {
-  .journey-launch {padding:10px max(22px,env(safe-area-inset-right)) 9px max(22px,env(safe-area-inset-left))}
-  .journey-launch .launch-rail {display:grid;grid-template-columns:1.17fr .98fr;gap:0 4%;max-width:870px}
-  .journey-launch .launch-rail :is(.launch-copy,.launch-options) {text-align:left;align-self:center}
-  .launch-rail .start-art {grid-area:1 / 2 / span 2; width:min(100%,78svh);margin:0 auto}
-  .launch-rail .launch-copy h1,.launch-rail .launch-copy h1:lang(zh) {font-size:clamp(1.45rem,3.7vw,1.98rem);line-height:1.12;letter-spacing:-.025em;}
-  .launch-rail .launch-copy h1 br {display:none}
-  .launch-rail .launch-copy h1 em {margin-inline-start:0}
-  .launch-rail .launch-copy p {font-size:.905rem;margin:.58rem 0 .6rem;line-height:1.27;text-wrap:pretty;max-width:none}
-  .journey-launch .stage-pick .choice-group-lbl {position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
-  .launch-options .stage-options {gap:6px}
-  .launch-options .stage-options button {min-height:46px;padding:6px 0;gap:3px;font-size:.9rem;border-radius:12px}
-  .launch-options .stage-options button svg {width:18px;height:18px}
-  .launch-options .journey-primary {margin-top:13px;min-height:45px;padding-block:9px;font-size:1.025rem;border-radius:12px}
-  .launch-options .start-secondary {margin-top:4px;gap:17px;justify-content:flex-start}
-  .launch-options .start-secondary :is(button,summary) {font-size:.87rem;gap:5px}
   .journey-mode {gap:6px;margin-bottom:9px}
   .journey-mode button {font-size:.83rem;padding:4px 8px}
   .journey-column {width:min(calc(100% - max(32px, env(safe-area-inset-left) * 2 + 16px)),810px)}
@@ -525,7 +408,6 @@
   .journey-exit {padding:0;}
 }
 @media (max-width: 363px) {
-  .launch-rail .launch-copy p {font-size:.92rem;line-height:1.3}
   .feeling:lang(en) {font-size:.822rem;letter-spacing:-.025em}
   .feeling:first-child:lang(zh) {font-size:.86rem}
   .journey-reply .journey-question {font-size:1.265rem}
@@ -541,28 +423,3 @@
 }
 
 /* Builds with a second question set need one more row on the start page. */
-@media (max-width: 395px) {
-  .launch-options .journey-mode { gap: 7px; margin-bottom: 9px; }
-  .launch-options .journey-mode button { font-size: .866rem; padding: 6px; }
-}
-@media (max-width: 570px) and (max-height: 690px) {
-  .launch-rail:has(.journey-mode) .start-art { width: min(58%, 23svh); }
-  .launch-rail:has(.journey-mode) .choice-group-lbl { position: absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
-  .launch-rail:has(.journey-mode) .stage-options button { min-height: 55px; }
-  .launch-options:has(.journey-mode) .journey-primary { margin-top: 11px; }
-}
-@media (min-width: 560px) and (max-height: 570px) {
-  .journey-launch .launch-rail:has(.journey-mode) { grid-template-columns: .95fr 1.2fr; align-items:center; }
-  .launch-rail:has(.journey-mode) .start-art { grid-area:2 / 1; width:min(80%,46svh); }
-  .launch-rail:has(.journey-mode) .launch-copy { grid-area:1 / 1; text-align:center; }
-  .launch-rail:has(.journey-mode) .launch-copy p { margin-block:6px; text-wrap:balance; }
-  .launch-rail:has(.journey-mode) .launch-options { grid-area:1 / 2 / span 2; }
-  .launch-options:has(.journey-mode) .start-secondary { justify-content:center; }
-  .launch-rail:has(.journey-mode) .stage-options button { font-size: .842rem; }
-}
-
-/* Keep all five rating labels distinct on narrow phones and at larger text sizes. */
-.feeling > span:last-child { max-width:100%; white-space:normal; text-wrap:balance; line-height:1.2 }
-@media (max-width:390px) {
-  .feeling:lang(en) > span:last-child { max-width:3.7em; min-height:2.4em; display:grid; align-items:center }
-}

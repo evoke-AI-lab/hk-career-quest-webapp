@@ -1,4 +1,5 @@
 import type { SortMode } from "../engine/listOrder.ts";
+import { entryParams } from "../utils/entry.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ArrowUp, ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { ui } from "../../lib/i18n";
@@ -14,7 +15,7 @@ import "./cardLibrary.css";
 
 export type EvidenceFilter = "all" | "pay" | "survey" | "band" | "monthly" | "daily" | "ad" | "counts" | "rank" | "directory" | "standards" | "profile" | "workplace" | "guide" | "unmatched";
 type ScopeFilter = "all" | "featured" | "selection";
-const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+const params = typeof window === "undefined" ? new URLSearchParams() : entryParams(new URL(window.location.href));
 const selection = new Set((params.get("cards") || "").split(",").map(Number).filter(id => Number.isSafeInteger(id) && id > 0));
 interface Filters {
   query: string;
@@ -42,6 +43,7 @@ interface GalleryProps {
   motion: boolean;
   onMotion: (value: boolean) => void;
   snapshot: RefObject<GallerySnapshot | null>;
+  onGuide: () => void;
   flippedSlugs: Set<string>;
   savedSlugs: Set<string>;
   compareSlugs: string[];
@@ -70,7 +72,7 @@ const RIASEC_SHORT_TC: Record<RiasecKey, string> = {
 };
 
 export function CardDeckGallery({
-  data, lang, motion, onMotion, snapshot, selectedElectives, flippedSlugs, savedSlugs,
+  data, lang, motion, onMotion, snapshot, selectedElectives, flippedSlugs, savedSlugs, onGuide,
   compareSlugs, onToggleFlip, onToggleSave, onToggleCompare, onOpenDetail, onAskAi,
 }: GalleryProps) {
   const [filters, setFilters] = useState<Filters>(() => {
@@ -254,6 +256,8 @@ export function CardDeckGallery({
           {!waiting && label(total ? total === 1 ? "oneCard" : "cardCount" : "noCards", {n:cardCount})}
         </span>
         {!filtersOpen && !!active && resetButton}
+        <button id="library-guide" type="button" onClick={onGuide}
+          aria-label={tc ? "認識 RIASEC 及興趣角色" : "RIASEC and character guide"}>RIASEC</button>
         <details className="hk-guide" onToggle={e => setGuideOpen(e.currentTarget.open)}>
           <summary>{label("viewGuide")}<ChevronDown size={15} aria-hidden="true" /></summary>
           <p>{label("guideFront")}</p>

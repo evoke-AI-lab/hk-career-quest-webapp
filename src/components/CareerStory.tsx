@@ -1,15 +1,16 @@
-import { Catchphrase, ProfileCharacters } from "./InterestProfile.tsx";
+import { Catchphrase, ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
 import { charactersFor } from "../engine/interestNames.ts";
-import { openMessage } from "../utils/profileMessage.ts";
+import { openProfileCopy } from "../utils/profileMessage.ts";
 import { ui } from "../../lib/i18n";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { Bookmark } from "lucide-react";
-import { DUEL_SCENARIOS, RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { ArrowLeft, ArrowRight, Bookmark, ChevronRight } from "lucide-react";
+import { DUEL_SCENARIOS } from "../engine/aiEngine.ts";
 import { cardSkills, careerStep, explorationPicks, skillFit } from "../engine/pathways.ts";
-import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
+import { skillLabel } from "../utils/cardCopy.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
 import { storyTitle } from "../utils/storyTitles.ts";
-import { hollandCode } from "../utils/education.ts";
+import { PaperScene } from "./PaperScene.tsx";
+import { InterestTrail } from "./InterestTrail.tsx";
 import type { AIAnalysisResult, Lang, RiasecKey, ScoredCareer } from "../types/career.ts";
 import type { QuizCompassProps } from "./QuizCompass.tsx";
 import "./careerStory.css";
@@ -22,8 +23,8 @@ export type ReportProps = QuizCompassProps & {
 import { STORY_LENGTH } from "../utils/storyTitles.ts";
 
 const leadLines: Record<RiasecKey, Record<Lang, string>> = {
-  R: { en: "You want to get your hands on it.", tc: "你喜歡親手試，親手做。" },
-  I: { en: "You want to know why.", tc: "你喜歡追問『為甚麼』。" },
+  R: { en: "You like to build and test.", tc: "你喜歡動手製作。" },
+  I: { en: "You want to know why.", tc: "你喜歡追問「為甚麼」。" },
   A: { en: "You see what could be.", tc: "你想把靈感變成作品。" },
   S: { en: "You enjoy helping others.", tc: "你喜歡幫助別人。" },
   E: { en: "You like getting people involved.", tc: "你喜歡號召大家，一起行動。" },
@@ -57,46 +58,28 @@ function matchLine(match: ScoredCareer, props: ReportProps) {
     : `This role involves ${skill.toLowerCase()}. Would you enjoy using that skill regularly?`;
 }
 
-function StoryArtwork({ art, codes, lang, page, characters }: {
-  art: string; codes: RiasecKey[]; lang: Lang; page: number; characters: ReturnType<typeof charactersFor>;
+function StoryArtwork({art, page, characters, lang, flat}: {
+  art: string; page: number; characters: ReturnType<typeof charactersFor>; lang: Lang; flat: boolean;
 }) {
-  const fan = page === 1;
-  if (fan && characters.length) {
+  const reveal = page === 1;
+  const last = page === STORY_LENGTH - 1;
+  if (reveal || last || (page === 0 && flat)) {
     return <div className="story-artwork story-portrait">
-      <ProfileCharacters items={characters} lang={lang}/>
-      {characters.length === 1 && <div className="story-interests">
-        {codes.map(key => <span key={key}>
-          <b className="interest-coin" data-letter={key} style={{ "--ink": `var(--hk-${key.toLowerCase()})` } as CSSProperties}>{key}</b>
-          {interestLabels[key][lang]}
-        </span>)}
-      </div>}
+      <PaperScene sky={last ? "night" : reveal ? "sunset" : "harbour"}>
+        {reveal && characters.length > 0 && <div className="paper-shower" aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) =>
+            <i key={i} style={{"--spread": (i % 2 ? -1 : 1) * (14 + i*1.9) + "cqw",
+              "--drift": (i % 5) * 8 + 4 + "cqh", "--delay": (i % 7) * .045 + "s"} as CSSProperties} />)}
+        </div>}
+        <ProfileCharacters items={characters} lang={lang} prop={last ? "telescope" : reveal ? "balloon" : "map"}/>
+      </PaperScene>
     </div>;
   }
-  return (
-    <div className="story-artwork" aria-hidden={!fan}>
-      <svg viewBox="0 0 500 500" aria-hidden="true" className="story-rhythm">
-        {Array.from({ length: 12 }, (_, i) => (
-          <ellipse key={i} cx="250" cy="250" rx={225 - i * 5} ry={188 - i * 11} transform={`rotate(${i * 7 + page * 27} 250 250)`} />
-        ))}
-      </svg>
-      {fan ? (
-        <div className={"story-fan" + (codes.length > 3 ? " story-six" : "")}>
-          {codes.map(key => (
-            <span key={key} className="story-letter" style={{ "--ink": `var(--hk-${key.toLowerCase()})` } as CSSProperties}>
-              <b data-letter={key}>{key}</b><small>{interestLabels[key][lang]}</small>
-            </span>
-          ))}
-        </div>
-      ) : (
-        <div className="story-cutout">
-          <img key={art} src={getArtProps(art).src} width={800} height={600} alt="" draggable={false} fetchPriority="high" />
-        </div>
-      )}
-      <svg className="story-asterisk" viewBox="0 0 100 100" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => <path key={i} d="M 50 0 V 100" stroke="currentColor" strokeWidth="13" transform={`rotate(${i * 30} 50 50)`} />)}
-      </svg>
+  return <div className="story-artwork story-snap" aria-hidden="true">
+    <div className="story-print">
+      <img src={getArtProps(art).src} width={800} height={600} alt="" draggable={false} fetchPriority="high" />
     </div>
-  );
+  </div>;
 }
 
 export function CareerStory(props: ReportProps) {
@@ -105,9 +88,9 @@ export function CareerStory(props: ReportProps) {
   const last = page === STORY_LENGTH - 1;
   const top = result.traitBreakdown[0];
   const flat = result.validity.status === "flat";
+  const guidance = flat ? openProfileCopy(result,lang) : null;
   const close = result.validity.status === "low_diff";
   const tiedLeaders = result.traitBreakdown.filter(t => top.posterior - t.posterior < .06);
-  const codes = flat ? RIASEC_KEYS : result.archetype.topCode.split("") as RiasecKey[];
   const characters = charactersFor(result.archetype);
   const lead = result.allScored[0];
   const other = flat ? undefined : discoveries[0];
@@ -118,8 +101,7 @@ export function CareerStory(props: ReportProps) {
   const sampleTask = DUEL_SCENARIOS[top.key][0];
   const touch = useRef<{x: number; y: number} | null>(null);
   const art = match ? match.card.art_key || match.card.slug
-    : last ? flat ? "social_worker" : lead.card.art_key || lead.card.slug
-    : flat ? "ux_ui_designer" : picked?.art ?? sampleTask.artKey;
+    : picked?.art ?? sampleTask.artKey;
   const full = tc ? "完整報告" : "Full report";
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -146,23 +128,26 @@ export function CareerStory(props: ReportProps) {
     : (tc ? `從你的選擇看來，你可能會享受${sparks[top.key].tc}的過程。` : `Your choices suggest you might enjoy ${sparks[top.key].en}.`);
   if (picked) {
     label = tc ? "你選過的活動" : "A choice you made";
-    line = tc ? `你選了「${picked.tc}」。你最期待哪一部分？` : `You chose “${picked.en}”. Which part sounds the most fun?`;
+    line = tc ? `「${picked.tc}」\n哪一步最吸引你？` : `You chose “${picked.en}”. Which part sounds the most fun?`;
   }
-  if (flat || close) {
+  if (guidance) {
+    label = tc ? "你的興趣起點" : "Your starting point";
+    title = guidance.title;
+    line = guidance.reason;
+  } else if (close) {
     label = tc ? "你的興趣起點" : "What draws you in";
-    title = flat ? (tc ? "你的興趣還有很多可能。" : "Your options are wide open.")
-      : (tc ? "你的興趣不只一面。" : "It’s a close call.");
-    line = flat ? openMessage(result,lang)
-      : tiedLeaders.length > 2 ? (tc ? "幾個方向同樣吸引你。回想剛才的活動，哪兩項最想一起試？"
+    title = tc ? "你的興趣不只一面。" : "It’s a close call.";
+    line = tiedLeaders.length > 2 ? (tc ? "幾個方向同樣吸引你。回想剛才的活動，哪兩項最想一起試？"
         : "Several interests stand out together. Which two activities would you like to try together?")
       : (tc ? `「${sparks[top.key].tc}」和「${sparks[result.traitBreakdown[1].key].tc}」的得分很接近，兩個方向都值得一試。`
         : `Your scores for ${sparks[top.key].en} and ${sparks[result.traitBreakdown[1].key].en} are close. Both are worth exploring.`);
   }
   if (page === 1) {
-    label = hollandCode[lang];
-    if (flat) {
+    label = tc ? "你的興趣角色" : "Meet your character";
+    if (guidance) {
+      label = tc ? "為甚麼暫未配對到角色？" : "Why no character match yet?";
       title = tc ? "六個方向，都可以試。" : "Six ways to explore.";
-      line = tc ? "暫時沒有明顯的首選。想像自己在不同工作中的一天，再看看哪一種吸引你。" : "There’s no clear favourite yet. Picture a day in each role and see what interests you.";
+      line = guidance.explanation;
     } else {
       const profile = result.archetype;
       title = tc ? profile.title_tc : profile.title_en;
@@ -199,11 +184,16 @@ export function CareerStory(props: ReportProps) {
         : "Spend ten minutes drawing a map, then ten teaching a friend a trick. Which would you keep doing?";
     }
   }
+  const next = last ? (tc ? "查看完整報告" : "See full report")
+    : page === 0 ? (flat ? (tc ? "看看六項興趣" : "See interests") : (tc ? "揭曉角色" : "Meet your character"))
+    : page === 1 ? (tc ? "探索職業" : "Explore careers")
+    : page === 4 ? (tc ? "下一步" : "What’s next?")
+    : (tc ? "下一頁" : "Next");
   const long = title.length > (tc ? 12 : 27);
   const extraLong = title.length > (tc ? 19 : 52);
   return (
-    <section id="view-quiz" className="career-story" data-chapter={page + 1} data-role-story={!!match || undefined}
-      aria-label={tc ? "職涯故事" : "Career story"} aria-roledescription={tc ? "投影片" : "Slideshow"}
+    <section id="view-quiz" className="career-story" data-chapter={page + 1} data-role-story={!!match || undefined} data-hue={match?.card.riasec_top3[0] ?? (flat ? undefined : top.key)}
+      data-open-profile={flat || undefined} aria-label={tc ? "職涯故事" : "Career story"} aria-roledescription={tc ? "投影片" : "Slideshow"}
       onTouchStart={e => {
         const t = e.touches[0];
         touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
@@ -222,18 +212,27 @@ export function CareerStory(props: ReportProps) {
       <div className="story-top">
         <span>{isSample ? (tc ? "示範故事" : "Sample story") : (tc ? "我的職涯故事" : "My career story")}</span>
         <span className="story-count tnum">{String(page + 1).padStart(2, "0")} / {String(STORY_LENGTH).padStart(2, "0")}</span>
-        <button type="button" id="story-skip" onClick={() => onStoryPage(STORY_LENGTH)}>{full}</button>
+        <button type="button" id="story-skip" onClick={() => onStoryPage(STORY_LENGTH)}>{full}<ChevronRight size={17} aria-hidden="true"/></button>
         <div className="story-progress" aria-hidden="true">
           {Array.from({length: STORY_LENGTH}, (_, i) => <i key={i} className={i <= page ? "played" : ""} />)}
         </div>
       </div>
       <div className="story-panel" key={page}>
+        <StoryArtwork art={art} lang={lang} page={page} characters={characters} flat={flat}/>
         <div className="story-copy" data-wordy={line.length > (tc ? 42 : 105) || undefined}>
           <span className="story-label">{label}</span>
           <h1 tabIndex={-1} ref={heading} className={extraLong ? "long extra-long" : long ? "long" : ""}>{title}</h1>
           {page === 1 && result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
-          {match && !flat && <div className="story-score"><strong>{match.totalPct}%</strong>{ui(lang)("similarity")}<span className="story-meaning">{ui(lang)("storyNote")}</span></div>}
-          <p>{line}</p>
+          <p>{page === 1 ? <ProfileSummary text={line} lang={lang}/> : line}</p>
+          {page === 0 && guidance && <p className="story-tip">{guidance.tip}</p>}
+          {page === 1 && <InterestTrail result={result} lang={lang} placement="story"/>}
+          {match && !flat && <div className="story-score">
+            <div className="story-meter"><strong className="tnum">{match.totalPct}%</strong>
+              <span>{ui(lang)("similarity")}</span>
+              <div aria-hidden="true"><i style={{width: match.totalPct+"%"}}/></div>
+            </div>
+            <span className="story-meaning">{ui(lang)("storyNote")}</span>
+          </div>}
           {slug && <div className="story-actions">
             <button type="button" id="story-detail" onClick={() => props.onOpenDetail(slug)}>{tc ? "職業詳情" : "Job details"}</button>
             <button type="button" id="story-save" aria-pressed={saved} onClick={() => props.onToggleSave(slug)}>
@@ -241,14 +240,13 @@ export function CareerStory(props: ReportProps) {
             </button>
           </div>}
         </div>
-        <StoryArtwork art={art} codes={codes} lang={lang} page={page} characters={characters} />
       </div>
       <div className="story-navigation">
-        {page > 0 ? <button type="button" id="story-back" onClick={() => onStoryPage(page - 1)}>{tc ? "上一頁" : "Back"}</button>
+        {page > 0 ? <button type="button" id="story-back" onClick={() => onStoryPage(page - 1)}><ArrowLeft size={18} aria-hidden="true"/>{tc ? "上一頁" : "Back"}</button>
           : <button type="button" id="story-edit" onClick={isSample ? props.onRestartTest : ()=>props.onEditAnswers()}>
             {isSample ? (tc ? "自己試做" : "Take the test") : (tc ? "修改答案" : "Edit answers")}
           </button>}
-        <button type="button" id="story-next" onClick={() => onStoryPage(page + 1)}>{last ? (tc ? "查看完整報告" : "See full report") : (tc ? "下一頁" : "Next")}</button>
+        <button type="button" id="story-next" onClick={() => onStoryPage(page + 1)}>{next}<ArrowRight size={19} aria-hidden="true"/></button>
       </div>
     </section>
   );

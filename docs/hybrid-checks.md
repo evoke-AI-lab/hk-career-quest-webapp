@@ -6,16 +6,19 @@ This activity helps people choose work activities to explore. A percentage descr
 
 這項活動協助使用者找出想嘗試的工作。百分比表示職業與本次偏好的相似程度，無法推算能力、入學資格、工作表現或獲聘機會。計分門檻仍在試行，尚待香港參加者的重測、效度及中英文等值研究。
 
-## Paper characters and nicknames | 摺紙角色及興趣稱呼
+## Paper characters and names | 摺紙角色及名稱
 
 A clear order gives three letters. The first pair, in either order, selects one of 15 nouns. Each noun has two orders and four remaining choices for third place, giving eight titles. The adjective is written for the whole sequence. The 120 names and colloquial lines are discussion prompts created for this app. They have no diagnostic status or scoring weight.
 
-首兩項興趣共用一個稱呼。每個稱呼有兩種次序，第三項另有四個選擇，合共 15 × 2 × 4 個組合。形容詞按完整次序編寫。顯示分數相同時可比較不同組合，偏好未分明時不會指定稱呼。這些名稱和口頭禪只供討論，不代表能力。
+首兩項興趣決定角色類型。每種類型有兩種次序，第三項另有四個選擇，合共 15 × 2 × 4 個組合。形容詞按完整次序編寫。顯示分數相同時可比較不同組合，偏好未分明時不會指定角色。這些名稱和口頭禪只供討論，不代表能力。
 
 - Open `?profile=AER&lang=tc` and swap A and E. The camera and paint roller distinguish the two characters. The shared noun and spoken line stay the same.
 - 比較 AER 和 EAR。再用兩份首三項相同、後三項不同的答卷，確認名稱相同，職業配對仍會參考全部六項興趣。
-- Try `?sample=applied&chapter=profile&lang=en`. RCI appears with a pocket radio in the second chapter and full report. Switch languages, replay the story and confirm the character stays the same. The shortcut is available only for built-in examples.
+- Try `?sample=applied&chapter=profile&lang=en`. RCI (Practical Strategist, 現實策略家) appears with a pocket radio in the second chapter and full report. Switch languages, replay the story and confirm the character stays the same. The shortcut is available only for built-in examples.
 - 試用 `?sample=creative&chapter=profile&lang=tc`。AEI 和 AES 並列時可查看兩個角色。超過六個組合同分時，可在完整報告逐一選看。全選「一樣」則不指定角色。
+
+- `?sample=oneSide&chapter=report&lang=tc` 會顯示探索嚮導，解釋為甚麼選擇大多在同一邊時未能配對。按「重溫故事」查看地圖、熱氣球和望遠鏡。
+- `?sample=mixed&chapter=report&lang=en` opens a synthetic report where choices vary by situation. The guide appears without a Holland code or career percentages. The other sample keys are `insufficient`, `similar` and `lowInterest`. The scoring logic processes all of these examples just as it would a completed quiz.
 
 ## Try these cases | 建議試法
 
@@ -36,6 +39,21 @@ npm ci
 npm run lint
 npm test
 node scripts/audit-hybrid.cjs --stability
+```
+
+To check the public guides, character pages and the journey back to a report, install Playwright in your QA environment. Run these checks after the offline build. Set `BROWSER=webkit` to repeat them in WebKit. The default is Chromium.
+
+完成離線版建置後，可在已安裝 Playwright 的環境執行以下指令，測試中英文興趣指南、角色專頁，以及從首頁返回報告的流程。預設使用 Chromium，設定 `BROWSER=webkit` 可改用 WebKit。
+
+```sh
+npm run build:singlefile
+export CARD_APP_URL="file://$PWD/dist-single/index.html"
+node scripts/education/check_interest_guide.cjs
+node scripts/education/check_result_story.cjs
+node scripts/education/check_open_results.cjs
+node scripts/education/check_report_restart.cjs
+node scripts/education/check_compare.cjs
+node scripts/education/check_journey.cjs
 ```
 
 | Check · 測試 | Observed · 結果 |

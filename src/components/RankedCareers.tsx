@@ -98,7 +98,7 @@ export function RankedCareers({ report }: { report: ReportProps }) {
       <div className="report-heading">
         <div>
           <span className="report-small">{!aiResult.showMatches ? (tc ? "探索不同興趣方向，次序不分先後" : "Explore a mix of careers · Unranked") : ui(lang)("rankedBy")}</span>
-          <h2 id="ranked-heading">{tc ? `探索 ${aiResult.allScored.length} 個職業` : `Explore ${aiResult.allScored.length} careers`}</h2>
+          <h2 id="ranked-heading" tabIndex={-1}>{tc ? `探索 ${aiResult.allScored.length} 個職業` : `Explore ${aiResult.allScored.length} careers`}</h2>
         </div>
         <label className="library-search report-search">
           <Search size={18} aria-hidden="true"/>

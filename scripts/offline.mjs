@@ -5,7 +5,8 @@ const dir = new URL("../dist-single/", import.meta.url)
 const js = "bundle.iife.js"
 const css = "hk-career-quest-webapp.css"
 const characters = Array.from({ length: 120 }, (_, i) => "characters/" + String(i + 1).padStart(2, "0") + ".webp")
-for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html", ...characters]) {
+const scenes = ["harbour", "sunset", "night", "guide", "map", "balloon", "telescope"].map(id => "scenes/" + id + ".webp")
+for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html", ...characters, ...scenes]) {
   if (!existsSync(new URL(file, dir))) throw Error("Offline asset missing " + file)
 }
 const html = template.replaceAll('href="/', 'href="./')
