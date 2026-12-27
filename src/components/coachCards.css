@@ -5,7 +5,8 @@
 .quest-advisor .drawer-config { flex-shrink:0; max-height:min(35dvh, 35%); overflow:auto; }
 .quest-advisor pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
 .quest-advisor .chat-msg { overflow-wrap:anywhere; flex:none; }
-.quest-advisor .chip-row { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:8px; }
+/* flex:none, because a row that scrolls is the first to shrink: in a low window its buttons were cut to half their height. */
+.quest-advisor .chip-row { display:flex; flex:none; flex-wrap:nowrap; overflow-x:auto; gap:8px; }
 .quest-advisor .chip-row button { flex:none; }
 .quest-advisor form { display:flex; gap:8px; }
 .quest-advisor input.input-box { min-width:0; flex:1; font-size:1rem; }
