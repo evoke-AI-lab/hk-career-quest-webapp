@@ -37,6 +37,11 @@ async function check(browser, lang, width, height) {
     url.search = new URLSearchParams({lang, bg:'mix', texture:'paper', art:'still', sample:'tech'})
     await page.goto(url.href,{waitUntil:'domcontentloaded'})
     await tap('#story-skip')
+    // The technology sample ties R and C. Match percentages wait for a choice.
+    await loc('[data-tie="R"]').waitFor()
+    assert.equal(await loc('#report-grid').count(),0)
+    await tap('[data-tie="R"]')
+    await loc('.report-intro [data-character-code="IRC"]').waitFor()
     await tap('#report-jump')
     await loc('#report-grid .match-banner').first().waitFor()
     const firstRank = await loc('#report-grid .match-rank').first().innerText()
@@ -187,7 +192,8 @@ async function check(browser, lang, width, height) {
   } finally {await page.close()}
 }
 ;(async()=>{
- const browser=await (wk?webkit:chromium).launch(!wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL}:{})
+ const browser=await (wk?webkit:chromium).launch(process.env.TEST_BROWSER_PATH ? {executablePath:process.env.TEST_BROWSER_PATH}
+   : !wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL}:{})
  try {
    for (const args of [['tc',390,844],['en',360,800],['en',1280,900]]) await check(browser,...args)
  } finally {await browser.close()}

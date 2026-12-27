@@ -72,6 +72,7 @@ async function check(browser, lang, width, sample) {
         await loc("#report-career-search").fill("HKHC "+number);
         await first.locator(".serial-number b").filter({hasText:number}).waitFor();
         assert.deepEqual(await scores(),[pct+"%"]);
+        assert.equal(await first.getAttribute("aria-label"),tc ? card.title_tc : card.title_en);
         assert.equal((await first.locator(".tcg-mana-pip").allTextContents()).join(""),code);
         assert.equal(await first.locator(".match-meter > span").evaluate(el=>el.style.width),pct+"%");
         assert.equal(await first.locator(".match-label").innerText(),tc?"興趣相似度":"Interest similarity");
@@ -97,6 +98,11 @@ async function check(browser, lang, width, sample) {
         await tap(first.locator(".tcg-art-window").first());
         await first.locator(".flip-back:not([inert])").waitFor();
         assert.deepEqual(await scores(),[pct+"%"]);
+        const chart = first.locator(".flip-back .tcg-hex-cell");
+        assert.deepEqual(await chart.locator("strong").allTextContents(),letters.map(k=>card.riasec[k].toFixed(2)));
+        const bars=await chart.locator(".quest-graph span").evaluateAll(els=>els.map(el=>parseFloat(el.style.width)));
+        assert.equal(bars.length,6);
+        for(const [i,k] of letters.entries()) assert.ok(Math.abs(bars[i] - (card.riasec[k]-1)*100/6)<.001);
         await snap("back-"+number);
       }
       await loc("#report-career-search").fill("zzzznonexistent");

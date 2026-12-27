@@ -34,7 +34,7 @@ function MatchDetails({ item, report }: {item: InterestComparison; report: Repor
       </table>
       <p>{tc ? "兩欄的量尺不同。比較的是六項分數的高低分布。" :
         "The columns use different scales. We compare the pattern of highs and lows across all six."}</p>
-      <p className="match-math">r ≈ {correlation.toFixed(4)} · {tc ? "興趣相似度" : "Interest similarity"} {percent}%</p>
+      <p className="match-math">r ≈ {correlation.toFixed(4)} · {ui(lang)("similarity")} {percent}%</p>
       <a className="match-source" href={card.urls.onet} target="_blank" rel="noopener noreferrer">
         {card.onet_title} · O*NET {card.soc} <ExternalLink size={14} aria-hidden="true"/>
       </a>
@@ -49,13 +49,13 @@ function MatchCard({item, report}: {item: InterestComparison; report: ReportProp
   const tc = lang === "tc";
   const slug = card.slug;
   return (
-    <div className="ranked-entry" data-position={rank ?? undefined}>
+    <div className="ranked-entry" role="group" aria-label={tc ? card.title_tc : card.title_en} data-position={rank ?? undefined}>
       <div className="matched-card" data-rank={rank ?? undefined}>
         <div className="match-banner" data-tentative={rank === null || undefined}>
           <div className="match-caption">
             {rank === null ? <span>{tc ? "暫供參考" : "Tentative"}</span>
               : <span className="match-rank">{ui(lang)("prefRank",{n:String(rank)})}</span>}
-            <span className="match-label">{tc ? "興趣相似度" : "Interest similarity"}</span>
+            <span className="match-label">{ui(lang)("similarity")}</span>
           </div>
           <strong className="match-value tnum">{percent}<span>%</span></strong>
           <span className="match-meter" aria-hidden="true"><span style={{width:percent+"%"}}/></span>

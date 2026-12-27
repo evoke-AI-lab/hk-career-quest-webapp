@@ -73,7 +73,7 @@ function Interests({ report }: {report: ReportProps}) {
         <h2 id="interest-heading" tabIndex={-1}>{tc ? "六項興趣分布" : "Your six interests"}</h2>
         <p>{result.archetype.provisional ? (tc ? "這些數字反映你這次的選擇，可能隨情境改變。點開各項看看自己選過的活動。"
           : "These scores describe this session and may vary with the situation. Open each interest to see your choices.")
-          : flat ? (tc ? "點開各項回顧你的選擇。這次不會顯示配對百分比。" : "Open each area to revisit your choices. This time we’re leaving match percentages out.")
+          : flat ? (tc ? "這次的選擇還不足以可靠地比較興趣，因此暫時沒有相似度百分比。點開各項回顧你的選擇。" : "Your choices don’t yet give a clear enough pattern for a reliable percentage. Open each area to review your choices.")
           : e ? (tc ? "點開各項回顧你選過的活動。數字表示你在這六項中較偏好甚麼，與能力無關。" : "Tap an interest to see your choices. Scores compare your preferences across the six areas. They don’t measure ability.")
           : tc ? "點開各項，查看哪些活動影響了分數。分數反映興趣，與能力無關。" : "Open each area to see what shaped it. Scores reflect your interest in activities, independent of ability."}</p>
         <div className="report-bars" ref={bars} data-unranked={flat || undefined}>
