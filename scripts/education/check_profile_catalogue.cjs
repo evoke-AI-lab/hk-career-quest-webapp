@@ -1,0 +1,68 @@
+// Optional Playwright audit. Uses public character pages in an empty context.
+const assert=require("node:assert/strict");
+const {chromium,webkit}=require("playwright");
+const {profiles}=require("../../src/engine/interestNames.ts");
+const {playbooks}=require("../../src/engine/characterPlaybooks.copy.ts");
+const {cards}=require("../../src/data/careers_oss.json");
+const {onetCode}=require("../../src/data/onetCode.ts");
+const engine=process.env.BROWSER==="webkit"?webkit:chromium;
+const base=process.env.CARD_APP_URL||"http://127.0.0.1:3005/";
+const byID=new Map(cards.map(c=>[c.id,onetCode(c)]));
+
+async function audit(browser,lang,width) {
+  const p=await browser.newPage({viewport:{width,height:760},hasTouch:true,isMobile:true,reducedMotion:"reduce"});
+  const errors=[];
+  p.on("pageerror",e=>errors.push(e.message));
+  try {
+    await p.goto(base+"?lang="+lang+"&view=characters");
+    await p.locator('[data-library-code="'+profiles[0].code+'"]').tap();
+    const visited=new Set();
+    for (const {code} of profiles) {
+      await p.locator('[data-profile="'+code+'"] canvas[data-panels]').waitFor();
+      const info=await p.evaluate(()=>{
+        const q=sel=>document.querySelector(sel);
+        const all=sel=>[...document.querySelectorAll(sel)];
+        return {
+          code:q("[data-development]").dataset.development,
+          title:q("[data-development] h2").textContent,
+          practice:all("[data-practice] dd").map(x=>x.textContent),
+          jobsFor:q("[data-jobs-for]").dataset.jobsFor,
+          jobs:all("[data-related-job]").map(x=>[Number(x.dataset.relatedJob),x.dataset.highPoint]),
+          outputs:all("[data-export]").map(x=>x.dataset.export),
+          clipped:all(".character-development *,.character-jobs button,.name-card button")
+            .filter(x=>x.clientWidth>0&&x.scrollWidth>x.clientWidth+2).map(x=>x.className),
+          overflow:document.documentElement.scrollWidth-innerWidth
+        };
+      });
+      const notes=playbooks[code][lang];
+      assert.equal(info.code,code);
+      assert.equal(info.jobsFor,code);
+      assert.equal(info.title,notes.title);
+      assert.deepEqual(info.practice,notes.practice);
+      assert.deepEqual(info.outputs,["card","back"]);
+      assert.deepEqual(info.clipped,[],code);
+      assert.ok(info.overflow<=1,code);
+      assert.equal(info.jobs.length,10);
+      assert.equal(new Set(info.jobs.map(([id])=>id)).size,10);
+      const exact=cards.filter(c=>onetCode(c)===code).length;
+      for (const [idx,[id,hp]] of info.jobs.entries()) {
+        assert.equal(hp,byID.get(id));
+        assert.equal(hp===code,idx<exact,code);
+        assert.ok([...code].some(k=>hp.includes(k)));
+      }
+      visited.add(code);
+      await p.locator("#character-next").click();
+    }
+    assert.equal(visited.size,120);
+    assert.equal(await p.locator("[data-profile]").getAttribute("data-profile"),profiles[0].code);
+    assert.deepEqual(errors,[]);
+    console.log("PASS",lang,width,"120 portraits + playbooks, 480 exercises, 1200 job links, PNG controls and wraparound");
+  } finally {await p.close();}
+}
+(async()=>{
+  const browser=await engine.launch({executablePath:process.env.TEST_BROWSER_PATH});
+  try {
+    await audit(browser,"tc",375);
+    await audit(browser,"en",320);
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

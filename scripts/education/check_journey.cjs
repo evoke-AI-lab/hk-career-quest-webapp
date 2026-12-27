@@ -188,14 +188,14 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
     for(let i=1;i<=6;i++){
       assert.equal(await page.getAttribute(".career-story","data-chapter"),String(i));
       await fits("#story-next",height>580);
-      assert.equal(await page.locator(".story-score").count(),scored&&[3,4,5].includes(i)?1:0);
+      assert.equal(await page.locator(".story-meter").count(),scored&&i===6?3:0);
       if(!scored)assert.doesNotMatch(await page.innerText(".career-story"),/\d+%/);
-      if(!scored && [1,2,6].includes(i)) {
+      if(!scored && [1,5].includes(i)) {
         await page.locator(".story-portrait .guide-figure").evaluate(img=>img.decode());
         assert.equal(await page.locator(".story-portrait [data-character-code]").count(),0);
       }
       if([1,2,3,6].includes(i))await shot("story"+i);
-      if(i===3){await pick("#story-save");await confirm("#story-save");}
+      if(i===6){await pick("#story-save");await confirm("#story-save");}
       await pick("#story-next");
     }
     await page.waitForSelector("#report-edit");

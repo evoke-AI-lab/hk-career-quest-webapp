@@ -1,6 +1,4 @@
 import { useComparisons } from "./careerContext.ts";
-import type { SortMode } from "../engine/listOrder.ts";
-import { entryParams } from "../utils/entry.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ArrowUp, ChevronDown, Search, SlidersHorizontal } from "lucide-react";
 import { ui } from "../../lib/i18n";
@@ -10,33 +8,13 @@ import { FIRST_BATCH as BATCH_SIZE } from "../data/split.ts";
 import { skillAreas, skillFit } from "../engine/pathways.ts";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import { LibraryCard } from "./CareerCard3D.tsx";
+import { CodeSummary, HollandFilters } from "./HollandFilters.tsx";
 import type { CareerDataset, CareerCard, Lang, RiasecKey } from "../types/career.ts";
 import "./artBackground.css";
 import "./cardLibrary.css";
+import { selection, defaults, type Filters, type EvidenceFilter, type GallerySnapshot } from "./galleryState.ts";
+export type { EvidenceFilter, GallerySnapshot } from "./galleryState.ts";
 
-export type EvidenceFilter = "all" | "pay" | "survey" | "band" | "monthly" | "daily" | "ad" | "counts" | "rank" | "directory" | "standards" | "profile" | "workplace" | "guide" | "unmatched";
-type ScopeFilter = "all" | "featured" | "selection";
-const params = typeof window === "undefined" ? new URLSearchParams() : entryParams(new URL(window.location.href));
-const selection = new Set((params.get("cards") || "").split(",").map(Number).filter(id => Number.isSafeInteger(id) && id > 0));
-interface Filters {
-  query: string;
-  scopeFilter: ScopeFilter;
-  socGroupFilter: string;
-  riasecFilter: RiasecKey | "ALL";
-  electiveFilter: string;
-  evidenceFilter: EvidenceFilter;
-  sortMode: SortMode;
-}
-const defaults: Filters = {
-  query: "", scopeFilter: "all", socGroupFilter: "ALL", riasecFilter: "ALL",
-  electiveFilter: "ALL", evidenceFilter: "all", sortMode: "number",
-};
-
-export interface GallerySnapshot {
-  filters: Filters;
-  visibleCount: number;
-  scroll: number;
-}
 interface GalleryProps {
   data: CareerDataset;
   lang: Lang;
@@ -89,7 +67,7 @@ export function CardDeckGallery({
   const sentinelRef = useRef<HTMLDivElement>(null);
   const tc = lang === "tc";
   const label = ui(lang);
-  const { query, scopeFilter, socGroupFilter, riasecFilter, electiveFilter, evidenceFilter, sortMode } = filters;
+  const { query, searchMode, include, exclude, scopeFilter, socGroupFilter, riasecFilter, electiveFilter, evidenceFilter, sortMode } = filters;
   const update = (change: Partial<Filters>) => {
     setFilters(prev => ({...prev, ...change}));
     setVisibleCount(BATCH_SIZE);
@@ -100,15 +78,16 @@ export function CardDeckGallery({
     snapshot.current = { filters, visibleCount, scroll: window.scrollY };
   }, [filters, visibleCount, snapshot]);
 
-  const active = Object.keys(defaults).filter(k => k !== "query" &&
+  const active = Object.keys(defaults).filter(k => k !== "query" && k !== "searchMode" &&
     defaults[k as keyof Filters] !== filters[k as keyof Filters]).length;
   const searching = Boolean(query.trim() || active);
   const paging = visibleCount > BATCH_SIZE;
   const { extra, load, retry } = useFullLibrary(searching || paging || filtersOpen || guideOpen);
   const waiting = !extra && (searching || filtersOpen);
-  const searchRes = useMemo(() => extra?.conversationalSearch(data, query), [extra, data, query]);
+  const searchRes = useMemo(() => extra?.findCareers(data,query,{include,exclude},searchMode==="text"),
+    [extra,data,query,include,exclude,searchMode]);
   const filtered = useMemo(() => {
-    if (!extra || !searchRes) return data.cards.map(card => ({ card, score: 0 }));
+    if (!extra || !searchRes) return data.cards.map(card => ({ card, score: 0, exact:false }));
     const { hkFacts, compareByOrder } = extra;
     const hasPayExample = (c: CareerCard) =>
       Boolean(c.hk.monthly || c.hk.daily || hkFacts(c).job?.band || c.hk.post || c.hk.rank);
@@ -200,7 +179,7 @@ export function CardDeckGallery({
         <label className="library-search">
           <Search size={19} aria-hidden="true"/>
           <input id="gallery-search-input" type="search" autoComplete="off"
-            value={query} onChange={e => update({query:e.target.value})}
+            value={query} onChange={e => update({query:e.target.value,searchMode:"auto"})}
             aria-label={label("findCards")} placeholder={label("findCards")} />
         </label>
         <button type="button" id="gallery-toggle-filters-btn" className="library-toggle"
@@ -221,7 +200,7 @@ export function CardDeckGallery({
             <option value="all">{label("allCards",{n:String(data.cards.length)})}</option>
             <option value="featured">{label("featured",{n:String(featured)})}</option>
           </>)}
-          {picker("gallery-interest-select","riasecFilter",label("interest"),<>
+          {picker("gallery-interest-select","riasecFilter",tc?"代碼首字母":"First letter",<>
             <option value="ALL">{label("allInterests")}</option>
             {RIASEC_KEYS.map(k => <option key={k} value={k}>{interestNames[k]}</option>)}
           </>)}
@@ -247,6 +226,7 @@ export function CardDeckGallery({
             <option value="alpha">A–Z</option>
           </>)}
         </div>
+        <HollandFilters lang={lang} rules={{include,exclude}} onChange={update}/>
         <div className="filter-actions">
           {resetButton}
           <button type="button" id="gallery-apply-btn" className="btn-primary"
@@ -272,10 +252,13 @@ export function CardDeckGallery({
       </div>
     </div>
 
+    {!waiting && <CodeSummary lang={lang} rules={{include,exclude}} code={searchRes?.parsed?.code}
+      exclude={searchRes?.parsed?.exclude} exact={filtered.filter(h=>h.exact).length} reset={reset}
+      asText={searchRes?.parsed ? ()=>update({searchMode:"text"}) : undefined}/>}
     {!!comparisons?.all.length && <div className="library-matches">
       <span>{tc ? `已比較全部 ${comparisons.all.length} 個職業的興趣相似度` : `Interest similarity calculated for all ${comparisons.all.length} careers`}
         {comparisons.all[0]?.tentative && (tc ? " · 暫供參考" : " · Tentative")}</span>
-      {canSort && <button id="gallery-order-match" type="button" aria-pressed={sortMode==="similarity"}
+      {canSort && !searchRes?.parsed?.code && <button id="gallery-order-match" type="button" aria-pressed={sortMode==="similarity"}
         onClick={()=>update({sortMode:sortMode==="similarity" ? "number" : "similarity"})}>
         {tc ? "相似度由高至低" : "Highest similarity first"}</button>}
     </div>}

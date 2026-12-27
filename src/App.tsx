@@ -9,6 +9,7 @@ import { t } from "../lib/i18n";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
+  BookOpen,
   Compass,
   House,
   Info,
@@ -35,7 +36,8 @@ import { createDefaultQuizInput } from "./engine/quizDefaults.ts";
 // Opening the reverse or a report must never move the card's footer.
 import "./components/quizJourney.css";
 import "./components/hongKong.css";
-import { CardDeckGallery, type GallerySnapshot } from "./components/CardDeckGallery.tsx";
+import { CardDeckGallery } from "./components/CardDeckGallery.tsx";
+import { codeGallery, type GallerySnapshot } from "./components/galleryState.ts";
 type AppView = "quiz" | "cards" | "compare" | "deck" | GuideView;
 
 const entry = entryParams(new URL(window.location.href));
@@ -137,7 +139,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const [storyPage, setStoryPage] = useState(() => {
     if (!sample) return 0;
     const chapter = entry.get("chapter");
-    return chapter === "report" ? STORY_LENGTH : chapter === "profile" ? 1 : 0;
+    return chapter === "report" ? STORY_LENGTH : chapter === "profile" ? STORY_LENGTH - 2 : 0;
   });
   const [isSample, setSample] = useState(Boolean(sample));
   useLayoutEffect(() => {
@@ -327,6 +329,11 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const quizHelp = focused && quiz.mode!=="minip30";
   const homeLabel = tc ? "返回首頁" : "Home";
   const startLabel = aiResult ? (tc ? "返回報告" : "Back to report") : t(locale, "exploreInterests");
+  const guideLabel=tc?"霍蘭德代碼及 RIASEC 指南":"Holland codes and RIASEC guide";
+  function browseCode(code:string) {
+    gallery.current=codeGallery(code);
+    setView("cards");
+  }
   function goHome() {
     if (focused) {
       setQuiz({ ...quiz, step: 0, practice: false, resumeAt: quiz.practice ? undefined : quiz.resumeAt ?? quiz.step });
@@ -377,6 +384,11 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             >
               <UsersRound size={16} aria-hidden="true" />
               {t(locale, "charactersTab")}
+            </button>
+            <button type="button" id="nav-riasec-btn" aria-label={guideLabel} title={guideLabel}
+              aria-current={view==="riasec"?"page":undefined}
+              className={"nav-btn"+(view==="riasec"?" active":"")} onClick={()=>setView("riasec")}>
+              <BookOpen size={16} aria-hidden="true"/>RIASEC
             </button>
             <button
               type="button"
@@ -460,12 +472,16 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         {view === "profiles" && other && (
           <other.ProfileGallery key={profileCode} lang={lang} initialCode={profileCode} startLabel={startLabel}
             onStart={() => setView("quiz")} onGuide={setView}
+            jobs={{cards:DATA.cards,onBrowse:browseCode,onDetail:(slug,order)=>{
+              setPreviewOrder(order); setDetailSlug(slug);
+            }}}
             onSelectCode={code => {
               const url = guideUrl(new URL(window.location.href), lang, "profiles", code);
               try { history.replaceState({questView: "profiles"}, "", url.href); } catch { /* embedded */ }
             }} />
         )}
         {view === "riasec" && other && <other.InterestGuide lang={lang} startLabel={startLabel}
+          onSelect={code=>setView("profiles",code)} onBrowse={browseCode}
           onArea={key=>setView("characters", undefined, key)} onStart={() => setView("quiz")} onGuide={setView}/>}
         {view === "characters" && other && <other.CharacterDirectory lang={lang} startLabel={startLabel}
           onStart={() => setView("quiz")} onGuide={setView} snapshot={directory} onSelect={code => setView("profiles",code)}/>}
@@ -598,6 +614,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         >
           <UsersRound size={20} aria-hidden="true" />
           <span>{t(locale, "charactersShort")}</span>
+        </button>
+        <button type="button" id="dock-riasec-btn" aria-label={guideLabel} aria-current={view==="riasec"?"page":undefined}
+          className={"dock-item"+(view==="riasec"?" active":"")} onClick={()=>setView("riasec")}>
+          <BookOpen size={20} aria-hidden="true"/><span>RIASEC</span>
         </button>
         <button
           type="button"

@@ -76,6 +76,16 @@ async function test(browser, width, height, lang) {
             img.addEventListener("error",()=>reject(new Error("Failed portrait "+el.dataset.libraryCode)),{once:true});
           });
           await img.decode();
+          const paper=el.querySelector("canvas");
+          const limit=performance.now()+3000;
+          while(!paper?.dataset.panels && !img.classList.contains("paper-original") && performance.now()<limit) {
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+          }
+          const shares=paper?.dataset.panels?.split(",").map(Number);
+          const pixels=shares?.reduce((a,b)=>a+b);
+          if(!pixels || ![.5,.3,.2].every((ratio,i)=>Math.abs(shares[i]-pixels*ratio)<1)) {
+            throw new Error("Incorrect costume colours for "+el.dataset.libraryCode);
+          }
           rows.push([el.dataset.libraryCode,img.src.split("/").pop(),img.alt,img.naturalWidth]);
         }
         window.scrollTo({top:start,behavior:"instant"});
@@ -101,8 +111,14 @@ async function test(browser, width, height, lang) {
     await find.fill(tc ? "現實策略家" : "practical strategist");
     assert.equal(await tiles.count(),1);
     await find.fill("rci");
+    const swatch='[data-library-code="RCI"] canvas[data-panels]';
+    await page.locator(swatch).waitFor();
+    const shares=await page.getAttribute(swatch,"data-panels");
     await click('[data-library-code="RCI"]');
     await page.waitForSelector('.name-card[data-profile="RCI"]');
+    const full='.name-card[data-profile="RCI"] canvas[data-panels]';
+    await page.locator(full).first().waitFor();
+    assert.equal(await page.locator(full).first().getAttribute("data-panels"),shares,"Use one allocation for the directory and full portrait");
     assert.ok(await page.locator(charactersTab+".active[aria-current]").isVisible());
     await click(charactersTab);
     await find.waitFor();

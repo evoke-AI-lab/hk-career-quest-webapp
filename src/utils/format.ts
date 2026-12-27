@@ -3,6 +3,7 @@ import type { RiasecKey } from "../types/career.ts";
 declare global {
   interface Window {
     __EMBEDDED_CARD_ART__?: Record<string, string>;
+    __PAPER_ART__?: Record<string, string>;
   }
 }
 
@@ -46,7 +47,7 @@ export function getCardArtSrc(artKey: string): string {
 }
 
 export function getCharacterArtSrc(character: string): string {
-  return artBase() + "characters/" + character + ".webp";
+  return window.__PAPER_ART__?.[character] || artBase() + "characters/" + character + ".webp";
 }
 
 export function fmtCardNo(indexZeroBased: number, total = 923): string {

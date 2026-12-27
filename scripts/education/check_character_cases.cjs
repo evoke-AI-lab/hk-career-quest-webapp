@@ -76,14 +76,26 @@ async function check(browser,c,lang) {
       await tap("#view-story");
     } else await tap("#quiz-skip-preferences");
     await page.locator('[data-chapter="1"]').waitFor();
+    if (!baseline) {
+      assert.equal(Number(await page.textContent("[data-answered]")),c.answered??18);
+      assert.equal(Number(await page.textContent("[data-skipped]")),c.skipped??0);
+      for(let i=0;i<3;i++){
+        await tap("#story-next");
+        await page.locator('[data-chapter="'+(i+2)+'"]').waitFor();
+        assert.equal(await page.locator(".story-copy").getAttribute("data-assigned"),code?code[i]:null);
+        assert.equal(await page.locator("[data-character-code]").count(),0);
+      }
+    }
     await tap("#story-next");
-    await page.locator('[data-chapter="2"]').waitFor();
+    await page.locator(baseline ? '[data-chapter="2"]' : '[data-chapter="5"]').waitFor();
     await photo(".career-story","story");
     if (code === "RSC") assert.match(await page.innerText(".story-label"),/暫定|provisional/i);
     await tap("#story-next");
-    await page.locator('[data-chapter="3"]').waitFor();
-    assert.equal(await page.locator(".story-meter").count(),code ? 1 : 0);
+    await page.locator(baseline ? '[data-chapter="3"]' : '[data-chapter="6"]').waitFor();
+    assert.equal(await page.locator(".story-meter").count(),code ? (baseline ? 1 : 3) : 0);
+    const trio=await page.locator(".finale-jobs li").evaluateAll(list=>list.map(li=>[li.dataset.job,li.dataset.rank,li.querySelector(".tnum")?.textContent]));
     await tap("#story-skip");
+    if(code && !baseline) assert.deepEqual(trio,await page.locator(".ranked-entry").evaluateAll(list=>list.slice(0,3).map(li=>[li.dataset.career,li.dataset.rank,li.querySelector(".match-value").textContent])));
     await photo(".report-intro","report");
     const counts = (await page.innerText(".profile-list .report-small")).match(/\d+/g).map(Number);
     assert.deepEqual(counts,[6,c.answered ?? 18,c.skipped ?? 0]);

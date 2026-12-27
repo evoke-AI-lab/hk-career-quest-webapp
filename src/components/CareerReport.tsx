@@ -22,6 +22,7 @@ import type { QuizCompassProps } from "./QuizCompass.tsx";
 import { RatingMethod, RatingRecord } from "./RatingEvidence.tsx";
 import { ActivityRecord, HybridMethod, OpenIdeas } from "./HybridEvidence.tsx";
 import { journeyFor } from "../engine/quizJourney.ts";
+import { Downloads } from "./Downloads.tsx";
 import "./careerReport.css";
 
 export function CareerReport(props: QuizCompassProps & { aiResult: AIAnalysisResult }) {
@@ -258,6 +259,7 @@ function FullReport(props: ReportProps) {
               <RotateCcw size={16} aria-hidden="true"/>{tc ? "重溫故事" : "Replay story"}
             </button>
           </div>
+          <Downloads report={props} lang={lang} item={characters.length===1 ? characters[0] : undefined}/>
         </div>
         <div className="report-paths">
           <div>

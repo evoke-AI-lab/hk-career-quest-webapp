@@ -47,7 +47,10 @@ async function inspect(browser, width, height, locale) {
       await Promise.all(Array.from(document.querySelectorAll('#gallery-grid .flip-front img')).filter(e=>e.getBoundingClientRect().top<innerHeight).map(e=>e.decode()))
     })
     await shot('deck')
-    assert.equal(await page.locator('.mobile-dock button').count(),5)
+    assert.equal(await page.locator('.mobile-dock button').count(),6)
+    assert.equal(await nav('riasec').isVisible(),true)
+    assert.equal(await nav('riasec').evaluate(el=>el.previousElementSibling.id),phone?'dock-characters-btn':'nav-characters-btn')
+    assert.equal(await nav('riasec').evaluate(el=>el.scrollWidth<=el.clientWidth+1),true)
     assert.equal(await nav('characters').isVisible(),true)
     assert.equal(await nav('characters').evaluate(el=>el.previousElementSibling.id),phone?'dock-cards-btn':'nav-cards-btn')
     assert.equal(await nav('characters').evaluate(el=>el.getAttribute('aria-label') || el.innerText),

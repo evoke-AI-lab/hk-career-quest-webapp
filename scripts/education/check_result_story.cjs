@@ -48,8 +48,13 @@ async function testStory(browser, width, height, lang, motion) {
       .some(animation => animation.effect.getTiming().duration > 20));
     await click("#story-back");
     assert.equal(await animating(), motion !== "reduce");
+    for (const key of ["I","C"]) {
+      assert.equal(await page.getAttribute(".story-copy","data-assigned"),key);
+      await click("#story-back");
+    }
+    assert.equal(await page.getAttribute(".story-copy","data-assigned"),"R");
     if (tc && width === 390) {
-      const lines = await page.locator(".story-copy p").evaluate(p => {
+      const lines = await page.locator(".story-copy .letter-answer p").evaluate(p => {
         const nodes = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
         const phrase = "燈籠骨架";
         for (let n = nodes.nextNode(); n; n = nodes.nextNode()) {
@@ -64,16 +69,18 @@ async function testStory(browser, width, height, lang, motion) {
       });
       assert.equal(lines, 1, "keep the selected activity together on a phone");
     }
+    await click("#story-back");
+    assert.ok(await page.locator(".recap-answers li").count()>=1);
     for (let i = 1; i <= 6; i++) {
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
       await fit();
-      if (i === 3) await click("#story-save");
+      if (i === 6) await click("#story-save");
       await home.click();
       await page.waitForSelector("#gallery-grid article");
       assert.equal(await page.evaluate(() => scrollY), 0);
       await click(nav);
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
-      if (i === 3) assert.equal(await page.getAttribute("#story-save","aria-pressed"),"true");
+      if (i === 6) assert.equal(await page.getAttribute("#story-save","aria-pressed"),"true");
       await click("#story-next");
     }
     assert.equal(await page.locator(".report-intro h1").textContent(), title);

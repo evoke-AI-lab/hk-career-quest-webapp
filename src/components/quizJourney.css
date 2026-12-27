@@ -427,3 +427,23 @@
 }
 
 /* Builds with a second question set need one more row on the start page. */
+
+/* Keep the six primary destinations reachable even with a comparison count. */
+@media (min-width:769px) and (max-width:1250px) {
+  .topbar .topbar-inner .nav-tabs {gap:0}
+  .topbar .topbar-inner .nav-btn {font-size:.87rem;padding-inline:8px;gap:4px;white-space:nowrap}
+  .topbar .topbar-inner .nav-btn svg {display:none}
+}
+@media (min-width:769px) and (max-width:1090px) {
+  .topbar .brand-title {display:none}
+  .topbar .brand-btn {min-width:44px}
+}
+@media (min-width:769px) and (max-width:915px) {
+  .topbar .topbar-inner .nav-btn {font-size:.81rem;padding-inline:5px}
+  .topbar .topbar-inner {gap:5px;padding-inline:8px}
+  .topbar .top-actions {gap:3px}
+}
+@media (max-width:440px) {
+  #root .mobile-dock .dock-item {min-width:44px;font-size:clamp(.657rem,2.98vw,.765rem);margin-inline:0;padding-inline:0}
+  #root .mobile-dock .dock-item span {letter-spacing:-.015em}
+}

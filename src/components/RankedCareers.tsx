@@ -3,7 +3,9 @@ import { ArrowUp, ExternalLink, Search } from "lucide-react";
 import { createContext, memo, use, useCallback, useMemo, useState, type CSSProperties } from "react";
 import { ui } from "../../lib/i18n";
 import { onetCode } from "../data/onetCode.ts";
-import { conversationalSearch, RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { findCareers, noRules } from "../engine/hollandSearch.ts";
+import { CodeSummary, HollandFilters } from "./HollandFilters.tsx";
 import { SHORTLIST_SIZE, type InterestComparison } from "../engine/interestComparison.ts";
 import { careerStep } from "../engine/pathways.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
@@ -180,20 +182,25 @@ export function RankedCareers({ report }: { report: ReportProps }) {
   const { aiResult, lang, data, comparisons } = report;
   const tc = lang === "tc";
   const [query, setQuery] = useState("");
+  const [rules,setRules]=useState(noRules);
+  const [textOnly,setTextOnly]=useState(false);
+  function reset() { setRules(noRules); setTextOnly(false); setQuery(""); setLimit(SHORTLIST_SIZE); }
   const [limit, setLimit] = useState(SHORTLIST_SIZE);
   const [view, setView] = useState<"all" | "paged" | "six">("all");
   const expanded = view !== "six";
-  const searching = !!query.trim();
+  const searching = !!(query.trim() || rules.include || rules.exclude);
+  const found=useMemo(()=>searching ? findCareers(data,query,rules,textOnly) : null,[data,query,rules,textOnly,searching]);
   // A lookup runs across the full library, without changing the shortlist or shared card filters.
   const results = useMemo(() => {
-    if (!expanded && !query.trim()) return comparisons.picks;
-    const found = query.trim() ? new Set(conversationalSearch(data, query).hits.map(item => item.card.slug)) : null;
-    return found ? comparisons.all.filter(item => found.has(item.card.slug)) : comparisons.all;
-  }, [comparisons, data, query, expanded]);
+    if (!found) return expanded ? comparisons.all : comparisons.picks;
+    if (found.parsed?.code) return found.hits.flatMap(h=>comparisons.bySlug.get(h.card.slug) ?? []);
+    const slugs=new Set(found.hits.map(h=>h.card.slug));
+    return comparisons.all.filter(m=>slugs.has(m.card.slug));
+  }, [comparisons,found,expanded]);
   const heading = searching ? (tc ? "搜尋結果" : "Search results")
     : expanded ? (tc ? `${comparisons.all.length} 個職業的興趣相似度` : `Interest match · ${comparisons.all.length} careers`)
     : (tc ? "興趣最相近的六個職業" : "Six closest interest matches");
-  const searchLabel = tc ? "搜尋職業或卡號" : "Career or card number";
+  const searchLabel = tc ? "職業、卡號或代碼，例如 ARE" : "Career, ID or code like ARE";
   return (
     <section className="ranked-careers" id="report-rankings" aria-labelledby="ranked-heading">
       <div className="report-heading">
@@ -205,13 +212,15 @@ export function RankedCareers({ report }: { report: ReportProps }) {
           <input id="report-career-search" type="search" autoComplete="off" placeholder={searchLabel}
             aria-label={searchLabel} value={query} onChange={e => {
               setLimit(SHORTLIST_SIZE);
+              setTextOnly(false);
               setQuery(e.target.value);
             }} />
         </label>
       </div>
       <p className="score-notice">
         {aiResult.archetype.provisional && <strong>{tc ? "暫供參考。" : "Tentative results. "}</strong>}
-        {tc ? "按興趣相似度由高至低排列，同分並列。百分比不能預測能力或受聘機會。" :
+        {found?.parsed?.code ? (tc?"現按代碼排序。百分比和排名仍來自你的完整報告。":"Sorted by code. Percentages and ranks still refer to your full report.") :
+         tc ? "按興趣相似度由高至低排列，同分並列。百分比不能預測能力或受聘機會。" :
           "Highest similarity first. Ties share a rank. Scores predict neither ability nor hiring chances."}
       </p>
       <details className="similarity-method">
@@ -227,15 +236,22 @@ export function RankedCareers({ report }: { report: ReportProps }) {
           {tc ? "核對 O*NET 職業興趣資料" : "Check O*NET career interest data"} <ExternalLink size={14} aria-hidden="true"/>
         </a>
       </details>
+      <details className="report-filters">
+        <summary>{tc?"按 RIASEC 包含或排除職業":"Include or exclude RIASEC letters"}</summary>
+        <HollandFilters lang={lang} rules={rules} onChange={value=>{setRules(value);setLimit(SHORTLIST_SIZE);}}/>
+      </details>
+      <CodeSummary lang={lang} rules={rules} code={found?.parsed?.code} exclude={found?.parsed?.exclude}
+        exact={found?.hits.filter(h=>h.exact).length??0} reset={reset}
+        asText={found?.parsed ? ()=>setTextOnly(true) : undefined}/>
       <div className="match-view" role="group" aria-label={tc ? "選擇檢視方式" : "Career list view"}>
         <button type="button" id="match-all" aria-pressed={view==="all"} onClick={()=>{
-          setQuery(""); setView("all");
+          reset(); setView("all");
         }}>{tc ? `全部 ${comparisons.all.length} 張` : `All ${comparisons.all.length}`}</button>
         <button type="button" id="index-mode" aria-pressed={view==="paged"} onClick={()=>setView("paged")}>
           {tc ? `每頁 ${PAGE_SIZE} 張` : `${PAGE_SIZE} per page`}
         </button>
         <button type="button" id="match-six" aria-pressed={!expanded} onClick={()=>{
-          setQuery(""); setView("six"); setLimit(SHORTLIST_SIZE);
+          reset(); setView("six");
         }}>{tc ? "首 6 張" : "Top 6"}</button>
       </div>
       {searching && <div className="lookup-state">
@@ -243,14 +259,13 @@ export function RankedCareers({ report }: { report: ReportProps }) {
           ? tc ? "找到 " + results.length + " 個職業" : results.length + (results.length === 1 ? " career found" : " careers found")
           : ui(lang)("noCards")}</span>
         <button type="button" onClick={() => {
-          setQuery("");
-          setLimit(SHORTLIST_SIZE);
+          reset();
           document.getElementById("report-career-search")?.focus();
         }}>{expanded ? (tc ? "清除搜尋" : "Clear search") : (tc ? "返回六個職業" : "Back to six careers")}</button>
       </div>}
       <CardReport value={report}>
         {expanded ? (
-          <SimilarityIndex key={view+"-"+query} paged={view==="paged"} lang={lang} items={results}/>
+          <SimilarityIndex key={JSON.stringify([view,query,rules,textOnly])} paged={view==="paged"} lang={lang} items={results}/>
         ) : (
           <ol id="report-grid" className="card-grid ranking-grid" role="list">
             {results.slice(0,limit).map((item,i) =>

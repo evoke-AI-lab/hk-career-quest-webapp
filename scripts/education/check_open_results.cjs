@@ -54,8 +54,15 @@ async function check(browser, width, height, lang, sample) {
     await click("#report-replay");
     await checkGuide('[data-chapter="1"]',"map");
     assert.ok((await page.innerText(".story-tip")).length > 10);
+    for(let i=2;i<=4;i++){
+      await click("#story-next");
+      await page.locator('[data-chapter="'+i+'"]').waitFor();
+      assert.equal(await page.locator(".letter-options li").count(),2);
+      assert.equal(await page.locator("[data-assigned]").count(),0);
+      await fit();
+    }
     await click("#story-next");
-    await checkGuide('[data-chapter="2"]',"balloon");
+    await checkGuide('[data-chapter="5"]',"balloon");
     assert.equal(await page.locator(".story-copy p").textContent(), body);
     assert.equal(await page.locator(".trail-tag").count(), 6);
     const tabs = page.locator(".story-interests button");
@@ -66,12 +73,11 @@ async function check(browser, width, height, lang, sample) {
       await tabs.first().click();
       assert.ok(await page.locator(".story-copy p").isVisible());
     }
-    for (let i = 3; i <= 6; i++) {
-      await click("#story-next");
-      await page.locator('[data-chapter="'+i+'"]').waitFor();
-      assert.equal(await page.locator(".story-score").count(), 0);
-    }
-    await checkGuide('[data-chapter="6"]',"telescope");
+    await click("#story-next");
+    await page.locator('[data-chapter="6"]').waitFor();
+    assert.equal(await page.locator(".story-meter").count(), 0);
+    assert.equal(await page.locator(".finale-jobs [data-job]").count(),3);
+    await fit();
     await click("#story-next");
     await checkGuide(".report-intro","balloon");
     await click("#topbar-lang-btn");

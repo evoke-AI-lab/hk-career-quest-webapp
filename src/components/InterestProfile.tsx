@@ -4,6 +4,13 @@ import { families, profiles, interestName } from "../engine/interestNames.ts";
 import { individualItems } from "../engine/individualRatings.ts";
 import { warmUps } from "../engine/choiceBank.ts";
 import { getCharacterArtSrc } from "../utils/format.ts";
+import { renderPortrait } from "../utils/characterCanvas.ts";
+import { costume } from "../engine/characterDesign.ts";
+import { basis, characterInsights, reading } from "../engine/characterInsights.ts";
+import { playbooks } from "../engine/characterPlaybooks.copy.ts";
+import { developmentCopy, developmentSources, ksao } from "../engine/development.ts";
+import { Downloads } from "./Downloads.tsx";
+import { CharacterCareers, JumpToJobs, type CareerLinks } from "./CharacterCareers.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import type { ArchetypeProfile, Lang, RiasecKey } from "../types/career.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
@@ -13,6 +20,7 @@ import { ExplorationGuide, PaperScene, type GuideProp } from "./PaperScene.tsx";
 import "./interestProfile.css";
 
 type GalleryProps = {
+  jobs?: CareerLinks;
   lang: Lang; initialCode: string; onStart?: () => void; startLabel?: string;
   onSelectCode?: (code: string) => void; onGuide?: OpenGuide;
 };
@@ -25,12 +33,40 @@ export function Catchphrase({ text, lang }: { text: Record<Lang,string>; lang: L
 }
 
 export function PaperCharacter({ item, lang, lazy }: { item: Variant; lang: Lang; lazy?: boolean }) {
-  const [failed, setFailed] = useState(false);
-  return <span className="paper-character" data-character-code={item.code}>
-    {failed ? <b>{item.code}</b> :
-      <img width={640} height={960} src={getCharacterArtSrc(item.character)}
+  const [failed, setFailed] = useState<string>();
+  const portrait = useRef<HTMLCanvasElement>(null);
+  return <span key={item.code} className="paper-character" data-character-code={item.code}>
+    {failed===item.code ? <b>{item.code}</b> :
+      <><img width={640} height={960} src={getCharacterArtSrc(item.character)}
         alt={item.title[lang] + " · " + item.motif[lang]} referrerPolicy="no-referrer"
-        loading={lazy ? "lazy" : "eager"} draggable={false} onError={() => setFailed(true)}/>}
+        loading={lazy ? "lazy" : "eager"} draggable={false} onError={() => setFailed(item.code)}
+        onLoad={async event=>{
+          const img=event.currentTarget, canvas=portrait.current;
+          if (!canvas) return;
+          // Lazy WebP load events can precede the first drawable frame in WebKit.
+          // Wait for decode and retry a discarded frame on the next repaint.
+          for (let pass=0;pass<3;pass++) {
+            await img.decode().catch(()=>undefined);
+            if (portrait.current!==canvas || !img.isConnected) return;
+            try {
+              renderPortrait(canvas,img,item.code,lazy ? 224 : 640);
+              return;
+            } catch {
+              await new Promise(resolve=>requestAnimationFrame(resolve));
+            }
+          }
+          img.classList.add("paper-original");
+        }}/>
+        <canvas ref={portrait} aria-hidden="true" width={1} height={1}/></>}
+  </span>;
+}
+
+export function PaperColours({code, lang, strip=false}: {code:string; lang:Lang; strip?:boolean}) {
+  return <span className={strip ? "paper-colours strip" : "paper-colours"} aria-hidden={strip || undefined}>
+    {costume(code).map(({letter,percent,colour})=><span key={letter} style={{
+      width:percent+"%",background:colour,color:letter==="C"?"white":"#081528"
+    }}>{!strip && <><b>{letter}</b> {percent}%</>}</span>)}
+    {!strip && <small>{lang==="tc"?"角色配色比例，與興趣分數無關。":"Colour shares in the costume, independent of your interest scores."}</small>}
   </span>;
 }
 
@@ -74,6 +110,8 @@ function NameCard({ item, lang, browse }: { item: Variant; lang: Lang; browse?: 
       <Name>{item.title[lang]}</Name>
       <Catchphrase text={item.family.tagline} lang={lang}/>
       <p><ProfileSummary text={item.summary[lang]} lang={lang}/></p>
+      <Downloads lang={lang} item={item}/>
+      {browse && <JumpToJobs lang={lang}/>}
     </div>
     <div className="name-interests">
       <span>{hollandCode[lang]}</span>
@@ -81,16 +119,59 @@ function NameCard({ item, lang, browse }: { item: Variant; lang: Lang; browse?: 
         <b className="interest-coin" style={{"--ink":`var(--hk-${key.toLowerCase()})`} as CSSProperties} data-letter={key}>{key}</b>
         {interestLabels[key as RiasecKey][lang]}
       </li>)}</ol>
+      <PaperColours code={item.code} lang={lang}/>
     </div>
-    <div className="name-example"><strong>{tc ? "想像一下" : "Picture this"}</strong> {item.example[lang]}</div>
+    <div className="name-example"><strong>{tc ? "想像一下" : "Picture this"}</strong> {item.example[lang]}
+      <Insight code={item.code} lang={lang}/>
+    </div>
   </article>;
 }
 
 const flip = (code: string) => code[1] + code[0] + code[2];
 
+function Insight({code,lang}: {code:string;lang:Lang}) {
+  const tc=lang==="tc";
+  const text=characterInsights(code,lang);
+  return <div className="profile-insight" data-insights={code}>
+    <div><strong>{tc?"興趣焦點":"Interests"}</strong> {text.interest}</div>
+    <div><strong>{tc?"做事風格示例":"A way to work"}</strong> {text.style}</div>
+    <div className="character-question"><strong>{tc?"想一想":"Reflect"}</strong> {text.question}</div>
+    <details className="insight-research">
+      <summary>{tc?"這些描述有甚麼依據？":"What informs these descriptions?"}</summary>
+      <p>{basis[lang]}</p>
+      <ul>{[...reading,...developmentSources].map(link=><li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer">{link[lang]}</a></li>)}</ul>
+    </details>
+  </div>;
+}
+
+function CharacterDevelopment({code,lang}: {code:string;lang:Lang}) {
+  const {title,strength,caution,planning,practice}=playbooks[code][lang];
+  const labels=developmentCopy(lang);
+  return <section className="character-development" data-development={code} aria-label={code+" "+labels.heading}>
+    <div className="practice-heading">
+      <span>{code}　/　{labels.heading}</span>
+      <h2>{title}</h2>
+      <p>{labels.context}</p>
+    </div>
+    <div className="practice-topics">
+      {[strength,caution,planning].map((point,i)=><div key={i}>
+        <h3>{labels.topics[i]}</h3>
+        <p>{point}</p>
+      </div>)}
+    </div>
+    <div className="practice-panel">
+      <h3>{labels.practice}</h3>
+      <p>{labels.next}</p>
+      <dl>{ksao.map(({letter,...name},i)=><div key={letter} data-practice={letter}>
+        <dt><b aria-hidden="true">{letter}</b>{name[lang]}</dt><dd>{practice[i]}</dd>
+      </div>)}</dl>
+    </div>
+  </section>;
+}
+
 // The gallery is a separate, local preview. Its selection never becomes
 // an answer, a match filter or a personalised URL.
-export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide, onSelectCode }: GalleryProps) {
+export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide, onSelectCode, jobs }: GalleryProps) {
   const [selection, setSelection] = useState(initialCode);
   const stage = useRef<HTMLDivElement>(null);
   function select(code: string) {
@@ -151,6 +232,8 @@ export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide
         </div>
       </div>
     </div>
+    <CharacterDevelopment code={item.code} lang={lang}/>
+    {jobs && <CharacterCareers code={item.code} lang={lang} links={jobs}/>}
     <p className="name-note">{tc
       ? "Starling Mind Limited 創作這些角色，方便你跟別人分享自己的興趣。職業配對會參考全部六項興趣，角色名稱不計分。"
       : "Starling Mind Limited created these characters to help you talk about your interests. Career matching uses all six interests. The names carry no points."}</p>
@@ -244,7 +327,10 @@ export function ProfileNotes({ profile, lang }: { profile: ArchetypeProfile; lan
         <h3>{active.title[lang]}</h3><Catchphrase text={active.family.tagline} lang={lang}/><p>{active.summary[lang]}</p>
       </>}
       <div><strong>{tc ? "想像一下" : "Picture this"}</strong> {active.example[lang]}</div>
+      <PaperColours code={active.code} lang={lang}/>
+      <Insight code={active.code} lang={lang}/>
     </div>}
+    {(!tied || selected) && <CharacterDevelopment code={active.code} lang={lang}/>}
     <details onToggle={event=>setOpen(event.currentTarget.open)}>
       <summary>{tc ? "試試其他興趣組合" : "Try different combinations"}</summary>
       {open && <ProfileGallery key={active.code} lang={lang} initialCode={active.code}/>}
