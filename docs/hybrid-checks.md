@@ -77,6 +77,7 @@ node scripts/education/check_interest_guide.cjs
 node scripts/education/check_result_story.cjs
 node scripts/education/check_open_results.cjs
 node scripts/education/check_character_cases.cjs
+node scripts/education/check_interest_matches.cjs
 node scripts/education/check_character_choices.cjs
 node scripts/education/check_report_restart.cjs
 node scripts/education/check_compare.cjs
@@ -97,3 +98,19 @@ Random choices can form consistent patterns by chance. The simulation results ar
 隨機選擇也有機會形成一致的偏好。以上結果只適用於指定的模擬條件，不能推算學生的測驗準確率。509,312 條路線只包括明確選 A 或 B 的情況。隨機測試另包括「稍偏向」和「一樣」，不包括略過。
 
 [Scoring, worked example, research and proposed pilot · 計分、例子、研究及試行建議](../public/education/hybrid.html)
+
+
+## Verify occupational interests | 核對職業興趣評分
+
+The digital cards use the one to three **IH** positions in [O*NET 31.1 Career Interest Types](https://www.onetcenter.org/dictionary/31.1/excel/career_interest_types.html). In the original study deck, the riasec_top3 field lists the three highest ratings. It can include additional letters. The personal character still uses three interests. The comparison uses all six **OI** ratings and the six integer scores visible to the learner, in RIASEC order.
+
+The report calculates Pearson r across these two vectors. Its percentage is 100 × (1 − √((1 − r) / 2)), rounded once. This app-specific transform equals 100 minus 50 times the distance between centred unit profiles. O*NET publishes the occupation data. Neither a percentage nor a one-point difference estimates success or statistical significance. The older context-weighted scores remain internal. Ranks in a clear report use the new percentage, with ties sharing rank. Provisional examples use different major occupation groups and have no rank. A guide, unresolved tie, missing value or constant vector supplies no personal percentage.
+
+Download the [source CSV](https://www.onetcenter.org/dl_files/database/db_31_1_csv/career_interest_types.csv) as /tmp/career_interest_types.csv. The Python check compares all 923 identifiers and titles, 5,538 OI values and 2,769 IH positions. It independently recomputes the percentages from the official values using decimal arithmetic for the seven usable synthetic examples. No student records are needed.
+
+```sh
+node scripts/evidence/interest_examples.mjs > /tmp/hkhc-synthetic-reports.json
+python3 scripts/evidence/verify_interest_profiles.py /tmp/career_interest_types.csv --examples /tmp/hkhc-synthetic-reports.json --export /tmp/hkhc-rsc-audit.csv
+```
+
+在 RSC 示範報告搜尋 HKHC 777、240 及 046，應分別顯示 RC（66%）、IR（44%）及 AR（17%）。此例只用作核對計算方式。實際相似度按每位使用者的六項興趣分數計算。

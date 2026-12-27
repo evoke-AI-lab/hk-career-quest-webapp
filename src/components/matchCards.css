@@ -5,61 +5,63 @@
   scroll-margin-top: 82px;
   container-type: inline-size;
 }
-.deferred-card {
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 10%;
-  width: 100%;
-  aspect-ratio: 63 / 88;
-  border: 1px solid var(--border-subtle);
-  border-radius: 4.45cqw;
-  color: var(--text-secondary);
-  font-size: 1.15rem;
-  font-weight: 700;
-  background: var(--bg-surface);
+/* Match information belongs outside the flipping card so both faces retain the score. */
+#report-rankings {scroll-margin-top:calc(var(--top-space) + 12px)}
+#report-rankings .report-small {color:#12655d; font-size:.94rem}
+#report-rankings .score-notice {text-wrap:pretty; max-width:82ch; color:var(--text-secondary);
+  line-height:1.55; font-size:1rem; margin:10px 0 0}
+#report-rankings .report-heading {align-items:flex-end; gap:12px}
+.report-search {width:min(100%, 24rem); min-width:0}
+.report-search input {min-width:0}
+#report-grid {grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start}
+.ranked-entry {
+  background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:20px;
+  box-shadow:0 4px 12px #0d36560c; padding:0 9px 5px; container-type:inline-size;
 }
 .match-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 4px 9px;
-  font-size: .88rem;
-  font-weight: 750;
+  color:#075f56; padding:15px 7px 13px; display:grid; grid-template-columns:1fr auto;
+  align-items:center; gap:11px; line-height:1.2;
 }
-.match-rank {
-  color: var(--text-secondary);
-  font-size: 1rem;
-  letter-spacing: -.035em;
+.match-caption {display:grid; gap:4px; min-width:0; font-size:.9rem; font-weight:700}
+.match-label {color:var(--text-primary); font-size:clamp(.92rem,5cqw,1.125rem); font-weight:760}
+.match-value {
+  font-family:var(--font-sans); font-weight:800; letter-spacing:-.055em;
+  font-size:clamp(2.5rem,15cqw,3.5rem); line-height:1;
 }
-.match-meter {
-  flex: 1;
-  overflow: hidden;
-  height: 7px;
-  background: var(--border-subtle);
-  border-radius: 10px;
+.match-value span {font-size:.68em; margin-inline-start:.08em; letter-spacing:-.02em}
+.match-meter {grid-column:1/-1; overflow:hidden; height:8px; background:#dfebe8; border-radius:10px}
+.match-meter > span {height:100%; display:block; border-radius:inherit; background:#108679}
+.match-banner[data-tentative] {color:#194d8c}
+.match-banner[data-tentative] .match-meter {background:#dce7f4}
+.match-banner[data-tentative] .match-meter > span {background:#2565ae}
+.similarity-method {max-width:74ch; color:var(--text-secondary); font-size:1rem; line-height:1.55}
+.similarity-method summary, .lookup-state button {color:var(--brand-primary); cursor:pointer; font-weight:720; padding:10px 0}
+.similarity-method p {margin:0 0 10px}
+.similarity-method a, .match-source {color:var(--brand-primary); text-decoration:underline; text-underline-offset:3px}
+.match-source {display:block; font-size:.92rem; margin:10px 0; overflow-wrap:anywhere}
+.match-source svg, .similarity-method svg {vertical-align:middle}
+.lookup-state {display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between}
+.lookup-state button {background:none; border:none; min-height:44px}
+.match-more table {border-collapse:collapse; width:100%; font-size:.92rem; font-variant-numeric:tabular-nums}
+.match-more caption {text-align:left; font-size:1rem; margin:.4rem 0}
+.match-more th, .match-more td {text-align:right; padding:7px 0; border-bottom:1px solid var(--border-subtle)}
+.match-more th:first-child {text-align:left}
+.match-more th small {display:block; font-weight:500; font-size:.85rem}
+.match-more .interest-coin {display:inline-grid; width:1.45rem; height:1.45rem; font-size:.85rem; margin-inline-end:.35rem}
+.match-math {font-variant-numeric:tabular-nums; font-weight:700; color:var(--text-primary)}
+@media (max-width:1000px) {
+  #report-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.match-meter > span {height: 100%; display: block; border-radius: inherit; background: var(--brand-primary)}
-.match-value {display: flex; align-items: baseline; gap: 6px; color: var(--brand-primary)}
-.match-value strong {
-  font-family: var(--font-sans);
-  font-weight: 800;
-  line-height: 1.17;
-  letter-spacing: -.065em;
-  font-size: clamp(1.75rem, 10.5cqw, 2.6rem);
-}
-.match-rank {white-space:nowrap; font-size:clamp(.82rem,4.1cqw,1rem); letter-spacing:0}
-.match-value {font-size:clamp(.79rem,3.85cqw,.93rem);line-height:1.16}
-.match-banner {gap:2.5cqw}
-.match-meter {min-width:0}
-#report-rankings {scroll-margin-top:var(--top-space)}
-#report-rankings .score-notice {text-wrap:pretty;max-width:62ch;color:var(--text-secondary);line-height:1.4;font-size:.92rem}
-@media(max-width:640px) {
+@media (max-width:660px) {
   #report-rankings {padding-top:7px}
-  #report-rankings #report-grid {margin-top:12px}
-  #report-rankings .report-heading {gap:6px}
-  #report-rankings .report-small {font-size:.85rem}
+  #report-rankings #report-grid {margin-top:12px; grid-template-columns:minmax(0,1fr); row-gap:18px; max-width:410px; margin-inline:auto}
+  #report-rankings .report-heading {gap:10px}
   #report-rankings .report-search {max-width:100%}
+  #report-rankings .score-notice {font-size:.96rem}
+}
+@container (max-width:282px) {
+  .match-more table {font-size:.86rem}
+  .match-more .interest-coin {width:1.2rem; height:1.2rem; margin-inline-end:.2rem; font-size:.78rem}
 }
 .story-score:has(.story-meaning) {flex-wrap:wrap;row-gap:2px}
 .story-meaning {flex:1 0 100%;font-size:.92rem;font-weight:600;line-height:1.35;color:currentColor}

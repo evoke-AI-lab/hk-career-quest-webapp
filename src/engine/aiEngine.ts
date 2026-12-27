@@ -587,7 +587,7 @@ export function parseFreeText(rawText: string, cards?: CareerCard[]): ParsedFree
  * IP_Career_Returns.pdf): Pearson product-moment correlation r across all 6
  * RIASEC dimensions, invariant to student acquiescence / elevation bias.
  */
-function pearsonCorr(vA: number[], vB: number[]): number {
+export function pearsonCorr(vA: number[], vB: number[]): number {
   let meanA = 0;
   let meanB = 0;
   for (let i = 0; i < 6; i++) {
@@ -1130,10 +1130,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     strengthTraits.length ? `Self-rated strengths: ${strengthTraits.join(", ")}.` : "",
     nlp.labelsPos.length ? `Topics I like include ${nlp.labelsPos.map(x => x.en).join(", ")}.` : "",
     nlp.labelsNeg.length ? `I prefer to avoid ${nlp.labelsNeg.map(x => x.en).join(", ")}.` : "",
-    `Career ideas from this app include ${topMatches
-      .slice(0, 4)
-      .map((m) => unranked ? m.card.title_en : `${m.card.title_en} (${m.totalPct}% exploration score)`)
-      .join(", ")}.`,
+    // The report appends the same examples the reader sees, after applying any tie choice.
     "Treat matches as discussion prompts. Do not infer Hong Kong pay, demand, admissions, legal requirements, credentials or suitability from these results. State when evidence is missing.",
     form === "university" ? "Suggest internships and one course project to test these interests in Hong Kong."
       : form === "adult" ? "Help me identify transferable skills and plan a low-risk career experiment in Hong Kong."

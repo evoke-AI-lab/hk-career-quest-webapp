@@ -1,3 +1,4 @@
+import { interestScale, onetCode } from "../data/onetCode.ts";
 import { useDetails } from "../data/useCareers.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
 import { HongKongPanel, SourceLink } from "./HongKongPanel.tsx";
@@ -156,7 +157,7 @@ export function CardDetailModal({
     </dialog>;
   }
   const secondaryTitle = tc ? card.title_en : card.title_tc;
-  const primaryR = (card.riasec_top3[0] as RiasecKey) || "I";
+  const primaryR = (onetCode(card)[0] as RiasecKey) || "I";
   const tabs = tc ? ["工作簡介", "香港數據", postSchool ? "技能與行動" : "升學與技能"]
     : ["Overview", "HK data", postSchool ? "Skills & next steps" : "Study & skills"];
   const { group, monthly, daily, count, post } = hkFacts(card);
@@ -184,7 +185,7 @@ export function CardDetailModal({
           <CareerIllustration
             key={card.slug}
             artKey={card.art_key || card.slug}
-            codes={card.riasec_top3}
+            codes={onetCode(card)}
             title={primaryTitle}
             tc={tc}
           />
@@ -193,7 +194,7 @@ export function CardDetailModal({
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                 <span className="riasec-badge" title={hollandCode[lang]}>
                   <TcgElementCrest code={primaryR} size={13} />
-                  {card.riasec_top3}
+                  {onetCode(card)}
                 </span>
               </div>
               <div style={{ display: "flex", gap: 6 }}>
@@ -333,12 +334,12 @@ export function CardDetailModal({
                             </span>
                             {tc ? RIASEC_SHORT_TC[k] : RIASEC_SHORT_EN[k]}
                           </span>
-                          <span className="tnum">{v.toFixed(1)} / 7</span>
+                          <span className="tnum">{v.toFixed(2)} / 7</span>
                         </div>
                         <div className="meter-track">
                           <div
                             className="meter-fill"
-                            style={{ width: `${(v / 7) * 100}%`, background: ELEM_COLORS[k] }}
+                            style={{ width: `${interestScale(v)}%`, background: ELEM_COLORS[k] }}
                           />
                         </div>
                       </div>
@@ -433,7 +434,7 @@ export function CardDetailModal({
                         >
                           <strong>{tc ? rc.title_tc : rc.title_en}</strong>
                           <span className="tnum">
-                            {rc.riasec_top3}
+                            {onetCode(rc)}
                           </span>
                         </button>
                       ))}

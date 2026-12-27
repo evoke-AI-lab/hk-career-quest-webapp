@@ -128,11 +128,8 @@
 #report-grid {margin-top: 22px; row-gap: 26px}
 .match-more {margin: 6px auto 0; border-radius: 14px; color: var(--text-secondary)}
 .match-more summary {font-size: .93rem; padding: 5px 6px; min-height: 40px}
-.match-more[open] {background: var(--bg-surface); padding: 5px 12px 15px; color: var(--text-primary)}
+.match-more[open] {background: var(--bg-surface); padding: 5px 5px 15px; color: var(--text-primary)}
 .match-more[open] summary {padding-inline: 0}
-.match-more dl {margin: 5px 0; font-size: .94rem}
-.match-more dl div {display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px}
-.match-more dd {font-weight: 750}
 .match-more p {font-size: .94rem}
 .report-end {justify-content: center; margin: 24px auto 8px}
 @media (max-width: 1060px) {

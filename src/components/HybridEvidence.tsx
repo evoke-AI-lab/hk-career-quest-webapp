@@ -1,4 +1,3 @@
-import { ui } from "../../lib/i18n";
 import type { AIAnalysisResult, Lang, RiasecKey } from "../types/career.ts";
 import { interestScale, warmUps } from "../engine/choiceBank.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
@@ -50,11 +49,10 @@ export function HybridMethod({ lang }: { lang: Lang }) {
     <p>{tc?"Starling Mind Limited 創作這些角色和名稱，方便大家討論興趣。它們並非霍蘭德理論的正式分類，也不代表能力或影響配對分數。"
       :"Starling Mind Limited created these characters and names to help you discuss your interests. They carry no scoring or diagnostic weight and are separate from the official Holland categories."}</p>
     <h3>{tc?"由興趣到職業":"From interests to careers"}</h3>
-    <p>{tc?"先看六項興趣的次序。差距少於 8 分的兩項會按差距大小計算，減少輕微改動對排名的影響。再跟每個職業的興趣分布比較。回答較少、偏好差異較小或選擇較不一致時，分數會調低。"
-      :"We compare the order of your six interests with each career’s interest pattern. Gaps under 8 points count in proportion to their size. This softens the effect of small changes. Fewer comparisons, weaker preferences and inconsistent choices reduce the score."}</p>
-    <p>{ui(lang)("electiveMethod")}</p>
-    <p>{tc?"比重為興趣 70、工作模式 15、科目或技能偏好 15。只按有作答及有資料的部分計算。初中不計選修科。自評強項、備註、薪酬及升學路線均不加減分。"
-      :"Weights are 70 for interests, 15 for work style and 15 for subjects or skills. Only available, selected inputs count. Electives are omitted for S1–S3. Strengths, notes, salary and study routes have no effect on your score."}</p>
+    <p>{tc?"本程式用你在報告上的六項興趣分數，與每個職業的 O*NET 31.1 六項興趣評分比較。高低分布越相似，百分比越高。這個數字只表示興趣相似度，不能預測能力或受聘機會。"
+      :"The app compares the pattern of your six displayed scores with six O*NET 31.1 ratings for each job. Higher percentages mean more similar patterns. They cannot predict ability or hiring chances."}</p>
+    <p>{tc?"職業代碼只列出 O*NET 選定的一至三項興趣。科目、技能、工作模式和角色選擇都不會改變相似度。暫定角色可查看參考百分比，但不作職業排名。如果沒有足夠線索，或尚未釐清同分項目，就不會計算百分比。"
+      :"O*NET highlights one to three letters per job. Subjects, skills, work style and character choices do not change interest similarity. Provisional profiles can compare patterns without a ranking. A profile with too little evidence or an unresolved tie has no percentage."}</p>
     <p><a href={(location.protocol === "file:" ? "./" : import.meta.env.BASE_URL) + "education/hybrid.html#" + lang} target="_blank" rel="noopener noreferrer">{tc?"查看研究來源、計算例子及試行計劃":"Read the research, worked example and pilot plan"}</a></p>
   </details>;
 }

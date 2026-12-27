@@ -1,3 +1,5 @@
+import type { ReportComparisons } from "../engine/interestComparison.ts";
+import { onetCode } from "../data/onetCode.ts";
 import { preload } from "react-dom";
 import { Catchphrase, ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
 import { getCharacterArtSrc } from "../utils/format.ts";
@@ -20,6 +22,7 @@ import "./careerStory.css";
 export type ReportProps = QuizCompassProps & {
   aiResult: AIAnalysisResult;
   discoveries: ReturnType<typeof explorationPicks>;
+  comparisons: ReportComparisons;
 };
 
 import { STORY_LENGTH } from "../utils/storyTitles.ts";
@@ -51,7 +54,7 @@ function matchLine(match: ScoredCareer, props: ReportProps) {
   if (area) return tc
     ? `這份工作會用到「${skillLabel(area, true)}」，跟你想運用的技能相符。`
     : `Your skill preferences line up with this role, especially ${area.toLowerCase()}.`;
-  const overlap = aiResult.traitBreakdown.slice(0, 3).find(t => card.riasec_top3.includes(t.key));
+  const overlap = aiResult.traitBreakdown.slice(0, 3).find(t => onetCode(card).includes(t.key));
   const skill = cardSkills(card)[0]?.name;
   if (!skill || (overlap && aiResult.validity.status === "valid")) {
     return (tc ? card.hook_tc : card.hook_en).replace(/\n/g, "");
@@ -100,15 +103,14 @@ export function CareerStory(props: ReportProps) {
   if (page === 0) for (const item of characters) {
     preload(getCharacterArtSrc(item.character), { as:"image", referrerPolicy:"no-referrer" });
   }
-  const lead = result.allScored[0];
+  const { all, picks } = props.comparisons;
+  const lead = picks.length ? result.bySlug[picks[0].card.slug] : result.allScored[0];
   const other = unranked ? undefined : discoveries[0];
   const picked = result.evidence?.areas[top.key].activities[0];
-  // Unranked results start with one illustrative career per area. For a
-  // provisional character, show one example from each of its three areas.
-  const area = provisional && !pending ? result.archetype.topCode[page-2] : undefined;
-  const idea = area && result.allScored.slice(0,6).find(m => m.card.riasec_top3.startsWith(area));
-  const match = unranked && page >= 2 && page <= 4 ? idea || result.allScored[(page-2)*2]
-    : page === 2 ? lead : page === 3 ? result.allScored[1] : page === 4 ? (other?.match ?? result.allScored[2]) : null;
+  const jobPage = page >= 2 && page <= 4;
+  const example = page === 4 && other ? all.find(m => m.card.slug === other.match.card.slug) : picks[page-2];
+  // Without a usable profile, show illustrative activities only.
+  const match = !jobPage ? null : example ? result.bySlug[example.card.slug] : result.allScored[(page-2)*2];
   const slug = match?.card.slug;
   const saved = !!slug && props.savedSlugs.has(slug);
   const sampleTask = DUEL_SCENARIOS[top.key][0];
@@ -194,7 +196,8 @@ export function CareerStory(props: ReportProps) {
     line = page === 4 && other?.sharedSkill ? (tc ? `這份工作跟第一個職業都需要「${skillLabel(other.sharedSkill, true)}」。換個環境，你還想試嗎？`
       : `This role and your first match both use ${other.sharedSkill.toLowerCase()}. Would you try it in this setting?`) : matchLine(match, props);
     if (unranked) {
-      label = tc ? "不分排名 · 試想一下" : "Unranked career idea";
+      label = example ? (tc ? "暫供參考 · 不分排名" : "Tentative comparison") :
+        tc ? "不分排名 · 試想一下" : "Unranked career idea";
       line = (tc ? match.card.hook_tc : match.card.hook_en).replace(/\n/g, "");
     }
   } else if (last) {
@@ -254,10 +257,10 @@ export function CareerStory(props: ReportProps) {
           <p>{page === 1 ? <ProfileSummary text={line} lang={lang}/> : line}</p>
           {page === 0 && guidance && <p className="story-tip">{guidance.tip}</p>}
           {page === 1 && <InterestTrail result={result} lang={lang} placement="story"/>}
-          {match && !unranked && <div className="story-score">
-            <div className="story-meter"><strong className="tnum">{match.totalPct}%</strong>
-              <span>{ui(lang)("similarity")}</span>
-              <div aria-hidden="true"><i style={{width: match.totalPct+"%"}}/></div>
+          {match && example && <div className="story-score">
+            <div className="story-meter"><strong className="tnum">{example.percent}%</strong>
+              <span>{tc ? "興趣相似度" : "Interest similarity"}</span>
+              <div aria-hidden="true"><i style={{width: example.percent+"%"}}/></div>
             </div>
             <span className="story-meaning">{ui(lang)("storyNote")}</span>
           </div>}

@@ -1,3 +1,4 @@
+import { onetCode } from "../data/onetCode.ts";
 import { marketNote } from "../utils/hongKong.ts";
 import { pastSchool, skillAreas, stages } from "./pathways.ts";
 import type {
@@ -56,7 +57,7 @@ export function cardContext(lang: Lang, cards: CareerCard[]): string {
   return cards.slice(0, 3).map(c => [
     "HKHC " + String(c.id).padStart(3,"0") + " · " + c.title_en + " · " + c.title_tc,
     lang === "tc" ? c.hook_tc : c.hook_en,
-    hollandCode[lang] + " " + c.riasec_top3,
+    hollandCode[lang] + " " + onetCode(c),
     marketNote(c, lang),
   ].join("\n")).join("\n\n");
 }

@@ -43,7 +43,7 @@ test("varied answers explain why RSC is provisional and careers are unranked", (
     assert.match(copy.label, /provisional|暫定/i);
     assert.match(copy.reason, /情境|situation/i);
     assert.match(copy.summary, /RSC/);
-    assert.match(copy.tip, /排列職業|rank careers/i);
+    assert.match(copy.tip, /職業不分排名|careers are unranked/i);
     assert.doesNotMatch(Object.values(copy).join(" "), /\d+%|undefined|NaN/);
   }
 });

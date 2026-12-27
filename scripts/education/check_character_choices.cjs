@@ -19,7 +19,10 @@ async function check(browser,sample,lang,width,height) {
   const values = () => page.locator(".report-bars summary .tnum").allTextContents();
   const code = sel => page.locator(sel+" [data-character-code]").evaluateAll(els=>els.map(el=>el.dataset.characterCode));
   const tie = k => click('[data-tie="'+k+'"]');
-  const rank = async active => {
+  const rank = async (ranked, tentative=false) => {
+    const active = ranked || tentative;
+    assert.equal(await page.locator("#report-grid .match-rank").count(),ranked ? 6 : 0);
+    assert.equal(await page.locator(".match-banner[data-tentative]").count(),tentative ? 6 : 0);
     assert.equal(await page.locator(".profile-radar").count(),Number(active));
     assert.equal(await page.locator(".score-notice").count(),Number(active));
     assert.equal(!!await page.locator("#report-grid .match-banner").count(),active);
@@ -91,7 +94,7 @@ async function check(browser,sample,lang,width,height) {
       assert.equal(await page.innerText(".report-intro h1"),interestName(id).title[lang]);
       assert.equal(await page.locator(".provisional-label").count(),Number(mixed));
       assert.equal((await page.locator(".report-intro [data-letter]").allTextContents()).join(""),id);
-      await rank(!mixed);
+      await rank(!mixed,mixed);
       await fit("after");
       // On the same page, without leaving the report in between.
       await click("#tie-reset");
@@ -108,7 +111,7 @@ async function check(browser,sample,lang,width,height) {
       await portrait(".career-story",id);
       await fit("replay");
       await click("#story-next");
-      assert.equal(await page.locator(".story-meter").count(),Number(!mixed));
+      assert.equal(await page.locator(".story-meter").count(),1);
       await click("#story-skip");
       await click("#tie-reset");
       await page.locator(".tie-choice").waitFor();

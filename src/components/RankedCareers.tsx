@@ -1,147 +1,151 @@
+import { ExternalLink, Search } from "lucide-react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ui } from "../../lib/i18n";
-import { Search } from "lucide-react";
-import { conversationalSearch } from "../engine/aiEngine.ts";
-import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { careerStep, pastSchool, skillFit } from "../engine/pathways.ts";
-import type { ScoredCareer } from "../types/career.ts";
-import { skillLabel } from "../utils/cardCopy.ts";
+import { onetCode } from "../data/onetCode.ts";
+import { conversationalSearch, RIASEC_KEYS } from "../engine/aiEngine.ts";
+import { SHORTLIST_SIZE, type InterestComparison } from "../engine/interestComparison.ts";
+import { careerStep } from "../engine/pathways.ts";
+import { interestLabels } from "../utils/cardCopy.ts";
 import type { ReportProps } from "./CareerStory.tsx";
 import { CareerCard3D } from "./CareerCard3D.tsx";
 
-const BATCH = 12;
-// Loading more rows should not re-render the hundreds of cards already in view.
-const MatchCard = memo(CareerCard3D);
-const MatchDetails = memo(function MatchDetails({ match, report }: {match: ScoredCareer; report: ReportProps}) {
-  const { quiz, lang, data } = report;
+function MatchDetails({ item, report }: {item: InterestComparison; report: ReportProps}) {
+  const { quiz, lang, aiResult } = report;
   const tc = lang === "tc";
-  const [expanded, setExpanded] = useState(false);
-  const { breakdown: b, card } = match;
-  const context = pastSchool(quiz.form) ? b.skillPct : b.electivePct;
-  const skills = quiz.skillFocus ?? [];
+  const { card, percent, correlation } = item;
+  const code = onetCode(card);
   return (
-    <details className="match-more" onToggle={e => setExpanded(e.currentTarget.open)}>
-      <summary>{tc ? "這個分數怎樣計算？" : "Why this score?"}</summary>
-      {expanded && <>
-        <dl>
-          <div><dt>{tc ? "興趣" : "Interests"}</dt><dd>{b.riasecPct}%</dd></div>
-          {b.styleNlpPct != null && <div><dt>{tc ? "工作模式" : "Work style"}</dt><dd>{b.styleNlpPct}%</dd></div>}
-          {context != null && <div><dt>{pastSchool(quiz.form) ? (tc ? "技能偏好" : "Skill preferences") : (tc ? "科目興趣" : "Subject fit")}</dt><dd>{context}%</dd></div>}
-          {!report.aiResult.evidence && <div><dt>{tc ? "加減分" : "Adjustment"}</dt><dd>{b.adjustment > 0 && "+"}{b.adjustment}</dd></div>}
-        </dl>
-        {(() => {
-          const shared = pastSchool(quiz.form)
-            ? skillFit(card, skills).matched.map(s => skillLabel(s, tc))
-            : data.electives.filter(e => quiz.electives.includes(e.id) && card.dse.includes(e.id)).map(e => e[lang]);
-          return shared.length > 0 && <p><b>{tc ? "共同之處　" : "In common · "}</b>{shared.join(tc ? "、" : ", ")}</p>;
-        })()}
-        <p>{tc ? "計分比重" : "Weights"} · {tc ? "興趣" : "interests"} 70{b.styleNlpPct != null && (tc ? " · 工作模式 15" : " · style 15")}{context != null && (pastSchool(quiz.form) ? tc ? " · 技能 15" : " · skills 15" : tc ? " · 科目 15" : " · subjects 15")}{report.aiResult.evidence ? (tc ? "。只按有資料的項目計算加權平均。" : ". The average uses only the available parts.") : tc ? "。按可用項目計算加權平均，再按強項和備註加減分。" : ". The weighted average uses available inputs, then adjusts for strengths and notes."}</p>
-        {!card.skills.length && <p>{tc ? "此職業沒有技能評分，計分時已略過。" : "No skill ratings were available for this role. That component was skipped."}</p>}
-        {match.penalized && <p>{tc ? "這項工作可能涉及你提過想避開的內容。" : "This role may involve something you said you’d prefer to avoid."}</p>}
-        <p>{careerStep(card, quiz.form, skills, lang)}</p>
-      </>}
+    <details className="match-more">
+      <summary>{tc ? "比較六項興趣" : "Compare six interests"}</summary>
+      <table>
+        <caption>{tc ? "O*NET 職業興趣代碼" : "O*NET interest code"} · <b>{code}</b></caption>
+        <thead><tr>
+          <th scope="col">{tc ? "興趣" : "Interest"}</th>
+          <th scope="col">{tc ? "你" : "You"}<small>0–100</small></th>
+          <th scope="col">O*NET<small>1–7</small></th>
+        </tr></thead>
+        <tbody>{RIASEC_KEYS.map(k =>
+          <tr key={k}>
+            <th scope="row"><span className="interest-coin" style={{"--ink": "var(--hk-" + k.toLowerCase() + ")"} as CSSProperties} data-letter={k}>{k}</span>{interestLabels[k][lang]}</th>
+            <td>{aiResult.studentRiasec[k]}</td>
+            <td>{card.riasec[k].toFixed(2)}</td>
+          </tr>
+        )}</tbody>
+      </table>
+      <p>{tc ? "兩欄的量尺不同。比較的是六項分數的高低分布。" :
+        "The columns use different scales. We compare the pattern of highs and lows across all six."}</p>
+      <p className="match-math">r ≈ {correlation.toFixed(4)} · {tc ? "興趣相似度" : "Interest similarity"} {percent}%</p>
+      <a className="match-source" href={card.urls.onet} target="_blank" rel="noopener noreferrer">
+        {card.onet_title} · O*NET {card.soc} <ExternalLink size={14} aria-hidden="true"/>
+      </a>
+      <p>{careerStep(card,quiz.form,quiz.skillFocus ?? [],lang)}</p>
     </details>
   );
-});
+}
+
+function MatchCard({item, report}: {item: InterestComparison; report: ReportProps}) {
+  const {card, percent, rank} = item;
+  const {lang, quiz, data} = report;
+  const tc = lang === "tc";
+  const slug = card.slug;
+  return (
+    <div className="ranked-entry" data-position={rank ?? undefined}>
+      <div className="matched-card" data-rank={rank ?? undefined}>
+        <div className="match-banner" data-tentative={rank === null || undefined}>
+          <div className="match-caption">
+            {rank === null ? <span>{tc ? "暫供參考" : "Tentative"}</span>
+              : <span className="match-rank">{ui(lang)("prefRank",{n:String(rank)})}</span>}
+            <span className="match-label">{tc ? "興趣相似度" : "Interest similarity"}</span>
+          </div>
+          <strong className="match-value tnum">{percent}<span>%</span></strong>
+          <span className="match-meter" aria-hidden="true"><span style={{width:percent+"%"}}/></span>
+        </div>
+        <CareerCard3D card={card} cardIndex={card.id-1} totalCards={data.cards.length}
+          lang={lang} electives={data.electives} selectedElectives={quiz.electives}
+          isFlipped={report.flippedSlugs.has(slug)} isSaved={report.savedSlugs.has(slug)}
+          isCompared={report.compareSlugs.includes(slug)} onToggleFlip={report.onToggleFlip}
+          onToggleSave={report.onToggleSave} onToggleCompare={report.onToggleCompare}
+          onOpenDetail={report.onOpenDetail} onAskAi={report.onOpenAdvisor} />
+      </div>
+      <MatchDetails item={item} report={report}/>
+    </div>
+  );
+}
 
 export function RankedCareers({ report }: { report: ReportProps }) {
-  const { aiResult, lang, data, quiz } = report;
-  const [query, setQuery] = useState("");
-  // A search narrows this report only. Keep the original rank and leave the
-  // library query, filters, and card order untouched.
-  const ranked = useMemo(() => {
-    if (!query.trim()) return aiResult.allScored;
-    const found = new Set(conversationalSearch(data, query).hits.map(item => item.card.slug));
-    return aiResult.allScored.filter(item => found.has(item.card.slug));
-  }, [aiResult, data, query]);
+  const { aiResult, lang, data, comparisons } = report;
   const tc = lang === "tc";
-  const [visible, setVisible] = useState(BATCH);
-  const sentinel = useRef<HTMLButtonElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
-  const [nearby, setNearby] = useState<Set<number>>(() => new Set());
-  const canDefer = !query.trim() && typeof IntersectionObserver !== "undefined";
-  // Keep the first batch ready for "Back to top". A single observer covers the
-  // other rows and preloads them well before the person reaches them.
-  useEffect(() => {
-    if (!canDefer || visible <= BATCH || !grid.current) return;
-    const observer = new IntersectionObserver(entries => {
-      setNearby(prev => {
-        const now = new Set(prev);
-        for (const entry of entries) {
-          const rank = Number((entry.target as HTMLElement).dataset.position);
-          if (entry.isIntersecting || entry.target.contains(document.activeElement)) now.add(rank);
-          else now.delete(rank);
-        }
-        return now;
-      });
-    }, { rootMargin: "1800px 0px" });
-    grid.current.querySelectorAll(".ranked-entry[data-position]").forEach(entry => {
-      if (Number((entry as HTMLElement).dataset.position) > BATCH) observer.observe(entry);
-    });
-    return () => observer.disconnect();
-  }, [visible, canDefer]);
-  const more = visible < ranked.length;
-  const next = () => setVisible(n => Math.min(ranked.length, n + BATCH));
-  useEffect(() => {
-    if (!sentinel.current || !more || !canDefer) return;
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) {
-        observer.disconnect();
-        setVisible(n => Math.min(ranked.length, n + BATCH));
-      }
-    }, {rootMargin: "0px 0px 480px 0px"});
-    observer.observe(sentinel.current);
-    return () => observer.disconnect();
-  }, [visible, more, ranked.length, canDefer]);
-
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(SHORTLIST_SIZE);
+  const searching = !!query.trim();
+  // A lookup runs across the full library, without changing the shortlist or shared card filters.
+  const results = useMemo(() => {
+    if (!query.trim()) return comparisons.picks;
+    const found = new Set(conversationalSearch(data, query).hits.map(item => item.card.slug));
+    return comparisons.all.filter(item => found.has(item.card.slug));
+  }, [comparisons, data, query]);
+  const heading = searching ? (tc ? "搜尋結果" : "Search results")
+    : aiResult.showMatches ? (tc ? "興趣最相近的職業" : "Your closest interest matches")
+      : (tc ? "六個職業的興趣相似度" : "Six careers to compare");
+  const searchLabel = tc ? "搜尋其他職業或卡號" : "Find a career or card number";
   return (
     <section className="ranked-careers" id="report-rankings" aria-labelledby="ranked-heading">
       <div className="report-heading">
         <div>
-          <span className="report-small">{!aiResult.showMatches ? (tc ? "探索不同興趣方向，次序不分先後" : "Explore a mix of careers · Unranked") : ui(lang)("rankedBy")}</span>
-          <h2 id="ranked-heading" tabIndex={-1}>{tc ? `探索 ${aiResult.allScored.length} 個職業` : `Explore ${aiResult.allScored.length} careers`}</h2>
+          <span className="report-small">{tc ? "你的興趣與職業" : "Your interests and careers"}</span>
+          <h2 id="ranked-heading" tabIndex={-1}>{heading}</h2>
         </div>
         <label className="library-search report-search">
           <Search size={18} aria-hidden="true"/>
-          <input id="report-career-search" type="search" autoComplete="off"
-            placeholder={ui(lang)("searchReport")} aria-label={ui(lang)("searchReport")} value={query}
-            onChange={e => { setVisible(BATCH); setQuery(e.target.value); }} />
+          <input id="report-career-search" type="search" autoComplete="off" placeholder={searchLabel}
+            aria-label={searchLabel} value={query} onChange={e => {
+              setLimit(SHORTLIST_SIZE);
+              setQuery(e.target.value);
+            }} />
         </label>
       </div>
-      {aiResult.showMatches && <p className="score-notice">{ui(lang)("scoreNote")}</p>}
-      {!ranked.length && <p role="status">{ui(lang)("noCards")}</p>}
-      <div id="report-grid" ref={grid} className="card-grid">
-        {ranked.slice(0, visible).map(match => {
-          const { card } = match;
-          const { slug } = card;
-          return (
-            <div key={slug} className="ranked-entry" data-position={match.rank}
-              onFocus={event => {
-                if (!event.target.closest(".deferred-card")) return;
-                // Tab and screen-reader navigation can enter an offscreen row.
-                setNearby(prev => new Set(prev).add(match.rank));
-                requestAnimationFrame(() => {
-                  document.getElementById(`btn-flip-${slug}`)?.focus();
-                });
-              }}>
-              <MatchCard deferFaces={canDefer && match.rank > BATCH && !nearby.has(match.rank)}
-                card={card} cardIndex={card.id - 1} totalCards={data.cards.length}
-                lang={lang} electives={data.electives} selectedElectives={quiz.electives}
-                isFlipped={report.flippedSlugs.has(slug)} isSaved={report.savedSlugs.has(slug)}
-                isCompared={report.compareSlugs.includes(slug)} matchObj={aiResult.showMatches ? match : null}
-                onToggleFlip={report.onToggleFlip} onToggleSave={report.onToggleSave}
-                onToggleCompare={report.onToggleCompare} onOpenDetail={report.onOpenDetail}
-                onAskAi={report.onOpenAdvisor} />
-              {aiResult.showMatches && <MatchDetails match={match} report={report} />}
-            </div>
-          );
-        })}
+      <p className="score-notice">
+        {aiResult.showMatches ?
+          (tc ? "百分比越高，你的六項興趣分布與工作越相近。同分的職業並列。" :
+            "A higher percentage means the job’s interest pattern is closer to yours. Equal percentages share a rank.")
+          : (tc ? "這次的喜好可能隨情境改變。百分比只比較這次的興趣分布，職業例子不分排名。" :
+            "Your preferences varied. These tentative percentages compare this session’s interests only. Careers are unranked.")}
+        {" "}{tc ? "分數接近的職業都值得探索。相似度不代表能力或受聘機會。" : "Treat close scores alike. They don’t measure ability or hiring chances."}
+      </p>
+      <details className="similarity-method">
+        <summary>{tc ? "百分比怎樣計算？" : "How is this percentage calculated?"}</summary>
+        <p>{tc ? "我們將報告上六項興趣分數，逐項對照 O*NET 31.1 的六項職業評分。職業代碼只列出一至三項主要興趣，計算時則採用全部六項。"
+          : "We compare all six scores shown in your report with six O*NET 31.1 ratings. The job code highlights one to three interests, but all six count."}</p>
+        <p>{tc ? "先計算皮爾遜相關係數 r，再由本程式換算成相似度，四捨五入至整數。O*NET 並無提供個人配對百分比。"
+          : "HK Career Quest converts the Pearson correlation r into a similarity percentage, rounded to the nearest whole number. O*NET supplies the occupational ratings. This app calculates your percentage."}</p>
+        <p className="match-math">100 × (1 − √((1 − r) / 2))</p>
+        <p>{tc ? "分布方向完全相同為 100%，完全相反為 0%。科目、技能和工作模式不計入這個百分比。"
+          : "Identical patterns give 100% and opposite patterns give 0%. Subjects, skills and work style do not change this comparison."}</p>
+        <a href="https://www.onetcenter.org/dictionary/31.1/excel/career_interest_types.html" target="_blank" rel="noopener noreferrer">
+          {tc ? "核對 O*NET 職業興趣資料" : "Check O*NET career interest data"} <ExternalLink size={14} aria-hidden="true"/>
+        </a>
+      </details>
+      {searching && <div className="lookup-state">
+        <span role="status">{results.length
+          ? tc ? "找到 " + results.length + " 個職業" : results.length + (results.length === 1 ? " career found" : " careers found")
+          : ui(lang)("noCards")}</span>
+        <button type="button" onClick={() => {
+          setQuery("");
+          setLimit(SHORTLIST_SIZE);
+          document.getElementById("report-career-search")?.focus();
+        }}>{tc ? "返回六個職業" : "Back to six careers"}</button>
+      </div>}
+      <div id="report-grid" className="card-grid">
+        {results.slice(0,limit).map(item => <MatchCard key={item.card.slug} item={item} report={report}/>)}
       </div>
       <div className="report-end">
-        <span role="status" className="tnum">{Math.min(visible, ranked.length)} / {ranked.length}</span>
-        {more && <button type="button" className="report-btn" ref={sentinel} id="report-load-more" onClick={next}>
-          {tc ? "載入更多職業" : "Load more careers"}
-        </button>}
-        <button type="button" className="report-btn" onClick={() => document.getElementById("report-rankings")?.scrollIntoView()}>{!aiResult.showMatches ? (tc ? "回到卡牌頂部" : "Back to first card") : tc ? "返回排名首位" : "Back to top matches"}</button>
+        {searching && limit < results.length &&
+          <button type="button" className="report-btn" id="report-load-more" onClick={()=>setLimit(n=>n+SHORTLIST_SIZE)}>
+            {tc ? "顯示更多搜尋結果" : "Show more results"}
+          </button>}
+        <button type="button" className="report-btn" id="report-library" onClick={report.onBrowseAllCards}>
+          {tc ? "瀏覽全部職業卡" : "Browse all career cards"}
+        </button>
       </div>
     </section>
   );

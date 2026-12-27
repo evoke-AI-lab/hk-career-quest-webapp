@@ -77,15 +77,20 @@ async function check(browser,c,lang) {
     if (code === "RSC") assert.match(await page.innerText(".story-label"),/暫定|provisional/i);
     await tap("#story-next");
     await page.locator('[data-chapter="3"]').waitFor();
-    assert.equal(await page.locator(".story-meter").count(),c.reason ? 0 : 1);
+    assert.equal(await page.locator(".story-meter").count(),code ? 1 : 0);
     await tap("#story-skip");
     await photo(".report-intro","report");
     const counts = (await page.innerText(".profile-list .report-small")).match(/\d+/g).map(Number);
     assert.deepEqual(counts,[6,c.answered ?? 18,c.skipped ?? 0]);
     assert.equal(await page.locator(".report-bars details").count(),6);
-    assert.equal(await page.locator(".profile-radar").count(),c.reason ? 0 : 1);
-    assert.equal(await page.locator(".score-notice").count(),c.reason ? 0 : 1);
+    assert.equal(await page.locator(".profile-radar").count(),code ? 1 : 0);
+    assert.equal(await page.locator(".score-notice").count(),code ? 1 : 0);
     assert.equal(await page.locator(".report-bars .interest-bar").count(),code ? 6 : 0);
+    if (!baseline) {
+      assert.equal(await page.locator("#report-grid .match-value").count(),code ? 6 : 0);
+      assert.equal(await page.locator("#report-grid .match-rank").count(),c.reason ? 0 : 6);
+      assert.equal(await page.locator(".match-banner[data-tentative]").count(),code === "RSC" ? 6 : 0);
+    }
     if (code) {
       const letters = await page.locator(".report-intro [data-letter]").allTextContents();
       assert.equal(letters.join(""),code);

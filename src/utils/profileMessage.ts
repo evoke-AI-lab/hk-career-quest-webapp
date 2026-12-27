@@ -92,7 +92,7 @@ export function provisionalCopy(result: AIAnalysisResult, lang: Lang) {
       ? (tc ? `你在同分組合中選了 ${code}。這次的職業例子不分排名。`
         : `You chose ${code} from the tied combinations. Careers remain unranked.`)
       : (tc ? `${code} 反映你這次得分最高的三項興趣。` : `${code} reflects your top three interests today.`),
-    tip: tc ? "目前未有足夠把握排列職業。先選兩項不同的活動試試，看看哪一項令你想再做一次。"
-      : "There’s too much uncertainty to rank careers. Try two different activities. Which would you do again?",
+    tip: tc ? "本次職業不分排名。可先比較兩個職業的興趣相似度，再想想哪項工作最吸引你。"
+      : "Careers are unranked. Compare the interest patterns of two jobs. Which task would you try first?",
   };
 }
