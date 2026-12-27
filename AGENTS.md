@@ -28,9 +28,14 @@ Use npm here, not pnpm.
 
 - **Students' answers stay on their device, in memory only.** No cookie, no browser storage, no analytics, no new outside
   service. The app promises this to its users.
-- **A user's own AI key** lives in React state only, and goes only to the provider they chose. Never log or store it.
-- **`server.mjs` is the lock under the portal.** Keep it free of dependencies, and let no request except the health check
-  through without a valid identity token. Never log the token.
+- **Under the portal there is one way to an AI:** the page, `POST api/coach` in `server.mjs`, the portal. No key, no provider and
+  no other address, because the portal counts each call for the visitor. It asks only when the visitor presses Send, and sends
+  that question with the summaries they ticked. Never log a question, a summary or an answer.
+- **A user's own AI key** exists only in a copy that runs on its own. It lives in React state only, and goes only to the provider
+  they chose. Never log or store it.
+- **What the coach is told** is in `coach-rules.mjs`, for both ways. Nothing that a visitor writes goes into it.
+- **`server.mjs` is the lock under the portal.** Keep it free of dependencies (`coach-rules.mjs` is packed with it), and let no
+  request except the health check through without a valid identity token. Never log the token.
 - **No service worker or PWA manifest in the portal build.** The build that runs on its own keeps both.
 - **Figures and career data** come only from the sources in `DATA_LICENSE.md`. Never invent or guess a number, and keep the
   required notices.
