@@ -36,6 +36,7 @@ import { createDefaultQuizInput } from "./engine/quizDefaults.ts";
 import "./components/quizJourney.css";
 import "./components/hongKong.css";
 import { CardDeckGallery, type GallerySnapshot } from "./components/CardDeckGallery.tsx";
+import { PortalBar } from "./components/PortalBar.tsx";
 type AppView = "quiz" | "cards" | "compare" | "deck" | GuideView;
 
 const entry = entryParams(new URL(window.location.href));
@@ -339,6 +340,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   return (
     <CareerContext value={{ form: quiz.form, skillFocus: quiz.skillFocus, comparisons }}>
     <CardMotion value={motion}>
+      {/* Not during the activity: its answers are only in memory, and leaving by accident would lose them. */}
+      {!focused && <PortalBar lang={lang} />}
       {/* CLEAN MINIMAL MOBILE-FIRST TOP BAR */}
       <header className={"topbar"+(focused?" topbar-focus":"")}>
         <div className="topbar-inner">
