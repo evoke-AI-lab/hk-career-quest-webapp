@@ -1,6 +1,8 @@
+import { interestScale, onetCode } from "../data/onetCode.ts";
 import { useDetails } from "../data/useCareers.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
 import { ui } from "../../lib/i18n";
+import { InlineSimilarity } from "./InterestBadge.tsx";
 import { useCareerStage } from "./careerContext.ts";
 import { cardSkills, careerStep, skillNames } from "../engine/pathways.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
@@ -98,7 +100,7 @@ export function CompareArena({
     const tokens = q.split(/\s+/).filter(Boolean);
     return data.cards
       .filter((c) => {
-        const hay = `HKHC ${String(c.id).padStart(3, "0")} ${c.onet_title} ${c.title_en} ${c.title_tc} ${c.riasec_top3} ${c.soc} ${c.tags.join(" ")}`.toLowerCase();
+        const hay = `HKHC ${String(c.id).padStart(3, "0")} ${c.onet_title} ${c.title_en} ${c.title_tc} ${onetCode(c)} ${c.soc} ${c.tags.join(" ")}`.toLowerCase();
         return tokens.every((t) => hay.includes(t));
       })
       .sort((a, b) => Number(b.featured) - Number(a.featured) || a.id - b.id)
@@ -108,7 +110,7 @@ export function CompareArena({
   const radarSeries: RadarSeries[] = useMemo(() => {
     const out: RadarSeries[] = picked.map((card, i) => {
       const vals = {} as Record<RiasecKey, number>;
-      for (const k of RIASEC_KEYS) vals[k] = Math.round((card.riasec[k] / 7) * 100);
+      for (const k of RIASEC_KEYS) vals[k] = interestScale(card.riasec[k]);
       return {
         label: card.slug,
         color: COMPARE_COLORS[i],
@@ -120,7 +122,7 @@ export function CompareArena({
   }, [picked]);
 
   const common = picked.length > 1
-    ? RIASEC_KEYS.filter(k => picked.every(c => c.riasec_top3.includes(k))) : [];
+    ? RIASEC_KEYS.filter(k => picked.every(c => onetCode(c).includes(k))) : [];
   const groupCodes = new Set(picked.map(c => hkFacts(c).family?.group).filter(Boolean));
   const groupRepeated = groupCodes.size < picked.filter(c => c.hk.family).length;
   const missing = tc ? "暫無資料" : "Unavailable";
@@ -223,7 +225,7 @@ export function CompareArena({
                       }}
                     >
                       <img
-                        {...getArtProps(c.art_key || c.slug, c.riasec_top3)}
+                        {...getArtProps(c.art_key || c.slug, onetCode(c))}
                         alt=""
                         width={64}
                         height={48}
@@ -232,7 +234,7 @@ export function CompareArena({
                       <span className="cmp-hit-meta">
                         <strong>{tc ? c.title_tc : c.title_en}</strong>
                         <small className="tnum">
-                          {c.riasec_top3} · HKHC {String(c.id).padStart(3, "0")}
+                          {onetCode(c)} · HKHC {String(c.id).padStart(3, "0")}
                         </small>
                       </span>
                       <span className="cmp-hit-act">
@@ -283,7 +285,7 @@ export function CompareArena({
                 </div>
               );
             }
-            const suit = (card.riasec_top3[0] || "I") as RiasecKey;
+            const suit = (onetCode(card)[0] || "I") as RiasecKey;
             return (
               <div
                 key={card.slug}
@@ -292,7 +294,7 @@ export function CompareArena({
               >
                 <div className="cmp-slot-art-wrap">
                   <img
-                    {...getArtProps(card.art_key || card.slug, card.riasec_top3)}
+                    {...getArtProps(card.art_key || card.slug, onetCode(card))}
                     alt={tc ? card.title_tc : card.title_en}
                     width={800}
                     height={600}
@@ -316,7 +318,7 @@ export function CompareArena({
                       aria-hidden="true"
                     />
                     <TcgElementCrest code={suit} size={13} />
-                    <span className="tnum cmp-slot-code">{card.riasec_top3}</span>
+                    <span className="tnum cmp-slot-code">{onetCode(card)}</span>
 
                     <span className="tnum cmp-slot-qf">HKHC {String(card.id).padStart(3, "0")}</span>
                   </div>
@@ -329,6 +331,7 @@ export function CompareArena({
                     <ArrowUpRight size={14} />
                   </button>
                   <div className="cmp-slot-sub">{tc ? card.title_en : card.title_tc}</div>
+                  <InlineSimilarity slug={card.slug} lang={lang}/>
                 </div>
               </div>
             );
@@ -355,7 +358,7 @@ export function CompareArena({
                     />
                     <strong>{tc ? c.title_tc : c.title_en}</strong>
                     <span className="tnum" style={{ opacity: 0.75 }}>
-                      ({c.riasec_top3})
+                      ({onetCode(c)})
                     </span>
                   </span>
                 ))}
@@ -364,7 +367,7 @@ export function CompareArena({
               {picked.length >= 2 ? (
                 <div className="cmp-winners-grid">
                   <div className="cmp-winner-card">
-                    <span className="cmp-win-k">{tc ? "前三項中的共同興趣" : "Shared top-three interests"}</span>
+                    <span className="cmp-win-k">{tc ? "O*NET 代碼的共同興趣" : "Shared O*NET interests"}</span>
                     <strong>{common.join(" · ") || (tc ? "沒有共同代碼" : "No shared letters")}</strong>
                     <small>{tc ? "美國 O*NET 31.1 · 量表 1 至 7 分" : "US O*NET 31.1 · scale of 1–7"}</small>
                   </div>
@@ -414,7 +417,7 @@ export function CompareArena({
                         {tc ? c.title_tc : c.title_en}
                       </button>
                       <div className="cmp-th-meta tnum">
-                        {c.riasec_top3} · SOC · {c.soc}
+                        {onetCode(c)} · SOC · {c.soc}
                       </div>
                     </th>
                   ))}

@@ -5,61 +5,64 @@
   scroll-margin-top: 82px;
   container-type: inline-size;
 }
-.deferred-card {
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 10%;
-  width: 100%;
-  aspect-ratio: 63 / 88;
-  border: 1px solid var(--border-subtle);
-  border-radius: 4.45cqw;
-  color: var(--text-secondary);
-  font-size: 1.15rem;
-  font-weight: 700;
-  background: var(--bg-surface);
+/* Match information belongs outside the flipping card so both faces retain the score. */
+/* Global scroll-padding already leaves 88px for the header. */
+#report-rankings, #ranked-heading {scroll-margin-top:env(safe-area-inset-top)}
+#report-rankings .report-small {color:#12655d; font-size:.94rem}
+#report-rankings .score-notice {text-wrap:pretty; max-width:82ch; color:var(--text-secondary);
+  line-height:1.55; font-size:1rem; margin:10px 0 0}
+#report-rankings .report-heading {align-items:flex-end; gap:12px}
+.report-search {width:min(100%, 24rem); min-width:0}
+.report-search input {min-width:0}
+.ranking-grid {grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; list-style:none; padding:0}
+.ranked-entry {
+  background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:20px;
+  box-shadow:0 4px 12px #0d36560c; padding:0 9px 5px; container-type:inline-size;
 }
 .match-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 4px 9px;
-  font-size: .88rem;
-  font-weight: 750;
+  color:#075f56; padding:15px 7px 13px; display:grid; grid-template-columns:1fr auto;
+  align-items:center; gap:11px; line-height:1.2;
 }
-.match-rank {
-  color: var(--text-secondary);
-  font-size: 1rem;
-  letter-spacing: -.035em;
+.match-caption {display:grid; gap:4px; min-width:0; font-size:.9rem; font-weight:700}
+.match-label {color:var(--text-primary); font-size:clamp(.92rem,5cqw,1.125rem); font-weight:760}
+.match-value {
+  font-family:var(--font-sans); font-weight:800; letter-spacing:-.055em;
+  font-size:clamp(2.5rem,15cqw,3.5rem); line-height:1;
 }
-.match-meter {
-  flex: 1;
-  overflow: hidden;
-  height: 7px;
-  background: var(--border-subtle);
-  border-radius: 10px;
+.match-value span {font-size:.68em; margin-inline-start:.08em; letter-spacing:-.02em}
+.match-meter {grid-column:1/-1; overflow:hidden; height:8px; background:#dfebe8; border-radius:10px}
+.match-meter > span {height:100%; display:block; border-radius:inherit; background:#108679}
+.match-banner[data-tentative] {color:#194d8c}
+.match-banner[data-tentative] .match-meter {background:#dce7f4}
+.match-banner[data-tentative] .match-meter > span {background:#2565ae}
+.similarity-method {max-width:74ch; color:var(--text-secondary); font-size:1rem; line-height:1.55}
+.similarity-method summary, .lookup-state button {color:var(--brand-primary); cursor:pointer; font-weight:720; padding:10px 0}
+.similarity-method p {margin:0 0 10px}
+.similarity-method a, .match-source {color:var(--brand-primary); text-decoration:underline; text-underline-offset:3px}
+.match-source {display:block; font-size:.92rem; margin:10px 0; overflow-wrap:anywhere}
+.match-source svg, .similarity-method svg {vertical-align:middle}
+.lookup-state {display:flex; flex-wrap:wrap; align-items:center; gap:12px; justify-content:space-between}
+.lookup-state button {background:none; border:none; min-height:44px}
+.match-more table {border-collapse:collapse; width:100%; font-size:.92rem; font-variant-numeric:tabular-nums}
+.match-more caption {text-align:left; font-size:1rem; margin:.4rem 0}
+.match-more th, .match-more td {text-align:right; padding:7px 0; border-bottom:1px solid var(--border-subtle)}
+.match-more th:first-child {text-align:left}
+.match-more th small {display:block; font-weight:500; font-size:.85rem}
+.match-more .interest-coin {display:inline-grid; width:1.45rem; height:1.45rem; font-size:.85rem; margin-inline-end:.35rem}
+.match-math {font-variant-numeric:tabular-nums; font-weight:700; color:var(--text-primary)}
+@media (max-width:1000px) {
+  .ranking-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.match-meter > span {height: 100%; display: block; border-radius: inherit; background: var(--brand-primary)}
-.match-value {display: flex; align-items: baseline; gap: 6px; color: var(--brand-primary)}
-.match-value strong {
-  font-family: var(--font-sans);
-  font-weight: 800;
-  line-height: 1.17;
-  letter-spacing: -.065em;
-  font-size: clamp(1.75rem, 10.5cqw, 2.6rem);
-}
-.match-rank {white-space:nowrap; font-size:clamp(.82rem,4.1cqw,1rem); letter-spacing:0}
-.match-value {font-size:clamp(.79rem,3.85cqw,.93rem);line-height:1.16}
-.match-banner {gap:2.5cqw}
-.match-meter {min-width:0}
-#report-rankings {scroll-margin-top:var(--top-space)}
-#report-rankings .score-notice {text-wrap:pretty;max-width:62ch;color:var(--text-secondary);line-height:1.4;font-size:.92rem}
-@media(max-width:640px) {
+@media (max-width:660px) {
   #report-rankings {padding-top:7px}
-  #report-rankings #report-grid {margin-top:12px}
-  #report-rankings .report-heading {gap:6px}
-  #report-rankings .report-small {font-size:.85rem}
+  #report-rankings .ranking-grid {margin-top:12px; grid-template-columns:minmax(0,1fr); row-gap:18px; max-width:410px; margin-inline:auto}
+  #report-rankings .report-heading {gap:10px}
   #report-rankings .report-search {max-width:100%}
+  #report-rankings .score-notice {font-size:.96rem}
+}
+@container (max-width:282px) {
+  .match-more table {font-size:.86rem}
+  .match-more .interest-coin {width:1.2rem; height:1.2rem; margin-inline-end:.2rem; font-size:.78rem}
 }
 .story-score:has(.story-meaning) {flex-wrap:wrap;row-gap:2px}
 .story-meaning {flex:1 0 100%;font-size:.92rem;font-weight:600;line-height:1.35;color:currentColor}
@@ -79,4 +82,95 @@
 @media print {
   .matched-card {display: contents}
   .match-banner {display: none}
+}
+
+.library-matches {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:12px 0;
+  color:var(--text-secondary);font-size:.96rem;line-height:1.4;font-weight:620}
+.library-match .match-banner {background:#fff;border-radius:15px 15px 0 0;border:1px solid var(--border-subtle);
+  border-bottom:0;padding:12px 13px 17px;margin:0 3px -8px;gap:8px}
+.library-match .match-value {font-size:clamp(2.1rem,12cqw,2.8rem)}
+.library-match .match-caption {font-size:.86rem;gap:3px}
+.library-match .match-meter {height:6px}
+.inline-similarity {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  color:#075f56;font-size:.92rem;background:#e9f7f3;font-weight:680;gap:5px;padding:7px 11px;
+  font-variant-numeric:tabular-nums;line-height:1.3}
+.inline-similarity[data-tentative] {color:#194d8c;background:#edf4ff}
+.inline-similarity strong {font-size:1.35rem;font-weight:820}
+.modal-sheet>.inline-similarity {flex-shrink:0;padding:6px 21px}
+.cmp-slot-sub+.inline-similarity {border-radius:9px;margin-top:7px;font-size:.83rem}
+
+.match-view {display:inline-flex;gap:4px;align-items:stretch;background:#e3edf5;border-radius:14px;padding:4px;margin:9px 0 7px}
+.match-view button,.library-matches button,.index-controls :is(select,button) {
+  font:inherit;font-size:.94rem;font-weight:720;border:1px solid #baceda;background:white;
+  border-radius:11px;padding:8px 15px;min-height:44px;color:#164f84;line-height:1.25;cursor:pointer;
+}
+.match-view button {border-color:transparent;background:none;text-wrap:balance}
+.match-view button[aria-pressed=true],.library-matches button[aria-pressed=true] {background:#115d57;color:white;border-color:#115d57}
+.match-view button:hover,.library-matches button:hover,.index-controls button:enabled:hover {box-shadow:inset 0 0 0 2px #6fa6a1}
+.index-controls button:disabled {opacity:.5;cursor:default}
+.index-controls {display:flex;gap:7px;justify-content:center}
+.index-controls select {padding-inline:7px}
+.index-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:10px 0 15px}
+#index-summary {margin:0;color:var(--text-secondary);font-size:.97rem;scroll-margin-top:env(safe-area-inset-top)}
+#similarity-list {margin:12px 0 20px; row-gap:24px}
+/* The global 88px scroll padding already covers part of the two sticky bars. */
+#similarity-list > li {scroll-margin-top:calc(var(--top-space) - 20px)}
+#similarity-list > li:focus-visible {outline:3px solid var(--brand-primary); outline-offset:3px}
+/* Reserve the 63 × 88 mm trim on the persistent parent. Otherwise WebKit
+   clamps scrollY when the outgoing face is removed on a jump to the last row. */
+@media screen {
+  #similarity-list .matched-card {
+    display:grid; grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto calc(100cqw * 88 / 63);
+  }
+}
+.ranked-cover {
+  width:100%; display:flex; flex-direction:column; gap:8px;
+  align-items:center; justify-content:center; padding:6%; border-radius:4.7%;
+  background:var(--bg-surface-subtle); text-align:center; color:var(--text-secondary);
+  overflow-wrap:anywhere; font-size:.91rem;
+}
+.ranked-cover strong {font-size:1.15rem; color:var(--text-primary)}
+@media(max-width:820px){
+  .match-view button {padding:7px 9px}
+}
+@media(max-width:500px){
+  .index-controls {gap:5px;width:100%;flex-wrap:wrap}
+  .index-controls :is(select,button) {padding:7px;font-size:.88rem}
+  .match-view {width:100%}
+  .match-view button {flex:1;font-size:.9rem}
+}
+@media(max-width:360px) {
+  #ranked-heading {font-size:1.35rem}
+  #report-rankings .score-notice {font-size:.9rem;line-height:1.4;margin-top:7px}
+  #report-rankings .report-heading {gap:7px}
+}
+
+/* The full index is open on entry. Keep its navigation within easy reach on phones. */
+.index-shortcuts {
+  display:flex; align-items:center; gap:7px; position:sticky; top:var(--top-space); z-index:2;
+  padding:8px 0; margin-bottom:6px; background:var(--bg-page,#f2f7fb);
+}
+.index-shortcuts :is(button,select) {
+  font:inherit; font-size:.9rem; line-height:1.25; color:#154f81; min-height:44px;
+  border:1px solid #c9dae8; border-radius:11px; padding:7px 12px; background:white;
+  cursor:pointer; font-weight:690; display:inline-flex; align-items:center; justify-content:center; gap:4px
+}
+.index-shortcuts button:last-child {margin-left:auto}
+.index-shortcuts :is(button,select):hover {border-color:var(--brand-primary)}
+@media(max-width:500px) {
+  .index-shortcuts {gap:4px}
+  .index-shortcuts :is(button,select) {min-width:0; padding:7px 6px; font-size:.83rem}
+  .index-shortcuts select {max-width:34%}
+  .index-shortcuts button svg {display:none}
+  .index-row {gap:6px}
+  #index-summary {font-size:.89rem}
+  .match-view button {padding-inline:4px; font-size:.86rem}
+  .match-view button:lang(zh) {white-space:nowrap}
+  .index-shortcuts :is(button,select) {min-height:40px}
+  .index-shortcuts {margin-bottom:2px}
+}
+@media print {
+  .index-shortcuts,.index-row,.index-controls {display:none}
+  .ranking-grid > * {break-inside:avoid}
 }

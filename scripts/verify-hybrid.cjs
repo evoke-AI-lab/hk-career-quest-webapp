@@ -1,22 +1,48 @@
 // Deterministic software checks only. These are synthetic response patterns,
 // never a substitute for measuring reliability or validity with participants.
 const assert = require("node:assert/strict");
-const { existsSync } = require("node:fs");
+const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { warmUps, roundRobin, newScenes } = require("../src/engine/choiceBank.ts");
-const { followUps, choiceProfile, onRoute, visiblePair } = require("../src/engine/choiceScoring.ts");
+const { warmUps, roundRobin, newScenes, practice } = require("../src/engine/choiceBank.ts");
+const { individualItems } = require("../src/engine/individualRatings.ts");
+const { followUps, choiceProfile, onRoute, visiblePair, scaleAnswer } = require("../src/engine/choiceScoring.ts");
 const { journeyFor } = require("../src/engine/quizJourney.ts");
 const { createDefaultQuizInput, RIASEC_KEYS: keys, analyzeStudent } = require("../src/engine/aiEngine.ts");
 const data = require("../src/data/careers_oss.json");
 const areas = x => [x.a.area,x.b.area];
 const sorted = xs => xs.slice().sort().join("");
 const close = (a,b) => assert(Math.abs(a-b)<1e-10, a+" ≠ "+b);
-const art = [...warmUps,...[...roundRobin,...newScenes].flatMap(t=>[t.a,t.b])];
+const scenes = [practice,...roundRobin,...newScenes];
+const pairActivities = [...warmUps,...scenes.flatMap(t=>[t.a,t.b])];
+const art = [...pairActivities,...individualItems];
 assert.equal(sorted(warmUps.map(w=>w.dim)),sorted(keys));
-assert.equal(new Set(art.map(p=>p.art)).size,66);
-for(const {art:key} of art) assert(existsSync(join(__dirname,"..","public/cards",key+".webp")),key);
-for(const lang of ["tc","en"]) {
-  const content=[...art,...roundRobin,...newScenes].map(i=>i[lang]);
+const panels = new Set(art.map(p=>p.art));
+assert.equal(panels.size,98);
+assert.equal(art.length,panels.size);
+for (const key of panels) {
+  assert.match(key,/^(?:practice|(?:warm|pair|extra|rating)-\d+)\/[ab]$/);
+  const sheet = key.split("/")[0];
+  if (key.endsWith("/b")) continue;
+  assert(panels.has(sheet+"/b"),key);
+  const bytes=readFileSync(join(__dirname,"..","public/activities",sheet+".webp"));
+  assert.equal(bytes.toString("ascii",8,12),"WEBP",sheet);
+  assert.equal(bytes.readUInt32LE(4)+8,bytes.length,sheet);
+}
+for (const scene of scenes) {
+  for (const mirror of [false,true]) {
+    const tasks=visiblePair(scene,mirror);
+    for (const [i,task] of tasks.entries()) {
+      const expected = (mirror ? 1-i : i) ? scene.b : scene.a;
+      assert.equal(task.art,scene.id+"/"+(expected===scene.a?"a":"b"));
+      assert.equal(task.tc,expected.tc);
+      assert.equal(task.en,expected.en);
+      assert.equal(scaleAnswer(scene,mirror,i*4).pick,expected.area);
+    }
+  }
+}
+// A task may be shared by the two formats, but is unique within each one.
+for(const lang of ["tc","en"]) for (const bank of [[...pairActivities,...scenes],individualItems]) {
+  const content=bank.map(i=>i[lang]);
   assert(content.every(s=>lang==="en"?/[A-Za-z]/.test(s):/[\u3400-\u9fff]/.test(s)));
   assert.equal(new Set(content).size,content.length);
   assert.doesNotMatch(content.join("\n"),/RIASEC|Holland|霍蘭德|\([RIASEC]\)|實務型|研究型|藝術型|社會型|企業型|常規型/);
@@ -179,4 +205,4 @@ for(const order of permutations("",keys)){
   n++;
 }
 assert.equal(n,720);
-console.log("Verified all 720 synthetic orders and mirrors, 66 distinct pictures, 15 pairs, adaptive routing, missing answers, mixed choices and six single interests.");
+console.log("Verified all 720 synthetic orders and mirrors, 98 distinct activity panels, practice, 15 pairs, adaptive routing, missing answers, mixed choices and six single interests.");

@@ -119,7 +119,7 @@
 .launch-reset,.journey-mode {display:flex;align-items:center;justify-content:center;gap:.9rem;margin:0 0 1rem}
 .journey-mode button {min-height:44px;padding:8px;border:1px solid var(--j-rule);border-radius:12px;background:var(--j-surface);font-weight:640}
 .journey-mode button[aria-pressed=true] {border-color:var(--brand-primary);color:var(--brand-primary);background:var(--bg-accent-soft)}
-/* One activity per page. Keep five steady targets, even if the question
+/* One activity per page. Keep steady targets, even if the question
    wraps. They act as answer buttons with a visible, reversible selection. */
 .journey-column {
   display:flex;
@@ -230,7 +230,7 @@
 .pref-chips button {border:1px solid var(--j-rule);background:var(--j-surface);border-radius:20px;min-height:42px;color:var(--brand-primary);font-size:.94rem;padding:5px 13px;font-weight:650}
 .pref-chips button:disabled {color:var(--j-teal);background:var(--j-soft)}
 
-@media (min-width:769px) and (max-width:1080px) {
+@media (min-width:769px) and (max-width:1180px) {
   .topbar .desktop-only-btn span {display:none}
   .topbar-inner .nav-btn {padding:7px 8px;font-size:.875rem}
   .topbar-inner .brand-title {font-size:1rem}
@@ -238,13 +238,17 @@
   .topbar .top-actions {gap:5px}
   .topbar-inner .nav-tabs {gap:0}
 }
-@media (min-width:769px) and (max-width:902px) {
+@media (min-width:769px) and (max-width:980px) {
   .topbar .desktop-only-btn {display:none}
   .topbar .brand-title {font-size:.935rem}
   .topbar-inner .nav-btn {padding:6px;gap:3px}
   .topbar .brand {gap:5px}
   .topbar-inner .nav-count {padding:0 4px;font-size:.715rem}
   .topbar .nav-btn svg {display:none}
+}
+@media (min-width:769px) and (max-width:849px) {
+  .topbar .brand-btn {min-width:44px}
+  .topbar:has(#nav-cards-btn.active) .brand-title:lang(en) {display:none}
 }
 @media (max-width:768px) {
   :root {--top-space:calc(59px + env(safe-area-inset-top));--nav-space:calc(67px + env(safe-area-inset-bottom))}

@@ -1,5 +1,6 @@
 import { awaitingChoice, describeInterests } from "./interestNames.ts";
 import { ui } from "../../lib/i18n.ts";
+import { individualItems, individualProfile, MAX_RATING, NEUTRAL_RATING, rated } from "./individualRatings.ts";
 import { warmUps } from "./choiceBank.ts";
 import { precise } from "./scoreMath.ts";
 import { choiceProfile, closeInterests, demoChoices, interestIndex } from "./choiceScoring.ts";
@@ -194,6 +195,7 @@ export const DUEL_SCENARIOS: Record<RiasecKey, DuelScenario[]> = {
 };
 
 export function getActiveQuizItems(mode: QuizMode = "hybrid"): QuizSpark[] {
+  if (mode === "ratings") return individualItems;
   return hasMiniIp && mode === "minip30" ? MINI_IP_ITEMS : warmUps;
 }
 
@@ -212,12 +214,18 @@ export const STYLE_SLIDERS: StyleSliderDef[] = [
   { id: "fastAcademic", left_en: "Less data analysis", left_tc: "較少分析資料", right_en: "More data analysis", right_tc: "經常分析資料" },
 ];
 
+// Preserve the original sample labels. Only the individual activity bank
+// has two new "slightly" levels. Hybrid warm-ups keep their original scale.
+const sampleRating = [0, 1, 3, 5, 6];
 function buildPresetAnswers(dimScores: Record<RiasecKey, [number, number, number, number, number]>): Record<string, number> {
   const out: Record<string, number> = {};
   for (const k of RIASEC_KEYS) {
     const arr = dimScores[k];
     const kl = k.toLowerCase();
-    for (let i = 0; i < 5; i++) out[`${kl}${i + 1}`] = arr[i];
+    for (let i = 0; i < 5; i++) {
+      out[`${kl}${i + 1}`] = arr[i];
+      out["rate-" + k + (i+1)] = sampleRating[arr[i]];
+    }
     out[warmUps.find(q => q.dim === k)!.id] = Math.round(arr.reduce((a,b) => a+b,0)/arr.length);
   }
   return out;
@@ -587,7 +595,7 @@ export function parseFreeText(rawText: string, cards?: CareerCard[]): ParsedFree
  * IP_Career_Returns.pdf): Pearson product-moment correlation r across all 6
  * RIASEC dimensions, invariant to student acquiescence / elevation bias.
  */
-function pearsonCorr(vA: number[], vB: number[]): number {
+export function pearsonCorr(vA: number[], vB: number[]): number {
   let meanA = 0;
   let meanB = 0;
   for (let i = 0; i < 6; i++) {
@@ -761,11 +769,15 @@ export function computeAdaptiveDuels(
 
 export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>, tieChoice?: string): AIAnalysisResult {
   const cards = data.cards || [];
-  const mode: QuizMode = hasMiniIp && rawInput.mode === "minip30" ? "minip30" : "hybrid";
+  const mode: QuizMode = rawInput.mode === "ratings" ? "ratings" : hasMiniIp && rawInput.mode === "minip30" ? "minip30" : "hybrid";
   const activeItems = getActiveQuizItems(mode);
   const hybrid = mode === "hybrid" ? choiceProfile(rawInput) : undefined;
+  const individual = mode === "ratings" ? individualProfile(rawInput) : undefined;
+  const profile = individual ?? hybrid;
   const itemsPerScale = activeItems.length / 6;
-  const maxRawScale = itemsPerScale * 4;
+  const maxItem = individual ? MAX_RATING : 4;
+  const midpoint = individual ? NEUTRAL_RATING : 2;
+  const maxRawScale = itemsPerScale * maxItem;
 
   const form = rawInput.form || "s45";
   const postSchool = pastSchool(form);
@@ -774,8 +786,8 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   const areas = postSchool ? skillAreas.filter(a => rawInput.skillFocus?.includes(a.id)) : [];
   const selectedSkills = areas.map(area => area.id);
   const answers = rawInput.riasecAnswers || {};
-  const duelAnswers = hybrid ? {} : rawInput.duelAnswers || {};
-  const activeDuels = new Set(hybrid ? [] : computeAdaptiveDuels(mode, answers).map(d => d.id));
+  const duelAnswers = profile ? {} : rawInput.duelAnswers || {};
+  const activeDuels = new Set(profile ? [] : computeAdaptiveDuels(mode, answers).map(d => d.id));
   const strengthTraits: RiasecKey[] = Array.isArray(rawInput.strengthTraits)
     ? rawInput.strengthTraits.filter((k): k is RiasecKey => RIASEC_KEYS.includes(k))
     : [];
@@ -795,12 +807,13 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
 
   for (const sp of activeItems) {
     const rawVal = answers[sp.id];
+    if (individual && !rated(rawVal)) continue;
     const cleanVal =
       typeof rawVal === "number" && Number.isFinite(rawVal)
-        ? Math.max(0, Math.min(4, rawVal))
-        : 2;
+        ? Math.max(0, Math.min(maxItem, rawVal))
+        : midpoint;
     rawDim[sp.dim] += cleanVal;
-    if (cleanVal >= 3) {
+    if (cleanVal >= midpoint + 1) {
       driversEnMap[sp.dim].push(sp.facet_en);
       driversTcMap[sp.dim].push(sp.facet_tc);
     }
@@ -836,11 +849,11 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   const pureSd = Math.sqrt(
     pureVals.reduce((acc, v) => acc + (v - pureMean) * (v - pureMean), 0) / 6
   );
-  const normDiff = hybrid?.spread ?? pureSd / maxRawScale;
-  const normElev = pureMean / maxRawScale;
+  const normDiff = profile?.spread ?? pureSd / maxRawScale;
+  const normElev = individual ? (individual.mean+1)/2 : pureMean / maxRawScale;
 
   // Apply gentle free-text semantic nudges scaled to active test range
-  const nudgeScale = hybrid ? 0 : maxRawScale / 12;
+  const nudgeScale = profile ? 0 : maxRawScale / 12;
   const likertWithNudge = RIASEC_KEYS.map(
     (k) => rawDim[k] + (nlp.riasecNudges[k] || 0) * nudgeScale
   );
@@ -852,7 +865,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   // The legacy 30-item adaptation has its own scoring path. The original
   // HK activity uses an uncalibrated, auditable preference index.
   const likertZ = likertWithNudge.map(v => (v - lnMean) / 4);
-  const posteriorVec = hybrid?.vector ?? (parsedDuels.length
+  const posteriorVec = profile?.vector ?? (parsedDuels.length
     ? mapThurstonianFusion(likertZ, 2.2, parsedDuels, 0.22)
     : likertZ);
 
@@ -861,17 +874,19 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     posteriorVec.reduce((acc, v) => acc + (v - postMean) * (v - postMean), 0) / 6
   );
 
-  const careerCaution = hybrid ? !!hybrid.evidence.reason :
+  const careerCaution = profile ? !!profile.evidence.reason :
     (parsedDuels.length === 0 ? lnSd < 0.05 : postSd < 0.04);
-  const hideInterests = hybrid ? !hybrid.canDescribe : careerCaution;
-  const stuVec = hybrid?.matchVector ?? (parsedDuels.length > 0 ? posteriorVec : likertWithNudge);
+  const hideInterests = profile ? !profile.canDescribe : careerCaution;
+  const stuVec = hybrid?.matchVector ?? (individual ? individual.vector.map(interestIndex) : parsedDuels.length > 0 ? posteriorVec : likertWithNudge);
 
   const studentRiasecNorm = {} as Record<RiasecKey, number>;
   const rawRiasec = {} as Record<RiasecKey, number>;
   for (let i = 0; i < 6; i++) {
     const k = RIASEC_KEYS[i];
     rawRiasec[k] = Number(rawDim[k].toFixed(1));
-    if (hybrid) {
+    if (individual) {
+      studentRiasecNorm[k] = interestIndex(individual.scores[k]);
+    } else if (hybrid) {
       studentRiasecNorm[k] = hideInterests ? 50 : interestIndex(hybrid.scores[k]);
     } else if (parsedDuels.length > 0) {
       // Anchor around student's actual Likert elevation while reflecting Bayesian posterior spacing
@@ -897,9 +912,9 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const nextPost = rankPos < 5 ? posteriorVec[rankedIdx[rankPos + 1]] : posteriorVec[dimIdx] - 1;
     const prevPost = rankPos > 0 ? posteriorVec[rankedIdx[rankPos - 1]] : posteriorVec[dimIdx] + 1;
     const minMargin = Math.min(Math.abs(posteriorVec[dimIdx] - nextPost), Math.abs(prevPost - posteriorVec[dimIdx]));
-    const confidence: TraitBreakdown["confidence"] = careerCaution || (hybrid && closeInterests(minMargin,0))
+    const confidence: TraitBreakdown["confidence"] = careerCaution || (individual ? precise(minMargin) <= .10 : hybrid && closeInterests(minMargin,0))
       ? "close"
-      : hybrid ? "strong"
+      : profile ? "strong"
       : minMargin >= 0.45
       ? "locked"
       : minMargin >= 0.22
@@ -909,7 +924,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
       key: k,
       rank: rankPos + 1,
       rawScore: rawRiasec[k],
-      maxRaw: maxRawScale,
+      maxRaw: individual ? individual.evidence.areas[k].count*MAX_RATING : maxRawScale,
       pct: studentRiasecNorm[k],
       posterior: Number(posteriorVec[dimIdx].toFixed(3)),
       confidence,
@@ -922,7 +937,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
 
   // Holland Rule-of-8 Runner-Up Detection: surface 1-tap visual Code-Lock check if #1/#2 or #3/#4 is close!
   let closeRunnerUp: CloseRunnerUp | null = null;
-  if (!hybrid && !careerCaution) {
+  if (!profile && !careerCaution) {
     const checkPairs: Array<[number, number, number]> = [
       [0, 1, 0.45],
       [2, 3, 0.40],
@@ -955,13 +970,14 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     (slidersRaw.fastAcademic ?? 50) / 100,
   ];
 
-  const archetype = describeInterests(traitBreakdown, hideInterests, hybrid ? {
-    provisional: careerCaution, scores: hybrid.scores, choice: tieChoice,
+  const archetype = describeInterests(traitBreakdown, hideInterests, profile ? {
+    provisional: careerCaution, scores: profile.scores, choice: tieChoice,
   } : undefined);
-  // Only a genuine tie can be clarified. Picking a character never modifies
-  // the input vector or overrides a failed career check.
-  const pending = !!hybrid && awaitingChoice(archetype);
-  const unranked = careerCaution || pending;
+  // Individual ratings use all six means, including equal ones. An optional character
+  // choice only breaks a tie for the illustration. Keep the Hybrid 2 ranking gates.
+  const pending = !!profile && awaitingChoice(archetype);
+  // A character choice cannot change the six independent ratings.
+  const unranked = careerCaution || (!!hybrid && pending);
   const electiveMap = new Map(data.electives.map((e) => [e.id, e]));
 
   let bestFitCount = 0;
@@ -991,7 +1007,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
       ? Math.round(precise(100 * (1 - distances.reduce((a,b) => a+b, 0) / distances.length))) : null;
 
     let nlpDelta = (nlp.boosts.get(card.slug) || 0) - (nlp.penalties.get(card.slug) || 0);
-    if (!hybrid && freeText.trim()) {
+    if (!profile && freeText.trim()) {
       const cleanQ = freeText.toLowerCase();
       for (const t of card.tags) {
         if (t.length >= 2 && cleanQ.includes(t.toLowerCase())) {
@@ -1004,7 +1020,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     // A small editorial adjustment for self-identified strengths.
     let competenceTag: ScoredCareer["competenceTag"] = null;
     let competenceBoost = 0;
-    if (!hybrid && strengthSet.size > 0 && !unranked) {
+    if (!profile && strengthSet.size > 0 && !unranked) {
       const cTop2 = card.riasec_top3.slice(0, 2).split("") as RiasecKey[];
       if (cTop2.some((k) => strengthSet.has(k))) {
         competenceTag = "sweet_spot";
@@ -1019,12 +1035,12 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const contextPct = skillPct ?? electivePct;
     const weights = 70 + (styleFitPct == null ? 0 : 15) + (contextPct == null ? 0 : 15);
     const base = Math.round((riasecPct * 70 + (styleFitPct ?? 0) * 15 + (contextPct ?? 0) * 15) / weights);
-    const notePoints = hybrid ? 0 : Math.round(nlpDelta >= 0 ? Math.min(13, nlpDelta * 0.45) : Math.max(-28, nlpDelta * 0.85));
+    const notePoints = profile ? 0 : Math.round(nlpDelta >= 0 ? Math.min(13, nlpDelta * 0.45) : Math.max(-28, nlpDelta * 0.85));
     const totalPct = unranked ? 0 : Math.max(0, Math.min(100, base + competenceBoost + notePoints));
     const adjustment = unranked ? 0 : totalPct - base;
 
-    const penaltyHit = !hybrid && (nlp.penalties.get(card.slug) || 0) > 0;
-    const boostHit = !hybrid && (nlp.boosts.get(card.slug) || 0) > 0;
+    const penaltyHit = !profile && (nlp.penalties.get(card.slug) || 0) > 0;
+    const boostHit = !profile && (nlp.boosts.get(card.slug) || 0) > 0;
     const rStr = rVal.toFixed(2);
 
     const whyEn = penaltyHit
@@ -1051,7 +1067,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
       card,
       rank: 0,
       totalPct,
-      pearsonR: hybrid ? precise(rVal) : Number(rVal.toFixed(3)),
+      pearsonR: profile ? precise(rVal) : Number(rVal.toFixed(3)),
       fitTier,
       penalized: penaltyHit,
       competenceTag,
@@ -1095,7 +1111,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   const wildcard = scored.find(m => !topSlugs.has(m.card.slug) && !m.penalized &&
     m.card.soc_group !== primaryGroup) || scored[6] || scored[0];
 
-  const close = hybrid?.close ?? (normDiff < 0.11 && duelsCompleted < 2);
+  const close = profile?.close ?? (normDiff < 0.11 && duelsCompleted < 2);
   const validityStatus = archetype.provisional ? "provisional" : hideInterests ? "flat" : close ? "low_diff" : "valid";
   const validityEn = pending ? "Some interests are tied. You can choose which to explore first." :
     unranked ? "Explore a mix of careers without a ranking." :
@@ -1126,14 +1142,13 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
       ? areas.length ? `Skills I want to use include ${areas.map(area => area.en).join(", ")}.` : ""
       : `My HKDSE electives are ${selectedElecEn}.`,
     unranked ? "Keep career ideas unranked. Suggest a mix of activities to try in different settings." :
-      `My leading interests in the ${hollandCode.en} framework are ${archetype.topCode.split("").join(", ")}. My relative interest scores are ${RIASEC_KEYS.map(k => k + " " + studentRiasecNorm[k] + "/100").join(", ")}.`,
+      archetype.options.length > 1 ? "Some of my leading interests are tied. Treat them as equally strong." :
+      `My leading interests in the ${hollandCode.en} framework are ${archetype.topCode.split("").join(", ")}.`,
+    unranked ? "" : `My ${individual ? "activity ratings" : "relative interest scores"} are ${RIASEC_KEYS.map(k => k + " " + studentRiasecNorm[k] + "/100").join(", ")}.`,
     strengthTraits.length ? `Self-rated strengths: ${strengthTraits.join(", ")}.` : "",
     nlp.labelsPos.length ? `Topics I like include ${nlp.labelsPos.map(x => x.en).join(", ")}.` : "",
     nlp.labelsNeg.length ? `I prefer to avoid ${nlp.labelsNeg.map(x => x.en).join(", ")}.` : "",
-    `Career ideas from this app include ${topMatches
-      .slice(0, 4)
-      .map((m) => unranked ? m.card.title_en : `${m.card.title_en} (${m.totalPct}% exploration score)`)
-      .join(", ")}.`,
+    // The report appends the same examples the reader sees, after applying any tie choice.
     "Treat matches as discussion prompts. Do not infer Hong Kong pay, demand, admissions, legal requirements, credentials or suitability from these results. State when evidence is missing.",
     form === "university" ? "Suggest internships and one course project to test these interests in Hong Kong."
       : form === "adult" ? "Help me identify transferable skills and plan a low-risk career experiment in Hong Kong."
@@ -1148,6 +1163,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   return {
     quizMode: mode,
     evidence: hybrid?.evidence,
+    individual: individual?.evidence,
     showMatches: !unranked,
     itemCount: activeItems.length,
     duelsCompleted,

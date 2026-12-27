@@ -11,7 +11,7 @@ import type {
   RiasecKey,
 } from "../types/career.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
-import { CareerCard3D } from "./CareerCard3D.tsx";
+import { LibraryCard } from "./CareerCard3D.tsx";
 
 interface SavedDeckViewProps {
   data: CareerDataset;
@@ -135,7 +135,7 @@ export function SavedDeckView({
 
       <div className="card-grid">
         {savedCards.map((card) => (
-          <CareerCard3D
+          <LibraryCard
             key={card.slug}
             card={card}
             cardIndex={data.cards.findIndex((x) => x.slug === card.slug)}

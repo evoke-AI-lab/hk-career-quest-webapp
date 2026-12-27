@@ -47,7 +47,11 @@ async function inspect(browser, width, height, locale) {
       await Promise.all(Array.from(document.querySelectorAll('#gallery-grid .flip-front img')).filter(e=>e.getBoundingClientRect().top<innerHeight).map(e=>e.decode()))
     })
     await shot('deck')
-    assert.equal(await page.locator('.mobile-dock button').count(),4)
+    assert.equal(await page.locator('.mobile-dock button').count(),5)
+    assert.equal(await nav('characters').isVisible(),true)
+    assert.equal(await nav('characters').evaluate(el=>el.previousElementSibling.id),phone?'dock-cards-btn':'nav-cards-btn')
+    assert.equal(await nav('characters').evaluate(el=>el.getAttribute('aria-label') || el.innerText),
+      locale==='en'?'120 Characters':'120 個角色')
     assert.equal(await page.locator('#topbar-theme-btn,#gallery-mystery-btn,#gallery-flip-all-btn,#gallery-display-options,#gallery-scope-select,#gallery-interest-select').count(),0)
     assert.equal(await page.locator('#gallery-grid .match-banner').count(),0)
     assert.equal(await first.locator('footer').count(),1)
@@ -70,6 +74,15 @@ async function inspect(browser, width, height, locale) {
     await first.locator('.flip-front:not([inert])').waitFor()
     await bar.locator('[id^="btn-compare-"]').click()
     await cards.nth(1).locator('footer [id^="btn-compare-"]').click()
+    await nav('compare').locator('em,.nav-count').waitFor()
+    assert.ok(await page.locator('.topbar').evaluate(el=>el.getBoundingClientRect().height<=72),'Keep header controls on one line')
+    assert.ok(await nav('characters').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Character label fits its button')
+    await nav('characters').click()
+    await page.waitForSelector('#view-characters')
+    assert.equal(await nav('characters').getAttribute('aria-current'),'page')
+    assert.equal(await page.locator('[data-library-code]').count(),120)
+    assert.equal(await nav('compare').locator('em,.nav-count').innerText(),'2')
+    assert.equal(await nav('deck').locator('em,.nav-count').innerText(),'1')
     await nav('compare').click()
     assert.equal(await nav('compare').getAttribute('aria-current'),'page')
     await page.getByText(/Family Doctor|家庭醫生/).first().waitFor({state:'attached'})
@@ -91,9 +104,11 @@ async function inspect(browser, width, height, locale) {
 }
 
 ;(async()=>{
-  const browser = await (useWebKit ? webkit : chromium).launch(!useWebKit && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL}:{})
+  const browser = await (useWebKit ? webkit : chromium).launch(process.env.TEST_BROWSER_PATH
+    ? {executablePath:process.env.TEST_BROWSER_PATH}
+    : !useWebKit && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL}:{})
   try {
-    for(const [w,h,locale] of [[390,844,'zh-HK'],[390,844,'en'],[1366,940,'en'],[1366,940,'zh-HK'],[360,800,'zh-HK'],[320,568,'zh-HK']]) {
+    for(const [w,h,locale] of [[390,844,'zh-HK'],[390,844,'en'],[1366,940,'en'],[1366,940,'zh-HK'],[360,800,'zh-HK'],[320,568,'zh-HK'],[320,568,'en'],[769,900,'en'],[850,910,'zh-HK']]) {
       await inspect(browser,w,h,locale)
     }
   } finally { await browser.close() }

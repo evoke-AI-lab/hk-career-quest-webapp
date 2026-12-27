@@ -1,3 +1,4 @@
+import { individualItems } from "./individualRatings.ts";
 import { roundRobin, warmUps } from "./choiceBank.ts";
 import { followUps } from "./choiceScoring.ts";
 import { computeAdaptiveDuels, getActiveQuizItems, hasMiniIp, STYLE_SLIDERS } from "./aiEngine.ts";
@@ -10,8 +11,9 @@ export type PreferencePage = "year" | "strengths" | "skills" | "subjects" | "rou
 
 export function journeyFor(quiz: QuizInput) {
   const questions = getActiveQuizItems(quiz.mode);
-  const hybrid = !hasMiniIp || quiz.mode !== "minip30";
-  const legacy = hybrid ? [] : computeAdaptiveDuels(quiz.mode, quiz.riasecAnswers);
+  const adapted = hasMiniIp && quiz.mode === "minip30";
+  const hybrid = !adapted && quiz.mode !== "ratings";
+  const legacy = adapted ? computeAdaptiveDuels(quiz.mode, quiz.riasecAnswers) : [];
   const extra = hybrid ? followUps(quiz) : [];
   const pairs = hybrid ? [...roundRobin, ...extra] : [];
   const firstChoice = questions.length + 1;
@@ -28,7 +30,7 @@ export function journeyFor(quiz: QuizInput) {
   const step = Math.min(end, Math.max(1, quiz.step));
   const sections = [
     { phase: "ratings", start: 1, count: questions.length },
-    { phase: "choice", start: firstChoice, count: firstExtra-firstChoice },
+    ...(firstExtra>firstChoice ? [{ phase: "choice", start: firstChoice, count: firstExtra-firstChoice }] : []),
     ...(hybrid ? [{ phase: "refine", start: firstExtra, count: extra.length }] : []),
     { phase: "style", start: firstPreference, count: STYLE_SLIDERS.length },
     { phase: "ready", start: ready, count: 1 },
@@ -42,9 +44,10 @@ export function journeyFor(quiz: QuizInput) {
     firstPreference, firstOptional, firstExtra, pendingPairStep, end, section, sections };
 }
 
-// Just the foreground art is used while answering, with a shared neutral
-// background. The suit, job title and scoring key stay hidden until results.
+// Both live formats use task illustrations. The optional legacy item bank
+// has separate assets and never supplies a fallback for a live activity.
 export const activityPictures: Record<string, string> = {
+  ...Object.fromEntries(individualItems.map(item => [item.id,item.art])),
   ...Object.fromEntries(warmUps.map(item => [item.id,item.art])),
   r1: "electro_mechanical_mechatronics_tech", i1: "biotech_scientist", a1: "game_animator",
   s1: "psychologist", e1: "strategy_consultant", c1: "computer_network_support_specialists",

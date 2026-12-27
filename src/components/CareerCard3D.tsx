@@ -1,3 +1,4 @@
+import { interestScale, onetCode } from "../data/onetCode.ts";
 import { quietly, useDetails } from "../data/useCareers.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
 import { Flourish, Harbour, Insignia } from "./CardInsignia";
@@ -7,6 +8,8 @@ import { useContext, type MouseEvent } from "react";
 import { ui } from "../../lib/i18n";
 import { CardMotion } from "../utils/useArtBackground";
 import "./matchCards.css";
+import { InterestBadge } from "./InterestBadge.tsx";
+import { useComparisons } from "./careerContext.ts";
 import { useCareerStage } from "./careerContext.ts";
 import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
 import { creator, hollandCode, reprint } from "../utils/education.ts";
@@ -29,7 +32,6 @@ import type {
   ElectiveMeta,
   Lang,
   RiasecKey,
-  ScoredCareer,
 } from "../types/career.ts";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import {
@@ -69,7 +71,6 @@ interface CareerCard3DProps {
   isFlipped: boolean;
   isSaved: boolean;
   isCompared: boolean;
-  matchObj?: ScoredCareer | null;
   onToggleFlip: (slug: string) => void;
   onToggleSave: (slug: string) => void;
   onToggleCompare: (slug: string) => void;
@@ -77,7 +78,17 @@ interface CareerCard3DProps {
   onAskAi: (slug: string) => void;
 }
 
-function CardFaces({
+export function LibraryCard(props: CareerCard3DProps) {
+  const item = useComparisons()?.bySlug.get(props.card.slug);
+  if (!item) return <CareerCard3D {...props}/>;
+  return <div className="matched-card library-match" data-rank={item.rank ?? undefined}
+    role="group" aria-label={props.lang === "tc" ? props.card.title_tc : props.card.title_en}>
+    <InterestBadge item={item} lang={props.lang}/>
+    <CareerCard3D {...props}/>
+  </div>;
+}
+
+export function CareerCard3D({
   card,
   idSuffix = "",
   nanoPlay = false,
@@ -123,8 +134,8 @@ function CardFaces({
   const local = later.value;
   const info = detailed?.[0];
   const quests = info ? (tc ? info.quests_tc : info.quests_en) : [];
-  const triCodes = card.riasec_top3
-    .slice(0, 3)
+  const published = onetCode(card);
+  const triCodes = published
     .split("")
     .filter((k): k is RiasecKey => k in TCG_SUITS);
   const [outer = primaryR, middle = outer, inner = middle] = triCodes;
@@ -213,7 +224,7 @@ function CardFaces({
 
                 <div className="tcg-interests" data-reference={card.urls.onet}>
                   <div className="tcg-code-label"><Flourish />{hollandCode[lang]}</div>
-                  <ol className="tcg-interest-list" aria-label={`${hollandCode[lang]} · ${card.riasec_top3}`}>
+                  <ol className="tcg-interest-list" aria-label={`${hollandCode[lang]} · ${published}`}>
                     {triCodes.map(k => (
                       <li key={k} className={`tcg-pip-${k.toLowerCase()}`} title={verbs[k][lang]}>
                         <span className={`tcg-mana-pip tcg-pip-${k.toLowerCase()}`}>{k}</span>
@@ -270,7 +281,7 @@ function CardFaces({
               <div className="tcg-title-stack">
                 <h3 className="tcg-card-name">{primaryTitle}</h3>
                 <span className="tcg-card-sub">
-                  {card.riasec_top3} · O*NET 31.1
+                  {published} · O*NET 31.1
                 </span>
               </div>
             </header>
@@ -300,13 +311,13 @@ function CardFaces({
                   {RIASEC_KEYS.map((k) => (
                     <div key={k} className={`tcg-hex-cell tcg-pip-${k.toLowerCase()}`} title={interestLabels[k][lang]}>
                       <span className="quest-graph" aria-hidden="true">
-                        <span style={{ width: `${card.riasec[k] / 7 * 100}%` }} />
+                        <span style={{ width: `${interestScale(card.riasec[k])}%` }} />
                       </span>
                       <span className={`tcg-hex-letter tcg-pip-${k.toLowerCase()}`}>
                         {k}
                       </span>
                       <span className="tcg-interest-name">{interestLabels[k][lang]}</span>
-                      <strong>{card.riasec[k].toFixed(1)}</strong>
+                      <strong>{card.riasec[k].toFixed(2)}</strong>
                     </div>
                   ))}
                 </div>
@@ -378,30 +389,5 @@ function CardFaces({
   );
 }
 
-// Keep the rank visible whichever way the card is turned. In the long report,
-// distant cards retain their title and exact dimensions while their two faces
-// are outside the render window.
 // A short classroom pack can include both sides for immediate printing.
 const previewBacks = new URLSearchParams(window.location.search).has("cards");
-
-export function CareerCard3D(props: CareerCard3DProps & { deferFaces?: boolean }) {
-  const { matchObj, lang, card, deferFaces } = props;
-  const face = <CardFaces {...props} />;
-  if (!matchObj) return face;
-  const tc = lang === "tc";
-  const primaryTitle = tc ? card.title_tc : card.title_en;
-  return (
-    <div className="matched-card" data-rank={matchObj.rank}>
-      <div className="match-banner" aria-label={`${primaryTitle} · ${ui(lang)("similarity")} ${matchObj.totalPct}%`}>
-        <span className="match-rank tnum">{ui(lang)("prefRank",{n:String(matchObj.rank)})}</span>
-        <span className="match-meter" aria-hidden="true"><span style={{ width: matchObj.totalPct + "%" }} /></span>
-        <span className="match-value"><strong className="tnum">{matchObj.totalPct}%</strong>{ui(lang)("similarity")}</span>
-      </div>
-      {deferFaces ? (
-        <article className="deferred-card" data-slug={card.slug}>
-          <span tabIndex={0}>{primaryTitle}</span>
-        </article>
-      ) : face}
-    </div>
-  );
-}

@@ -1,3 +1,4 @@
+import { useComparisons } from "./careerContext.ts";
 import type { SortMode } from "../engine/listOrder.ts";
 import { entryParams } from "../utils/entry.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
@@ -8,7 +9,7 @@ import { LoadNotice } from "./LoadNotice.tsx";
 import { FIRST_BATCH as BATCH_SIZE } from "../data/split.ts";
 import { skillAreas, skillFit } from "../engine/pathways.ts";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
-import { CareerCard3D } from "./CareerCard3D.tsx";
+import { LibraryCard } from "./CareerCard3D.tsx";
 import type { CareerDataset, CareerCard, Lang, RiasecKey } from "../types/career.ts";
 import "./artBackground.css";
 import "./cardLibrary.css";
@@ -75,10 +76,12 @@ export function CardDeckGallery({
   data, lang, motion, onMotion, snapshot, selectedElectives, flippedSlugs, savedSlugs, onGuide,
   compareSlugs, onToggleFlip, onToggleSave, onToggleCompare, onOpenDetail, onAskAi,
 }: GalleryProps) {
+  const comparisons = useComparisons();
+  const canSort = Boolean(comparisons?.all[0]?.rank);
   const [filters, setFilters] = useState<Filters>(() => {
     const saved = snapshot.current;
     if (!saved) return { ...defaults, scopeFilter: selection.size ? "selection" : "all" };
-    return saved.filters;
+    return !canSort && saved.filters.sortMode==="similarity" ? {...saved.filters,sortMode:"number"} : saved.filters;
   });
   const [visibleCount, setVisibleCount] = useState(() => snapshot.current?.visibleCount ?? BATCH_SIZE);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -139,9 +142,9 @@ export function CardDeckGallery({
     });
 
     const sorted = [...list];
-    sorted.sort(compareByOrder(sortMode, query));
+    sorted.sort(compareByOrder(sortMode, query, comparisons));
     return sorted;
-  }, [extra, data, searchRes, query, scopeFilter, socGroupFilter, riasecFilter, electiveFilter, evidenceFilter, sortMode]);
+  }, [extra, data, searchRes, query, scopeFilter, socGroupFilter, riasecFilter, electiveFilter, evidenceFilter, sortMode, comparisons]);
 
   const total = extra ? filtered.length : data.meta.card_count;
   const remaining = (paging && !extra) || waiting ? 0 : total - visibleCount;
@@ -239,6 +242,7 @@ export function CardDeckGallery({
             sources.map(([id,name]) => <option key={id} value={id}>{name}</option>))}
           {picker("gallery-sort-select","sortMode",label("order"),<>
             <option value="number">{label("cardNo")}</option>
+            {canSort && <option value="similarity">{tc ? "興趣相似度由高至低" : "Highest interest similarity"}</option>}
             <option value="group">{tc ? "按組別月入中位數" : "Group median earnings"}</option>
             <option value="alpha">A–Z</option>
           </>)}
@@ -268,10 +272,17 @@ export function CardDeckGallery({
       </div>
     </div>
 
+    {!!comparisons?.all.length && <div className="library-matches">
+      <span>{tc ? `已比較全部 ${comparisons.all.length} 個職業的興趣相似度` : `Interest similarity calculated for all ${comparisons.all.length} careers`}
+        {comparisons.all[0]?.tentative && (tc ? " · 暫供參考" : " · Tentative")}</span>
+      {canSort && <button id="gallery-order-match" type="button" aria-pressed={sortMode==="similarity"}
+        onClick={()=>update({sortMode:sortMode==="similarity" ? "number" : "similarity"})}>
+        {tc ? "相似度由高至低" : "Highest similarity first"}</button>}
+    </div>}
     {waiting ? <LoadNotice lang={lang} load={load} onRetry={retry} /> : filtered.length ? <div id="gallery-grid" className="card-grid"
       data-selection={scopeFilter === "selection" ? filtered.length : undefined}>
       {filtered.slice(0,visibleCount).map(({card}) =>
-        <CareerCard3D key={card.slug} card={card} totalCards={data.meta.card_count} lang={lang}
+        <LibraryCard key={card.slug} card={card} totalCards={data.meta.card_count} lang={lang}
           electives={data.electives} selectedElectives={selectedElectives}
           isFlipped={flippedSlugs.has(card.slug)} isSaved={savedSlugs.has(card.slug)}
           isCompared={compareSlugs.includes(card.slug)} onToggleFlip={onToggleFlip}

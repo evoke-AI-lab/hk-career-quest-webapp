@@ -6,7 +6,9 @@ const js = "bundle.iife.js"
 const css = "hk-career-quest-webapp.css"
 const characters = Array.from({ length: 120 }, (_, i) => "characters/" + String(i + 1).padStart(2, "0") + ".webp")
 const scenes = ["harbour", "sunset", "night", "guide", "map", "balloon", "telescope"].map(id => "scenes/" + id + ".webp")
-for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html", ...characters, ...scenes]) {
+const activities = ["practice", ...["pair","extra","rating","warm"].flatMap(type =>
+  Array.from({length:type==="warm"?3:15}, (_,i) => type+"-"+(i+1)))].map(id=>"activities/"+id+".webp")
+for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html", ...characters, ...scenes, ...activities]) {
   if (!existsSync(new URL(file, dir))) throw Error("Offline asset missing " + file)
 }
 const html = template.replaceAll('href="/', 'href="./')

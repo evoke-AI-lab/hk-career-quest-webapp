@@ -18,7 +18,7 @@ async function check(browser,c,lang) {
   const code = c.id === "mixed" ? (baseline ? "" : "RSC") : c.reason ? "" : c.id;
   const page = await browser.newPage({ viewport:{width:390,height:844}, hasTouch:true, isMobile:true,
     reducedMotion: c.id === "mixed" ? "no-preference" : "reduce" });
-  page.setDefaultTimeout(9000);
+  page.setDefaultTimeout(process.env.SERIAL_QA ? 45000 : 9000);
   const errors=[];
   page.on("pageerror",e => errors.push(e.message));
   const tap = async sel => page.locator(sel).tap();
@@ -57,6 +57,7 @@ async function check(browser,c,lang) {
     // Fix only the screen orientation in this isolated synthetic browser.
     await page.addInitScript(mirror => { Math.random = () => mirror ? .25 : .75; }, quiz.mirror);
     await page.goto(url.href);
+    if (!baseline) await tap("#quiz-mode-hybrid");
     await tap("#stage-"+c.stage);
     await next("#hero-start-quiz-btn");
     for (const [i,value] of ratings.entries()) await next("#activity-"+i+"-"+value);
@@ -64,6 +65,10 @@ async function check(browser,c,lang) {
       const shown = await page.locator(".action-text span").allTextContents();
       const expected = (quiz.mirror ? [scene.b,scene.a] : [scene.a,scene.b]).map(t=>t[lang]);
       assert.deepEqual(shown,expected,c.id+" "+scene.id);
+      if (!baseline) {
+        const order=quiz.mirror ? [scene.b,scene.a] : [scene.a,scene.b];
+        assert.deepEqual(await page.locator(".action-image [data-picture]").evaluateAll(ns=>ns.map(n=>n.dataset.picture)),order.map(t=>t.art));
+      }
       await next(button===5?"#pair-unsure":"#prefer-"+(button+1));
     }
     if (c.style) {
@@ -77,15 +82,22 @@ async function check(browser,c,lang) {
     if (code === "RSC") assert.match(await page.innerText(".story-label"),/暫定|provisional/i);
     await tap("#story-next");
     await page.locator('[data-chapter="3"]').waitFor();
-    assert.equal(await page.locator(".story-meter").count(),c.reason ? 0 : 1);
+    assert.equal(await page.locator(".story-meter").count(),code ? 1 : 0);
     await tap("#story-skip");
     await photo(".report-intro","report");
     const counts = (await page.innerText(".profile-list .report-small")).match(/\d+/g).map(Number);
     assert.deepEqual(counts,[6,c.answered ?? 18,c.skipped ?? 0]);
     assert.equal(await page.locator(".report-bars details").count(),6);
-    assert.equal(await page.locator(".profile-radar").count(),c.reason ? 0 : 1);
-    assert.equal(await page.locator(".score-notice").count(),c.reason ? 0 : 1);
+    assert.equal(await page.locator(".profile-radar").count(),code ? 1 : 0);
+    assert.equal(await page.locator(".score-notice").count(),code ? 1 : 0);
     assert.equal(await page.locator(".report-bars .interest-bar").count(),code ? 6 : 0);
+    if (!baseline) {
+      assert.equal(await page.locator("#similarity-list > li").count(),code ? 923 : 0);
+      if (code) await tap("#match-six");
+      assert.equal(await page.locator("#report-grid .match-value").count(),code ? 6 : 0);
+      assert.equal(await page.locator("#report-grid .match-rank").count(),code ? 6 : 0);
+      assert.equal(await page.locator(".match-banner[data-tentative]").count(),code === "RSC" ? 6 : 0);
+    }
     if (code) {
       const letters = await page.locator(".report-intro [data-letter]").allTextContents();
       assert.equal(letters.join(""),code);
@@ -104,7 +116,7 @@ async function check(browser,c,lang) {
       await page.locator("#action-0").waitFor();
     }
     assert.deepEqual(errors,[]);
-    console.log("PASS",lang,c.id,counts.slice(1).join("/"),code||c.reason,c.reason?"unranked":"ranked");
+    console.log("PASS",lang,c.id,counts.slice(1).join("/"),code||c.reason,!code?"guide":c.reason?"tentative":"ranked");
   } finally { await page.close(); }
 }
 (async()=>{
@@ -118,7 +130,7 @@ async function check(browser,c,lang) {
         try { await check(browser,c,lang); } catch(error) { failures.push(c.id+" "+lang); console.error("FAIL",c.id,lang,error); }
       }
     }
-    await Promise.all([worker(),worker(),worker()]);
+    await Promise.all(Array.from({length:process.env.SERIAL_QA ? 1 : 3},worker));
     assert.deepEqual(failures,[]);
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

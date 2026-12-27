@@ -104,6 +104,7 @@ async function check(browser, lang, width, tableOnly) {
       await press('#view-deck [id^="btn-compare-"]');
       await warning();
       await nav("quiz");
+      await press("#match-six");
       await loc("#report-career-search").fill("HKHC 004");
       await loc("#report-grid .serial-number b").filter({hasText:"004"}).waitFor();
       await press('#report-grid [id^="btn-compare-"]');

@@ -1,6 +1,6 @@
 import { changeStage } from "./engine/pathways.ts";
 import { CareerContext } from "./components/careerContext.ts";
-import { entryParams, entryView, guideUrl, homeUrl, type GuideView } from "./utils/entry.ts";
+import { entryFormat, entryParams, entryView, guideUrl, homeUrl, type GuideView } from "./utils/entry.ts";
 import { STORY_LENGTH } from "./utils/storyTitles.ts";
 import type { DirectoryState } from "./components/InterestGuide.tsx";
 import { creator, reprint } from "./utils/education.ts";
@@ -13,6 +13,7 @@ import {
   House,
   Info,
   Layers,
+  UsersRound,
   Columns2,
   Sparkles,
 } from "lucide-react";
@@ -38,6 +39,7 @@ import { CardDeckGallery, type GallerySnapshot } from "./components/CardDeckGall
 type AppView = "quiz" | "cards" | "compare" | "deck" | GuideView;
 
 const entry = entryParams(new URL(window.location.href));
+const format = entryFormat(entry);
 const sampleKey = entry.get("sample") || "";
 const initialView = entryView(entry, Boolean(sampleKey));
 const fullEntry = Boolean(initialView !== "cards" || entry.has("cards") || entry.has("hk"));
@@ -128,10 +130,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
 
   // Ephemeral RAM-only session state — zero disk persistence
   const [quiz, setQuiz] = useState<QuizInput>(() => sample
-    ? example(sample, "hybrid", stage)
+    ? example(sample, format, stage)
     : changeStage(entry.get("practice") === "1" && entry.get("view") === "quiz"
       ? {...createDefaultQuizInput(), step:1, practice:true}
-      : createDefaultQuizInput(), stage ?? "s45"));
+      : createDefaultQuizInput(format), stage ?? "s45"));
   const [storyPage, setStoryPage] = useState(() => {
     if (!sample) return 0;
     const chapter = entry.get("chapter");
@@ -143,6 +145,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     window.scrollTo({ top, behavior: "instant" });
   }, [view]);
   const [aiResult, setAiResult] = useState<AIAnalysisResult | null>(() => sample && other ? other.analyzeStudent(DATA, quiz) : null);
+  const comparisons = useMemo(() => aiResult && other ? other.reportComparisons(aiResult) : undefined, [aiResult, other]);
   // Browsing the report does not turn over the same card in the library.
   const [libraryFaces, setLibraryFaces] = useState<Set<string>>(() => new Set());
   const [reportFaces, setReportFaces] = useState<Set<string>>(() => new Set());
@@ -316,11 +319,12 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
 
   const tc = lang === "tc";
   const locale = tc ? "zh-HK" : "en";
+  const inCharacters = view === "characters" || view === "profiles";
   const compareNotice = notice && (
     <div key={attempt} role="alert" className="compare-notice">{t(locale, notice)}</div>
   );
   const focused = view === "quiz" && !aiResult && quiz.step > 0;
-  const quizHelp = focused && quiz.mode==="hybrid";
+  const quizHelp = focused && quiz.mode!=="minip30";
   const homeLabel = tc ? "返回首頁" : "Home";
   const startLabel = aiResult ? (tc ? "返回報告" : "Back to report") : t(locale, "exploreInterests");
   function goHome() {
@@ -333,7 +337,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   }
 
   return (
-    <CareerContext value={quiz}>
+    <CareerContext value={{ form: quiz.form, skillFocus: quiz.skillFocus, comparisons }}>
     <CardMotion value={motion}>
       {/* CLEAN MINIMAL MOBILE-FIRST TOP BAR */}
       <header className={"topbar"+(focused?" topbar-focus":"")}>
@@ -363,6 +367,16 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             >
               <Layers size={14} aria-hidden="true" />
               {t(locale, "libraryTab", { count: String(DATA.meta.card_count) })}
+            </button>
+            <button
+              type="button"
+              id="nav-characters-btn"
+              aria-current={inCharacters ? "page" : undefined}
+              className={`nav-btn ${inCharacters ? "active" : ""}`}
+              onClick={() => setView("characters")}
+            >
+              <UsersRound size={16} aria-hidden="true" />
+              {t(locale, "charactersTab")}
             </button>
             <button
               type="button"
@@ -487,8 +501,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             onToggleFlip={toggleFlip}
             onToggleSave={toggleSave}
             onToggleCompare={updateComparison}
-            onOpenDetail={(slug) => {
-              setPreviewOrder(aiResult?.allScored.map(m => m.card.slug));
+            onOpenDetail={(slug, order) => {
+              setPreviewOrder(order ?? (comparisons?.all.length ? comparisons.all : aiResult?.allScored)?.map(m => m.card.slug));
               setDetailSlug(slug);
             }}
             onOpenAdvisor={openAdvisor}
@@ -576,6 +590,17 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         </button>
         <button
           type="button"
+          id="dock-characters-btn"
+          aria-label={t(locale, "charactersTab")}
+          aria-current={inCharacters ? "page" : undefined}
+          className={`dock-item ${inCharacters ? "active" : ""}`}
+          onClick={() => setView("characters")}
+        >
+          <UsersRound size={20} aria-hidden="true" />
+          <span>{t(locale, "charactersShort")}</span>
+        </button>
+        <button
+          type="button"
           id="dock-quiz-btn"
           aria-current={view === "quiz" ? "page" : undefined}
           className={`dock-item ${view === "quiz" ? "active" : ""}`}
@@ -648,6 +673,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       <other.LicensePrivacyModal
         open={licenseOpen}
         quizHelp={quizHelp}
+        individual={quiz.mode==="ratings"}
         wordsOnly={wordsOnly}
         setWordsOnly={setWordsOnly}
         lang={lang}

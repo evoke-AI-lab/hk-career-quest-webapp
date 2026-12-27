@@ -1,3 +1,4 @@
+import { onetCode } from "../data/onetCode.ts";
 import { marketNote } from "../utils/hongKong.ts";
 import { pastSchool, skillAreas, stages } from "./pathways.ts";
 import type {
@@ -37,6 +38,7 @@ export function buildCareerContext(
   } else if (aiResult) {
     lines.push(
       `${hollandCode[lang]} (0-100): ${RIASEC_KEYS.map((k) => `${k}:${aiResult.studentRiasec[k]}`).join(" ")}`,
+      aiResult.archetype.options.length > 1 ? "Some leading interests are tied. Treat them as equally strong." :
       aiResult.validity.status === "flat" ? "No clear ordering of interests." : `Leading interests ${aiResult.archetype.topCode.split("").join(", ")}`,
       "Describe preferences only. Never report ranks, fit percentages, ability or hiring predictions."
     );
@@ -56,7 +58,7 @@ export function cardContext(lang: Lang, cards: CareerCard[]): string {
   return cards.slice(0, 3).map(c => [
     "HKHC " + String(c.id).padStart(3,"0") + " · " + c.title_en + " · " + c.title_tc,
     lang === "tc" ? c.hook_tc : c.hook_en,
-    hollandCode[lang] + " " + c.riasec_top3,
+    hollandCode[lang] + " " + onetCode(c),
     marketNote(c, lang),
   ].join("\n")).join("\n\n");
 }

@@ -37,7 +37,16 @@ async function check(browser, lang, width, height) {
     url.search = new URLSearchParams({lang, bg:'mix', texture:'paper', art:'still', sample:'tech'})
     await page.goto(url.href,{waitUntil:'domcontentloaded'})
     await tap('#story-skip')
+    // The technology sample ties R and C. Occupational similarities are already visible.
+    await loc('[data-tie="R"]').waitFor()
+    assert.equal(await loc('#similarity-list > li').count(),923)
+    const firstBefore = await loc('#similarity-list .match-value').first().textContent()
+    assert.match(firstBefore,/^\d+%$/)
+    await tap('[data-tie="R"]')
+    await loc('.report-intro [data-character-code="IRC"]').waitFor()
     await tap('#report-jump')
+    assert.equal(await loc('#similarity-list .match-value').first().textContent(),firstBefore)
+    await tap('#match-six')
     await loc('#report-grid .match-banner').first().waitFor()
     const firstRank = await loc('#report-grid .match-rank').first().innerText()
     assert.match(firstRank,tc?/排名 1/:/Rank 1/)
@@ -46,7 +55,8 @@ async function check(browser, lang, width, height) {
     assert.equal(await loc('#report-grid .match-banner').count(),1)
     assert.equal(await loc('#report-grid .serial-number b').innerText(),'001')
     assert.match(await loc('#report-grid .match-rank').innerText(),tc?/排名 [0-9]/:/Rank [0-9]/)
-    assert.match(await loc('#report-grid .match-value').innerText(),tc?/偏好相似度/:/Preference similarity/)
+    assert.match(await loc('#report-grid .match-label').innerText(),tc?/興趣相似度/:/Interest similarity/)
+    assert.match(await loc('#report-grid .match-value').textContent(),/^\d{1,3}%$/)
     assert.doesNotMatch(await loc('#report-grid .match-rank').innerText(),/#/)
     assert.match(await loc('#report-rankings .score-notice').innerText(),tc?/能力/:/ability/)
     await loc('#report-rankings').evaluate(el=>el.scrollIntoView({behavior:'instant'}))
@@ -60,7 +70,10 @@ async function check(browser, lang, width, height) {
     await first.waitFor()
     assert.equal(await firstId(),'medical_doctor')
     assert.equal(await first.locator('.is-flipped').count(),0)
-    assert.equal(await loc('#view-cards .match-banner,.mobile-dock [id*=advisor]').count(),0)
+    assert.equal(await loc('.mobile-dock [id*=advisor]').count(),0)
+    assert.equal(await loc('#view-cards .match-banner').count(),await gallery.count())
+    const pct = await loc('#gallery-grid .match-value').first().textContent()
+    assert.match(pct,/^\d{1,3}%$/)
     assert.equal(await page.getAttribute('html','data-texture'),'auto')
     assert.equal(await page.getAttribute('html','data-art-bg'),'frame')
     assert.equal(await loc('#gallery-scope-select,#gallery-interest-select').count(),0)
@@ -169,7 +182,7 @@ async function check(browser, lang, width, height) {
     await tap('#drawer-close-btn')
     for(const n of [0,1]) await tap(gallery.nth(n).locator('[id^="btn-compare-"]'))
     await tap(nav('compare'))
-    assert.equal(await loc('#view-compare .match-banner').count(),0)
+    assert.equal(await loc('#view-compare .inline-similarity').count(),2)
     await tap('#cmp-ask-ai-btn')
     assert.equal(await loc('.coach-refs > .coach-selections button').count(),2)
     await tap('.coach-refs > .coach-selections button:first-child')
@@ -177,16 +190,17 @@ async function check(browser, lang, width, height) {
     assert.equal(await loc('#nav-compare-count').textContent(),'2')
     await tap(nav('deck'))
     await loc('#view-deck article').first().waitFor()
-    assert.equal(await loc('.match-banner').count(),0)
+    assert.equal(await loc('#view-deck .match-value').first().textContent(),pct)
     assert.deepEqual(errors,[])
-    console.log('PASS',lang,width,'report-only scores, filters, keyboard, motion, details and independent chat selection')
+    console.log('PASS',lang,width,'report, library, comparison and saved scores, filters, keyboard, motion, details and independent chat selection')
   } catch (error) {
     await screenshot('failure').catch(()=>{})
     throw error
   } finally {await page.close()}
 }
 ;(async()=>{
- const browser=await (wk?webkit:chromium).launch(!wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL}:{})
+ const browser=await (wk?webkit:chromium).launch(process.env.TEST_BROWSER_PATH ? {executablePath:process.env.TEST_BROWSER_PATH}
+   : !wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL}:{})
  try {
    for (const args of [['tc',390,844],['en',360,800],['en',1280,900]]) await check(browser,...args)
  } finally {await browser.close()}

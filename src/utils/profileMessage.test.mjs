@@ -33,7 +33,7 @@ for (const [reason, words] of Object.entries(causes)) {
   });
 }
 
-test("varied answers explain why RSC is provisional and careers are unranked", () => {
+test("varied answers explain why RSC and its interest similarities are tentative", () => {
   const result = analyzeStudent(data, explorationSample("varied"));
   assert.equal(result.evidence.reason, "mixed");
   assert.equal(result.validity.status, "provisional");
@@ -43,7 +43,7 @@ test("varied answers explain why RSC is provisional and careers are unranked", (
     assert.match(copy.label, /provisional|暫定/i);
     assert.match(copy.reason, /情境|situation/i);
     assert.match(copy.summary, /RSC/);
-    assert.match(copy.tip, /排列職業|rank careers/i);
+    assert.match(copy.tip, /相似度排名暫供參考|similarity ranking is tentative/i);
     assert.doesNotMatch(Object.values(copy).join(" "), /\d+%|undefined|NaN/);
   }
 });

@@ -1,3 +1,4 @@
+import { onetCode } from "../data/onetCode.ts";
 import type { CareerCard, CareerStage, Lang, QuizInput, RiasecKey, ScoredCareer } from "../types/career.ts";
 import { precise } from "./scoreMath.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
@@ -176,7 +177,7 @@ export function explorationPicks(ranked: ScoredCareer[]) {
   // A role with no published skill ratings can still have related interests.
   for (const match of candidates) {
     if (picks.length === 3) break;
-    if (groups.has(match.card.soc_group) || !match.card.riasec_top3.includes(lead.riasec_top3[0])) continue;
+    if (groups.has(match.card.soc_group) || !onetCode(match.card).includes(onetCode(lead)[0])) continue;
     groups.add(match.card.soc_group);
     picks.push({match, sharedSkill: ""});
   }
