@@ -107,13 +107,18 @@ async function run(browser,{lang,width,height,type,stage}) {
     assert.equal(await loc("#stage-"+stage).getAttribute("aria-pressed"),"true");
     await inspect("start");
     await tap("#hero-start-quiz-btn");
-    const ratings={R:0,I:4,A:3,S:type==="tie"?3:2,E:1,C:1};
+    const ratings={R:0,I:6,A:5,S:type==="tie"?5:3,E:2,C:1};
+    const captions=tc ? ["很不喜歡","不喜歡","有點不喜歡","一般","有點喜歡","喜歡","很喜歡"]
+      : ["Dislike a lot","Dislike","Slightly dislike","Neutral","Slightly like","Like","Like a lot"];
     for (const [i,item] of individualItems.entries()) {
       const q="#activity-"+i+"-";
       await loc(q+"0").waitFor();
       assert.equal(await loc(".choice-scale,.choice-stage").count(),0);
       assert.ok((await loc("#quest-prompt").innerText()).includes(item[lang]),"question "+i);
-      assert.equal(await loc(".feeling").count(),5);
+      const options=await loc(".feeling").evaluateAll(nodes=>nodes.map(n=>[
+        n.querySelector(".level-value").textContent, n.getAttribute("aria-keyshortcuts"), n.querySelector(".level-label").textContent,
+      ]));
+      assert.deepEqual(options,captions.map((label,k)=>[String(k+1),String(k+1),label]));
       await loc(".activity-scene img").first().evaluate(x=>x.decode());
       assert.equal(await loc(".activity-scene [data-picture]").getAttribute("data-picture"),item.art);
       assert.ok((await loc(".activity-scene img").getAttribute("src")).endsWith("activities/"+item.art.split("/")[0]+".webp"));
@@ -127,6 +132,16 @@ async function run(browser,{lang,width,height,type,stage}) {
         await tap("#quiz-words-only");
         await tap("#lic-close-btn");
         assert.equal(await loc(".activity-scene").isVisible(),true);
+        if (type==="edit") {
+          await loc("#quest-prompt").press("8");
+          assert.equal(await loc(".feeling[aria-pressed=true]").count(),0);
+          for(let n=1;n<=7;n++){
+            await loc("#quest-prompt").press(String(n));
+            await loc("#activity-1-0").waitFor();
+            await tap("#quiz-prev-btn");
+            await loc(q+(n-1)+"[aria-pressed=true]").waitFor();
+          }
+        }
       }
       if (i===4 && type==="audit") {
         await tap("#quiz-pause-btn"); await tap("#hero-start-quiz-btn"); await loc(q+"0").waitFor();
@@ -139,7 +154,12 @@ async function run(browser,{lang,width,height,type,stage}) {
         assert(fit[0]<=1 && fit[1]<=2,lang+" "+i+" "+fit);
       }
       const skip=type==="missing" || type==="partial" && item.id==="rate-R1";
-      await advance(skip?"#rate-skip":q+(type==="flat"?2:ratings[item.dim]));
+      const value=type==="flat"?3:ratings[item.dim];
+      if (skip) await advance("#rate-skip");
+      else if (type==="audit" && i<7) {
+        await loc("#quest-prompt").press(String(value+1));
+        await loc(".journey-column:not([data-busy])").waitFor();
+      } else await advance(q+value);
     }
     await loc("#quiz-style-handsDigital-0").waitFor();
     await inspect("preferences");
@@ -164,7 +184,7 @@ async function run(browser,{lang,width,height,type,stage}) {
       assert.equal(await loc("#gallery-grid .match-banner,#gallery-order-match").count(),0);
       return;
     }
-    const scores=Object.fromEntries(Object.entries(ratings).map(([k,v])=>[k,25*v]));
+    const scores=Object.fromEntries(Object.entries(ratings).map(([k,v])=>[k,Math.round(v*100/6)]));
     await verifySix(scores);
     if (type==="tie") {
       await tap('[data-tie="S"]');
@@ -184,6 +204,8 @@ async function run(browser,{lang,width,height,type,stage}) {
     await loc('.report-intro [data-character-code="IAS"]').waitFor();
     await tap('.report-intro .trail-tag[aria-label^="I "]');
     assert.equal(await loc("#interest-I[open] li").count(),5);
+    assert.equal(await loc("#interest-I li strong").first().textContent(),captions[6]+" · 7/7");
+    assert.match(await loc("#interest-I .rating-record p").innerText(),/\(35 ÷ 5 − 1\) ÷ 6 × 100 ≈ 100/);
     await inspect("evidence");
     if (type==="audit") {
       const list=expected(scores);
@@ -266,11 +288,12 @@ async function run(browser,{lang,width,height,type,stage}) {
       await tap("#interest-I summary");
     }
     await tap("#interest-I .rating-record li:first-child button");
-    await loc("#activity-0-4[aria-pressed=true]").waitFor();
-    await advance("#activity-0-2");
+    await loc("#activity-0-6[aria-pressed=true]").waitFor();
+    await advance("#activity-0-3");
     await tap(".edit-jumps button:last-child");
     await tap("#story-skip");
     await verifySix({...scores,I:90});
+    assert.equal(await loc("#interest-I li strong").first().textContent(),captions[3]+" · 4/7");
     await inspect("revised");
     if (type==="audit"){
       await nav("deck");

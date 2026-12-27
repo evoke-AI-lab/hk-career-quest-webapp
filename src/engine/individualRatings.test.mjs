@@ -8,6 +8,7 @@ import { onetCode } from "../data/onetCode.ts";
 import { entryFormat } from "../utils/entry.ts";
 import { buildCareerContext } from "./careerContext.ts";
 import { replay } from "../../scripts/education/characterCases.cjs";
+import { individualProfile, rated, ratingScale } from "./individualRatings.ts";
 
 const data = JSON.parse(readFileSync(new URL("../data/careers_oss.json", import.meta.url)));
 const items = getActiveQuizItems("ratings");
@@ -16,9 +17,96 @@ function pattern(rating) {
   quiz.riasecAnswers = Object.fromEntries(items.map(q=>[q.id, rating(q.dim,q)]));
   return quiz;
 }
-const example = () => pattern(k=>({R:0,I:4,A:3,S:2,E:1,C:1})[k]);
+const example = () => pattern(k=>({R:0,I:6,A:5,S:3,E:2,C:1})[k]);
 const assess = q => analyzeStudent(data,q);
 const compare = q => reportComparisons(assess(q)).all.map(m=>[m.card.id,m.percent,m.rank]);
+
+test("seven labelled levels run from dislike through a neutral fourth to like, independent of warm-ups",()=>{
+  assert.deepEqual(ratingScale.map(s=>s.tc),["很不喜歡","不喜歡","有點不喜歡","一般","有點喜歡","喜歡","很喜歡"]);
+  assert.deepEqual(ratingScale.map(s=>s.en),["Dislike a lot","Dislike","Slightly dislike","Neutral","Slightly like","Like","Like a lot"]);
+  const empty={cards:[],electives:[]};
+  for (let v=0;v<7;v++){
+    assert.ok(rated(v));
+    const result=analyzeStudent(empty,pattern(()=>v));
+    assert.equal(result.maxRawScale,30);
+    for (const trait of result.traitBreakdown) {
+      assert.equal(trait.rawScore,v*5);
+      assert.equal(trait.maxRaw,30);
+      assert.equal(trait.pct,[0,17,33,50,67,83,100][v]);
+      assert.equal(trait.driversEn.length,v>3?5:0);
+      assert.equal(trait.driversTc.length,v>3?5:0);
+    }
+    assert.equal(result.archetype.options.length,0);
+  }
+});
+
+test("all 31 distinct scores per interest and all 25 after one skip use only answered items",()=>{
+  for(const count of [4,5]){
+    const values=new Set();
+    for(let sum=0;sum<=6*count;sum++){
+      const q=pattern((k,item)=>{
+        if(k!=="I")return k==="R"?6:0;
+        const index=Number(item.id.at(-1))-1;
+        return index===count ? -1 : Math.max(0,Math.min(6,sum-6*index));
+      });
+      const result=analyzeStudent({cards:[],electives:[]},q);
+      assert.deepEqual(result.individual.areas.I,{sum,count});
+      assert.equal(result.studentRiasec.I,Math.round(100*sum/(6*count)));
+      const t=result.traitBreakdown.find(x=>x.key==="I");
+      assert.equal(t.rawScore,sum);
+      assert.equal(t.maxRaw,6*count);
+      values.add(t.pct);
+    }
+    assert.equal(values.size,6*count+1);
+  }
+});
+
+test("the bilingual worked example distinguishes a rating of 2, a skip and a neutral 4",()=>{
+  // The learner sees levels 1–7. Internally each answered level starts at zero.
+  for(const [last,expected] of [[2,63],[null,75],[4,70]]){
+    const levels=[7,6,5,4,last];
+    const q=pattern((dim,item)=>{
+      if(dim!=="I") return dim==="R"?6:1;
+      const v=levels[Number(item.id.at(-1))-1];
+      return v===null ? -1 : v-1;
+    });
+    assert.equal(assess(q).studentRiasec.I,expected);
+  }
+});
+
+test("demo answers keep the same verbal preferences as the five original labels",()=>{
+  for(const {riasecAnswers:answers} of Object.values(DEMO_PRESETS)){
+    for(const item of items){
+      const oldLevel=answers[item.dim.toLowerCase()+item.id.at(-1)];
+      const label=ratingScale[answers[item.id]].en;
+      assert.equal(label,["Dislike a lot","Dislike","Neutral","Like","Like a lot"][oldLevel]);
+    }
+  }
+});
+
+test("a C lead and exact R/I/S tie keep all six characters until the learner distinguishes the activities",()=>{
+  const quiz=pattern(k=>({C:6,R:5,I:5,S:5,A:3,E:2})[k]);
+  const tied=assess(quiz);
+  assert.deepEqual(tied.archetype.options.slice().sort(),["CIR","CIS","CRI","CRS","CSI","CSR"]);
+  assert.equal(reportComparisons(tied).all.length,923);
+  quiz.riasecAnswers["rate-I3"]=6;
+  quiz.riasecAnswers["rate-S2"]=4;
+  const distinct=assess(quiz);
+  assert.deepEqual(distinct.studentRiasec,{R:83,I:87,A:50,S:80,E:33,C:100});
+  assert.deepEqual(distinct.archetype.options,["CIR"]);
+  assert.equal(reportComparisons(distinct).all.length,923);
+});
+
+test("the normalized spread check remains at 12.5 points with a neutral fourth option",()=>{
+  const quiz=pattern(()=>3);
+  quiz.riasecAnswers["rate-I1"]=6;
+  assert.equal(individualProfile(quiz).evidence.reason,"similar");
+  quiz.riasecAnswers["rate-I2"]=-1;
+  assert.equal(individualProfile(quiz).evidence.reason,undefined);
+  assert.equal(assess(quiz).studentRiasec.I,63);
+  const low=pattern(k=>k==="I"?3:1);
+  assert.equal(individualProfile(low).evidence.reason,"lowInterest");
+});
 
 test("new visitors rate activities first, while explicit pair and classic sample links stay intact",()=>{
   for(const [url,mode] of [["","ratings"],["format=pairs","hybrid"],["practice=1","hybrid"],["sample=varied","hybrid"],["sample=applied&format=ratings","ratings"],["sample=varied&format=ratings","hybrid"]])
@@ -60,7 +148,7 @@ test("individual format never routes to pairs, side checks, follow-ups or adapti
   assert.equal(result.closeRunnerUp,null);
   assert.equal(result.evidence,undefined);
   assert.equal(result.archetype.topCode,"IAS");
-  assert.deepEqual(result.studentRiasec,{R:0,I:100,A:75,S:50,E:25,C:25});
+  assert.deepEqual(result.studentRiasec,{R:0,I:100,A:83,S:50,E:33,C:17});
   assert.equal(result.individual.answered,30);
   assert.equal(result.individual.skipped,0);
   assert.equal(compare(quiz).length,923);
@@ -78,9 +166,10 @@ test("only the relevant five items can move each interest. No adult, work-style,
   }
   for (const item of items) {
     const q=structuredClone(quiz);
-    const step=q.riasecAnswers[item.id]===4 ? -1:1;
+    const step=q.riasecAnswers[item.id]===6 ? -1:1;
     q.riasecAnswers[item.id]+=step;
-    assert.deepEqual(assess(q).studentRiasec,{...base,[item.dim]:base[item.dim]+step*5});
+    const sum=items.filter(i=>i.dim===item.dim).reduce((s,i)=>s+q.riasecAnswers[i.id],0);
+    assert.deepEqual(assess(q).studentRiasec,{...base,[item.dim]:Math.round(sum*100/30)});
   }
 });
 
@@ -90,20 +179,20 @@ test("a skip is missing, never neutral or a zero. Thin, flat and wholly low prof
   q.riasecAnswers[r[0].id]=-1;
   q.riasecAnswers[r[1].id]=3;
   const partial=assess(q);
-  assert.equal(partial.studentRiasec.R,19);
+  assert.equal(partial.studentRiasec.R,13);
   assert.equal(partial.individual.areas.R.count,4);
   assert.equal(partial.individual.skipped,1);
   assert.equal(reportComparisons(partial).all.length,923);
   q.riasecAnswers[r[2].id]=-1;
-  for(const [quiz,reason] of [[q,"insufficient"],[pattern(()=>-1),"insufficient"],[pattern(()=>2),"similar"],
-    [pattern(()=>4),"similar"],[pattern(k=>k==="C"?1:0),"lowInterest"]]){
+  for(const [quiz,reason] of [[q,"insufficient"],[pattern(()=>-1),"insufficient"],[pattern(()=>3),"similar"],
+    [pattern(()=>6),"similar"],[pattern(k=>k==="C"?1:0),"lowInterest"]]){
     const result=assess(quiz);
     assert.equal(result.individual.reason,reason);
     assert.equal(result.archetype.options.length,0);
     assert.doesNotMatch(buildCareerContext("en",quiz,result,null,[]), /R:\d|Leading interests/);
     assert.equal(reportComparisons(result).all.length,0);
   }
-  for (const value of [undefined,NaN,1.5,5,"2",null]){
+  for (const value of [undefined,NaN,1.5,7,-2,"2",null]){
     const incomplete=example();
     incomplete.riasecAnswers[r[0].id]=value;
     assert.equal(assess(incomplete).individual.reason,"insufficient");
@@ -111,7 +200,7 @@ test("a skip is missing, never neutral or a zero. Thin, flat and wholly low prof
   }
 });
 test("a tie affects the optional character only. All job similarities remain available and unchanged",()=>{
-  const q=pattern(k=>({R:1,I:4,A:3,S:3,E:0,C:2})[k]);
+  const q=pattern(k=>({R:1,I:6,A:5,S:5,E:0,C:3})[k]);
   const tied=assess(q);
   assert.deepEqual(tied.archetype.options.slice().sort(),["IAS","ISA"]);
   assert.match(tied.externalPrompt,/tied/i);

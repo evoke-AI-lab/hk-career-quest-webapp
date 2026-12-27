@@ -1,6 +1,6 @@
 import { awaitingChoice, describeInterests } from "./interestNames.ts";
 import { ui } from "../../lib/i18n.ts";
-import { individualItems, individualProfile, rated } from "./individualRatings.ts";
+import { individualItems, individualProfile, MAX_RATING, NEUTRAL_RATING, rated } from "./individualRatings.ts";
 import { warmUps } from "./choiceBank.ts";
 import { precise } from "./scoreMath.ts";
 import { choiceProfile, closeInterests, demoChoices, interestIndex } from "./choiceScoring.ts";
@@ -214,6 +214,9 @@ export const STYLE_SLIDERS: StyleSliderDef[] = [
   { id: "fastAcademic", left_en: "Less data analysis", left_tc: "較少分析資料", right_en: "More data analysis", right_tc: "經常分析資料" },
 ];
 
+// Preserve the original sample labels. Only the individual activity bank
+// has two new "slightly" levels. Hybrid warm-ups keep their original scale.
+const sampleRating = [0, 1, 3, 5, 6];
 function buildPresetAnswers(dimScores: Record<RiasecKey, [number, number, number, number, number]>): Record<string, number> {
   const out: Record<string, number> = {};
   for (const k of RIASEC_KEYS) {
@@ -221,7 +224,7 @@ function buildPresetAnswers(dimScores: Record<RiasecKey, [number, number, number
     const kl = k.toLowerCase();
     for (let i = 0; i < 5; i++) {
       out[`${kl}${i + 1}`] = arr[i];
-      out["rate-" + k + (i+1)] = arr[i];
+      out["rate-" + k + (i+1)] = sampleRating[arr[i]];
     }
     out[warmUps.find(q => q.dim === k)!.id] = Math.round(arr.reduce((a,b) => a+b,0)/arr.length);
   }
@@ -772,7 +775,9 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   const individual = mode === "ratings" ? individualProfile(rawInput) : undefined;
   const profile = individual ?? hybrid;
   const itemsPerScale = activeItems.length / 6;
-  const maxRawScale = itemsPerScale * 4;
+  const maxItem = individual ? MAX_RATING : 4;
+  const midpoint = individual ? NEUTRAL_RATING : 2;
+  const maxRawScale = itemsPerScale * maxItem;
 
   const form = rawInput.form || "s45";
   const postSchool = pastSchool(form);
@@ -805,10 +810,10 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     if (individual && !rated(rawVal)) continue;
     const cleanVal =
       typeof rawVal === "number" && Number.isFinite(rawVal)
-        ? Math.max(0, Math.min(4, rawVal))
-        : 2;
+        ? Math.max(0, Math.min(maxItem, rawVal))
+        : midpoint;
     rawDim[sp.dim] += cleanVal;
-    if (cleanVal >= 3) {
+    if (cleanVal >= midpoint + 1) {
       driversEnMap[sp.dim].push(sp.facet_en);
       driversTcMap[sp.dim].push(sp.facet_tc);
     }
@@ -907,7 +912,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const nextPost = rankPos < 5 ? posteriorVec[rankedIdx[rankPos + 1]] : posteriorVec[dimIdx] - 1;
     const prevPost = rankPos > 0 ? posteriorVec[rankedIdx[rankPos - 1]] : posteriorVec[dimIdx] + 1;
     const minMargin = Math.min(Math.abs(posteriorVec[dimIdx] - nextPost), Math.abs(prevPost - posteriorVec[dimIdx]));
-    const confidence: TraitBreakdown["confidence"] = careerCaution || (individual ? minMargin <= .10 : hybrid && closeInterests(minMargin,0))
+    const confidence: TraitBreakdown["confidence"] = careerCaution || (individual ? precise(minMargin) <= .10 : hybrid && closeInterests(minMargin,0))
       ? "close"
       : profile ? "strong"
       : minMargin >= 0.45
@@ -919,7 +924,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
       key: k,
       rank: rankPos + 1,
       rawScore: rawRiasec[k],
-      maxRaw: individual ? individual.evidence.areas[k].count*4 : maxRawScale,
+      maxRaw: individual ? individual.evidence.areas[k].count*MAX_RATING : maxRawScale,
       pct: studentRiasecNorm[k],
       posterior: Number(posteriorVec[dimIdx].toFixed(3)),
       confidence,

@@ -71,8 +71,8 @@ export function LicensePrivacyModal({ open, lang, onClose, quizHelp, individual,
             <p>{tc ? "假設你有機會學習，想做就選。暫時放下成績、經驗和別人的期望。"
               : "Imagine you could learn each activity. Set aside grades, experience and other people’s expectations."}</p>
             {individual ? <>
-              <p>{tc ? "請逐項評分，多項活動可以同樣喜歡。選「一般」表示沒有特別喜惡，會計入平均分。未能判斷可略過，該題不計分。"
-                : "Rate each activity on its own. You can like several equally. Neutral counts as the midpoint. If you can’t judge an activity, skip it and it won’t count."}</p>
+              <p>{tc ? "請按喜好逐項評分，點選或按數字鍵 1 至 7。多項活動可以同分。4「一般」表示沒有特別喜惡，會計入平均分。未能判斷可略過，該題不計分。"
+                : "Tap a rating or press a number key from 1 to 7. You can give several activities the same rating. A 4 (Neutral) counts towards the average. If you can’t judge an activity, skip it and it won’t count."}</p>
               <p>{tc ? "每個方向有五項活動。每項分數只影響一個方向。每個方向至少要評分四項，才可比較職業。"
                 : "Each interest has five activities. A rating only affects one interest. Rate at least four in each area to compare careers."}</p>
             </> : <><p>{tc ? "暖身時，按表情表示有多想試。兩項活動都吸引你時，想想只有一小時會先試哪一項。"

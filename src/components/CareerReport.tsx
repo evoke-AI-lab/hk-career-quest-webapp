@@ -101,8 +101,8 @@ function Interests({ report }: {report: ReportProps}) {
           })}
         </div>
         {e && <p className="report-fine">{tc ? `選了其中一項 ${e.directional} 次 · 兩項一樣 ${e.equal} 次` : `Preferred one ${e.directional} · Equal ${e.equal}`}</p>}
-        {direct ? <p className="report-fine">{tc ? "每個方向按活動平均分換算為 0 至 100 分，50 分代表「一般」。略過的活動不計分。" :
-          "Each score is an average on a 0–100 scale. Neutral is 50. Skips do not count."}</p> : !flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。高於 50 表示你較偏好這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
+        {direct ? <p className="report-fine">{tc ? "每個方向按平均評分換算為 0 至 100 分。第 4 級「一般」相當於 50 分。略過的活動不計分。" :
+          "We convert each average to a 0–100 score. A rating of 4 (Neutral) equals 50. Skips do not count."}</p> : !flat && <p className="report-fine">{e ? (tc ? "偏好指數由 0 至 100，50 是中點。高於 50 表示你較偏好這類活動。" : "The preference index runs from 0 to 100. Above the midpoint of 50, your answers lean towards that kind of activity.") : tc ? "以 100 分為滿分，綜合活動評分、二選一及備註中的興趣。" : "Scores out of 100 combine activity ratings, head-to-head choices and interests mentioned in your notes."}</p>}
         {!flat && result.archetype.options.length === 1 && (result.traitBreakdown[2].pct <= 50 ||
           result.traitBreakdown[2].pct - result.traitBreakdown[3].pct < 3) &&
           <p className="report-fine">{result.traitBreakdown[2].pct <= 50

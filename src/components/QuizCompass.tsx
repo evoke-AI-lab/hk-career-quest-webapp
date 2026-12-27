@@ -81,8 +81,8 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
           <span className="edition-mark">{tc ? "興趣探索" : "Interest quiz"}</span>
           <h1 id="hero-main-heading">{tc ? <>甚麼令你<em>着迷？</em></> : <>What sparks <em>your interest?</em></>}</h1>
           <p>{resume ? (tc ? "重新整理或關閉分頁前，你都可以繼續上次的進度。" : "Pick up where you left off before you refresh or close this tab.")
-            : direct ? (tc ? "逐一為 30 項活動評分，想想自己有多喜歡每一項。" :
-              "Rate 30 activities by how much you’d enjoy each one.")
+            : direct ? (tc ? "逐一為 30 項活動評分，用 1 至 7 表示你有多喜歡每一項。" :
+              "Rate 30 activities from 1 to 7 by how much you’d enjoy each one.")
             : extended ? (tc ? "30 題改編自 O*NET® Mini-IP，另有二選一活動。" : "30 activities adapted from O*NET® Mini-IP, plus a few comparisons.")
             : tc ? "先為 6 項活動評分，再比較 18 至 20 組圖片。"
               : "Rate six activities, then compare 18–20 pairs."}</p>
@@ -143,6 +143,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
     firstOptional, pendingPairStep, section, sections} = journeyFor(quiz);
   const direct = quiz.mode === "ratings";
   const rating = phase === "ratings";
+  const levels = direct ? ratingScale : feelings;
   const choice = phase === "choice" || phase === "refine";
   const item = questions[index];
   const pair = legacy[index];
@@ -204,17 +205,18 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
   // A tap on a non-interactive illustration can move focus to the page.
   // Keep numeric shortcuts working in that case, without making the art a control.
   useEffect(() => {
-    if (!scene || locked) return;
+    if ((!scene && !(direct && rating)) || locked) return;
     function onPageKey(e: KeyboardEvent) {
       if (e.target !== document.body || e.repeat || e.isComposing || e.altKey || e.ctrlKey || e.metaKey ||
-        e.shiftKey || e.defaultPrevented || !/^[1-5]$/.test(e.key) ||
+        e.shiftKey || e.defaultPrevented || !/^[1-7]$/.test(e.key) || (scene && Number(e.key)>5) ||
         document.querySelector('dialog[open], [aria-modal=true]')) return;
-      const option = current.current?.querySelector<HTMLButtonElement>("#prefer-" + e.key);
+      const option = current.current?.querySelector<HTMLButtonElement>(rating
+        ? "#activity-" + index + "-" + (Number(e.key)-1) : "#prefer-" + e.key);
       if (option) { e.preventDefault(); option.click(); }
     }
     document.addEventListener("keydown", onPageKey);
     return () => document.removeEventListener("keydown", onPageKey);
-  }, [locked, scene]);
+  }, [locked, scene, rating, direct, index]);
   const pick = (v: RiasecKey|"tie") => advance({...quiz,duelAnswers:{...quiz.duelAnswers,[pair.id]:v}});
   const afterSchool = quiz.form==="adult" || quiz.form==="university";
   const isAdapted = quiz.mode==="minip30" && hasMiniIp;
@@ -224,7 +226,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
     onKeyDown={e=>{
       if(e.repeat && ["Enter"," "].includes(e.key)) e.preventDefault();
       if(e.repeat || locked || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.nativeEvent.isComposing || e.target instanceof HTMLTextAreaElement) return;
-      if(rating && /^[1-5]$/.test(e.key)) { e.preventDefault(); answer(Number(e.key)-1); }
+      if(rating && /^[1-7]$/.test(e.key) && Number(e.key)<=levels.length) { e.preventDefault(); answer(Number(e.key)-1); }
       else if(scene && /^[1-5]$/.test(e.key)) { e.preventDefault(); graded(scaleAnswer(scene,!!quiz.mirror,Number(e.key)-1)); }
       else if(e.key==="Escape") { e.preventDefault();pause(); }
     }}>
@@ -256,11 +258,12 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
                   <span>{item.phrases_tc[0]}</span><span>{item.phrases_tc[1]}</span>
                 </span> : item[lang]}
               </h1>
-              <div className="feelings" role="group" aria-labelledby={direct ? "rate-stem quest-prompt" : "quest-prompt"} id={"activity-row-"+index}>
-                {feelings.map((f,n)=><button type="button" className="feeling" key={n} id={`activity-${index}-${n}`}
+              <div className={direct ? "feelings rating-levels" : "feelings"} role="group" aria-labelledby={direct ? "rate-stem quest-prompt" : "quest-prompt"} id={"activity-row-"+index}>
+                {levels.map((f,n)=><button type="button" className="feeling" key={n} id={`activity-${index}-${n}`}
                   aria-pressed={active===n} aria-keyshortcuts={String(n+1)} onClick={()=>answer(n)}>
-                  <span className="expression">{active===n?<Check strokeWidth={3} aria-hidden="true"/>:<Expression value={n}/>}</span>
-                  <span>{direct ? ratingScale[n][lang] : f[lang]}</span>
+                  {direct ? <span className="level-value">{n+1}</span> :
+                    <span className="expression">{active===n?<Check strokeWidth={3} aria-hidden="true"/>:<Expression value={n}/>}</span>}
+                  <span className="level-label">{f[lang]}</span>
                 </button>)}
               </div>
               {direct && <button type="button" id="rate-skip" className="pair-unsure" aria-pressed={active===SKIP_RATING}

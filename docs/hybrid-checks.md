@@ -8,9 +8,9 @@ This activity helps people choose work activities to explore. A percentage descr
 
 ## Choosing a format | 選擇作答方式
 
-Start with `?view=quiz&stage=adult&lang=en`. Individual ratings presents 30 activities, five for each interest. Scores equal the mean of the valid ratings multiplied by 25, rounded once. At least four ratings per interest, at least one mean above neutral and a range of at least half a rating step are required for comparison. These are provisional safeguards. The six scores remain independent of a character tie choice. Both formats use the same occupation comparison. The optional work style questions and stage affect advice only.
+Start with `?view=quiz&stage=adult&lang=en`. Individual ratings presents 30 activities, five for each interest. The displayed scale runs from 1 to 7 with 4 as Neutral. Exclude skips and calculate (mean − 1) ÷ 6 × 100, rounding only the result. Five responses give 31 possible scores per interest. Comparison requires at least four ratings per interest, at least one mean above 4 and a range of at least 0.75 on the seven-point scale (12.5 index points before rounding). These are provisional safeguards. The six scores remain independent of a character tie choice. Both formats use the same occupation comparison. The optional work style questions and stage affect advice only.
 
-預設的逐項評分共有 30 項活動，每個方向各有五項。有效評分取平均值後乘以 25，最後才四捨五入。每個方向至少要有四項評分，至少一個方向的平均分要高於「一般」，最高和最低平均分要相差至少半分。這些均為試行準則。兩種方式均用同一方法比較職業興趣。階段及工作偏好只影響建議。
+預設的逐項評分共有 30 項活動，每個方向各有五項。每項評分由 1 至 7，4 代表「一般」。略過的題目不計。得分為（平均評分 − 1）÷ 6 × 100，最後才四捨五入。答齊五題時，每個方向有 31 個可能分數。每個方向至少要有四項評分，至少一個方向的平均評分要高於 4，最高和最低平均評分要相差至少 0.75 級（四捨五入前為 12.5 分）。這些均為試行準則。兩種方式均用同一方法比較職業興趣。階段及工作偏好只影響建議。
 
 Try `?view=quiz&stage=adult&format=pairs&lang=tc` to run the original picture-pair checks below. With six neutral warm-ups, swapping the two decisions between helping and building in the dog and gear examples can move the third letter from S to R. The other four scores do not move. This is a synthetic example.
 

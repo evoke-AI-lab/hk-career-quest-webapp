@@ -119,7 +119,7 @@
 .launch-reset,.journey-mode {display:flex;align-items:center;justify-content:center;gap:.9rem;margin:0 0 1rem}
 .journey-mode button {min-height:44px;padding:8px;border:1px solid var(--j-rule);border-radius:12px;background:var(--j-surface);font-weight:640}
 .journey-mode button[aria-pressed=true] {border-color:var(--brand-primary);color:var(--brand-primary);background:var(--bg-accent-soft)}
-/* One activity per page. Keep five steady targets, even if the question
+/* One activity per page. Keep steady targets, even if the question
    wraps. They act as answer buttons with a visible, reversible selection. */
 .journey-column {
   display:flex;

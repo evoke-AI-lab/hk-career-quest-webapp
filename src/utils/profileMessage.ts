@@ -85,7 +85,7 @@ export function openProfileCopy(result: Pick<AIAnalysisResult, "evidence"|"indiv
     return {
       title,
       reason:tc?"六項活動評分的平均分很接近，未能分出明顯的偏好。":"The averages for all six interests are too close to identify a clear pattern.",
-      explanation:tc?"最高和最低平均分相差不足半分。這時候，即使很小的差別也會影響角色和職業配對。":"Less than half a rating point separates the highest and lowest averages. Tiny changes could shift the character and career matches.",
+      explanation:tc?"最高和最低平均評分相差不足 0.75 級。這時候，即使很小的差別也會影響角色和職業配對。":"Your highest and lowest averages differ by less than 0.75 on the seven-point scale. Tiny changes could shift the character and career matches.",
       tip:tc?"回顧各項活動，想想哪一項令你最期待。":"Look back over the activities. Which one would you look forward to most?",
     };
   }

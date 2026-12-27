@@ -4,7 +4,7 @@
 
 使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
 
-**逐項評分**是預設方式。逐一評價 30 項活動，每個興趣方向有五題。選「一般」表示沒有特別喜惡，略過的活動不計入平均分。點開報告中的興趣項目，可以逐題核對和修改評分。
+**逐項評分**是預設方式。按喜好為 30 項活動逐一評分，每個興趣方向有五題。由 1「很不喜歡」至 7「很喜歡」，4「一般」表示沒有特別喜惡。略過的活動不計入平均分。點開報告中的興趣項目，可以逐題核對和修改評分。
 
 **圖像配對（混合版 2）**先有六題暖身，再逐組展示 15 組圖像及 3 至 5 組跟進題。用下方五個選項表示偏好，亦可略過。問卷在報告階段才揭示興趣分類。配對分數反映偏好相似程度，無法預測能力、取錄或就業機會。卡庫維持卡號排序，篩選及排序由使用者決定。
 
@@ -14,7 +14,7 @@
 
 ## Choose a question format
 
-Open `?view=quiz&stage=adult&lang=en` for **Individual ratings**. Rate each of 30 original activities independently. Each interest has five questions. Neutral counts as two out of four, and skipping leaves the question out of the average. Open any interest in the report to check or change its ratings. If interests tie, choosing a character leaves the career percentages unchanged.
+Open `?view=quiz&stage=adult&lang=en` for **Individual ratings**. Rate each of 30 original activities independently. Each interest has five questions. Choose from 1 (Dislike a lot) to 7 (Like a lot). A 4 (Neutral) counts towards the average. Skips are excluded. Open any interest in the report to check or change its ratings. If interests tie, choosing a character leaves the career percentages unchanged.
 
 Open `?sample=creative&format=ratings&stage=adult&chapter=report&lang=en` for a worked example. Use `lang=tc` for Traditional Chinese. The report’s link to the other format opens a new tab without sharing the answers. Keep the first tab open to compare results. The app holds your answers only in that tab’s memory.
 

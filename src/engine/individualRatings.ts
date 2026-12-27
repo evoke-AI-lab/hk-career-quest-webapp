@@ -44,10 +44,19 @@ export const individualItems = [
   activity("S5","rating-15/b","rehabilitation_counselors","Support someone as they settle back into work after an injury","協助傷後復工的人重新適應工作"),
 ];
 
+// Learners see levels 1–7. Store the zero-based position for scoring, so
+// the first level contributes zero points and the middle level scores 50%.
 export const ratingScale = [
-  {en:"Dislike a lot",tc:"很不喜歡"}, {en:"Dislike",tc:"不喜歡"}, {en:"Neutral",tc:"一般"},
-  {en:"Like",tc:"喜歡"}, {en:"Like a lot",tc:"很喜歡"},
+  {en:"Dislike a lot",tc:"很不喜歡"},
+  {en:"Dislike",tc:"不喜歡"},
+  {en:"Slightly dislike",tc:"有點不喜歡"},
+  {en:"Neutral",tc:"一般"},
+  {en:"Slightly like",tc:"有點喜歡"},
+  {en:"Like",tc:"喜歡"},
+  {en:"Like a lot",tc:"很喜歡"},
 ] as const;
+export const MAX_RATING = ratingScale.length - 1;
+export const NEUTRAL_RATING = MAX_RATING / 2;
 export const SKIP_RATING = -1;
 export const rated = (v: number | undefined): v is number =>
   v !== undefined && Number.isInteger(v) && v >= 0 && v < ratingScale.length;
@@ -65,20 +74,20 @@ export function individualProfile(input: Pick<Partial<QuizInput>, "riasecAnswers
     areas[dim].sum += value;
   }
   // A missing item earns no score. A skipped item is excluded from its area's denominator.
-  const vector = keys.map(k=>areas[k].count ? precise(areas[k].sum / (2 * areas[k].count) - 1) : 0);
+  const vector = keys.map(k=>areas[k].count ? precise(areas[k].sum / (NEUTRAL_RATING * areas[k].count) - 1) : 0);
   const scores = Object.fromEntries(keys.map((k,i)=>[k,vector[i]])) as Record<RiasecKey,number>;
   const mean = vector.reduce((a,b)=>a+b,0) / keys.length;
   const spread = Math.sqrt(vector.reduce((n,x)=>n+(x-mean)**2,0) / keys.length);
   const sorted = vector.slice().sort((a,b)=>b-a);
   const lowest = sorted[sorted.length-1];
   // Local safeguards for exploration. A tiny spread can create a high correlation by
-  // chance. Half a response category (12.5 index points) is a pilot rule, not a norm.
+  // chance. Preserve the 12.5-point minimum range across changes to the scale.
   if (evidence.answered+evidence.skipped!==individualItems.length || keys.some(k=>areas[k].count<4))
     evidence.reason = "insufficient";
   else if (sorted[0]<=0 && lowest<0) evidence.reason = "lowInterest";
   else if (precise(sorted[0]-lowest) < .25) evidence.reason = "similar";
   const canDescribe = !evidence.reason;
-  // One scale step on a single item changes a five-item score by five points.
+  // Keep the close-score boundary at five unrounded index points.
   const close = canDescribe && precise(sorted[0]-sorted[1]) <= .10;
   return {scores, vector, spread, evidence, canDescribe, close, mean};
 }
