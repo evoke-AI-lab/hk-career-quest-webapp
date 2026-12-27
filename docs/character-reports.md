@@ -9,6 +9,7 @@
 | `?lang=tc&sample=varied&chapter=report` | Full sample report and downloads | 完整示範報告及下載 |
 | `?lang=tc&view=characters` | All 120 characters | 120 個角色圖鑑 |
 | `?lang=en&profile=ARE` | Character notes, practice and ten careers | ARE 解讀、練習和十個職業 |
+| `?lang=tc&profile=AER#character-jobs` | Jump to the ten illustrated career cards | 直接查看 AER 的十張職業卡 |
 | `?lang=tc&view=riasec` | Holland code guide, examples and code builder | 霍蘭德代碼指南、例子和組合練習 |
 
 Use `lang=en` or `lang=tc` on any example. Keep a real report open in its original tab. Only built-in examples and public pages can be reconstructed from these links.
@@ -22,6 +23,14 @@ The first chapter shows counts and examples from actual responses. Each of the n
 故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
 
 ## Reading a character · 怎樣讀角色卡
+
+Select a portrait in the directory. Flip the card to see a short scene and a question to try. The three sections beside or below the card cover key points, interests and style, and KSAO practice. Choose another illustrated card in the same series to compare combinations. On a phone, swipe the row or use its paging buttons.
+
+在圖鑑點選角色，翻到背面閱讀情境和思考題。卡旁或下方分為「角色解讀」、「興趣與風格」及「KSAO 練習」。要比較不同的興趣組合，可點選同系列的角色卡。手機上可以橫掃卡列或按鍵翻頁。
+
+Choose **10 career cards**. Tap a card to turn it over, or select its number to jump to another occupation by name. Saved cards and comparison choices carry over to the library in this session. When you have a report with percentages, the cards show those same personal values in the character’s order.
+
+選擇「看 10 張職業卡」。點按卡面翻卡，或按編號從選單按名稱跳至另一個職業。同一分頁的職業卡庫會同步更新收藏和對比選項。如報告已有個人相似度，這裏會顯示相同的百分比，卡片仍按角色的興趣組合排列。
 
 A code is an ordered choice of three different interests from six. The 120 characters illustrate those combinations. The coloured paper in the costume and the small strip use 50% for the first letter, 30% for the second and 20% for the third. The renderer preserves the portrait's transparent areas, skin, hair, highlights and neutral details. Rounding individual colour areas to whole pixels can change a band by a pixel. The design has no weight in the assessment or career search.
 
@@ -71,6 +80,7 @@ For measurement context see the [Interest Profiler manual](https://www.onetcente
 Use `npm test`, `npm run lint`, `npm run build`, `npm run build:365` and `npm run build:singlefile`. Optional browser tests in `scripts/education/` use a local Playwright installation and `CARD_APP_URL` ending with a slash. Set `BROWSER=webkit` to exercise the second engine.
 
 - `check_result_story.cjs` and `check_character_cases.cjs` exercise the reveal, ties, guide and ranking.
-- `check_holland.cjs` and `check_profile_catalogue.cjs` check both filters, all characters, practice text and career links.
+- `check_holland.cjs` and `check_profile_catalogue.cjs` check filters, all characters, practice text, illustrated careers and report percentages.
+- `check_character_cards.cjs` checks card faces, touch and keyboard controls, series paging, career selection, shared saves, comparisons, AI coach selection and navigation. Set `CHARACTER_SHOTS` to save screenshots.
 - `check_report_exports.cjs` verifies downloads, colour bars and the unfiltered report. Set `EXPORT_DIR` to keep the synthetic files for manual review.
 - After changing export text, use `scripts/education/build_report_font.py` with the upstream Noto Sans HK variable font and fonttools. The bundled subset is covered by the OFL notice in `src/assets/fonts/`.

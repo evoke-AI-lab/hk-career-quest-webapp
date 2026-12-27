@@ -5,7 +5,7 @@ import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import type { Lang, RiasecKey } from "../types/career.ts";
 import type { OpenGuide } from "../utils/entry.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
-import { PaperCharacter, PaperColours } from "./InterestProfile.tsx";
+import { CharacterTile, PaperCharacter, PaperColours } from "./CharacterCard.tsx";
 import { reading } from "../engine/characterInsights.ts";
 import { developmentSources, ksao } from "../engine/development.ts";
 import "./interestGuide.css";
@@ -243,12 +243,7 @@ export function CharacterDirectory({lang, startLabel, onGuide, onStart, snapshot
     <p className="directory-count" role="status">{tc ? "共 "+matches.length+" 個角色" : matches.length === 1 ? "1 character" : matches.length+" characters"}
       {area!=="all" && " · "+interestLabels[area][lang]}</p>
     {matches.length ? <div className="character-grid">
-      {matches.map(item=><button type="button" key={item.code} data-library-code={item.code} data-hue={item.code[0]}
-        aria-label={item.code+" · "+item.title[lang]} onClick={()=>onSelect(item.code)}>
-        <span className="mini-scene"><PaperCharacter item={item} lang={lang} lazy/></span>
-        <PaperColours code={item.code} lang={lang} strip/>
-        <span className="directory-name"><b>{item.code}</b><strong>{item.title[lang]}</strong></span>
-      </button>)}
+      {matches.map(item=><CharacterTile key={item.code} item={item} lang={lang} onChoose={onSelect}/>)}
     </div> : <div className="directory-empty">
       <p>{tc ? "找不到相符的角色，不妨試試「RCI」或「策略家」。" : "Try a different name, or search for RCI."}</p>
       <button id="characters-reset" type="button" className="guide-link" onClick={()=>{setQuery("");setArea("all");}}>{tc ? "顯示全部角色" : "Show all characters"}</button>

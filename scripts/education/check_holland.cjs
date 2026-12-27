@@ -50,7 +50,7 @@ async function scenario(browser,width,lang) {
     assert.deepEqual(ids.slice(0,3).sort((a,b)=>a-b),[48,373,589]);
     await topTen.locator("img").first().evaluate(img=>img.decode());
     await snap("ten");
-    await press('[data-related-job="'+ids[0]+'"]');
+    await press('[data-related-job="'+ids[0]+'"] [id^="btn-detail-"]');
     await loc("#card-detail-modal").waitFor();
     await press("#modal-close-btn");
     await press("#character-next");
@@ -91,6 +91,16 @@ async function scenario(browser,width,lang) {
     await snap("report-filters");
     await press("#match-all");
     assert.equal(await loc(".ranked-entry").count(),923);
+    await press(nav("characters"));
+    await press('[data-library-code="ARE"]');
+    await press("#profile-jobs-jump");
+    await loc(".personal-note").waitFor();
+    const individual=await topTen.evaluateAll(list=>list.map(n=>{
+      const score=n.querySelector(".inline-similarity");
+      return [n.querySelector("article").dataset.slug,score?.dataset.career,score?.querySelector("strong").textContent];
+    }));
+    assert.deepEqual(individual,inReport.map(([slug,,score])=>[slug,slug,score]));
+    await snap("ten-personal");
     await press(nav("riasec"));await press("#guide-start");
     await loc(".report-intro").waitFor();
     assert.equal(await loc(".report-intro [data-character-code]").getAttribute("data-character-code"),"RSC");

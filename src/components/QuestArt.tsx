@@ -2,7 +2,7 @@ import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { getArtProps } from "../utils/layeredArt.ts";
 import { interestName } from "../engine/interestNames.ts";
 import type { Lang } from "../types/career.ts";
-import { PaperCharacter } from "./InterestProfile.tsx";
+import { PaperCharacter } from "./CharacterCard.tsx";
 
 // A fixed welcome scene. The guides and their names stay outside the questions.
 export function WelcomeCast({lang}: {lang: Lang}) {

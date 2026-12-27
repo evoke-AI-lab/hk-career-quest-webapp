@@ -16,13 +16,12 @@
 .guide-header p,.guide-example p,.area-example p {margin:0;color:#40536b;line-height:1.56;max-width:62ch;text-wrap:pretty}
 .field-guide .guide-kicker {font-weight:800;color:#09685d;font-size:.94rem;letter-spacing:.04em}
 .guide-links {flex-wrap:wrap}
-.name-gallery>.guide-links {margin-bottom:14px;gap:6px}
 .guide-links button,.guide-link {justify-content:center;min-height:45px;font-size:.94rem;line-height:1.25;font-weight:750;border-radius:14px;padding:11px 16px;color:#143e71;background:#fff;border:1px solid #c2d2e4}
 .guide-links .guide-primary {background:#10488a;color:#fff;border-color:transparent}
 .guide-link {background:none;border:0;padding:10px 0}
 .guide-links button:hover,.guide-link:hover {text-decoration:underline;text-underline-offset:.22em}
 .area-cards {display:grid;gap:clamp(12px,1.7vw,22px);grid-template-columns:repeat(3,minmax(0,1fr))}
-.area-cards article,.guide-example,.character-grid button {
+.area-cards article,.guide-example {
   border-radius:23px;overflow:hidden;box-shadow:0 3px 0 #1a34550d,0 8px 24px #162a5108;
   background:#fffefa;border:1px solid #18355617
 }
@@ -60,17 +59,6 @@
 .directory-empty {text-align:center;padding-block:56px}
 .directory-empty button {margin:auto}
 .character-grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.32vw,18px);align-items:stretch}
-.character-grid button {color:#192c4b;display:grid;grid-template-rows:auto 5px 1fr;text-align:center;padding:0}
-.mini-scene {display:block;position:relative;overflow:hidden;aspect-ratio:1.02;background:var(--paper)}
-.mini-scene .paper-character {background:none;height:94%;width:100%;top:4%}
-.directory-name {display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.23;padding:10px 5px 14px}
-.directory-name b {color:var(--tone);font:800 .86rem/1.15 var(--font-display);letter-spacing:.09em}
-.directory-name strong {font-size:1.01rem;text-wrap:balance;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:no-preference) {
-  .mini-scene .paper-character,.character-grid button {transition:transform .23s ease-out,border-color .23s}
-  .character-grid button:hover {transform:translateY(-3px);border-color:var(--tone)}
-  .character-grid button:hover .paper-character {transform:rotate(-3deg) translateY(-1%) scale(1.04)}
-}
 @media (max-width:1060px) {
   .character-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
   .area-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -107,8 +95,6 @@
   .character-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
   .directory-filter {flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:280px}
   .directory-filter button {min-width:0;padding:4px;font-size:.92rem;border-radius:11px;min-height:44px}
-  .character-grid button {border-radius:16px}
-  .directory-name strong {font-size:.95rem}
   .directory-count {margin:12px 0 8px}
 }
 @media (max-width:500px) {

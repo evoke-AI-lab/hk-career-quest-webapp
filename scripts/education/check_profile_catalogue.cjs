@@ -28,8 +28,15 @@ async function audit(browser,lang,width) {
           practice:all("[data-practice] dd").map(x=>x.textContent),
           jobsFor:q("[data-jobs-for]").dataset.jobsFor,
           jobs:all("[data-related-job]").map(x=>[Number(x.dataset.relatedJob),x.dataset.highPoint]),
+          // The studio subset uses separate portrait and prop canvases.
+          illustrated:all("[data-related-job] .tcg-card .tcg-art-window")
+            .filter(x=>x.querySelector("img[src],.relief-subject[role=img] canvas")).length,
+          family:all("#series-cards [data-code]").map(x=>x.dataset.code),
+          face:all(".portrait-inner>div").map(n=>getComputedStyle(n).visibility),
+          pickers:all(".career-picker select").filter(n=>n.options.length===10 &&
+            n.getBoundingClientRect().width<=n.parentElement.getBoundingClientRect().width+1).length,
           outputs:all("[data-export]").map(x=>x.dataset.export),
-          clipped:all(".character-development *,.character-jobs button,.name-card button")
+          clipped:all(".character-development *,.character-jobs button,.name-card button,.portrait-inner :is(h1,li,p,small),.character-tile strong")
             .filter(x=>x.clientWidth>0&&x.scrollWidth>x.clientWidth+2).map(x=>x.className),
           overflow:document.documentElement.scrollWidth-innerWidth
         };
@@ -43,6 +50,11 @@ async function audit(browser,lang,width) {
       assert.deepEqual(info.clipped,[],code);
       assert.ok(info.overflow<=1,code);
       assert.equal(info.jobs.length,10);
+      assert.equal(info.illustrated,10,code);
+      assert.equal(info.pickers,10,code);
+      assert.deepEqual(info.face,["visible","hidden"],code);
+      assert.equal(info.family.length,8);
+      assert.ok(info.family.includes(code));
       assert.equal(new Set(info.jobs.map(([id])=>id)).size,10);
       const exact=cards.filter(c=>onetCode(c)===code).length;
       for (const [idx,[id,hp]] of info.jobs.entries()) {
@@ -56,7 +68,7 @@ async function audit(browser,lang,width) {
     assert.equal(visited.size,120);
     assert.equal(await p.locator("[data-profile]").getAttribute("data-profile"),profiles[0].code);
     assert.deepEqual(errors,[]);
-    console.log("PASS",lang,width,"120 portraits + playbooks, 480 exercises, 1200 job links, PNG controls and wraparound");
+    console.log("PASS",lang,width,"120 portraits + playbooks, 480 exercises, 1200 illustrated career cards, PNG controls and wraparound");
   } finally {await p.close();}
 }
 (async()=>{

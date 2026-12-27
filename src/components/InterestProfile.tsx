@@ -1,74 +1,27 @@
-import { useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowLeftRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { LayoutGrid, GalleryHorizontal, ChevronLeft, ChevronRight, ChevronDown,
+  Compass, Lightbulb, TriangleAlert, Layers } from "lucide-react";
 import { families, profiles, interestName } from "../engine/interestNames.ts";
 import { individualItems } from "../engine/individualRatings.ts";
 import { warmUps } from "../engine/choiceBank.ts";
-import { getCharacterArtSrc } from "../utils/format.ts";
-import { renderPortrait } from "../utils/characterCanvas.ts";
-import { costume } from "../engine/characterDesign.ts";
 import { basis, characterInsights, reading } from "../engine/characterInsights.ts";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
 import { developmentCopy, developmentSources, ksao } from "../engine/development.ts";
-import { Downloads } from "./Downloads.tsx";
-import { CharacterCareers, JumpToJobs, type CareerLinks } from "./CharacterCareers.tsx";
+import { CharacterCareers, type CareerLinks } from "./CharacterCareers.tsx";
+import { CharacterCard, CharacterTile, Catchphrase, PaperCharacter, PaperColours, type Variant } from "./CharacterCard.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import type { ArchetypeProfile, Lang, RiasecKey } from "../types/career.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
-import { hollandCode } from "../utils/education.ts";
 import type { OpenGuide } from "../utils/entry.ts";
-import { ExplorationGuide, PaperScene, type GuideProp } from "./PaperScene.tsx";
+import { ExplorationGuide, type GuideProp } from "./PaperScene.tsx";
 import "./interestProfile.css";
+import "./profileGallery.css";
 
 type GalleryProps = {
   jobs?: CareerLinks;
   lang: Lang; initialCode: string; onStart?: () => void; startLabel?: string;
   onSelectCode?: (code: string) => void; onGuide?: OpenGuide;
 };
-type Variant = (typeof profiles)[number];
-
-export function Catchphrase({ text, lang }: { text: Record<Lang,string>; lang: Lang }) {
-  return <div className="profile-quote" lang={lang === "tc" ? "yue-Hant-HK" : "en"}>
-    {lang === "tc" ? "「" + text.tc + "」" : "“" + text.en + "”"}
-  </div>;
-}
-
-export function PaperCharacter({ item, lang, lazy }: { item: Variant; lang: Lang; lazy?: boolean }) {
-  const [failed, setFailed] = useState<string>();
-  const portrait = useRef<HTMLCanvasElement>(null);
-  return <span key={item.code} className="paper-character" data-character-code={item.code}>
-    {failed===item.code ? <b>{item.code}</b> :
-      <><img width={640} height={960} src={getCharacterArtSrc(item.character)}
-        alt={item.title[lang] + " · " + item.motif[lang]} referrerPolicy="no-referrer"
-        loading={lazy ? "lazy" : "eager"} draggable={false} onError={() => setFailed(item.code)}
-        onLoad={async event=>{
-          const img=event.currentTarget, canvas=portrait.current;
-          if (!canvas) return;
-          // Lazy WebP load events can precede the first drawable frame in WebKit.
-          // Wait for decode and retry a discarded frame on the next repaint.
-          for (let pass=0;pass<3;pass++) {
-            await img.decode().catch(()=>undefined);
-            if (portrait.current!==canvas || !img.isConnected) return;
-            try {
-              renderPortrait(canvas,img,item.code,lazy ? 224 : 640);
-              return;
-            } catch {
-              await new Promise(resolve=>requestAnimationFrame(resolve));
-            }
-          }
-          img.classList.add("paper-original");
-        }}/>
-        <canvas ref={portrait} aria-hidden="true" width={1} height={1}/></>}
-  </span>;
-}
-
-export function PaperColours({code, lang, strip=false}: {code:string; lang:Lang; strip?:boolean}) {
-  return <span className={strip ? "paper-colours strip" : "paper-colours"} aria-hidden={strip || undefined}>
-    {costume(code).map(({letter,percent,colour})=><span key={letter} style={{
-      width:percent+"%",background:colour,color:letter==="C"?"white":"#081528"
-    }}>{!strip && <><b>{letter}</b> {percent}%</>}</span>)}
-    {!strip && <small>{lang==="tc"?"角色配色比例，與興趣分數無關。":"Colour shares in the costume, independent of your interest scores."}</small>}
-  </span>;
-}
 
 export function ProfileCharacters({ items, lang, prop = "balloon" }: {
   items: Variant[]; lang: Lang; prop?: GuideProp;
@@ -89,43 +42,6 @@ export function ProfileSummary({ text, lang }: { text: string; lang: Lang }) {
     part && part.length <= 13 ? <span className="short-clause" key={index}>{part}</span> : part);
 }
 
-function NameCard({ item, lang, browse }: { item: Variant; lang: Lang; browse?: (delta:number) => void }) {
-  const Name = browse ? "h1" : "h2";
-  const tc = lang === "tc";
-  return <article className="name-card" aria-live="polite" aria-atomic="true" data-profile={item.code}>
-    <div className="name-sticker">
-      <PaperScene sky="harbour">
-        <ProfileCharacters items={[item]} lang={lang}/>
-        {browse && <>
-          <button type="button" id="character-prev" aria-label={tc ? "上一個角色" : "Previous character"} onClick={()=>browse(-1)}>
-            <ChevronLeft size={23} aria-hidden="true"/>
-          </button>
-          <button type="button" id="character-next" aria-label={tc ? "下一個角色" : "Next character"} onClick={()=>browse(1)}>
-            <ChevronRight size={23} aria-hidden="true"/>
-          </button>
-        </>}
-      </PaperScene>
-    </div>
-    <div className="name-lead">
-      <Name>{item.title[lang]}</Name>
-      <Catchphrase text={item.family.tagline} lang={lang}/>
-      <p><ProfileSummary text={item.summary[lang]} lang={lang}/></p>
-      <Downloads lang={lang} item={item}/>
-      {browse && <JumpToJobs lang={lang}/>}
-    </div>
-    <div className="name-interests">
-      <span>{hollandCode[lang]}</span>
-      <ol>{[...item.code].map(key => <li key={key}>
-        <b className="interest-coin" style={{"--ink":`var(--hk-${key.toLowerCase()})`} as CSSProperties} data-letter={key}>{key}</b>
-        {interestLabels[key as RiasecKey][lang]}
-      </li>)}</ol>
-      <PaperColours code={item.code} lang={lang}/>
-    </div>
-    <div className="name-example"><strong>{tc ? "想像一下" : "Picture this"}</strong> {item.example[lang]}
-      <Insight code={item.code} lang={lang}/>
-    </div>
-  </article>;
-}
 
 const flip = (code: string) => code[1] + code[0] + code[2];
 
@@ -144,99 +60,213 @@ function Insight({code,lang}: {code:string;lang:Lang}) {
   </div>;
 }
 
+
+const topicIcons = [Lightbulb, TriangleAlert, Compass];
+
+function Topics({code, lang}: {code:string; lang:Lang}) {
+  const {strength,caution,planning}=playbooks[code][lang];
+  const {topics}=developmentCopy(lang);
+  return <div className="practice-topics">
+    {[strength,caution,planning].map((point,i)=>{
+      const Icon = topicIcons[i];
+      return <div key={i}>
+        <h3><Icon aria-hidden="true" size={19}/>{topics[i]}</h3>
+        <p>{point}</p>
+      </div>;
+    })}
+  </div>;
+}
+
+function Practice({code, lang}: {code:string; lang:Lang}) {
+  const {practice}=playbooks[code][lang];
+  const labels=developmentCopy(lang);
+  return <div className="practice-panel">
+    <h3>{labels.practice}</h3>
+    <p>{labels.next}</p>
+    <dl>{ksao.map(({letter,...name},i)=><div key={letter} data-practice={letter}>
+      <dt><b aria-hidden="true">{letter}</b>{name[lang]}</dt><dd>{practice[i]}</dd>
+    </div>)}</dl>
+  </div>;
+}
+
 function CharacterDevelopment({code,lang}: {code:string;lang:Lang}) {
-  const {title,strength,caution,planning,practice}=playbooks[code][lang];
   const labels=developmentCopy(lang);
   return <section className="character-development" data-development={code} aria-label={code+" "+labels.heading}>
     <div className="practice-heading">
       <span>{code}　/　{labels.heading}</span>
-      <h2>{title}</h2>
+      <h2>{playbooks[code][lang].title}</h2>
       <p>{labels.context}</p>
     </div>
-    <div className="practice-topics">
-      {[strength,caution,planning].map((point,i)=><div key={i}>
-        <h3>{labels.topics[i]}</h3>
-        <p>{point}</p>
-      </div>)}
+    <Topics code={code} lang={lang}/>
+    <Practice code={code} lang={lang}/>
+  </section>;
+}
+
+function CharacterNotes({item, lang}: {item:Variant; lang:Lang}) {
+  const [panel, setPanel] = useState("overview");
+  const {code} = item;
+  const tc = lang==="tc";
+  const headings = [
+    ["overview", tc ? "角色解讀" : "Key points"],
+    ["insight", tc ? "興趣與風格" : "Interests & style"],
+    ["ksao", tc ? "KSAO 練習" : "KSAO practice"],
+  ];
+  return <section className="character-development character-notes" data-development={code}
+    aria-label={code+" "+developmentCopy(lang).heading}>
+    <div className="practice-heading">
+      <p className="profile-eyebrow">{item.family.noun[lang]}{tc ? "系列" : " series"} · {item.motif[lang]}</p>
+      <h2>{playbooks[code][lang].title}</h2>
+      <p>{item.summary[lang]}</p>
     </div>
-    <div className="practice-panel">
-      <h3>{labels.practice}</h3>
-      <p>{labels.next}</p>
-      <dl>{ksao.map(({letter,...name},i)=><div key={letter} data-practice={letter}>
-        <dt><b aria-hidden="true">{letter}</b>{name[lang]}</dt><dd>{practice[i]}</dd>
-      </div>)}</dl>
+    <div className="reading-options" role="group" aria-label={tc?"角色資料":"Character information"}>
+      {headings.map(([id,label])=><button type="button" key={id} id={"profile-"+id}
+        aria-pressed={panel===id} aria-controls={"reading-"+id} onClick={()=>setPanel(id)}>{label}</button>)}
+    </div>
+    <div id="reading-overview" hidden={panel!=="overview"}>
+      <Topics code={code} lang={lang}/>
+    </div>
+    <div id="reading-insight" hidden={panel!=="insight"}>
+      <Insight code={code} lang={lang}/>
+    </div>
+    <div id="reading-ksao" hidden={panel!=="ksao"}>
+      <Practice code={code} lang={lang}/>
     </div>
   </section>;
 }
 
-// The gallery is a separate, local preview. Its selection never becomes
-// an answer, a match filter or a personalised URL.
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function reveal(node: HTMLElement | null) {
+  if (!node) return;
+  node.focus({preventScroll:true});
+  node.scrollIntoView({block:"start",behavior:reduced()?"instant":"smooth"});
+}
+
+function CharacterFamily({item, lang, select}: {item:Variant; lang:Lang; select:(s:string)=>void}) {
+  const tc = lang==="tc";
+  const row = useRef<HTMLDivElement>(null);
+  const options = profiles.filter(p=>p.family===item.family);
+  const [edges,setEdges] = useState({first:true,last:true});
+  function checkEdges() {
+    const shelf=row.current;
+    if (!shelf) return;
+    const first=shelf.scrollLeft<=1;
+    const last=shelf.scrollLeft+shelf.clientWidth>=shelf.scrollWidth-1;
+    setEdges(previous=>first===previous.first && last===previous.last ? previous : {first,last});
+  }
+  function page(direction:number) {
+    // The shelf fits 2, 4 or 8 cards. Its side padding adds up to one card gap.
+    const shelf=row.current;
+    if (shelf) shelf.scrollBy({left:direction*shelf.clientWidth,behavior:reduced()?"instant":"smooth"});
+  }
+  useLayoutEffect(()=>{
+    const shelf = row.current;
+    const active = shelf?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!shelf || !active) return;
+    function resize() {
+      if (!shelf || !active || !shelf.clientWidth) return;
+      const card = active.getBoundingClientRect(), bounds = shelf.getBoundingClientRect();
+      if (card.left < bounds.left || card.right > bounds.right) {
+        const offset = card.left - bounds.left + shelf.scrollLeft;
+        shelf.scrollLeft = Math.floor(offset/shelf.clientWidth)*shelf.clientWidth;
+      }
+      checkEdges();
+    }
+    resize();
+    const observer = new ResizeObserver(resize);
+    observer.observe(shelf);
+    return ()=>observer.disconnect();
+  },[item]);
+  function pickFamily(key:string) {
+    const group = families.find(f=>f.key===key);
+    const variants = profiles.filter(p=>p.family===group);
+    select((variants.find(p=>p.code[2]===item.code[2]) ?? variants[0]).code);
+  }
+  return <section className="name-controls" id="family-cards" aria-labelledby="family-title" tabIndex={-1}>
+    <div className="family-head">
+      <div className="family-title-row">
+        <h2 id="family-title">{tc ? "同系列角色卡" : "In this series"}</h2>
+        {!(edges.first && edges.last) && <div className="family-arrows">
+          <button type="button" aria-controls="series-cards" aria-label={tc?"上一組角色卡":"Previous cards in series"}
+            aria-disabled={edges.first} onClick={()=>page(-1)}><ChevronLeft size={18} aria-hidden="true"/></button>
+          <button type="button" aria-controls="series-cards" aria-label={tc?"下一組角色卡":"Next cards in series"}
+            aria-disabled={edges.last} onClick={()=>page(1)}><ChevronRight size={18} aria-hidden="true"/></button>
+        </div>}
+      </div>
+      <div className="name-switch">
+        <label>
+          <select className="name-family" aria-label={tc?"切換角色系列":"Choose a series"}
+            value={item.family.key} onChange={event=>pickFamily(event.target.value)}>
+            {families.map(f=><option key={f.key} value={f.key}>{f.noun[lang]} · {f.key} / {f.key[1]+f.key[0]}</option>)}
+          </select>
+          <ChevronDown size={16} aria-hidden="true"/>
+        </label>
+        <button type="button" className="name-swap deck-link" onClick={()=>select(flip(item.code))}>
+          {tc?"對調首兩項":"Swap first two"}
+        </button>
+      </div>
+    </div>
+    <div className="name-options" ref={row} id="series-cards" role="group" onScroll={checkEdges}
+      aria-label={tc ? "選擇興趣組合" : "Choose an interest combination"}>
+      {options.map(p=><CharacterTile key={p.code} item={p} lang={lang} selected={p===item} onChoose={select}/>)}
+    </div>
+  </section>;
+}
+
+// Browsing a character never changes the interests or career ranking in a report.
 export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide, onSelectCode, jobs }: GalleryProps) {
   const [selection, setSelection] = useState(initialCode);
   const stage = useRef<HTMLDivElement>(null);
-  function select(code: string) {
-    setSelection(code);
-    onSelectCode?.(code);
-    // Reveal the new portrait when the picker sits below it on a small screen.
-    if (stage.current && stage.current.getBoundingClientRect().top < 0) {
-      stage.current.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
-    }
-  }
   const item = interestName(selection) ?? profiles[0];
   const tc = lang === "tc";
-  const options = profiles.filter(p => p.family === item.family);
-  function adjacent(delta: number) {
+  function select(code:string) {
+    setSelection(code);
+    onSelectCode?.(code);
+  }
+  function adjacent(delta:number) {
     const index = (profiles.indexOf(item) + delta + profiles.length) % profiles.length;
     select(profiles[index].code);
   }
-  const copy = tc ? "首兩項興趣決定角色類型。對調次序或更改第三項，看看你會遇上誰。"
-    : "The first two interests give you a character type. Swap them or change the third to meet another character.";
-  return <div className="name-gallery">
-    {onGuide && <div className="guide-links">
-      <button type="button" id="profile-library" onClick={() => onGuide("characters")}>
-        <ArrowLeft size={16} aria-hidden="true"/>{tc ? "角色圖鑑" : "Characters"}
+  function pick(code:string) {
+    select(code);
+    // Wait until the selected card has its own dimensions before scrolling.
+    requestAnimationFrame(()=>reveal(stage.current));
+  }
+  return <div className="name-gallery" ref={stage} tabIndex={-1} data-embedded={!onGuide || undefined}>
+    {onGuide && <div className="profile-nav">
+      <button type="button" id="profile-library" className="deck-link" onClick={()=>onGuide("characters")}>
+        <LayoutGrid size={17} aria-hidden="true"/>{tc?"角色圖鑑":"Characters"}
       </button>
-      <button type="button" onClick={() => onGuide("riasec")}>RIASEC</button>
-      <button type="button" id="profile-resume" className="guide-primary" onClick={onStart}>{startLabel}</button>
-    </div>}
-    <div className="name-stage" ref={stage}>
-      <NameCard item={item} lang={lang} browse={onGuide ? adjacent : undefined}/>
-      <div className="name-controls">
-        {onStart && <h2 className="name-heading">{tc ? "試試其他興趣組合" : "Explore other combinations"}</h2>}
-        <div className="name-switch">
-          <label><span>{tc ? "角色類型" : "Character type"}</span>
-            <select className="name-family" value={item.family.key} onChange={event => {
-              const group = families.find(f => f.key === event.target.value);
-              const variants = profiles.filter(p => p.family === group);
-              select((variants.find(p => p.code[2] === item.code[2]) ?? variants[0]).code);
-            }}>
-              {families.map(f=><option key={f.key} value={f.key}>{f.noun[lang]} · {f.key} / {f.key[1]+f.key[0]}</option>)}
-            </select>
-            <ChevronDown size={17} aria-hidden="true"/>
-          </label>
-          <label className="name-mobile">
-            <span>{tc ? "三項興趣組合" : "Interest combination"}</span>
-            <select className="name-order" value={item.code} onChange={event => select(event.target.value)}>
-              {options.map(p=><option key={p.code} value={p.code}>{p.code} · {p.title[lang]}</option>)}
-            </select>
-            <ChevronDown size={17} aria-hidden="true"/>
-          </label>
-          <button className="name-swap" type="button" onClick={()=>select(flip(item.code))}>
-            <ArrowLeftRight size={17} aria-hidden="true"/>{tc ? "對調首兩項" : "Swap first two"}
-          </button>
-        </div>
-        <p className="name-explain">{copy}</p>
-        <div className="name-options" role="group" aria-label={tc ? "選擇興趣組合" : "Choose an interest combination"}>
-          {options.map(p=><button key={p.code} type="button" data-code={p.code} aria-pressed={p === item}
-            onClick={()=>select(p.code)}><b>{p.code}</b><span>{p.title[lang]}</span></button>)}
-        </div>
+      <div className="profile-pager">
+        <button type="button" id="character-prev" aria-label={tc?"上一個角色":"Previous character"} onClick={()=>adjacent(-1)}>
+          <ChevronLeft size={20} aria-hidden="true"/>
+        </button>
+        <span aria-live="polite" aria-atomic="true">{item.code}<span className="visually-hidden"> {item.title[lang]}</span></span>
+        <button type="button" id="character-next" aria-label={tc?"下一個角色":"Next character"} onClick={()=>adjacent(1)}>
+          <ChevronRight size={20} aria-hidden="true"/>
+        </button>
       </div>
+      <div className="profile-actions">
+        <button type="button" className="deck-link" onClick={()=>onGuide("riasec")}>RIASEC</button>
+        <button type="button" id="profile-resume" className="deck-link" onClick={onStart}>
+          {startLabel}
+        </button>
+      </div>
+    </div>}
+    <div className="name-stage">
+      <CharacterCard key={item.code} item={item} lang={lang} embedded={!onGuide}/>
+      <CharacterNotes item={item} lang={lang}/>
+      {jobs && <div className="profile-shortcuts">
+        <button type="button" id="profile-jobs-jump" className="deck-link" onClick={()=>reveal(document.getElementById("character-jobs"))}>
+          <Layers size={18} aria-hidden="true"/>{tc ? "看 10 張職業卡" : "10 career cards"}
+        </button>
+        <button type="button" id="profile-siblings" className="deck-link" onClick={()=>reveal(document.getElementById("family-cards"))}>
+          <GalleryHorizontal aria-hidden="true" size={18}/>{tc ? "同系列角色" : "More characters"}
+        </button>
+      </div>}
     </div>
-    <CharacterDevelopment code={item.code} lang={lang}/>
-    {jobs && <CharacterCareers code={item.code} lang={lang} links={jobs}/>}
-    <p className="name-note">{tc
-      ? "Starling Mind Limited 創作這些角色，方便你跟別人分享自己的興趣。職業配對會參考全部六項興趣，角色名稱不計分。"
-      : "Starling Mind Limited created these characters to help you talk about your interests. Career matching uses all six interests. The names carry no points."}</p>
+    <CharacterFamily item={item} lang={lang} select={pick}/>
+    {jobs && <CharacterCareers key={item.code} item={item} links={jobs} lang={lang} onReturn={()=>reveal(stage.current)}/>}
+    <p className="name-note">{developmentCopy(lang).context}</p>
   </div>;
 }
 

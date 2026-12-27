@@ -475,9 +475,11 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         {view === "profiles" && other && (
           <other.ProfileGallery key={profileCode} lang={lang} initialCode={profileCode} startLabel={startLabel}
             onStart={() => setView("quiz")} onGuide={setView}
-            jobs={{cards:DATA.cards,onBrowse:browseCode,onDetail:(slug,order)=>{
-              setPreviewOrder(order); setDetailSlug(slug);
-            }}}
+            jobs={{cards:DATA.cards,electives:DATA.electives,selectedElectives:quiz.electives,
+              savedSlugs,compareSlugs,onToggleSave:toggleSave,onToggleCompare:updateComparison,onAskAi:openAdvisor,
+              onBrowse:browseCode,onCompare:()=>setView("compare"),
+              onDetail:(slug,order)=>{setPreviewOrder(order); setDetailSlug(slug);}
+            }}
             onSelectCode={code => {
               const url = guideUrl(new URL(window.location.href), lang, "profiles", code);
               try { history.replaceState({questView: "profiles"}, "", url.href); } catch { /* embedded */ }
