@@ -236,6 +236,8 @@ async function run(browser,{lang,width,height,type,stage}) {
       assert.equal(await loc("#index-summary").count(),0);
       assert.equal(await loc(".lookup-state [role=status]").textContent(),"1 career found");
       await tap("#similarity-list summary");
+      // The native toggle event mounts the comparison table after the tap.
+      await loc("#similarity-list .match-more[open] tbody tr").nth(5).waitFor();
       const baker=await loc("#similarity-list .match-more tbody tr").evaluateAll(ns=>ns.map(n=>n.cells[2].textContent));
       assert.deepEqual(baker,["6.29","1.66","2.39","1.73","2.10","4.20"]);
       await tap("#similarity-list [id^='btn-detail-']");
