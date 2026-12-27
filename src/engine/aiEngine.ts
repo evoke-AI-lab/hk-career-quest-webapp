@@ -1,8 +1,8 @@
-import { describeInterests } from "./interestNames.ts";
+import { awaitingChoice, describeInterests } from "./interestNames.ts";
 import { ui } from "../../lib/i18n.ts";
 import { warmUps } from "./choiceBank.ts";
 import { precise } from "./scoreMath.ts";
-import { choiceProfile, closeInterests, demoChoices } from "./choiceScoring.ts";
+import { choiceProfile, closeInterests, demoChoices, interestIndex } from "./choiceScoring.ts";
 import { hkFacts, marketNote } from "../utils/hongKong.ts";
 import { careerStep, pastSchool, skillAreas, skillFit, skillNames, stages } from "./pathways.ts";
 import { MINI_IP_ITEMS } from "./miniIp.ts";
@@ -759,7 +759,7 @@ export function computeAdaptiveDuels(
   return out;
 }
 
-export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>): AIAnalysisResult {
+export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>, tieChoice?: string): AIAnalysisResult {
   const cards = data.cards || [];
   const mode: QuizMode = hasMiniIp && rawInput.mode === "minip30" ? "minip30" : "hybrid";
   const activeItems = getActiveQuizItems(mode);
@@ -861,8 +861,9 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     posteriorVec.reduce((acc, v) => acc + (v - postMean) * (v - postMean), 0) / 6
   );
 
-  const isFlatProfile = hybrid ? !!hybrid.evidence.reason :
+  const careerCaution = hybrid ? !!hybrid.evidence.reason :
     (parsedDuels.length === 0 ? lnSd < 0.05 : postSd < 0.04);
+  const hideInterests = hybrid ? !hybrid.canDescribe : careerCaution;
   const stuVec = hybrid?.matchVector ?? (parsedDuels.length > 0 ? posteriorVec : likertWithNudge);
 
   const studentRiasecNorm = {} as Record<RiasecKey, number>;
@@ -871,7 +872,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const k = RIASEC_KEYS[i];
     rawRiasec[k] = Number(rawDim[k].toFixed(1));
     if (hybrid) {
-      studentRiasecNorm[k] = isFlatProfile ? 50 : Math.round(precise(50 + 50 * hybrid.scores[k]));
+      studentRiasecNorm[k] = hideInterests ? 50 : interestIndex(hybrid.scores[k]);
     } else if (parsedDuels.length > 0) {
       // Anchor around student's actual Likert elevation while reflecting Bayesian posterior spacing
       const basePct = (pureMean / maxRawScale) * 100;
@@ -885,7 +886,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   }
 
   // Stable order for layout. Near ties are described explicitly in the report.
-  const rankedIdx = isFlatProfile ? [0,1,2,3,4,5] : [0, 1, 2, 3, 4, 5].sort(
+  const rankedIdx = hideInterests ? [0,1,2,3,4,5] : [0, 1, 2, 3, 4, 5].sort(
     (a, b) => posteriorVec[b] - posteriorVec[a] || likertWithNudge[b] - likertWithNudge[a]
   );
   const rankedKeys = rankedIdx.map((i) => RIASEC_KEYS[i]);
@@ -896,7 +897,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const nextPost = rankPos < 5 ? posteriorVec[rankedIdx[rankPos + 1]] : posteriorVec[dimIdx] - 1;
     const prevPost = rankPos > 0 ? posteriorVec[rankedIdx[rankPos - 1]] : posteriorVec[dimIdx] + 1;
     const minMargin = Math.min(Math.abs(posteriorVec[dimIdx] - nextPost), Math.abs(prevPost - posteriorVec[dimIdx]));
-    const confidence: TraitBreakdown["confidence"] = isFlatProfile || (hybrid && closeInterests(minMargin,0))
+    const confidence: TraitBreakdown["confidence"] = careerCaution || (hybrid && closeInterests(minMargin,0))
       ? "close"
       : hybrid ? "strong"
       : minMargin >= 0.45
@@ -921,7 +922,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
 
   // Holland Rule-of-8 Runner-Up Detection: surface 1-tap visual Code-Lock check if #1/#2 or #3/#4 is close!
   let closeRunnerUp: CloseRunnerUp | null = null;
-  if (!hybrid && !isFlatProfile) {
+  if (!hybrid && !careerCaution) {
     const checkPairs: Array<[number, number, number]> = [
       [0, 1, 0.45],
       [2, 3, 0.40],
@@ -954,7 +955,13 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     (slidersRaw.fastAcademic ?? 50) / 100,
   ];
 
-  const archetype = describeInterests(traitBreakdown, isFlatProfile);
+  const archetype = describeInterests(traitBreakdown, hideInterests, hybrid ? {
+    provisional: careerCaution, scores: hybrid.scores, choice: tieChoice,
+  } : undefined);
+  // Only a genuine tie can be clarified. Picking a character never modifies
+  // the input vector or overrides a failed career check.
+  const pending = !!hybrid && awaitingChoice(archetype);
+  const unranked = careerCaution || pending;
   const electiveMap = new Map(data.electives.map((e) => [e.id, e]));
 
   let bestFitCount = 0;
@@ -963,15 +970,15 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
 
   const scored: ScoredCareer[] = cards.map((card) => {
     const cardVec = RIASEC_KEYS.map((k) => Number(card.riasec[k]) || 1);
-    const rVal = isFlatProfile ? 0 : pearsonCorr(stuVec, cardVec);
+    const rVal = unranked ? 0 : pearsonCorr(stuVec, cardVec);
     const overlap = rVal * (hybrid?.signal ?? 1);
-    const fitTier = classifyOnetFit(overlap, isFlatProfile);
+    const fitTier = classifyOnetFit(overlap, unranked);
     if (fitTier === "Best") bestFitCount++;
     else if (fitTier === "Good") goodFitCount++;
     else if (fitTier === "Okay") okayFitCount++;
 
     // The six interest scores are the only component present on every card.
-    const riasecPct = isFlatProfile ? 0 : profileSimilarity(rVal, hybrid?.signal ?? 1);
+    const riasecPct = unranked ? 0 : profileSimilarity(rVal, hybrid?.signal ?? 1);
     const matchedElec = electives.filter(id => card.dse.includes(id));
     const electivePct = postSchool || form === "s13" || !electives.length || !card.dse.length
       ? null : Math.round(100 * matchedElec.length / Math.min(electives.length, card.dse.length));
@@ -997,7 +1004,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     // A small editorial adjustment for self-identified strengths.
     let competenceTag: ScoredCareer["competenceTag"] = null;
     let competenceBoost = 0;
-    if (!hybrid && strengthSet.size > 0 && !isFlatProfile) {
+    if (!hybrid && strengthSet.size > 0 && !unranked) {
       const cTop2 = card.riasec_top3.slice(0, 2).split("") as RiasecKey[];
       if (cTop2.some((k) => strengthSet.has(k))) {
         competenceTag = "sweet_spot";
@@ -1013,8 +1020,8 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     const weights = 70 + (styleFitPct == null ? 0 : 15) + (contextPct == null ? 0 : 15);
     const base = Math.round((riasecPct * 70 + (styleFitPct ?? 0) * 15 + (contextPct ?? 0) * 15) / weights);
     const notePoints = hybrid ? 0 : Math.round(nlpDelta >= 0 ? Math.min(13, nlpDelta * 0.45) : Math.max(-28, nlpDelta * 0.85));
-    const totalPct = isFlatProfile ? 0 : Math.max(0, Math.min(100, base + competenceBoost + notePoints));
-    const adjustment = isFlatProfile ? 0 : totalPct - base;
+    const totalPct = unranked ? 0 : Math.max(0, Math.min(100, base + competenceBoost + notePoints));
+    const adjustment = unranked ? 0 : totalPct - base;
 
     const penaltyHit = !hybrid && (nlp.penalties.get(card.slug) || 0) > 0;
     const boostHit = !hybrid && (nlp.boosts.get(card.slug) || 0) > 0;
@@ -1022,12 +1029,12 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
 
     const whyEn = penaltyHit
       ? "Lowered because you noted topics to avoid in your free-text note."
-      : isFlatProfile
+      : unranked
       ? "There is no reliable ranking yet. Treat this as an idea to try."
       : `${fitTierLabel(fitTier, "en")} (r=${rStr}) with your ${archetype.topCode} profile${boostHit ? " + typed interests" : ""}.`;
     const whyTc = penaltyHit
       ? "由於你在補充想法中明確表示想避開相關元素，系統已自動調低此配對。"
-      : isFlatProfile
+      : unranked
       ? "你的興趣尚未分明，這個職業可作探索起點。"
       : `${fitTierLabel(fitTier, "tc")}（r=${rStr}），吻合你的 ${archetype.topCode} 特質${boostHit ? "並配合關鍵詞" : ""}。`;
 
@@ -1059,7 +1066,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     };
   });
 
-  if (isFlatProfile) {
+  if (unranked) {
     // Interleave the six families for browsing. The array position is only a
     // virtualisation key, never a rank on any unscored display.
     // Pick the first example in each group from a different sector. Leaving
@@ -1089,11 +1096,13 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     m.card.soc_group !== primaryGroup) || scored[6] || scored[0];
 
   const close = hybrid?.close ?? (normDiff < 0.11 && duelsCompleted < 2);
-  const validityStatus = isFlatProfile ? "flat" : close ? "low_diff" : "valid";
-  const validityEn = isFlatProfile ? "Explore a mix of careers without a ranking." :
+  const validityStatus = archetype.provisional ? "provisional" : hideInterests ? "flat" : close ? "low_diff" : "valid";
+  const validityEn = pending ? "Some interests are tied. You can choose which to explore first." :
+    unranked ? "Explore a mix of careers without a ranking." :
     close ? "Your leading interests are close. Compare the activities behind them." :
     "These suggestions reflect your preferences in this activity.";
-  const validityTc = isFlatProfile ? "先探索不同的職業，這次不作排名。" :
+  const validityTc = pending ? "有幾項興趣同分。你可以選擇想先探索的活動。" :
+    unranked ? "先探索不同的職業，這次不作排名。" :
     close ? "你最感興趣的幾個方向相近，可以比較一下相關活動。" : "建議根據你在這次活動的選擇得出。";
 
   const validity: ProfileValidity = {
@@ -1116,14 +1125,14 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
     postSchool
       ? areas.length ? `Skills I want to use include ${areas.map(area => area.en).join(", ")}.` : ""
       : `My HKDSE electives are ${selectedElecEn}.`,
-    isFlatProfile ? "I have no clear ranking yet. Suggest a mix of careers and activities to try." :
+    unranked ? "Keep career ideas unranked. Suggest a mix of activities to try in different settings." :
       `My leading interests in the ${hollandCode.en} framework are ${archetype.topCode.split("").join(", ")}. My relative interest scores are ${RIASEC_KEYS.map(k => k + " " + studentRiasecNorm[k] + "/100").join(", ")}.`,
     strengthTraits.length ? `Self-rated strengths: ${strengthTraits.join(", ")}.` : "",
     nlp.labelsPos.length ? `Topics I like include ${nlp.labelsPos.map(x => x.en).join(", ")}.` : "",
     nlp.labelsNeg.length ? `I prefer to avoid ${nlp.labelsNeg.map(x => x.en).join(", ")}.` : "",
     `Career ideas from this app include ${topMatches
       .slice(0, 4)
-      .map((m) => isFlatProfile ? m.card.title_en : `${m.card.title_en} (${m.totalPct}% exploration score)`)
+      .map((m) => unranked ? m.card.title_en : `${m.card.title_en} (${m.totalPct}% exploration score)`)
       .join(", ")}.`,
     "Treat matches as discussion prompts. Do not infer Hong Kong pay, demand, admissions, legal requirements, credentials or suitability from these results. State when evidence is missing.",
     form === "university" ? "Suggest internships and one course project to test these interests in Hong Kong."
@@ -1139,7 +1148,7 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   return {
     quizMode: mode,
     evidence: hybrid?.evidence,
-    showMatches: !isFlatProfile,
+    showMatches: !unranked,
     itemCount: activeItems.length,
     duelsCompleted,
     studentRiasec: studentRiasecNorm,

@@ -33,6 +33,7 @@ export interface QuizCompassProps {
   onChangeQuiz: (next: QuizInput) => void;
   onRunAnalysis: () => void;
   onQuickUpdateAndAnalyze: (next: QuizInput) => void;
+  onTieChoice: (code?: string) => void;
   onApplyPreset: (key: keyof typeof DEMO_PRESETS) => void;
   onRestartTest: () => void;
   onSwitchToMiniIp: () => void;

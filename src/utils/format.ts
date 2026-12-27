@@ -36,8 +36,13 @@ export function fmtSigned(num: number | null | undefined, suffix = ""): string {
   return `${num >= 0 ? "+" : ""}${num}${suffix}`;
 }
 
+const artBase = () => location.protocol === "file:" ? "./" : import.meta.env.BASE_URL;
 export function getCardArtSrc(artKey: string): string {
-  return window.__EMBEDDED_CARD_ART__?.[artKey] || (location.protocol === "file:" ? "./" : import.meta.env.BASE_URL) + "cards/" + artKey + ".webp";
+  return window.__EMBEDDED_CARD_ART__?.[artKey] || artBase() + "cards/" + artKey + ".webp";
+}
+
+export function getCharacterArtSrc(character: string): string {
+  return artBase() + "characters/" + character + ".webp";
 }
 
 export function fmtCardNo(indexZeroBased: number, total = 923): string {

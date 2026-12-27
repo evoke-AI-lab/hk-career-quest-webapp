@@ -41,8 +41,12 @@ export function HybridMethod({ lang }: { lang: Lang }) {
     <p>{tc?"回答不足、偏好不明顯、大多選同一邊、選擇不一致或兩次以上在新情境改選另一方向時，只列出探索例子。若至少四題暖身選了不太想或完全不想，其餘最多選一般，也會暫停排名。"
       :"We leave careers unranked when there are too few comparisons, unclear preferences, strong side bias, a mixed pattern or two or more reversals in new scenes. We also pause ranking after four or more negative warm-ups with no positive ones."}</p>
     <h3>{tc?"怎樣配對角色？":"How did I get my character?"}</h3>
-    <p>{tc?"首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序決定你會遇見哪個摺紙角色，共有 120 個。得分相同時，你可以比較不同角色。職業配對會參考全部六項興趣。"
-      :"Your first two interests identify one of 15 character types. The order of your top three gives you one of 120 paper characters. If interests tie, you can compare characters. Career matching uses all six interests."}</p>
+    <p>{tc?"首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序決定你會遇見哪個摺紙角色，共有 120 個。職業配對則參考全部六項興趣。"
+      :"Your first two interests identify one of 15 character types. The order of your top three gives you one of 120 paper characters. Career matching uses all six interests."}</p>
+    <p>{tc?"如果你的喜好隨情境而變，或分數相近但仍可分出首三項，報告可能會顯示暫定角色。你可以參考角色的活動例子，這次的職業不分排名。若線索太少，探索嚮導會解釋原因。"
+      :"If your choices vary by situation or the scores are close, you may see a provisional character. Use its example to find an activity to try. Careers stay unranked. When there is too little information for a character, the guide explains why."}</p>
+    <p>{tc?"如果同分影響首三項的次序，可以選擇想先試的活動。這個選擇不會改變分數。只有通過其他檢查，職業排名才會顯示。"
+      :"If a tie affects your top three, you can choose which activity to try first. Your scores stay the same. Career rankings appear only if your answers also pass the other checks."}</p>
     <p>{tc?"Starling Mind Limited 創作這些角色和名稱，方便大家討論興趣。它們並非霍蘭德理論的正式分類，也不代表能力或影響配對分數。"
       :"Starling Mind Limited created these characters and names to help you discuss your interests. They carry no scoring or diagnostic weight and are separate from the official Holland categories."}</p>
     <h3>{tc?"由興趣到職業":"From interests to careers"}</h3>

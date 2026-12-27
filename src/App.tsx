@@ -477,6 +477,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             onChangeQuiz={setQuiz}
             onRunAnalysis={runAnalysis}
             onQuickUpdateAndAnalyze={quickUpdateAndAnalyze}
+            onTieChoice={code => {
+              setAiResult(other.analyzeStudent(DATA, quiz, code));
+              setReportFaces(new Set());
+            }}
             onApplyPreset={applyPreset}
             onRestartTest={restartTest}
             onSwitchToMiniIp={switchToMiniIp}

@@ -1,6 +1,8 @@
+import { preload } from "react-dom";
 import { Catchphrase, ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
-import { charactersFor } from "../engine/interestNames.ts";
-import { openProfileCopy } from "../utils/profileMessage.ts";
+import { getCharacterArtSrc } from "../utils/format.ts";
+import { awaitingChoice, charactersFor } from "../engine/interestNames.ts";
+import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
 import { ui } from "../../lib/i18n";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { ArrowLeft, ArrowRight, Bookmark, ChevronRight } from "lucide-react";
@@ -87,15 +89,26 @@ export function CareerStory(props: ReportProps) {
   const tc = lang === "tc";
   const last = page === STORY_LENGTH - 1;
   const top = result.traitBreakdown[0];
-  const flat = result.validity.status === "flat";
-  const guidance = flat ? openProfileCopy(result,lang) : null;
+  const unranked = !result.showMatches;
+  const guidance = !result.archetype.options.length ? openProfileCopy(result,lang) : null;
+  const pending = !!result.evidence && awaitingChoice(result.archetype);
+  const provisional = result.archetype.provisional ? provisionalCopy(result,lang) : null;
   const close = result.validity.status === "low_diff";
   const tiedLeaders = result.traitBreakdown.filter(t => top.posterior - t.posterior < .06);
   const characters = charactersFor(result.archetype);
+  // Start the next chapter's portraits while the learner reads the first.
+  if (page === 0) for (const item of characters) {
+    preload(getCharacterArtSrc(item.character), { as:"image", referrerPolicy:"no-referrer" });
+  }
   const lead = result.allScored[0];
-  const other = flat ? undefined : discoveries[0];
+  const other = unranked ? undefined : discoveries[0];
   const picked = result.evidence?.areas[top.key].activities[0];
-  const match = flat && page >= 2 && page <= 4 ? result.allScored[(page-2)*2] : page === 2 ? lead : page === 3 ? result.allScored[1] : page === 4 ? (other?.match ?? result.allScored[2]) : null;
+  // Unranked results start with one illustrative career per area. For a
+  // provisional character, show one example from each of its three areas.
+  const area = provisional && !pending ? result.archetype.topCode[page-2] : undefined;
+  const idea = area && result.allScored.slice(0,6).find(m => m.card.riasec_top3.startsWith(area));
+  const match = unranked && page >= 2 && page <= 4 ? idea || result.allScored[(page-2)*2]
+    : page === 2 ? lead : page === 3 ? result.allScored[1] : page === 4 ? (other?.match ?? result.allScored[2]) : null;
   const slug = match?.card.slug;
   const saved = !!slug && props.savedSlugs.has(slug);
   const sampleTask = DUEL_SCENARIOS[top.key][0];
@@ -134,6 +147,15 @@ export function CareerStory(props: ReportProps) {
     label = tc ? "你的興趣起點" : "Your starting point";
     title = guidance.title;
     line = guidance.reason;
+  } else if (pending) {
+    label = tc ? "你的興趣起點" : "Your starting point";
+    title = tc ? "幾項興趣同分。" : "Some interests are tied.";
+    line = tc ? "你可以在完整報告中選擇想先試的活動，看看相應的角色。" :
+      "In the full report, choose which activity to try first to reveal a character.";
+  } else if (provisional) {
+    label = tc ? "你的興趣起點" : "Your starting point";
+    title = tc ? "你想再試哪一項？" : "What would you try again?";
+    line = provisional.reason + (picked ? (tc ? `你曾選擇「${picked.tc}」。` : ` You chose “${picked.en}”.`) : "");
   } else if (close) {
     label = tc ? "你的興趣起點" : "What draws you in";
     title = tc ? "你的興趣不只一面。" : "It’s a close call.";
@@ -152,22 +174,27 @@ export function CareerStory(props: ReportProps) {
       const profile = result.archetype;
       title = tc ? profile.title_tc : profile.title_en;
       line = tc ? profile.summary_tc : profile.summary_en;
-      if (profile.options.length > 1) {
+      if (pending) {
         label = tc ? `${profile.options.length} 個同分組合` : `${profile.options.length} tied combinations`;
         if (!characters.length) {
           line = tc ? "有多項興趣同分。打開完整報告，逐一看看適合你的角色和例子。" :
             "Several interests are tied. Open your full report to explore each character and example.";
         }
+      } else if (provisional) {
+        label = provisional.label;
+        line = provisional.reason + (tc ? "" : " ") + provisional.summary;
+      } else if (profile.chosen) {
+        label = tc ? "你選擇的角色" : "Your chosen character";
       }
     }
   } else if (match) {
     title = storyTitle(match.card, lang);
-    label = page === 2 ? (flat ? (tc ? "第一個探索方向" : "A starting point") : (tc ? "值得一試的職業" : "One career to explore"))
+    label = page === 2 ? (tc ? "值得一試的職業" : "One career to explore")
       : page === 3 ? (tc ? "另一個探索方向" : "Another career to explore") : (tc ? "跨界探索" : "A different field");
     line = page === 4 && other?.sharedSkill ? (tc ? `這份工作跟第一個職業都需要「${skillLabel(other.sharedSkill, true)}」。換個環境，你還想試嗎？`
       : `This role and your first match both use ${other.sharedSkill.toLowerCase()}. Would you try it in this setting?`) : matchLine(match, props);
-    if (flat) {
-      label = tc ? "不分排名 · 試想一下" : "An idea to explore";
+    if (unranked) {
+      label = tc ? "不分排名 · 試想一下" : "Unranked career idea";
       line = (tc ? match.card.hook_tc : match.card.hook_en).replace(/\n/g, "");
     }
   } else if (last) {
@@ -178,22 +205,23 @@ export function CareerStory(props: ReportProps) {
       : quiz.form === "adult" ? (tc ? "把經驗帶到新崗位。" : "See where your skills travel.")
       : (tc ? "先試一項工作任務。" : "Try one small experiment.");
     line = careerStep(lead.card, quiz.form, quiz.skillFocus ?? [], lang);
-    if (flat) {
+    if (unranked) {
       title = tc ? "找兩件不同的事試試。" : "Try two different things.";
       line = tc ? "各花十分鐘，例如畫一幅地圖，再教朋友一個小技巧。你較想繼續做哪一樣？"
         : "Spend ten minutes drawing a map, then ten teaching a friend a trick. Which would you keep doing?";
     }
   }
   const next = last ? (tc ? "查看完整報告" : "See full report")
-    : page === 0 ? (flat ? (tc ? "看看六項興趣" : "See interests") : (tc ? "揭曉角色" : "Meet your character"))
+    : page === 0 ? (guidance ? (tc ? "看看六項興趣" : "See interests")
+      : pending ? (tc ? "看看同分組合" : "See tied interests") : (tc ? "揭曉角色" : "Meet your character"))
     : page === 1 ? (tc ? "探索職業" : "Explore careers")
     : page === 4 ? (tc ? "下一步" : "What’s next?")
     : (tc ? "下一頁" : "Next");
   const long = title.length > (tc ? 12 : 27);
   const extraLong = title.length > (tc ? 19 : 52);
   return (
-    <section id="view-quiz" className="career-story" data-chapter={page + 1} data-role-story={!!match || undefined} data-hue={match?.card.riasec_top3[0] ?? (flat ? undefined : top.key)}
-      data-open-profile={flat || undefined} aria-label={tc ? "職涯故事" : "Career story"} aria-roledescription={tc ? "投影片" : "Slideshow"}
+    <section id="view-quiz" className="career-story" data-chapter={page + 1} data-role-story={!!match || undefined} data-hue={match?.card.riasec_top3[0] ?? (guidance ? undefined : top.key)}
+      data-open-profile={!!guidance || undefined} aria-label={tc ? "職涯故事" : "Career story"} aria-roledescription={tc ? "投影片" : "Slideshow"}
       onTouchStart={e => {
         const t = e.touches[0];
         touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
@@ -218,15 +246,15 @@ export function CareerStory(props: ReportProps) {
         </div>
       </div>
       <div className="story-panel" key={page}>
-        <StoryArtwork art={art} lang={lang} page={page} characters={characters} flat={flat}/>
+        <StoryArtwork art={art} lang={lang} page={page} characters={characters} flat={!!guidance || pending}/>
         <div className="story-copy" data-wordy={line.length > (tc ? 42 : 105) || undefined}>
           <span className="story-label">{label}</span>
           <h1 tabIndex={-1} ref={heading} className={extraLong ? "long extra-long" : long ? "long" : ""}>{title}</h1>
-          {page === 1 && result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
+          {page === 1 && !provisional && result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
           <p>{page === 1 ? <ProfileSummary text={line} lang={lang}/> : line}</p>
           {page === 0 && guidance && <p className="story-tip">{guidance.tip}</p>}
           {page === 1 && <InterestTrail result={result} lang={lang} placement="story"/>}
-          {match && !flat && <div className="story-score">
+          {match && !unranked && <div className="story-score">
             <div className="story-meter"><strong className="tnum">{match.totalPct}%</strong>
               <span>{ui(lang)("similarity")}</span>
               <div aria-hidden="true"><i style={{width: match.totalPct+"%"}}/></div>

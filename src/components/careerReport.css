@@ -262,3 +262,36 @@
   .report-intro .report-btn svg {display:none}
   .report-paths button {font-size:.85rem}
 }
+
+.report-cover .provisional-label {
+  display:table;margin:.6rem 0 .25rem;padding:.28em .8em;
+  color:#67420a;background:#ffe7ad;border:1px solid #efcc7c;border-radius:999px;
+  font-size:.9rem;font-weight:780;line-height:1.4
+}
+.tie-choice h2 {margin:.2em 0;scroll-margin-top:6rem}
+.tie-jump {
+  padding:0;border:0;background:none;font:inherit;color:#135193;
+  text-underline-offset:.2em;text-decoration:underline;font-weight:700;cursor:pointer
+}
+.tie-choice p {margin:0 0 1rem;color:#405874;line-height:1.55}
+.tie-activities {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:.75rem;
+  margin:.6rem 0
+}
+.tie-activities button {
+  display:flex;align-items:center;text-align:left;gap:.8rem;min-height:78px;
+  padding:.65rem .8rem;background:#f3f8fc;color:#193653;border:1px solid #bbcfe0;border-radius:14px;
+  font:inherit;font-weight:700;line-height:1.38;cursor:pointer
+}
+.tie-activities button:is(:hover,:focus-visible) {border-color:#0b7165;background:#e6f7ef}
+.tie-activities img {width:clamp(68px,11vw,92px);height:auto;border-radius:9px;flex:none}
+.tie-activities small {display:block;color:#096256;margin-bottom:.25rem;font-size:.88rem}
+@media (max-width:760px) {
+  .report-cover .provisional-label {margin:.45rem auto .24rem;font-size:.84rem}
+}
+@media (max-width:360px) {
+  .tie-choice {padding:14px}
+  .tie-activities {gap:.5rem}
+  .tie-activities button {padding:.5rem;gap:.65rem;min-height:70px}
+  .tie-activities small {font-size:.82rem}
+}

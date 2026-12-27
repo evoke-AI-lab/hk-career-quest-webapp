@@ -10,7 +10,7 @@ const careers = require('../src/data/careers_oss.json')
 const areas = 'RIASEC'
 const neutral = Object.fromEntries(warmUps.map(q=>[q.id,2]))
 function binaryPaths() {
-  let paths = 0, threshold = 0, ranked = 0, probability = 0
+  let paths = 0, threshold = 0, ranked = 0, pending = 0, probability = 0
   const exposure = newScenes.map(()=>0)
   for(let mask=0; mask<2**15; mask++) {
     const input = {riasecAnswers:neutral, pairs:{}}
@@ -52,6 +52,13 @@ function binaryPaths() {
       assert.equal(p.signal>0, eligible && numerator>=54)
       if(eligible && numerator===54) threshold++
       if(p.signal>0) {
+        // With neutral warm-ups each net step is eight displayed points.
+        // An unresolved tie affecting the top three pauses a ranking.
+        const order=sums.slice().sort((a,b)=>b-a)
+        if (order.slice(0,3).some((v,i)=>v===order[i+1])) {
+          pending++
+          continue
+        }
         ranked++
         // A particular route can have 8, 16 or 32 continuations.
         probability+=2**(-15-route.length)
@@ -60,7 +67,7 @@ function binaryPaths() {
   }
   assert(threshold>0)
   assert(Math.max(...exposure)/Math.min(...exposure)<1.1, 'file order biased follow-up exposure')
-  return {paths,threshold,ranked,probability,exposure}
+  return {paths,threshold,ranked,pending,probability,exposure}
 }
 
 function randomResponses(seed,n=20000) {
@@ -70,6 +77,7 @@ function randomResponses(seed,n=20000) {
     return Math.floor(5*state/2**32)
   }
   const high=[]
+  let pending=0
   for(let i=0;i<n;i++) {
     const input=createDefaultQuizInput()
     for(const w of warmUps) input.riasecAnswers[w.id]=draw()
@@ -78,11 +86,20 @@ function randomResponses(seed,n=20000) {
     }
     if(!choiceProfile(input).evidence.reason) {
       const result=analyzeStudent(careers,input)
+      if(result.archetype.options.length>1) {
+        assert(!result.showMatches)
+        assert(result.allScored.every(m=>!m.totalPct))
+        const resolved=analyzeStudent(careers,input,result.archetype.options[0])
+        assert(resolved.showMatches)
+        assert.deepEqual(resolved.studentRiasec,result.studentRiasec)
+        pending++
+        continue
+      }
       assert(result.showMatches)
       high.push(result.allScored[0].totalPct)
     }
   }
-  return {seed,n,ranked:high.length,atLeast70:high.filter(n=>n>=70).length,
+  return {seed,n,ranked:high.length,pending,atLeast70:high.filter(n=>n>=70).length,
     atLeast80:high.filter(n=>n>=80).length,maximum:Math.max(...high)}
 }
 

@@ -2,13 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { analyzeStudent } from "../engine/aiEngine.ts";
-import { openProfileCopy } from "./profileMessage.ts";
+import { openProfileCopy, provisionalCopy } from "./profileMessage.ts";
 import { explorationSample } from "./explorationSample.ts";
 
 const data = JSON.parse(readFileSync(new URL("../data/careers_oss.json",import.meta.url)));
 const causes = {
   oneSide: [/同一邊/, /same side/i],
-  mixed: [/情境/, /situation/i],
   insufficient: [/足夠/, /enough/i],
   similar: [/接近/, /similar|close/i],
   lowInterest: [/暖身/, /warm-up/i]
@@ -33,6 +32,21 @@ for (const [reason, words] of Object.entries(causes)) {
     }
   });
 }
+
+test("varied answers explain why RSC is provisional and careers are unranked", () => {
+  const result = analyzeStudent(data, explorationSample("varied"));
+  assert.equal(result.evidence.reason, "mixed");
+  assert.equal(result.validity.status, "provisional");
+  assert.equal(result.showMatches, false);
+  for (const lang of ["en", "tc"]) {
+    const copy = provisionalCopy(result,lang);
+    assert.match(copy.label, /provisional|暫定/i);
+    assert.match(copy.reason, /情境|situation/i);
+    assert.match(copy.summary, /RSC/);
+    assert.match(copy.tip, /排列職業|rank careers/i);
+    assert.doesNotMatch(Object.values(copy).join(" "), /\d+%|undefined|NaN/);
+  }
+});
 
 test("broad enthusiasm and unknown demo links are handled separately", () => {
   const quiz = explorationSample("similar");

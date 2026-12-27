@@ -33,7 +33,7 @@ export function buildCareerContext(
   ];
 
   if (aiResult && !aiResult.showMatches) {
-    lines.push("Offer diverse activities without a ranking or profile code. No clear ordering is available.");
+    lines.push("Offer diverse activities without a ranking or profile code. This visit has no career ranking.");
   } else if (aiResult) {
     lines.push(
       `${hollandCode[lang]} (0-100): ${RIASEC_KEYS.map((k) => `${k}:${aiResult.studentRiasec[k]}`).join(" ")}`,

@@ -6,11 +6,13 @@
 
 **興趣探索（混合版 2）**先有六題暖身，再逐組展示 15 組圖像及 3 至 5 組跟進題。用下方五個選項表示偏好，亦可略過。問卷在報告階段才揭示興趣分類。配對分數反映偏好相似程度，無法預測能力、取錄或就業機會。卡庫維持卡號排序，篩選及排序由使用者決定。
 
-**摺紙角色**　首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序對應 120 個角色。故事第二頁和完整報告會顯示同一個角色。出現同分時，可在完整報告比較不同組合。暫未能配對角色時，故事和完整報告會顯示戴黃帽的探索嚮導，說明原因並提供下一步建議。職業配對仍會參考全部六項興趣。
+**摺紙角色**　首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序對應 120 個角色。故事第二頁和完整報告會顯示同一個角色。喜好隨情境而變時，報告可顯示暫定角色，職業不作排名。若同分影響角色代碼，可在完整報告自行比較活動。線索不足時，探索嚮導會說明原因並提供下一步建議。
 
 ## Try Hybrid 2
 
 Start with six activities. Pick between 15 illustrated pairs, then try 3–5 more in new settings. Tapping **Equal** records a tie. **Skip** leaves the comparison open. You can edit earlier answers and see any new questions before updating your report. The optional questions cover working conditions and subjects or skills.
+
+When choices vary, you may see a provisional character and unranked career ideas. Try `?sample=varied&chapter=report&lang=en` for the RSC example. An optional comparison can clarify a tie without changing the six scores. Career rankings still require the original evidence checks.
 
 [How we tested the questionnaire · 問卷測試紀錄](docs/hybrid-checks.md)
 
