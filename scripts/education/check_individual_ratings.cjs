@@ -167,6 +167,8 @@ async function run(browser,{lang,width,height,type,stage}) {
     await loc('[data-chapter="1"]').waitFor();
     await tap("#story-next");
     await loc('[data-chapter="2"]').waitFor();
+    for(let i=0;i<3;i++) await tap("#story-next");
+    await loc('[data-chapter="5"]').waitFor();
     await inspect("character");
     await tap("#story-skip");
     await loc("#report-edit").waitFor();

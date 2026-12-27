@@ -3,7 +3,8 @@ import { useComparisons } from "./careerContext.ts";
 import { ArrowDown, ChevronRight, RotateCcw } from "lucide-react";
 import { InterestTrail } from "./InterestTrail.tsx";
 import { PaperScene } from "./PaperScene.tsx";
-import { Catchphrase, ProfileCharacters, ProfileNotes, ProfileSummary, TieChoice } from "./InterestProfile.tsx";
+import { Catchphrase } from "./CharacterCard.tsx";
+import { ProfileCharacters, ProfileNotes, ProfileSummary, TieChoice } from "./InterestProfile.tsx";
 import { awaitingChoice, charactersFor } from "../engine/interestNames.ts";
 import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
@@ -22,6 +23,7 @@ import type { QuizCompassProps } from "./QuizCompass.tsx";
 import { RatingMethod, RatingRecord } from "./RatingEvidence.tsx";
 import { ActivityRecord, HybridMethod, OpenIdeas } from "./HybridEvidence.tsx";
 import { journeyFor } from "../engine/quizJourney.ts";
+import { Downloads } from "./Downloads.tsx";
 import "./careerReport.css";
 
 export function CareerReport(props: QuizCompassProps & { aiResult: AIAnalysisResult }) {
@@ -258,6 +260,7 @@ function FullReport(props: ReportProps) {
               <RotateCcw size={16} aria-hidden="true"/>{tc ? "重溫故事" : "Replay story"}
             </button>
           </div>
+          <Downloads report={props} lang={lang} item={characters.length===1 ? characters[0] : undefined}/>
         </div>
         <div className="report-paths">
           <div>

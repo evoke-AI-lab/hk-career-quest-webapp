@@ -10,6 +10,7 @@ export { GroupReference, LocalHighlight } from "./HongKongStrip.tsx";
 export { ReferenceDownloads } from "./HongKongPanel.tsx";
 export { reportComparisons } from "../engine/interestComparison.ts";
 export { compareByOrder } from "../engine/listOrder.ts";
+export { findCareers } from "../engine/hollandSearch.ts";
 export { hkFacts } from "../utils/hongKong.ts";
 export { DEMO_PRESETS, analyzeStudent, conversationalSearch } from "../engine/aiEngine.ts";
 export { explorationSample } from "../utils/explorationSample.ts";

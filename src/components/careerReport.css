@@ -246,12 +246,18 @@
   .report-intro .profile-quote {font-size:1.06rem;margin:0 0 7px}
   .report-intro .profile-sentence {font-size:1rem;line-height:1.47}
   .report-intro .report-btn {min-height:44px}
+  .report-intro .report-btn {text-wrap:balance}
+  .report-intro .quest-downloads {max-width:485px;margin-inline:auto}
   .report-paths {display:grid;grid-template-columns:minmax(0,1fr);padding:4px 12px;gap:0}
   .report-paths>div {display:grid;grid-template-columns:1fr 1fr;gap:0}
   .report-paths>div:last-child {border-top:1px dashed #e0e0d7}
   .report-paths button {font-size:.92rem;gap:1px}
   .career-report .name-scene {font-size:1rem;margin-bottom:4px}
   .career-report .name-notes:not(:has(details[open])) {padding-bottom:6px}
+}
+@media (max-width:435px) {
+  .report-intro #report-jump:lang(zh) svg {display:none}
+  .report-intro #report-jump:lang(zh) {font-size:clamp(.82rem,3.8vw,.94rem);white-space:normal}
 }
 @media (max-width:360px) {
   .report-intro .report-tools {gap:6px}

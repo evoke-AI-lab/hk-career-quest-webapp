@@ -1,23 +1,25 @@
-import { individualItems } from "../engine/individualRatings.ts";
-import type { ReportComparisons } from "../engine/interestComparison.ts";
-import { onetCode } from "../data/onetCode.ts";
+import { use, useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { preload } from "react-dom";
-import { Catchphrase, ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
-import { getCharacterArtSrc } from "../utils/format.ts";
+import { ArrowLeft, ArrowRight, Bookmark, ChevronRight, Sparkles } from "lucide-react";
+import type { ReportComparisons } from "../engine/interestComparison.ts";
+import { type explorationPicks } from "../engine/pathways.ts";
+import { answeredActivities, storySteps, type AnsweredActivity } from "../engine/storySteps.ts";
+import { rated, ratingScale } from "../engine/individualRatings.ts";
+import { interestScale } from "../engine/choiceBank.ts";
+import { colours } from "../engine/characterDesign.ts";
 import { awaitingChoice, charactersFor } from "../engine/interestNames.ts";
+import { onetCode } from "../data/onetCode.ts";
+import { CardMotion } from "../utils/useArtBackground.ts";
+import { getCardArtSrc, getCharacterArtSrc } from "../utils/format.ts";
 import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
-import { ui } from "../../lib/i18n";
-import { useEffect, useRef, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, Bookmark, ChevronRight } from "lucide-react";
-import { DUEL_SCENARIOS } from "../engine/aiEngine.ts";
-import { cardSkills, careerStep, explorationPicks, skillFit } from "../engine/pathways.ts";
-import { skillLabel } from "../utils/cardCopy.ts";
+import { STORY_LENGTH, storyTitle } from "../utils/storyTitles.ts";
+import { interestLabels } from "../utils/cardCopy.ts";
+import { Catchphrase } from "./CharacterCard.tsx";
+import { ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
-import { getArtProps } from "../utils/layeredArt.ts";
-import { storyTitle } from "../utils/storyTitles.ts";
 import { PaperScene } from "./PaperScene.tsx";
 import { InterestTrail } from "./InterestTrail.tsx";
-import type { AIAnalysisResult, Lang, RiasecKey, ScoredCareer } from "../types/career.ts";
+import type { AIAnalysisResult, Lang, RiasecKey } from "../types/career.ts";
 import type { QuizCompassProps } from "./QuizCompass.tsx";
 import "./careerStory.css";
 
@@ -26,103 +28,212 @@ export type ReportProps = QuizCompassProps & {
   discoveries: ReturnType<typeof explorationPicks>;
   comparisons: ReportComparisons;
 };
-
-import { STORY_LENGTH } from "../utils/storyTitles.ts";
-
-const leadLines: Record<RiasecKey, Record<Lang, string>> = {
-  R: { en: "You like to build and test.", tc: "你喜歡動手製作。" },
-  I: { en: "You want to know why.", tc: "你喜歡追問「為甚麼」。" },
-  A: { en: "You see what could be.", tc: "你想把靈感變成作品。" },
-  S: { en: "You enjoy helping others.", tc: "你喜歡幫助別人。" },
-  E: { en: "You like getting people involved.", tc: "你喜歡號召大家，一起行動。" },
-  C: { en: "You find order in the details.", tc: "你喜歡把事情整理得井井有條。" },
+type Chapter = {report:ReportProps; heading:RefObject<HTMLHeadingElement|null>};
+const meaning:Record<RiasecKey,Record<Lang,string>>={
+  R:{tc:"動手製作、操作工具或修理物件，讓東西運作起來。",en:"Making, fixing or using tools to get something working."},
+  I:{tc:"觀察線索、提出問題，用證據找出原因。",en:"Following clues, asking why and testing ideas with evidence."},
+  A:{tc:"用圖像、文字、表演或聲音，表達自己的創意。",en:"Expressing ideas through pictures, words, performance or sound."},
+  S:{tc:"聆聽、教導或陪伴別人，一起解決困難。",en:"Listening, teaching or helping someone through a difficulty."},
+  E:{tc:"提出主張，爭取支持，帶領大家完成目標。",en:"Pitching ideas, winning support and leading a group towards a goal."},
+  C:{tc:"整理資料、核對細節，令每一步都有條理。",en:"Organising information and checking details so each step runs smoothly."},
 };
+const tint=(k:RiasecKey)=>({backgroundColor:colours[k],color:k==="C"?"white":"#091e34"});
 
-const sparks: Record<RiasecKey, Record<Lang, string>> = {
-  R: { en: "making something work", tc: "動手製作" },
-  I: { en: "finding answers", tc: "追尋答案" },
-  A: { en: "creating something new", tc: "發揮創意" },
-  S: { en: "supporting others", tc: "支援別人" },
-  E: { en: "taking the lead", tc: "帶領團隊" },
-  C: { en: "keeping track of details", tc: "整理細節" },
-};
-
-// Use the role's own skills and the learner's choices, including when there is no strong lead.
-function matchLine(match: ScoredCareer, props: ReportProps) {
-  const { quiz, lang, aiResult } = props;
-  const tc = lang === "tc";
-  const { card } = match;
-  const area = skillFit(card, quiz.skillFocus ?? []).matched[0];
-  if (area) return tc
-    ? `這份工作會用到「${skillLabel(area, true)}」，跟你想運用的技能相符。`
-    : `Your skill preferences line up with this role, especially ${area.toLowerCase()}.`;
-  const overlap = aiResult.traitBreakdown.slice(0, 3).find(t => onetCode(card).includes(t.key));
-  const skill = cardSkills(card)[0]?.name;
-  if (!skill || (overlap && aiResult.validity.status === "valid")) {
-    return (tc ? card.hook_tc : card.hook_en).replace(/\n/g, "");
-  }
-  return tc ? `這份工作會用到「${skillLabel(skill, true)}」。你會想經常運用這項技能嗎？`
-    : `This role involves ${skill.toLowerCase()}. Would you enjoy using that skill regularly?`;
+function answerLabel(task:AnsweredActivity,lang:Lang) {
+  if (rated(task.rating)) return ratingScale[task.rating][lang]+" · "+(task.rating+1)+"/7";
+  if (task.warmup!==undefined) return (lang==="tc"?"暖身 · ":"Warm-up · ")+interestScale[task.warmup][lang];
+  return lang==="tc"?"你選了":"You chose";
 }
 
-function StoryArtwork({art, page, characters, lang, flat}: {
-  art: string; page: number; characters: ReturnType<typeof charactersFor>; lang: Lang; flat: boolean;
-}) {
-  const reveal = page === 1;
-  const last = page === STORY_LENGTH - 1;
-  if (reveal || last || (page === 0 && flat)) {
-    return <div className="story-artwork story-portrait">
-      <PaperScene sky={last ? "night" : reveal ? "sunset" : "harbour"}>
-        {reveal && characters.length > 0 && <div className="paper-shower" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) =>
-            <i key={i} style={{"--spread": (i % 2 ? -1 : 1) * (14 + i*1.9) + "cqw",
-              "--drift": (i % 5) * 8 + 4 + "cqh", "--delay": (i % 7) * .045 + "s"} as CSSProperties} />)}
-        </div>}
-        <ProfileCharacters items={characters} lang={lang} prop={last ? "telescope" : reveal ? "balloon" : "map"}/>
+function Recap({report,heading}:Chapter) {
+  const {lang,quiz,aiResult:result}=report;
+  const tc=lang==="tc";
+  const tasks=answeredActivities(quiz,result).slice(0,2);
+  const input=result.individual??result.evidence;
+  const open=!result.archetype.options.length;
+  const warm=result.evidence && Object.values(result.evidence.areas).filter(a=>a.rating!==undefined).length;
+  return <>
+    <div className="story-artwork story-portrait recap-art">
+      <PaperScene sky="harbour">
+        {open || !tasks.length ? <ProfileCharacters items={[]} lang={lang} prop="map"/> :
+          <div className="recap-prints" aria-hidden="true">
+            {tasks.map((task,i)=><div className="recap-print" key={task.art}>
+              <ActivityIllustration picture={task.art}/><b>{i+1}</b>
+            </div>)}
+          </div>}
       </PaperScene>
-    </div>;
-  }
-  return <div className="story-artwork story-snap" aria-hidden="true">
-    <div className="story-print">
-      {art.includes("/") ? <ActivityIllustration picture={art}/> :
-        <img src={getArtProps(art).src} width={800} height={600} alt="" draggable={false} fetchPriority="high" />}
     </div>
+    <div className="story-copy" data-recap="">
+      <span className="story-label">{result.individual?(tc?"逐項評分":"Individual ratings"):
+        result.evidence?(tc?"圖像配對":"Picture pairs"):(tc?"興趣探索":"Interest exploration")}</span>
+      <h1 ref={heading} tabIndex={-1}>{tc?"回看你的選擇":"Your choices"}</h1>
+      {input && <div className="recap-counts">
+        {warm!==undefined && <span>{tc?"暖身 ":"Warm-ups "}<b>{warm}</b></span>}
+        <span>{tc?"已答 ":"Answered "}<b data-answered="">{input.answered}</b></span>
+        <span>{tc?"略過 ":"Skipped "}<b data-skipped="">{input.skipped}</b></span>
+        {!!result.evidence?.equal && <span>{tc?"兩項一樣 ":"Equal "}<b>{result.evidence.equal}</b></span>}
+      </div>}
+      {open ? <p>{openProfileCopy(result,lang).reason}</p> : tasks.length ? <ol className="recap-answers">
+        {tasks.map((task,i)=><li key={task.art} data-answer={task.art}>
+          <b>{i+1}</b><div><small>{answerLabel(task,lang)}</small><p>{task[lang]}</p></div>
+        </li>)}
+      </ol> : <p>{tc?"回想你最想試的活動。接下來，看看哪些興趣和它有關。":"Think of the activities you picked. Which interests do they share?"}</p>}
+      {open && <p className="story-tip">{tc?"先認識六項興趣，稍後再看看配對提示。":"Explore the six areas, then see what may help you find a match."}</p>}
+    </div>
+  </>;
+}
+
+function Letter({report,heading}:Chapter) {
+  const {storyPage:page,aiResult:result,lang,quiz}=report;
+  const steps=storySteps(result.archetype);
+  const tc=lang==="tc", open=!result.archetype.options.length;
+  const {letters,assigned,group,tied}=steps[page-1];
+  const first=letters[0];
+  const many=letters.length>1;
+  const task=!open && !many ? answeredActivities(quiz,result).find(t=>t.key===first) : undefined;
+  const label=open?(tc?"認識六項興趣":"Explore the six interests"):
+    tied?(tc?"同分選項 · ":"Tied interests · ")+group.join(" / "):
+    (tc?["第一個字母","第二個字母","第三個字母"]:["Your first letter","Your second letter","Your third letter"])[page-1];
+  return <>
+    <div className="story-artwork story-letter-art" data-hue={first} aria-hidden="true">
+      <div className="fold-sun"/>
+      <svg className="letter-flight" viewBox="0 0 400 320" fill="none">
+        <path d="M-12 203 C78 266 138 210 68 157 S20 285 159 228 S316 150 354 60" />
+        <g transform="translate(354 60) rotate(-28)"><path d="M-23 -13L27 -3L-16 13L-11 2Z" fill="#fffef4"/>
+          <path d="M-11 2L27 -3L-16 13Z" fill="#b4c8d8"/><path d="M-20 5L27 -3L-16 13Z" fill="white"/></g>
+      </svg>
+      <div className="letter-tickets" data-count={letters.length}>
+        {letters.map(k=><div className="fold-ticket" key={k} data-hue={k}>
+          <b style={tint(k)}>{k}</b>
+        </div>)}
+      </div>
+      {!open && <div className="collected-letters">
+        {steps.map((s,i)=>{
+          const ink=i<page && s.assigned;
+          return <span key={i} data-now={i===page-1||undefined} style={ink?tint(ink):undefined}>
+            {ink || (i<page?"=":"?")}</span>;
+        })}
+      </div>}
+    </div>
+    <div className="story-copy" data-assigned={assigned} data-competing={tied?group.join(""):undefined}>
+      <span className="story-label">{label}</span>
+      <h1 ref={heading} tabIndex={-1} className={many?"long":""}>
+        {many ? (open?(tc?"哪類活動吸引你？":"Which would you try?"):(tc?"幾個方向同分":"More than one possibility")) :
+          first+" · "+interestLabels[first][lang]}
+      </h1>
+      {many ? <ul className="letter-options">{letters.map(k=><li key={k}>
+        <b style={tint(k)}>{k}</b><div><strong>{interestLabels[k][lang]}</strong> {meaning[k][lang]}</div></li>)}</ul>
+        : <p>{meaning[first][lang]}</p>}
+      {task && <div className="letter-answer" data-answer={task.art}>
+        <ActivityIllustration picture={task.art}/>
+        <div><small>{answerLabel(task,lang)}</small><p><ProfileSummary text={task[lang]} lang={lang}/></p></div>
+      </div>}
+      {tied && <p className="tie-explainer">{tc?"同分不分先後，可在完整報告中選擇次序。":"No order has been assigned to the tie. You can choose in the full report."}</p>}
+    </div>
+  </>;
+}
+
+function Reveal({heading,report}:Chapter) {
+  const {lang,aiResult:result}=report;
+  const tc=lang==="tc", profile=result.archetype;
+  const items=charactersFor(profile);
+  const guide=!profile.options.length ? openProfileCopy(result,lang) : null;
+  const pending=awaitingChoice(profile);
+  const provisional=profile.provisional?provisionalCopy(result,lang):null;
+  const label=guide?(tc?"為甚麼暫未配對到角色？":"Why no match yet?"):
+    pending?profile.options.length+(tc?" 個同分組合":" tied combinations"):
+    provisional?.label ?? (profile.chosen?(tc?"你選擇的角色":"Your chosen character"):(tc?"你的興趣角色":"Meet your character"));
+  const title=guide?(tc?"探索嚮導":"Your guide"):tc?profile.title_tc:profile.title_en;
+  const line=guide?.explanation ?? (pending && !items.length ?
+    (tc?"幾個方向同分。你可在完整報告中選擇想先試的活動，逐一認識相關角色。":"Choose an activity in your full report to explore the tied characters."):
+    provisional&&!pending ? provisional.reason+(tc?"":" ")+provisional.summary : tc?profile.summary_tc:profile.summary_en);
+  const key=items[0]?.code;
+  return <>
+    <div className="story-artwork story-portrait story-reveal">
+      <PaperScene sky="sunset">
+        {key && <div className="paper-shower" aria-hidden="true">
+          {Array.from({length:24},(_,i)=><i key={i} style={{
+            background:colours[key[i%3] as RiasecKey],"--spread":(i%2?-1:1)*(13+i*1.55)+"cqw",
+            "--drift":(i%5)*8+4+"cqh","--delay":(.18+(i%7)*.045)+"s",
+          } as CSSProperties}/>)}
+        </div>}
+        <ProfileCharacters items={items} lang={lang} prop="balloon"/>
+      </PaperScene>
+    </div>
+    <div className="story-copy" data-wordy={line.length>(tc?40:96)||undefined}>
+      <span className="story-label">{label}</span>
+      <h1 ref={heading} tabIndex={-1} className={title.length>(tc?11:23)?"long":""}>{title}</h1>
+      {!provisional&&profile.tagline&&<Catchphrase text={profile.tagline} lang={lang}/>}
+      <p><ProfileSummary text={line} lang={lang}/></p>
+      <InterestTrail result={result} lang={lang} placement="story"/>
+    </div>
+  </>;
+}
+
+function JobFinale({report,heading}:Chapter) {
+  const {comparisons,lang,aiResult:result}=report;
+  const tc=lang==="tc", ranked=!!comparisons.all.length;
+  const list=(ranked?comparisons.all:result.allScored).slice(0,3).map(x=>x.card);
+  const moreTied=ranked && comparisons.all[2]?.rank===comparisons.all[3]?.rank;
+  const note=!ranked?(tc?"本次未有可靠的相似度。以下是三個例子，次序不分先後。":"There is no reliable percentage yet. Here are three unranked examples."):
+    moreTied?(tc?"另有職業同分，完整報告列出所有並列職業。":"More jobs share a rank. See the full report for all tied careers."):
+    (tc?"按六項興趣比較。點選職業，看看日常工作。":"Based on all six interests. Choose a job to see the daily tasks.");
+  return <div className="story-finale">
+    <div className="story-copy">
+      <span className="story-label">{ranked ? (comparisons.all[0].tentative?(tc?"興趣相似度 · 暫供參考":"Tentative interest similarities"):(tc?"興趣相似度":"Interest similarity")):
+        (tc?"自由探索":"Explore freely")}</span>
+      <h1 ref={heading} tabIndex={-1}>{ranked?(tc?"與你興趣最相近的三個職業":"Your three closest matches"):
+        (tc?"三個職業，三種體驗":"Three careers to explore")}</h1>
+      <p>{note}</p>
+    </div>
+    <ol className="finale-jobs" role="list">
+      {list.map((card,i)=>{
+        const m=comparisons.bySlug.get(card.slug);
+        const key=onetCode(card),title=storyTitle(card,lang);
+        const saved=report.savedSlugs.has(card.slug);
+        return <li key={card.slug} data-hue={key[0]} data-job={card.slug} data-rank={m?.rank}>
+          <button type="button" className="job-peek" id={i?"story-detail-"+(i+1):"story-detail"}
+            onClick={()=>report.onOpenDetail(card.slug,list.map(c=>c.slug))}>
+            <span className="job-portrait">
+              <img src={getCardArtSrc(card.art_key||card.slug)} width={600} height={480} alt="" draggable={false}/>
+            </span>
+            <span className="job-name">
+              <small>{m?(tc?"排名 "+m.rank:"Rank "+m.rank)+" · ":""}{key}</small>
+              <strong>{title}</strong>
+            </span>
+            {m && <span className="story-meter"><strong className="tnum">{m.percent}%</strong>
+              <span className="reader-only">{tc?"興趣相似度":"interest similarity"}</span></span>}
+            <ChevronRight size={18} aria-hidden="true"/>
+          </button>
+          <button type="button" id={i?"story-save-"+(i+1):"story-save"} className="job-bookmark" aria-pressed={saved}
+            title={tc?"收藏":"Save"} aria-label={(tc?"收藏 ":"Save ")+title} onClick={()=>report.onToggleSave(card.slug)}>
+            <Bookmark size={20} fill={saved?"currentColor":"none"} aria-hidden="true"/>
+          </button>
+        </li>;
+      })}
+    </ol>
   </div>;
 }
 
-export function CareerStory(props: ReportProps) {
-  const { aiResult: result, lang, storyPage: page, onStoryPage, quiz, discoveries, isSample } = props;
-  const tc = lang === "tc";
-  const last = page === STORY_LENGTH - 1;
-  const top = result.traitBreakdown[0];
-  const unranked = !result.showMatches;
-  const guidance = !result.archetype.options.length ? openProfileCopy(result,lang) : null;
-  const pending = !!(result.evidence || result.individual) && awaitingChoice(result.archetype);
-  const provisional = result.archetype.provisional ? provisionalCopy(result,lang) : null;
-  const close = result.validity.status === "low_diff";
-  const tiedLeaders = result.traitBreakdown.filter(t => top.posterior - t.posterior < .06);
-  const characters = charactersFor(result.archetype);
-  // Start the next chapter's portraits while the learner reads the first.
-  if (page === 0) for (const item of characters) {
-    preload(getCharacterArtSrc(item.character), { as:"image", referrerPolicy:"no-referrer" });
+export function CareerStory(props:ReportProps) {
+  const {aiResult:result,lang,storyPage:page,onStoryPage,isSample}=props;
+  const tc=lang==="tc", last=page===STORY_LENGTH-1, reveal=page===STORY_LENGTH-2;
+  const pending=awaitingChoice(result.archetype), open=!result.archetype.options.length;
+  const motion=use(CardMotion);
+  const heading=useRef<HTMLHeadingElement>(null);
+  const touch=useRef<{x:number;y:number}|null>(null);
+  if (page===3) for(const item of charactersFor(result.archetype)) {
+    preload(getCharacterArtSrc(item.character),{as:"image",referrerPolicy:"no-referrer"});
   }
-  const { all, picks } = props.comparisons;
-  const lead = picks.length ? result.bySlug[picks[0].card.slug] : result.allScored[0];
-  const other = unranked ? undefined : discoveries[0];
-  const picked = result.evidence?.areas[top.key].activities[0];
-  const jobPage = page >= 2 && page <= 4;
-  const example = page === 4 && other ? all.find(m => m.card.slug === other.match.card.slug) : picks[page-2];
-  // Without a usable profile, show illustrative activities only.
-  const match = !jobPage ? null : example ? result.bySlug[example.card.slug] : result.allScored[(page-2)*2];
-  const slug = match?.card.slug;
-  const saved = !!slug && props.savedSlugs.has(slug);
-  const sampleTask = DUEL_SCENARIOS[top.key][0];
-  const touch = useRef<{x: number; y: number} | null>(null);
-  const rated = result.individual && individualItems.find(item=>item.facet_en===top.driversEn[0]);
-  const art = match ? match.card.art_key || match.card.slug
-    : picked?.art ?? rated?.art ?? sampleTask.artKey;
-  const full = tc ? "完整報告" : "Full report";
-  const heading = useRef<HTMLHeadingElement>(null);
+  const full=tc?"完整報告":"Full report";
+  const next=last?(tc?"查看完整報告":"See full report"):
+    reveal?(props.comparisons.all.length?(tc?"揭曉三個職業":"See top 3 careers"):(tc?"探索職業":"Explore careers")):
+    page===3?(open?(tc?"查看配對提示":"Why no match?"):pending?(tc?"揭曉同分組合":"See tied characters"):(tc?"揭曉角色":"Reveal character")):
+    open?(tc?"認識興趣方向":"Explore interests"):
+    pending?(tc?"下一個方向":"Next interest"):
+    (tc?["揭曉第一個字母","揭曉第二個字母","揭曉第三個字母"]:["First letter","Second letter","Third letter"])[page];
+  const Panel=last?JobFinale:reveal?Reveal:page===0?Recap:Letter;
+  const section=last?"careers":reveal?"character":page===0?"recap":"letter";
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -140,101 +251,9 @@ export function CareerStory(props: ReportProps) {
     return () => window.removeEventListener("keydown", navigate);
   }, [page, onStoryPage]);
 
-  let label = tc ? "你的興趣起點" : "What draws you in";
-  let title = leadLines[top.key][lang];
-  const driver = (tc ? top.driversTc : top.driversEn)[0];
-  let line = driver ? (tc ? `你選了與「${driver}」有關的活動。想像一下，每天都有機會這樣做。` : `You picked activities around ${driver}. Imagine making that part of your day.`)
-    : (tc ? `從你的選擇看來，你可能會享受${sparks[top.key].tc}的過程。` : `Your choices suggest you might enjoy ${sparks[top.key].en}.`);
-  if (result.individual && driver) {
-    label = tc ? "你喜歡的活動" : "An activity you liked";
-    line = tc ? `你喜歡「${driver}」。這件事最吸引你的地方是甚麼？` :
-      `You liked “${driver}”. What about it appeals to you?`;
-  }
-  if (picked) {
-    label = tc ? "你選過的活動" : "A choice you made";
-    line = tc ? `「${picked.tc}」\n哪一步最吸引你？` : `You chose “${picked.en}”. Which part sounds the most fun?`;
-  }
-  if (guidance) {
-    label = tc ? "你的興趣起點" : "Your starting point";
-    title = guidance.title;
-    line = guidance.reason;
-  } else if (pending) {
-    label = tc ? "你的興趣起點" : "Your starting point";
-    title = tc ? "幾項興趣同分。" : "Some interests are tied.";
-    line = tc ? "你可以在完整報告中選擇想先試的活動，看看相應的角色。" :
-      "In the full report, choose which activity to try first to reveal a character.";
-  } else if (provisional) {
-    label = tc ? "你的興趣起點" : "Your starting point";
-    title = tc ? "你想再試哪一項？" : "What would you try again?";
-    line = provisional.reason + (picked ? (tc ? `你曾選擇「${picked.tc}」。` : ` You chose “${picked.en}”.`) : "");
-  } else if (close) {
-    label = tc ? "你的興趣起點" : "What draws you in";
-    title = tc ? "你的興趣不只一面。" : "It’s a close call.";
-    line = tiedLeaders.length > 2 ? (tc ? "幾個方向同樣吸引你。回想剛才的活動，哪兩項最想一起試？"
-        : "Several interests stand out together. Which two activities would you like to try together?")
-      : (tc ? `「${sparks[top.key].tc}」和「${sparks[result.traitBreakdown[1].key].tc}」的得分很接近，兩個方向都值得一試。`
-        : `Your scores for ${sparks[top.key].en} and ${sparks[result.traitBreakdown[1].key].en} are close. Both are worth exploring.`);
-  }
-  if (page === 1) {
-    label = tc ? "你的興趣角色" : "Meet your character";
-    if (guidance) {
-      label = tc ? "為甚麼暫未配對到角色？" : "Why no character match yet?";
-      title = tc ? "六個方向，都可以試。" : "Six ways to explore.";
-      line = guidance.explanation;
-    } else {
-      const profile = result.archetype;
-      title = tc ? profile.title_tc : profile.title_en;
-      line = tc ? profile.summary_tc : profile.summary_en;
-      if (pending) {
-        label = tc ? `${profile.options.length} 個同分組合` : `${profile.options.length} tied combinations`;
-        if (!characters.length) {
-          line = tc ? "有多項興趣同分。打開完整報告，逐一看看適合你的角色和例子。" :
-            "Several interests are tied. Open your full report to explore each character and example.";
-        }
-      } else if (provisional) {
-        label = provisional.label;
-        line = provisional.reason + (tc ? "" : " ") + provisional.summary;
-      } else if (profile.chosen) {
-        label = tc ? "你選擇的角色" : "Your chosen character";
-      }
-    }
-  } else if (match) {
-    title = storyTitle(match.card, lang);
-    label = page === 2 ? (tc ? "值得一試的職業" : "One career to explore")
-      : page === 3 ? (tc ? "另一個探索方向" : "Another career to explore") : (tc ? "跨界探索" : "A different field");
-    line = page === 4 && other?.sharedSkill ? (tc ? `這份工作跟第一個職業都需要「${skillLabel(other.sharedSkill, true)}」。換個環境，你還想試嗎？`
-      : `This role and your first match both use ${other.sharedSkill.toLowerCase()}. Would you try it in this setting?`) : matchLine(match, props);
-    if (unranked) {
-      label = example ? (example.tentative ? (tc ? "興趣相似度 · 暫供參考" : "Tentative comparison") :
-        (tc ? "興趣相似度" : "Interest similarity")) :
-        tc ? "不分排名 · 試想一下" : "Unranked career idea";
-      line = (tc ? match.card.hook_tc : match.card.hook_en).replace(/\n/g, "");
-    }
-  } else if (last) {
-    label = tc ? "下一步" : "One thing to try";
-    title = lead.card.id === 68 ? (tc ? "揀一項你關心的議題。" : "Pick an issue you care about.")
-      : !lead.card.skills.length || [128,306].includes(lead.card.id) ? (tc ? "試一項小練習。" : "Try a short exercise.")
-      : quiz.form === "university" ? (tc ? "從一份實習開始。" : "Try an internship search.")
-      : quiz.form === "adult" ? (tc ? "把經驗帶到新崗位。" : "See where your skills travel.")
-      : (tc ? "先試一項工作任務。" : "Try one small experiment.");
-    line = careerStep(lead.card, quiz.form, quiz.skillFocus ?? [], lang);
-    if (unranked) {
-      title = tc ? "找兩件不同的事試試。" : "Try two different things.";
-      line = tc ? "各花十分鐘，例如畫一幅地圖，再教朋友一個小技巧。你較想繼續做哪一樣？"
-        : "Spend ten minutes drawing a map, then ten teaching a friend a trick. Which would you keep doing?";
-    }
-  }
-  const next = last ? (tc ? "查看完整報告" : "See full report")
-    : page === 0 ? (guidance ? (tc ? "看看六項興趣" : "See interests")
-      : pending ? (tc ? "看看同分組合" : "See tied interests") : (tc ? "揭曉角色" : "Meet your character"))
-    : page === 1 ? (tc ? "探索職業" : "Explore careers")
-    : page === 4 ? (tc ? "下一步" : "What’s next?")
-    : (tc ? "下一頁" : "Next");
-  const long = title.length > (tc ? 12 : 27);
-  const extraLong = title.length > (tc ? 19 : 52);
   return (
-    <section id="view-quiz" className="career-story" data-chapter={page + 1} data-role-story={!!match || undefined} data-hue={match?.card.riasec_top3[0] ?? (guidance ? undefined : top.key)}
-      data-open-profile={!!guidance || undefined} aria-label={tc ? "職涯故事" : "Career story"} aria-roledescription={tc ? "投影片" : "Slideshow"}
+    <section id="view-quiz" className="career-story" data-chapter={page+1} data-scene={section}
+      data-motion={motion?"on":"off"} data-open-profile={open||undefined} aria-label={tc ? "職涯故事" : "Career story"} aria-roledescription={tc ? "投影片" : "Slideshow"}
       onTouchStart={e => {
         const t = e.touches[0];
         touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
@@ -259,35 +278,14 @@ export function CareerStory(props: ReportProps) {
         </div>
       </div>
       <div className="story-panel" key={page}>
-        <StoryArtwork art={art} lang={lang} page={page} characters={characters} flat={!!guidance || pending}/>
-        <div className="story-copy" data-wordy={line.length > (tc ? 42 : 105) || undefined}>
-          <span className="story-label">{label}</span>
-          <h1 tabIndex={-1} ref={heading} className={extraLong ? "long extra-long" : long ? "long" : ""}>{title}</h1>
-          {page === 1 && !provisional && result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
-          <p>{page === 1 ? <ProfileSummary text={line} lang={lang}/> : line}</p>
-          {page === 0 && guidance && <p className="story-tip">{guidance.tip}</p>}
-          {page === 1 && <InterestTrail result={result} lang={lang} placement="story"/>}
-          {match && example && <div className="story-score">
-            <div className="story-meter"><strong className="tnum">{example.percent}%</strong>
-              <span>{tc ? "興趣相似度" : "Interest similarity"}</span>
-              <div aria-hidden="true"><i style={{width: example.percent+"%"}}/></div>
-            </div>
-            <span className="story-meaning">{ui(lang)("storyNote")}</span>
-          </div>}
-          {slug && <div className="story-actions">
-            <button type="button" id="story-detail" onClick={() => props.onOpenDetail(slug)}>{tc ? "職業詳情" : "Job details"}</button>
-            <button type="button" id="story-save" aria-pressed={saved} onClick={() => props.onToggleSave(slug)}>
-              <Bookmark size={17} fill={saved ? "currentColor" : "none"}/>{saved ? (tc ? "已收藏" : "Saved") : (tc ? "收藏" : "Save")}
-            </button>
-          </div>}
-        </div>
+        <Panel heading={heading} report={props}/>
       </div>
       <div className="story-navigation">
         {page > 0 ? <button type="button" id="story-back" onClick={() => onStoryPage(page - 1)}><ArrowLeft size={18} aria-hidden="true"/>{tc ? "上一頁" : "Back"}</button>
           : <button type="button" id="story-edit" onClick={isSample ? props.onRestartTest : ()=>props.onEditAnswers()}>
             {isSample ? (tc ? "自己試做" : "Take the test") : (tc ? "修改答案" : "Edit answers")}
           </button>}
-        <button type="button" id="story-next" onClick={() => onStoryPage(page + 1)}>{next}<ArrowRight size={19} aria-hidden="true"/></button>
+        <button type="button" id="story-next" onClick={() => onStoryPage(page + 1)}>{(last || page===3) && <Sparkles size={17} aria-hidden="true"/>}{next}<ArrowRight size={19} aria-hidden="true"/></button>
       </div>
     </section>
   );

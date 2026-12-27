@@ -11,7 +11,14 @@ const activities = ["practice", ...["pair","extra","rating","warm"].flatMap(type
 for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html", ...characters, ...scenes, ...activities]) {
   if (!existsSync(new URL(file, dir))) throw Error("Offline asset missing " + file)
 }
+// Local file URLs taint canvases on some browsers. Keep the original WebPs
+// as same-document data for the offline colour renderer and downloads.
+const portraits = Object.fromEntries(characters.map(file=>[file.split("/")[1].split(".")[0],
+  "data:image/webp;base64,"+readFileSync(new URL(file,dir)).toString("base64")]))
+portraits.guide="data:image/webp;base64,"+readFileSync(new URL("scenes/guide.webp",dir)).toString("base64")
+writeFileSync(new URL("paper-art.js",dir),"window.__PAPER_ART__="+JSON.stringify(portraits)+";")
 const html = template.replaceAll('href="/', 'href="./')
+  .replace("</head>",'  <script src="./paper-art.js"></script>\n  </head>')
   .replace('<script type="module" src="/src/main.tsx"></script>', `<script src="./${js}"></script>`)
   .replace("</head>", `  <link rel="stylesheet" href="./${css}" />\n  </head>`)
 if (!html.includes(js) || html.includes("/src/main.")) throw Error("Check the application entry point in index.html")

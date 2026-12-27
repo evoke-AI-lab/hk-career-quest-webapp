@@ -38,7 +38,7 @@
 .welcome-cast .paper-character::before {
   position:absolute;content:"";width:78%;height:6%;bottom:2%;background:radial-gradient(closest-side,#18383145,transparent)
 }
-.welcome-cast .paper-character img {object-position:center bottom;filter:drop-shadow(1px 6px 4px #292f4640)}
+.welcome-cast .paper-character :is(canvas,.paper-original) {object-position:center bottom;filter:drop-shadow(1px 6px 4px #292f4640)}
 .choice-ready .start-art .paper-scene {aspect-ratio:1.75;border:5px solid white;box-shadow:0 8px 22px #18335b22;border-radius:16px}
 .quiz-start {display:grid;align-items:center;padding:clamp(16px,4.8svh,56px) 28px;min-height:calc(100svh - var(--top-space) - var(--nav-space));color:#152d49}
 .quiz-book {
@@ -76,9 +76,9 @@
 .cover-links button:hover {text-decoration:underline;text-underline-offset:.19em}
 .cover-links svg {stroke-width:2.5}
 @media (prefers-reduced-motion:no-preference) {
-  .welcome-cast .paper-character img {animation:paper-rise .62s .08s cubic-bezier(.2,.72,.25,1) backwards}
-  .welcome-cast .paper-character:first-child img {animation-delay:.18s}
-  .welcome-cast .paper-character:last-child img {animation-delay:.26s}
+  .welcome-cast .paper-character :is(canvas,.paper-original) {animation:paper-rise .62s .08s cubic-bezier(.2,.72,.25,1) backwards}
+  .welcome-cast .paper-character:first-child :is(canvas,.paper-original) {animation-delay:.18s}
+  .welcome-cast .paper-character:last-child :is(canvas,.paper-original) {animation-delay:.26s}
   .cover-links svg,.cover-actions .journey-primary svg {transition:transform .2s}
   .cover-links button:hover svg,.cover-actions .journey-primary:hover svg {transform:translateX(3px)}
 }
@@ -147,7 +147,7 @@
 .paper-scene .profile-cast[data-count="1"] {inset:10% 6% 6%}
 .paper-scene .profile-figure {position:relative;isolation:isolate}
 .paper-scene .profile-figure .paper-character {background:none}
-.paper-scene .profile-figure img {object-position:bottom center;filter:drop-shadow(0 6px 4px #101f3d4d)}
+.paper-scene .profile-figure :is(canvas,.paper-original) {object-position:bottom center;filter:drop-shadow(0 6px 4px #101f3d4d)}
 .paper-scene .profile-figure .paper-character::after {
   content:"";position:absolute;bottom:1%;width:40%;height:5%;z-index:-1;
   background:radial-gradient(closest-side,#40243854,transparent)

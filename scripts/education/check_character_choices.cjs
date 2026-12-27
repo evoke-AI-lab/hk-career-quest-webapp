@@ -109,11 +109,15 @@ async function check(browser,sample,lang,width,height) {
       await click("#topbar-lang-btn");
       assert.equal(await page.innerText(".report-intro h1"),interestName(id).title[lang==="en"?"tc":"en"]);
       await click("#report-replay");
+      for(let i=0;i<3;i++){
+        await click("#story-next");
+        assert.equal(await page.getAttribute(".story-copy","data-assigned"),id[i]);
+      }
       await click("#story-next");
       await portrait(".career-story",id);
       await fit("replay");
       await click("#story-next");
-      assert.equal(await page.locator(".story-meter").count(),1);
+      assert.equal(await page.locator(".story-meter").count(),3);
       await click("#story-skip");
       await click("#tie-reset");
       await page.locator(".tie-choice").waitFor();
