@@ -48,7 +48,8 @@ def main() -> None:
 
     # 2. Privacy & Network Hygiene
     # Note: zero storage/cookie APIs anywhere in src/; fetch( permitted ONLY inside src/engine/byokClient.ts (the user's
-    # own AI key) and src/data/careers.ts (the app's own career files)!
+    # own AI key), src/engine/portalCoach.ts (the app's own server, for the portal's AI) and src/data/careers.ts (the app's
+    # own career files)!
     forbidden_storage = [
         re.compile(r"\blocalStorage\b"),
         re.compile(r"\bsessionStorage\b"),
@@ -75,7 +76,7 @@ def main() -> None:
 
     gate(
         "Privacy audit: zero persistent browser storage/cookies; fetch() only for the opt-in AI and the app's own career files",
-        len(storage_hits) == 0 and sorted(fetch_files) == ["src/data/careers.ts", "src/engine/byokClient.ts"],
+        len(storage_hits) == 0 and sorted(fetch_files) == ["src/data/careers.ts", "src/engine/byokClient.ts", "src/engine/portalCoach.ts"],
         f"storage={storage_hits}, fetch_files={fetch_files}",
     )
 

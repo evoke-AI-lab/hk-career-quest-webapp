@@ -69,6 +69,8 @@
   .coach-editor .coach-selections {max-height:45px}
 }
 
+.quest-advisor .chat-msg a {color:var(--brand-primary);font-weight:700;text-decoration:underline}
+
 .provider-options {display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .provider-options input,.provider-options select {min-width:0;max-width:100%;font-size:1rem}
 .provider-key {display:flex;gap:4px;grid-column:1/-1}
