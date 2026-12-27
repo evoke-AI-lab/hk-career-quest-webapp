@@ -273,9 +273,8 @@ export function CardDeckGallery({
     </div>
 
     {!!comparisons?.all.length && <div className="library-matches">
-      <span>{canSort
-        ? tc ? `已比較全部 ${comparisons.all.length} 個職業的興趣相似度` : `Interest similarity calculated for all ${comparisons.all.length} careers`
-        : tc ? "以下百分比暫供參考，職業不分排名。" : "Tentative percentages only. Careers are unranked."}</span>
+      <span>{tc ? `已比較全部 ${comparisons.all.length} 個職業的興趣相似度` : `Interest similarity calculated for all ${comparisons.all.length} careers`}
+        {comparisons.all[0]?.tentative && (tc ? " · 暫供參考" : " · Tentative")}</span>
       {canSort && <button id="gallery-order-match" type="button" aria-pressed={sortMode==="similarity"}
         onClick={()=>update({sortMode:sortMode==="similarity" ? "number" : "similarity"})}>
         {tc ? "相似度由高至低" : "Highest similarity first"}</button>}

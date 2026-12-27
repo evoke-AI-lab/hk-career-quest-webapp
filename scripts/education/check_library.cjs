@@ -37,12 +37,16 @@ async function check(browser, lang, width, height) {
     url.search = new URLSearchParams({lang, bg:'mix', texture:'paper', art:'still', sample:'tech'})
     await page.goto(url.href,{waitUntil:'domcontentloaded'})
     await tap('#story-skip')
-    // The technology sample ties R and C. Match percentages wait for a choice.
+    // The technology sample ties R and C. Occupational similarities are already visible.
     await loc('[data-tie="R"]').waitFor()
-    assert.equal(await loc('#report-grid').count(),0)
+    assert.equal(await loc('#similarity-list > li').count(),923)
+    const firstBefore = await loc('#similarity-list .index-percent strong').first().textContent()
+    assert.match(firstBefore,/^\d+%$/)
     await tap('[data-tie="R"]')
     await loc('.report-intro [data-character-code="IRC"]').waitFor()
     await tap('#report-jump')
+    assert.equal(await loc('#similarity-list .index-percent strong').first().textContent(),firstBefore)
+    await tap('#match-six')
     await loc('#report-grid .match-banner').first().waitFor()
     const firstRank = await loc('#report-grid .match-rank').first().innerText()
     assert.match(firstRank,tc?/排名 1/:/Rank 1/)

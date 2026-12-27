@@ -39,38 +39,59 @@ async function check(browser, lang, width, sample) {
     await page.goto(url.href, {waitUntil:"domcontentloaded"});
     await loc("#report-jump").waitFor();
     await tap("#report-jump");
-    if (!["varied","applied"].includes(sample)) {
+    if (!["varied","applied","mixed","creative"].includes(sample)) {
       assert.equal(await loc("#report-grid, .match-value, .match-rank, .profile-radar, .score-notice").count(),0);
       assert.equal(await loc(".open-ideas button").count(),6);
       assert.equal(await loc("#report-library").count(),1);
       await snap("guide");
       return;
     }
-    const tentative = sample==="varied";
+    const tentative = sample==="varied" || sample==="mixed";
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"ranked-heading");
+    assert.ok(await loc("#report-rankings").evaluate(el=>el.previousElementSibling.contains(document.querySelector(".report-bars"))));
+    assert.equal(await loc("#match-all").getAttribute("aria-pressed"),"true");
+    const full = await loc("#similarity-list > li").evaluateAll(ns=>ns.map(n=>[
+      n.dataset.career,Number(n.dataset.rank),parseInt(n.querySelector(".index-percent strong").textContent),
+      n.querySelector(".index-percent").hasAttribute("data-tentative")
+    ]));
+    assert.equal(full.length,923);
+    assert.equal(new Set(full.map(r=>r[0])).size,923);
+    let rank=0;
+    for(const [i,row] of full.entries()){
+      if(i) assert.ok(row[2]<=full[i-1][2]);
+      if(!i || full[i-1][2]!==row[2])rank=i+1;
+      assert.equal(row[1],rank);
+      assert.equal(row[3],tentative);
+    }
+    await snap("complete");
+    await loc("#index-jump").selectOption("900");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"job-position-900");
+    await tap(".index-shortcuts button:first-of-type");
+    await tap("#match-six");
     await first.waitFor();
     const initial = await scores();
     assert.equal(initial.length,6);
     assert.ok(initial.every(s=>/^(100|[1-9]?\d)%$/.test(s)));
-    assert.equal(await grid.locator(".match-rank").count(),tentative ? 0 : 6);
+    assert.equal(await grid.locator(".match-rank").count(),6);
     assert.equal(await grid.locator("[data-tentative]").count(),tentative ? 6 : 0);
     assert.equal(await loc("#report-load-more").count(),0);
     assert.equal(await loc("#report-library").count(),1);
     assert.deepEqual((await loc("#report-compare option").allTextContents()).map(t=>t.split(" ")[0]),initial);
-    assert.equal(await page.evaluate(()=>document.activeElement.id),"ranked-heading");
+    assert.deepEqual(initial,full.slice(0,6).map(row=>row[2]+"%"));
     await page.evaluate(()=>document.fonts.ready);
     await snap("shortlist");
     await tap(".similarity-method summary");
     assert.match(await loc(".similarity-method").innerText(),/1 − √/);
     assert.match(await loc(".similarity-method a").getAttribute("href"),/onetcenter\.org\/dictionary\/31\.1/);
     await tap(".similarity-method summary");
-    if (tentative) {
+    if (sample==="varied") {
       assert.equal(initial[0],"91%");
       assert.equal(await first.locator(".serial-number b").innerText(),"546");
       await tap("#match-all");
       const rows = loc("#similarity-list li");
       await rows.first().waitFor();
       const order = await rows.evaluateAll(nodes => nodes.slice(0,2).map(n=>n.dataset.career));
-      assert.deepEqual(order,deck.slice().sort((a,b)=>a.id-b.id).slice(0,2).map(c=>c.slug));
+      assert.deepEqual(order,full.slice(0,2).map(row=>row[0]));
       await tap(rows.first().locator(".match-summary"));
       await tap("#modal-next-btn");
       const second=deck.find(card=>card.slug===order[1]);
@@ -82,6 +103,8 @@ async function check(browser, lang, width, sample) {
       assert.equal(await loc(".lookup-state [role=status]").textContent(),tc?"找到 1 個職業":"1 career found");
       await snap("one-result");
       await tap(".lookup-state button");
+      assert.equal(await rows.count(),923);
+      await tap("#index-mode");
       await loc("#index-summary").waitFor();
       assert.equal(await rows.count(),24);
       await tap("#match-six");
@@ -141,6 +164,7 @@ async function check(browser, lang, width, sample) {
       assert.equal(await loc(".story-meter strong").textContent(),initial[0]);
       await snap("story");
       await tap("#story-skip");
+      await tap("#match-six");
       await first.waitFor();
       assert.deepEqual(await scores(),initial);
     } else {
@@ -157,7 +181,7 @@ async function check(browser, lang, width, sample) {
     const badges = loc("#gallery-grid .match-banner");
     await badges.first().waitFor();
     assert.equal(await badges.count(),await loc("#gallery-grid article").count());
-    assert.equal(await loc("#gallery-order-match").count(),tentative ? 0 : 1);
+    assert.equal(await loc("#gallery-order-match").count(),1);
     assert.ok((await loc("#gallery-grid .match-value").allTextContents()).every(v=>/^\d+%$/.test(v)));
   } finally {
     await page.close();
@@ -171,7 +195,7 @@ async function check(browser, lang, width, sample) {
     for (const [sample,width,lang] of [
       ["varied",390,"en"],["varied",320,"tc"],["varied",1128,"tc"],["varied",1280,"en"],
       ["applied",390,"tc"],["applied",1280,"en"],["similar",320,"en"],
-      ["oneSide",390,"tc"],["insufficient",390,"en"],["lowInterest",390,"tc"],["mixed",390,"en"],
+      ["oneSide",390,"tc"],["insufficient",390,"en"],["lowInterest",390,"tc"],["mixed",390,"en"],["mixed",1128,"tc"],["creative",390,"tc"],
     ]) {
       await check(browser,lang,width,sample);
       console.log("PASS",engine.name(),sample,lang,width);

@@ -1,13 +1,13 @@
 import type { AIAnalysisResult, CareerCard, RiasecKey } from "../types/career.ts";
 import { RIASEC_KEYS, pearsonCorr, profileSimilarity } from "./aiEngine.ts";
-import { awaitingChoice } from "./interestNames.ts";
 
 type Profile = Record<RiasecKey,number>;
 export type InterestComparison = {
   card: CareerCard;
   correlation: number;
   percent: number;
-  rank: number | null;
+  rank: number;
+  tentative: boolean;
 };
 
 // Compare just the six numbers the reader can inspect. The app expresses the
@@ -26,30 +26,24 @@ export function compareInterests(student: Profile, job: Profile) {
 export const SHORTLIST_SIZE = 6;
 export function reportComparisons(result: AIAnalysisResult) {
   const all: InterestComparison[] = [];
-  const picks: InterestComparison[] = [];
   const { archetype, showMatches, evidence } = result;
-  const tentative = archetype.provisional && archetype.options.length > 0 &&
-    !awaitingChoice(archetype) && (evidence?.reason === "mixed" || evidence?.reason === "similar");
-  if (showMatches || tentative) {
+  // Character tie-breaking only affects the illustration. Already disclosed
+  // six-score profiles support comparison even while career advice is on hold.
+  // Withheld hybrid profiles are flat and fail the variance check above.
+  const canCompare = showMatches || (evidence &&
+    (!evidence.reason || evidence.reason === "mixed" || evidence.reason === "similar"));
+  if (canCompare) {
     for (const {card} of result.allScored) {
       const score = compareInterests(result.studentRiasec, card.riasec);
-      if (score) all.push({card, ...score, rank:null});
+      if (score) all.push({card, ...score, rank:0, tentative:archetype.provisional});
     }
     all.sort((a,b) => b.correlation - a.correlation || a.card.id - b.card.id);
-    const groups = new Set<string>();
     for (const [i,m] of all.entries()) {
-      // A pair with the same displayed percentage shares a rank. With uncertain
-      // preferences show varied examples, never a numbered career ranking.
-      if (showMatches) m.rank = all[i-1]?.percent === m.percent ? all[i-1].rank : i+1;
-      const group = m.card.soc_group ?? m.card.soc.slice(0,2);
-      if (picks.length >= SHORTLIST_SIZE || (tentative && groups.has(group))) continue;
-      groups.add(group);
-      picks.push(m);
+      // Two percentages that round to the same number share a rank.
+      m.rank = all[i-1]?.percent === m.percent ? all[i-1].rank : i+1;
     }
-    // Provisional results offer varied examples. Keep the full list and the
-    // next/previous detail controls in card order without suggesting a rank.
-    if (tentative) all.sort((a,b)=>a.card.id-b.card.id);
   }
+  const picks = all.slice(0,SHORTLIST_SIZE);
   return { all, picks, bySlug: new Map(all.map(m=>[m.card.slug,m])) };
 }
 export type ReportComparisons = ReturnType<typeof reportComparisons>;

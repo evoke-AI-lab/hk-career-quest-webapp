@@ -1,6 +1,6 @@
 import { getArtProps } from "../utils/layeredArt.ts";
 import { InterestBadge } from "./InterestBadge.tsx";
-import { ExternalLink, Search } from "lucide-react";
+import { ArrowUp, ExternalLink, Search } from "lucide-react";
 import { useMemo, useState, type CSSProperties } from "react";
 import { ui } from "../../lib/i18n";
 import { onetCode } from "../data/onetCode.ts";
@@ -16,10 +16,11 @@ function MatchDetails({ item, report }: {item: InterestComparison; report: Repor
   const tc = lang === "tc";
   const { card, percent, correlation } = item;
   const code = onetCode(card);
+  const [open,setOpen] = useState(false);
   return (
-    <details className="match-more">
+    <details className="match-more" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>{tc ? "比較六項興趣" : "Compare six interests"}</summary>
-      <table>
+      {open && <><table>
         <caption>{tc ? "O*NET 職業興趣代碼" : "O*NET interest code"} · <b>{code}</b></caption>
         <thead><tr>
           <th scope="col">{tc ? "興趣" : "Interest"}</th>
@@ -40,7 +41,7 @@ function MatchDetails({ item, report }: {item: InterestComparison; report: Repor
       <a className="match-source" href={card.urls.onet} target="_blank" rel="noopener noreferrer">
         {card.onet_title} · O*NET {card.soc} <ExternalLink size={14} aria-hidden="true"/>
       </a>
-      <p>{careerStep(card,quiz.form,quiz.skillFocus ?? [],lang)}</p>
+      <p>{careerStep(card,quiz.form,quiz.skillFocus ?? [],lang)}</p></>}
     </details>
   );
 }
@@ -51,8 +52,8 @@ function MatchCard({item, report}: {item: InterestComparison; report: ReportProp
   const tc = lang === "tc";
   const slug = card.slug;
   return (
-    <div className="ranked-entry" role="group" aria-label={tc ? card.title_tc : card.title_en} data-position={rank ?? undefined}>
-      <div className="matched-card" data-rank={rank ?? undefined}>
+    <div className="ranked-entry" role="group" aria-label={tc ? card.title_tc : card.title_en} data-position={rank}>
+      <div className="matched-card" data-rank={rank}>
         <InterestBadge item={item} lang={lang}/>
         <CareerCard3D card={card} cardIndex={card.id-1} totalCards={data.cards.length}
           lang={lang} electives={data.electives} selectedElectives={quiz.electives}
@@ -68,12 +69,12 @@ function MatchCard({item, report}: {item: InterestComparison; report: ReportProp
 
 const PAGE_SIZE = 24;
 
-function SimilarityIndex({items, report}: {items: InterestComparison[]; report: ReportProps}) {
+function SimilarityIndex({items, report, paged}: {items: InterestComparison[]; report: ReportProps; paged: boolean}) {
   const {lang, onOpenDetail} = report;
   const tc = lang === "tc";
   const [page, setPage] = useState(0);
-  const start = page*PAGE_SIZE;
-  const visible = items.slice(start,start+PAGE_SIZE);
+  const start = paged ? page*PAGE_SIZE : 0;
+  const visible = paged ? items.slice(start,start+PAGE_SIZE) : items;
   const pages = Math.ceil(items.length/PAGE_SIZE);
   const move = (index: number) => {
     setPage(index);
@@ -81,7 +82,7 @@ function SimilarityIndex({items, report}: {items: InterestComparison[]; report: 
     target?.focus({preventScroll:true});
     target?.scrollIntoView({block:"start"});
   };
-  const controls = (location: "top"|"bottom") => pages>1 && <div className="index-controls">
+  const controls = (location: "top"|"bottom") => pages>1 && paged && <div className="index-controls">
     <button type="button" id={"index-prev-"+location} disabled={!page} onClick={()=>move(page-1)}>
       {tc?"上一頁":"Previous"}</button>
     <select aria-label={tc ? "跳至頁數" : "Jump to page"} id={"index-page-"+location}
@@ -93,33 +94,56 @@ function SimilarityIndex({items, report}: {items: InterestComparison[]; report: 
   </div>;
   if (!items.length) return null;
   return <div className="match-index">
-    {pages > 1 && <div className="index-row">
+    {pages > 1 && paged && <div className="index-row">
       <p id="index-summary" role="status" tabIndex={-1}>
         {tc ? `顯示第 ${start+1} 至 ${start+visible.length} 個，共 ${items.length} 個職業` :
           `Showing ${start+1}–${start+visible.length} of ${items.length} careers`}
       </p>
       {controls("top")}
     </div>}
-    <ul className="index-grid" id="similarity-list">
-      {visible.map(item => {
+    {!paged && pages>1 && <nav className="index-shortcuts" aria-label={tc?"排名快速導覽":"Ranking shortcuts"}>
+      <select aria-label={tc?"跳至職業位置":"Jump to position"} id="index-jump" value="" onChange={e=>{
+        if (!e.target.value) return;
+        const target = document.getElementById("job-position-"+e.target.value);
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:"start"});
+      }}>
+        <option disabled value="">{tc?"跳至位置":"Jump to"}</option>
+        {Array.from({length:Math.ceil(items.length/50)},(_,i)=>
+          <option key={i} value={i*50}>{i*50+1}–{Math.min((i+1)*50,items.length)}</option>)}
+      </select>
+      <button type="button" onClick={()=>{
+        const target=document.getElementById("ranked-heading");
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:"start"});
+      }}><ArrowUp size={15} aria-hidden="true"/>{tc?"回到排名頂部":"Top of list"}</button>
+      <button type="button" onClick={()=>{
+        const target=document.getElementById("report-library");
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:"center"});
+      }}>{tc?"略過列表":"Skip list"}</button>
+    </nav>}
+    <ol className="index-grid" id="similarity-list" start={start+1}>
+      {visible.map((item,i) => {
         const {card, percent, rank} = item;
-        return <li key={card.slug} data-career={card.slug}>
-          <button type="button" className="match-summary" aria-haspopup="dialog" onClick={()=>onOpenDetail(card.slug,items.length>1 ? items.map(m=>m.card.slug) : undefined)}>
+        return <li key={card.slug} data-career={card.slug} data-rank={rank}>
+          <button type="button" id={"job-position-"+(start+i)} className="match-summary" aria-haspopup="dialog" onClick={()=>onOpenDetail(card.slug,items.length>1 ? items.map(m=>m.card.slug) : undefined)}>
             <img src={getArtProps(card.art_key || card.slug).src} loading="lazy" alt="" width="72" height="64"/>
             <span>
               <span className="match-name">{tc ? card.title_tc : card.title_en}</span>
               <small>HKHC {String(card.id).padStart(3,"0")} · {onetCode(card)}</small>
             </span>
-            <span className="index-percent" data-tentative={rank===null || undefined}>
+            <span className="index-percent" data-tentative={item.tentative || undefined}>
               <span className="reader-only">{ui(lang)("similarity")}</span>
               <strong>{percent}%</strong>
-              <small>{rank===null ? (tc ? "暫供參考" : "Tentative") : ui(lang)("prefRank",{n:String(rank)})}</small>
+              <small>{ui(lang)("prefRank",{n:String(rank)})}</small>
             </span>
           </button>
+          <span className="index-meter" aria-hidden="true"><span style={{width:percent+"%"}} /></span>
           <MatchDetails item={item} report={report}/>
         </li>;
       })}
-    </ul>
+    </ol>
     {controls("bottom")}
   </div>;
 }
@@ -129,7 +153,8 @@ export function RankedCareers({ report }: { report: ReportProps }) {
   const tc = lang === "tc";
   const [query, setQuery] = useState("");
   const [limit, setLimit] = useState(SHORTLIST_SIZE);
-  const [expanded, setExpanded] = useState(false);
+  const [view, setView] = useState<"all" | "paged" | "six">("all");
+  const expanded = view !== "six";
   const searching = !!query.trim();
   // A lookup runs across the full library, without changing the shortlist or shared card filters.
   const results = useMemo(() => {
@@ -138,15 +163,13 @@ export function RankedCareers({ report }: { report: ReportProps }) {
     return found ? comparisons.all.filter(item => found.has(item.card.slug)) : comparisons.all;
   }, [comparisons, data, query, expanded]);
   const heading = searching ? (tc ? "搜尋結果" : "Search results")
-    : expanded ? (tc ? "所有職業的興趣相似度" : "Interest similarity for every career")
-    : aiResult.showMatches ? (tc ? "興趣最相近的職業" : "Your closest interest matches")
-      : (tc ? "六個職業的興趣相似度" : "Six careers to compare");
-  const searchLabel = tc ? "搜尋其他職業或卡號" : "Find a career or card number";
+    : expanded ? (tc ? `${comparisons.all.length} 個職業的興趣相似度` : `Interest match · ${comparisons.all.length} careers`)
+    : (tc ? "興趣最相近的六個職業" : "Six closest interest matches");
+  const searchLabel = tc ? "搜尋職業或卡號" : "Career or card number";
   return (
     <section className="ranked-careers" id="report-rankings" aria-labelledby="ranked-heading">
       <div className="report-heading">
         <div>
-          <span className="report-small">{tc ? "你的興趣與職業" : "Your interests and careers"}</span>
           <h2 id="ranked-heading" tabIndex={-1}>{heading}</h2>
         </div>
         <label className="library-search report-search">
@@ -159,12 +182,9 @@ export function RankedCareers({ report }: { report: ReportProps }) {
         </label>
       </div>
       <p className="score-notice">
-        {aiResult.showMatches ?
-          (tc ? "百分比越高，你的六項興趣分布與工作越相近。同分的職業並列。" :
-            "A higher percentage means the job’s interest pattern is closer to yours. Equal percentages share a rank.")
-          : (tc ? "這次的喜好可能隨情境改變。百分比只比較這次的興趣分布，職業例子不分排名。" :
-            "Your preferences varied. These tentative percentages compare this session’s interests only. Careers are unranked.")}
-        {" "}{tc ? "分數接近的職業都值得探索。相似度不代表能力或受聘機會。" : "Treat close scores alike. They don’t measure ability or hiring chances."}
+        {aiResult.archetype.provisional && <strong>{tc ? "暫供參考。" : "Tentative results. "}</strong>}
+        {tc ? "按興趣相似度由高至低排列，同分並列。百分比不能預測能力或受聘機會。" :
+          "Highest similarity first. Ties share a rank. Scores predict neither ability nor hiring chances."}
       </p>
       <details className="similarity-method">
         <summary>{tc ? "百分比怎樣計算？" : "How is this percentage calculated?"}</summary>
@@ -180,12 +200,15 @@ export function RankedCareers({ report }: { report: ReportProps }) {
         </a>
       </details>
       <div className="match-view" role="group" aria-label={tc ? "選擇檢視方式" : "Career list view"}>
+        <button type="button" id="match-all" aria-pressed={view==="all"} onClick={()=>{
+          setQuery(""); setView("all");
+        }}>{tc ? `全部 ${comparisons.all.length}` : `All ${comparisons.all.length}`}</button>
+        <button type="button" id="index-mode" aria-pressed={view==="paged"} onClick={()=>setView("paged")}>
+          {tc ? `每頁 ${PAGE_SIZE} 個` : `${PAGE_SIZE} per page`}
+        </button>
         <button type="button" id="match-six" aria-pressed={!expanded} onClick={()=>{
-          setQuery(""); setExpanded(false); setLimit(SHORTLIST_SIZE);
-        }}>{tc ? "六張職業卡" : "Six career cards"}</button>
-        <button type="button" id="match-all" aria-pressed={expanded} onClick={()=>{
-          setQuery(""); setExpanded(true);
-        }}>{tc ? `全部 ${comparisons.all.length} 個相似度` : `All ${comparisons.all.length} percentages`}</button>
+          setQuery(""); setView("six"); setLimit(SHORTLIST_SIZE);
+        }}>{tc ? "六張職業卡" : "Six cards"}</button>
       </div>
       {searching && <div className="lookup-state">
         <span role="status">{results.length
@@ -197,7 +220,7 @@ export function RankedCareers({ report }: { report: ReportProps }) {
           document.getElementById("report-career-search")?.focus();
         }}>{expanded ? (tc ? "清除搜尋" : "Clear search") : (tc ? "返回六個職業" : "Back to six careers")}</button>
       </div>}
-      {expanded ? <SimilarityIndex key={query} report={report} items={results}/> : <div id="report-grid" className="card-grid">
+      {expanded ? <SimilarityIndex key={view+"-"+query} paged={view==="paged"} report={report} items={results}/> : <div id="report-grid" className="card-grid">
         {results.slice(0,limit).map(item => <MatchCard key={item.card.slug} item={item} report={report}/>)}
       </div>}
       <div className="report-end">

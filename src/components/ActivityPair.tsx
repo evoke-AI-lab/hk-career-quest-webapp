@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Check, Clapperboard, RotateCcw, Sparkles, Undo2 } from "lucide-react";
 import { visiblePair, scaleAnswer } from "../engine/choiceScoring.ts";
-import type { Scene } from "../engine/choiceBank.ts";
+import { practice, type Scene } from "../engine/choiceBank.ts";
 import type { Lang, PairAnswer } from "../types/career.ts";
-import { getArtProps } from "../utils/layeredArt.ts";
+import { ActivityIllustration } from "./ActivityIllustration.tsx";
 
 type Props = {
   scene: Scene;
@@ -40,7 +40,7 @@ export function ActivityPair({scene, mirror = false, answer, onAnswer, lang, pro
         return <div className="action-ticket" key={i}
           id={"pair-card-"+side.toLowerCase()} data-picked={active || undefined}>
           <span className="action-image" aria-hidden="true">
-            <img src={getArtProps(task.art).src} alt="" draggable={false} width="800" height="600" />
+            <ActivityIllustration picture={task.art}/>
           </span>
           <span className="action-text">
             <b>{side}</b><span id={"action-"+i}>{task[lang]}</span>
@@ -70,12 +70,6 @@ export function ActivityPair({scene, mirror = false, answer, onAnswer, lang, pro
     </div>
   </div>;
 }
-
-const practice: Scene = {
-  id:"practice", revisit:false, en:"A harbour music video", tc:"海港音樂短片",
-  a:{area:"A",art:"musicians_singers",en:"Sing the chorus on camera",tc:"在鏡頭前唱出副歌"},
-  b:{area:"R",art:"camera_operators_television_video",en:"Operate the camera for the shoot",tc:"操作攝影機拍攝表演"},
-};
 
 export function Practice({lang, onClose}:{lang:Lang; onClose:(start:boolean)=>void}) {
   const [answer,setAnswer] = useState<PairAnswer>();

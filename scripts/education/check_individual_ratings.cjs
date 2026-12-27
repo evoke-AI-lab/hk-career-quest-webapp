@@ -53,6 +53,11 @@ async function run(browser,{lang,width,height,type,stage}) {
     if (shots) await page.screenshot({path:shots+"/"+[engine.name(),type,name].join("-")+".png", animations:"disabled"});
   };
   const verifySix=async scores=>{
+    if (await loc("#match-all[aria-pressed=true]").count()) {
+      const rows=await loc("#similarity-list > li").evaluateAll(nodes=>nodes.map(n=>[n.dataset.career,n.querySelector(".index-percent strong").textContent]));
+      assert.deepEqual(rows,expected(scores).map(x=>[x.slug,x.pct]));
+      await tap("#match-six");
+    }
     await loc("#report-grid .match-value").first().waitFor();
     const values=await loc("#report-grid .match-banner").evaluateAll(nodes=>nodes.map(n=>[n.dataset.career,n.querySelector(".match-value").textContent]));
     assert.deepEqual(values,expected(scores).slice(0,6).map(x=>[x.slug,x.pct]));
@@ -110,6 +115,8 @@ async function run(browser,{lang,width,height,type,stage}) {
       assert.ok((await loc("#quest-prompt").innerText()).includes(item[lang]),"question "+i);
       assert.equal(await loc(".feeling").count(),5);
       await loc(".activity-scene img").first().evaluate(x=>x.decode());
+      assert.equal(await loc(".activity-scene [data-picture]").getAttribute("data-picture"),item.art);
+      assert.ok((await loc(".activity-scene img").getAttribute("src")).endsWith("activities/"+item.art.split("/")[0]+".webp"));
       if (i===0) {
         await inspect("first");
         await tap("#topbar-license-btn");
@@ -191,6 +198,8 @@ async function run(browser,{lang,width,height,type,stage}) {
       await tap("#match-all");
       await loc("#similarity-list li").first().waitFor();
       await inspect("all");
+      assert.equal(await loc("#similarity-list > li").count(),923);
+      await tap("#index-mode");
       const seen=new Map();
       const pages=Math.ceil(list.length/24);
       assert.equal(await loc("#index-page-top option").count(),pages);

@@ -4,7 +4,7 @@ import { families, profiles, interestName } from "../engine/interestNames.ts";
 import { individualItems } from "../engine/individualRatings.ts";
 import { warmUps } from "../engine/choiceBank.ts";
 import { getCharacterArtSrc } from "../utils/format.ts";
-import { getArtProps } from "../utils/layeredArt.ts";
+import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import type { ArchetypeProfile, Lang, RiasecKey } from "../types/career.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
@@ -194,13 +194,13 @@ export function TieChoice({ profile, lang, onChoose, ratings }: {
     </h2>
     <p>{ratings ? (tc ? "選擇同分項目的次序，看看相應的角色。職業相似度和六項分數維持不變。" :
       "Choose which tied interest to explore first. This changes only the character. Your ratings and career similarities stay the same.") : profile.provisional
-      ? (tc ? "喜好隨情境而變。選一項可查看暫定角色，職業仍不作排名。" :
-        "Your choices varied. Pick an activity to see a provisional character. Careers stay unranked.")
-      : (tc ? "選擇同分項目的次序，查看角色和職業排名。六項分數維持不變。" :
-        "Choose the order to see your character and career ranking. Your scores stay the same.")}</p>
+      ? (tc ? "選一項可查看暫定角色。你也可以直接查看下方的職業相似度排名。" :
+        "Choose an activity to see a provisional character, or go straight to the similarity ranking below.")
+      : (tc ? "可選擇同分項目的次序來查看角色。六項分數和職業相似度排名維持不變。" :
+        "Choose the order to see your character. Your scores and career similarities stay the same.")}</p>
     <div className="tie-activities">
       {activities.map(item=><button type="button" key={item.dim} data-tie={item.dim} onClick={()=>choose(item.dim)}>
-        <img src={getArtProps(item.art).src} alt="" width="88" height="66"/>
+        <ActivityIllustration picture={item.art}/>
         <span><small>{item.dim} · {interestLabels[item.dim][lang]}</small>{tc ? item.facet_tc : item.facet_en}</span>
       </button>)}
     </div>

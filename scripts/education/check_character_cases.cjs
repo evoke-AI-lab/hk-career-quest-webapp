@@ -65,6 +65,10 @@ async function check(browser,c,lang) {
       const shown = await page.locator(".action-text span").allTextContents();
       const expected = (quiz.mirror ? [scene.b,scene.a] : [scene.a,scene.b]).map(t=>t[lang]);
       assert.deepEqual(shown,expected,c.id+" "+scene.id);
+      if (!baseline) {
+        const order=quiz.mirror ? [scene.b,scene.a] : [scene.a,scene.b];
+        assert.deepEqual(await page.locator(".action-image [data-picture]").evaluateAll(ns=>ns.map(n=>n.dataset.picture)),order.map(t=>t.art));
+      }
       await next(button===5?"#pair-unsure":"#prefer-"+(button+1));
     }
     if (c.style) {
@@ -88,8 +92,10 @@ async function check(browser,c,lang) {
     assert.equal(await page.locator(".score-notice").count(),code ? 1 : 0);
     assert.equal(await page.locator(".report-bars .interest-bar").count(),code ? 6 : 0);
     if (!baseline) {
+      assert.equal(await page.locator("#similarity-list > li").count(),code ? 923 : 0);
+      if (code) await tap("#match-six");
       assert.equal(await page.locator("#report-grid .match-value").count(),code ? 6 : 0);
-      assert.equal(await page.locator("#report-grid .match-rank").count(),c.reason ? 0 : 6);
+      assert.equal(await page.locator("#report-grid .match-rank").count(),code ? 6 : 0);
       assert.equal(await page.locator(".match-banner[data-tentative]").count(),code === "RSC" ? 6 : 0);
     }
     if (code) {
@@ -110,7 +116,7 @@ async function check(browser,c,lang) {
       await page.locator("#action-0").waitFor();
     }
     assert.deepEqual(errors,[]);
-    console.log("PASS",lang,c.id,counts.slice(1).join("/"),code||c.reason,c.reason?"unranked":"ranked");
+    console.log("PASS",lang,c.id,counts.slice(1).join("/"),code||c.reason,!code?"guide":c.reason?"tentative":"ranked");
   } finally { await page.close(); }
 }
 (async()=>{

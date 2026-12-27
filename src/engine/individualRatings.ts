@@ -4,44 +4,44 @@ import { precise } from "./scoreMath.ts";
 
 // Original HK Career Quest examples, not SDS or Interest Profiler items.
 // The task defines the key. The picture is illustrative and has no scoring role.
-function activity(key: `${RiasecKey}${1|2|3|4|5}`, art: string, en: string, tc: string) {
-  return { id: "rate-" + key, dim: key[0] as RiasecKey, art, en, tc, facet_en: en, facet_tc: tc };
+function activity(key: `${RiasecKey}${1|2|3|4|5}`, art: string, exampleSlug: string, en: string, tc: string) {
+  return { id: "rate-" + key, dim: key[0] as RiasecKey, art, exampleSlug, en, tc, facet_en: en, facet_tc: tc };
 }
 export const individualItems = [
-  activity("I1","transportation_planners","Use journey times to find the cause of bus delays","從行車時間找出巴士延誤的原因"),
-  activity("A1","graphic_designer","Design a poster for a local film festival","為本地電影節設計海報"),
-  activity("S1","tutors","Show someone how to use a new phone app","教人使用新的手機應用程式"),
-  activity("R1","bicycle_repairers","Fix a bicycle chain that keeps slipping","修理經常鬆脫的單車鏈"),
-  activity("E1","fundraisers","Persuade a business to sponsor a community event","游說商戶贊助社區活動"),
-  activity("C1","bookkeeping_accounting_auditing_cler","Check a day’s receipts against the sales record","按銷售紀錄核對當日的收據"),
+  activity("I1","rating-1/a","transportation_planners","Use journey times to find the cause of bus delays","從行車時間找出巴士延誤的原因"),
+  activity("A1","rating-1/b","graphic_designer","Design a poster for a local film festival","為本地電影節設計海報"),
+  activity("S1","rating-2/a","tutors","Show someone how to use a new phone app","教人使用新的手機應用程式"),
+  activity("R1","rating-2/b","bicycle_repairers","Fix a bicycle chain that keeps slipping","修理經常鬆脫的單車鏈"),
+  activity("E1","rating-3/a","fundraisers","Persuade a business to sponsor a community event","游說商戶贊助社區活動"),
+  activity("C1","rating-3/b","bookkeeping_accounting_auditing_cler","Check a day’s receipts against the sales record","按銷售紀錄核對當日的收據"),
 
-  activity("S2","school_counsellor","Listen to someone talk through a difficult career decision","聽別人細說在職涯抉擇中遇到的難處"),
-  activity("E2","project_management_specialists","Lead a team planning the launch of a new service","帶領團隊籌備推出新服務"),
-  activity("R2","sound_engineering_technicians","Connect the microphones for a live show","為現場表演接駁咪高峰"),
-  activity("C2","secretaries_administrative_assistant","Schedule appointments so that they do not overlap","編排預約時間，避免時段重疊"),
-  activity("I2","zoologists_wildlife_biologists","Investigate why birds gather at one part of a wetland","研究雀鳥為何聚集在濕地的某一處"),
-  activity("A2","writers_authors","Write the opening scene of a radio drama","為廣播劇編寫開場的一幕"),
+  activity("S2","rating-4/a","school_counsellor","Listen to someone talk through a difficult career decision","聽別人細說在職涯抉擇中遇到的難處"),
+  activity("E2","rating-4/b","project_management_specialists","Lead a team planning the launch of a new service","帶領團隊籌備推出新服務"),
+  activity("R2","rating-5/a","sound_engineering_technicians","Connect the microphones for a live show","為現場表演接駁咪高峰"),
+  activity("C2","rating-5/b","secretaries_administrative_assistant","Schedule appointments so that they do not overlap","編排預約時間，避免時段重疊"),
+  activity("I2","rating-6/a","zoologists_wildlife_biologists","Investigate why birds gather at one part of a wetland","研究雀鳥為何聚集在濕地的某一處"),
+  activity("A2","rating-6/b","writers_authors","Write the opening scene of a radio drama","為廣播劇編寫開場的一幕"),
 
-  activity("C3","file_clerks","Organise old photographs by street and year","按街道和年份整理舊照片"),
-  activity("R3","carpenters","Build a small wooden shelf from measured pieces","用量好尺寸的木板製作小層架"),
-  activity("A3","music_sound_producer","Create a short theme tune for a podcast","為網上廣播節目創作一段主題音樂"),
-  activity("I3","historians","Compare old maps to trace how a neighbourhood changed","比較舊地圖，追溯一個社區的變化"),
-  activity("S3","social_worker","Help a new resident find local support services","協助新搬來的居民尋找區內支援服務"),
-  activity("E3","agents_business_managers_artists","Negotiate a performance fee with a venue manager","與場地經理商議演出費用"),
+  activity("C3","rating-7/a","file_clerks","Organise old photographs by street and year","按街道和年份整理舊照片"),
+  activity("R3","rating-7/b","carpenters","Build a small wooden shelf from measured pieces","用量好尺寸的木板製作小層架"),
+  activity("A3","rating-8/a","music_sound_producer","Create a short theme tune for a podcast","為網上廣播節目創作一段主題音樂"),
+  activity("I3","rating-8/b","historians","Compare old maps to trace how a neighbourhood changed","比較舊地圖，追溯一個社區的變化"),
+  activity("S3","rating-9/a","social_worker","Help a new resident find local support services","協助新搬來的居民尋找區內支援服務"),
+  activity("E3","rating-9/b","agents_business_managers_artists","Negotiate a performance fee with a venue manager","與場地經理商議演出費用"),
 
-  activity("A4","set_exhibit_designers","Imagine a new look for a shop window display","為商店櫥窗構思新的佈置"),
-  activity("I4","chemists","Test which material best protects metal from rust","測試哪種物料最能防止金屬生鏽"),
-  activity("E4","retail_salespersons","Pitch a new product to potential customers","向有意購買的顧客推介新產品"),
-  activity("S4","coaches_scouts","Coach a beginner through a badminton serve","指導羽毛球初學者練習發球"),
-  activity("C4","shipping_receiving_inventory_clerks","Record the quantities in a delivery of supplies","記錄每種到貨物資的數量"),
-  activity("R4","farmworkers_laborers_crop_nursery","Move seedlings into larger pots in a plant nursery","在苗圃把幼苗移植到大花盆"),
+  activity("A4","rating-10/a","set_exhibit_designers","Imagine a new look for a shop window display","為商店櫥窗構思新的佈置"),
+  activity("I4","rating-10/b","chemists","Test which material best protects metal from rust","測試哪種物料最能防止金屬生鏽"),
+  activity("E4","rating-11/a","retail_salespersons","Pitch a new product to potential customers","向有意購買的顧客推介新產品"),
+  activity("S4","rating-11/b","coaches_scouts","Coach a beginner through a badminton serve","指導羽毛球初學者練習發球"),
+  activity("C4","rating-12/a","shipping_receiving_inventory_clerks","Record the quantities in a delivery of supplies","記錄每種到貨物資的數量"),
+  activity("R4","rating-12/b","farmworkers_laborers_crop_nursery","Move seedlings into larger pots in a plant nursery","在苗圃把幼苗移植到大花盆"),
 
-  activity("E5","brand_manager","Convince a team to back your idea for a new campaign","說服團隊採納你提出的宣傳方案"),
-  activity("C5","proofreaders_copy_markers","Check a programme for errors in dates and names","校對節目表上的日期和人名"),
-  activity("I5","statisticians","Look for patterns in the answers to a public survey","分析公眾調查的回覆，找出當中的規律"),
-  activity("A5","film_director","Plan how to film a scene to create suspense","構思如何拍攝一幕戲來營造懸念"),
-  activity("R5","landscaping_groundskeeping_workers","Lay paving stones along a garden path","為花園小徑鋪設石板"),
-  activity("S5","rehabilitation_counselors","Support someone as they settle back into work after an injury","協助傷後復工的人重新適應工作"),
+  activity("E5","rating-13/a","brand_manager","Convince a team to back your idea for a new campaign","說服團隊採納你提出的宣傳方案"),
+  activity("C5","rating-13/b","proofreaders_copy_markers","Check a programme for errors in dates and names","校對節目表上的日期和人名"),
+  activity("I5","rating-14/a","statisticians","Look for patterns in the answers to a public survey","分析公眾調查的回覆，找出當中的規律"),
+  activity("A5","rating-14/b","film_director","Plan how to film a scene to create suspense","構思如何拍攝一幕戲來營造懸念"),
+  activity("R5","rating-15/a","landscaping_groundskeeping_workers","Lay paving stones along a garden path","為花園小徑鋪設石板"),
+  activity("S5","rating-15/b","rehabilitation_counselors","Support someone as they settle back into work after an injury","協助傷後復工的人重新適應工作"),
 ];
 
 export const ratingScale = [

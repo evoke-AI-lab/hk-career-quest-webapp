@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import fixtures from "../../scripts/education/characterCases.cjs";
 import { explorationSample } from "../utils/explorationSample.ts";
-import { analyzeStudent, RIASEC_KEYS as keys } from "./aiEngine.ts";
+import { analyzeStudent, DEMO_PRESETS, RIASEC_KEYS as keys } from "./aiEngine.ts";
 import { compareInterests, reportComparisons } from "./interestComparison.ts";
 import { interestScale, onetCode } from "../data/onetCode.ts";
 
@@ -38,15 +38,15 @@ test("comparison excludes flat and invalid inputs, preserves shape across scales
   }
 });
 
-test("the RSC example compares actual displayed scores with O*NET values without implying a career rank", () => {
+test("the RSC example orders similarities while keeping career recommendations tentative", () => {
   const r = varying();
   const report = reportComparisons(r);
   assert.equal(r.showMatches,false);
   assert.deepEqual(keys.map(k=>r.studentRiasec[k]),[72,45,36,55,42,51]);
   assert.equal(report.all.length,923);
   assert.equal(report.picks.length,6);
-  assert.equal(new Set(report.picks.map(m=>m.card.soc_group)).size,6);
-  assert.ok(report.all.every(m=>m.rank===null));
+  assert.deepEqual(report.picks,report.all.slice(0,6));
+  assert.ok(report.all.every(m=>m.tentative && m.rank>=1));
   for (const [id,pct] of [[546,91],[777,66],[240,44],[46,17],[1,44],[6,52]]) {
     assert.equal(report.all.find(m=>m.card.id===id).percent,pct);
   }
@@ -78,17 +78,17 @@ for (const c of fixtures.cases) {
       const reference=unit(m.card.riasec);
       const distance=Math.hypot(...student.map((v,j)=>v-reference[j]));
       assert.equal(m.percent,Math.round(100*(1-distance/2)),m.card.soc);
-      if (i && r.showMatches) assert.ok(m.percent<=all[i-1].percent);
-      if (i && !r.showMatches) assert.ok(m.card.id>all[i-1].card.id);
+      if (i) assert.ok(m.percent<=all[i-1].percent);
       if (!i || m.percent!==all[i-1].percent) rank=i+1;
-      assert.equal(m.rank,r.showMatches?rank:null);
+      assert.equal(m.rank,rank);
+      assert.equal(m.tentative,r.archetype.provisional);
     }
-    if (r.showMatches) assert.deepEqual(picks,all.slice(0,6));
+    assert.deepEqual(picks,all.slice(0,6));
   });
 }
 
-test("pending choices and low interest cannot create spurious comparisons",()=>{
-  for (const key of ["lowInterest","oneSide","similar","insufficient","mixed"]) {
+test("incomplete, uniformly low, one-sided or flat answers do not manufacture percentages",()=>{
+  for (const key of ["lowInterest","oneSide","similar","insufficient"]) {
     assert.deepEqual(reportComparisons(analyzeStudent(data,explorationSample(key))).picks,[],key);
   }
 });
@@ -130,10 +130,39 @@ test("the library, saved cards and detail views share the report percentage for 
   }
   const hits = data.cards.map(card=>({card,score:1})).reverse();
   assert.deepEqual([...hits].sort(compareByOrder("similarity","",scores)).map(h=>h.card.slug),scores.all.map(m=>m.card.slug));
+  const tentative = reportComparisons(varying());
+  assert.deepEqual([...hits].sort(compareByOrder("similarity","",tentative)).map(h=>h.card.slug),tentative.all.map(m=>m.card.slug));
   const first = hits.find(h=>h.card.slug===scores.all.at(-1).card.slug);
   first.score=4;
   assert.equal([...hits].sort(compareByOrder("similarity","find",scores))[0],first);
-  for(const context of [undefined, reportComparisons(varying()), reportComparisons(analyzeStudent(data,explorationSample("insufficient")))]) {
+  for(const context of [undefined, reportComparisons(analyzeStudent(data,explorationSample("insufficient")))]) {
     assert.equal([...hits].sort(compareByOrder("similarity","",context))[0].card.id,1);
   }
 });
+
+for (const [kind,quiz] of [["ordinary",DEMO_PRESETS.creative],["provisional",explorationSample("mixed")]]) {
+  test(kind+" picture comparison ties show all percentages before making a character choice",()=>{
+    const result = analyzeStudent(data,quiz);
+    assert.ok(result.archetype.options.length > 1);
+    assert.equal(result.showMatches,false);
+    const before = reportComparisons(result).all;
+    assert.equal(before.length,923);
+    const withoutPortrait = {...result,archetype:{...result.archetype,options:[]}};
+    assert.deepEqual(reportComparisons(withoutPortrait).all,before);
+    assert.equal(new Set(before.map(m=>m.card.slug)).size,923);
+    let rank = 0;
+    for (const [i,match] of before.entries()) {
+      if (i) assert.ok(match.percent <= before[i-1].percent);
+      if (!i || match.percent !== before[i-1].percent) rank=i+1;
+      assert.equal(match.rank,rank);
+      assert.equal(match.tentative,kind==="provisional");
+      const a=unit(result.studentRiasec), b=unit(match.card.riasec);
+      assert.equal(match.percent,Math.round(100*(1-Math.hypot(...a.map((x,j)=>x-b[j]))/2)));
+    }
+    for (const code of result.archetype.options) {
+      const picked = analyzeStudent(data,quiz,code);
+      assert.equal(picked.archetype.chosen,code);
+      assert.deepEqual(reportComparisons(picked).all,before);
+    }
+  });
+}

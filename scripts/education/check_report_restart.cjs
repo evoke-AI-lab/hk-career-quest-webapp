@@ -49,6 +49,8 @@ async function check(browser, lang, width) {
     // ranked card, then check that cancelling restart retains that choice.
     await click('[data-tie="R"]');
     await loc('.report-intro [data-character-code="IRC"]').waitFor();
+    assert.equal(await loc("#similarity-list > li").count(),923);
+    await click("#match-six");
     await loc("#report-career-search").fill("HKHC 001");
     await loc("#report-grid .serial-number b").filter({hasText:"001"}).waitFor();
     await click('#report-grid [id^="btn-save-"]');

@@ -37,6 +37,10 @@ export function fmtSigned(num: number | null | undefined, suffix = ""): string {
 }
 
 const artBase = () => location.protocol === "file:" ? "./" : import.meta.env.BASE_URL;
+export function getActivityArtSrc(picture: string): string {
+  return artBase() + "activities/" + picture.split("/")[0] + ".webp";
+}
+
 export function getCardArtSrc(artKey: string): string {
   return window.__EMBEDDED_CARD_ART__?.[artKey] || artBase() + "cards/" + artKey + ".webp";
 }

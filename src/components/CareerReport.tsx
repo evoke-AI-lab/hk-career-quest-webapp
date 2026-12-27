@@ -242,7 +242,7 @@ function FullReport(props: ReportProps) {
               title?.closest("section")?.scrollIntoView({block:"start"});
               title?.focus({preventScroll:true});
             }}>
-              {hasComparisons ? (tc ? "查看職業相似度" : "See career matches") :
+              {hasComparisons ? (tc ? `查看 ${props.comparisons.all.length} 個職業排名` : `See all ${props.comparisons.all.length} similarities`) :
                 pending ? (tc ? "釐清同分項目" : "Review tied interests") : (tc ? "回顧六項興趣" : "Review interests")}<ArrowDown size={17} aria-hidden="true"/>
             </button>
             <button type="button" className="report-btn" id="report-replay" onClick={() => props.onStoryPage(0)}>
@@ -306,9 +306,9 @@ function FullReport(props: ReportProps) {
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
           {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}
       </div>}
-      {hasComparisons && <RankedCareers report={props}/>}
       {!flat && <ProfileNotes profile={result.archetype} lang={lang} key={"notes-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}/>}
       <Interests report={props}/>
+      {hasComparisons && <RankedCareers report={props}/>}
       {verify && !checked && <details className="report-section report-optional">
         <summary>{tc ? "兩項興趣接近。再選一次，微調結果" : "Two interests are close. Try one more choice"}</summary>
         <p>{tc ? "你會選哪個項目？選擇後會立即更新報告。" : "Which project would you choose? Your report will update with your choice."}</p>
@@ -320,7 +320,7 @@ function FullReport(props: ReportProps) {
       </details>}
       {checked && <p className="report-guidance" role="status">{tc ? "已按你的選擇更新報告及排名。" : "Report and rankings updated with your choice."}</p>}
       {result.showMatches && hasComparisons && <NextSteps report={props}/>}
-      <div className="report-tools report-support">
+      <div className="report-tools report-support" id="report-support" tabIndex={-1}>
         <button type="button" className="report-btn" onClick={() => props.onOpenAdvisor()}>{tc ? "詢問 AI 顧問" : "Ask the AI coach"}</button>
         <button type="button" className="report-btn" onClick={copy}>{copied ? (tc ? "已複製" : "Copied") : (tc ? "複製職涯提問" : "Copy coaching prompt")}</button>
         {hasMiniIp && quiz.mode !== "minip30" && <button type="button" className="report-btn" onClick={props.onSwitchToMiniIp}>{tc ? "試做 30 題版" : "Try 30 questions"}</button>}

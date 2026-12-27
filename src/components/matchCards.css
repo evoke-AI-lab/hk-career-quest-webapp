@@ -6,7 +6,8 @@
   container-type: inline-size;
 }
 /* Match information belongs outside the flipping card so both faces retain the score. */
-#report-rankings {scroll-margin-top:calc(var(--top-space) + 12px)}
+/* Global scroll-padding already leaves 88px for the header. */
+#report-rankings, #ranked-heading {scroll-margin-top:env(safe-area-inset-top)}
 #report-rankings .report-small {color:#12655d; font-size:.94rem}
 #report-rankings .score-notice {text-wrap:pretty; max-width:82ch; color:var(--text-secondary);
   line-height:1.55; font-size:1rem; margin:10px 0 0}
@@ -110,7 +111,7 @@
 .index-controls {display:flex;gap:7px;justify-content:center}
 .index-controls select {padding-inline:7px}
 .index-row {display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;margin:10px 0 15px}
-#index-summary {margin:0;color:var(--text-secondary);font-size:.97rem;scroll-margin-top:calc(var(--top-space) + 12px)}
+#index-summary {margin:0;color:var(--text-secondary);font-size:.97rem;scroll-margin-top:env(safe-area-inset-top)}
 .index-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:13px;list-style:none;padding:0;margin:0 0 17px}
 .index-grid>li {border:1px solid var(--border-subtle);border-radius:16px;padding:11px 15px 0;background:var(--bg-surface)}
 .index-grid .match-summary {background:none;cursor:pointer;border:none;display:grid;grid-template-columns:clamp(55px,6vw,72px) minmax(0,1fr) auto;
@@ -138,6 +139,45 @@
   .match-view button {flex:1;font-size:.9rem}
 }
 @media(max-width:360px) {
-  .index-grid .match-summary {grid-template-columns:minmax(0,1fr) auto}
-  .match-summary img {display:none}
+  #ranked-heading {font-size:1.35rem}
+  #report-rankings .score-notice {font-size:.9rem;line-height:1.4;margin-top:7px}
+  #report-rankings .report-heading {gap:7px}
+  .index-grid .match-summary {grid-template-columns:42px minmax(0,1fr) auto;gap:7px}
+  .match-summary .match-name {font-size:.95rem}
+}
+
+/* The full index is open on entry. Keep its navigation within easy reach on phones. */
+.index-shortcuts {
+  display:flex; align-items:center; gap:7px; position:sticky; top:var(--top-space); z-index:2;
+  padding:8px 0; margin-bottom:6px; background:var(--bg-page,#f2f7fb);
+}
+.index-shortcuts :is(button,select) {
+  font:inherit; font-size:.9rem; line-height:1.25; color:#154f81; min-height:44px;
+  border:1px solid #c9dae8; border-radius:11px; padding:7px 12px; background:white;
+  cursor:pointer; font-weight:690; display:inline-flex; align-items:center; justify-content:center; gap:4px
+}
+.index-shortcuts button:last-child {margin-left:auto}
+.index-shortcuts :is(button,select):hover {border-color:var(--brand-primary)}
+.index-grid .match-summary {scroll-margin-top:calc(61px + env(safe-area-inset-top))}
+.index-shortcuts + .index-grid>li {content-visibility:auto; contain-intrinsic-block-size:auto 145px}
+.index-meter {display:block; height:5px; overflow:hidden; background:#e0eeeb; border-radius:7px; margin:0 0 10px}
+.index-meter>span {display:block; height:100%; background:#108578; border-radius:inherit}
+.match-summary:has([data-tentative])+.index-meter {background:#e0e9f5}
+.match-summary:has([data-tentative])+.index-meter>span {background:#2867af}
+@media(max-width:500px) {
+  .index-shortcuts {gap:4px}
+  .index-shortcuts :is(button,select) {min-width:0; padding:7px 6px; font-size:.83rem}
+  .index-shortcuts select {max-width:34%}
+  .index-shortcuts button svg {display:none}
+  .index-row {gap:6px}
+  #index-summary {font-size:.89rem}
+  .match-view button {padding-inline:4px; font-size:.86rem}
+  .match-view button:lang(zh) {white-space:nowrap}
+  .index-shortcuts :is(button,select) {min-height:40px}
+  .index-shortcuts {margin-bottom:2px}
+  .index-grid {gap:9px}
+}
+@media print {
+  .index-shortcuts,.index-row,.index-controls {display:none}
+  .index-grid>li {content-visibility:visible; break-inside:avoid}
 }

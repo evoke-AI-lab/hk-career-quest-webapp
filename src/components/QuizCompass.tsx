@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronRight, Pause, Sparkles, Undo2 } from "lucide-react";
 import { getArtProps } from "../utils/layeredArt.ts";
+import { getActivityArtSrc } from "../utils/format.ts";
 import { changeStage } from "../engine/pathways.ts";
 import { createDefaultQuizInput, DEMO_PRESETS, hasMiniIp } from "../engine/aiEngine.ts";
 import { activityPictures, journeyFor } from "../engine/quizJourney.ts";
@@ -185,9 +186,11 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
     current.current?.querySelector<HTMLElement>("#quest-prompt")?.focus({preventScroll:true});
   },[step]);
   useEffect(()=>{
-    const upcoming = step < firstChoice-1 ? [activityPictures[questions[index+1].id]] :
-      pairs[step+1-firstChoice] ? [pairs[step+1-firstChoice].a.art,pairs[step+1-firstChoice].b.art] : [];
-    for (const art of upcoming) new Image().src=getArtProps(art).src;
+    const upcoming = step < firstChoice-1 ? activityPictures[questions[index+1].id]
+      : pairs[step+1-firstChoice]?.a.art;
+    if (upcoming) {
+      new Image().src = upcoming.includes("/") ? getActivityArtSrc(upcoming) : getArtProps(upcoming).src;
+    }
   },[step,firstChoice,index,questions,pairs]);
 
   const answer = (v: number) => {

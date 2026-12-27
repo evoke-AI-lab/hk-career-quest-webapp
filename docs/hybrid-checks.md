@@ -26,8 +26,8 @@ A clear order gives three letters. The first pair, in either order, selects one 
 - 試用 `?sample=creative&chapter=profile&lang=tc`。AEI 和 AES 並列時可查看兩個角色。超過六個組合同分時，可在完整報告逐一選看。全選「一樣」則不指定角色。
 
 - `?sample=oneSide&chapter=report&lang=tc` 會顯示探索嚮導，解釋為甚麼選擇大多在同一邊時未能配對。按「重溫故事」查看地圖、熱氣球和望遠鏡。
-- `?sample=varied&chapter=report&lang=en` shows the reconstructed RSC example. Look for Dependable Ally, the provisional label, six preference indices and unranked career ideas. Both languages use the same portrait.
-- In `?sample=mixed&chapter=report&lang=tc`, R and I tie for first and A and S tie for third. Choosing two activities gives a provisional character. Jobs remain unranked. In `?sample=creative&chapter=report&lang=en`, choosing I or S resolves a third-place tie and reveals the same career ranking either way. Restart the comparison to clear the choice.
+- `?sample=varied&chapter=report&lang=en` shows the reconstructed RSC example. Look for Dependable Ally, the provisional label, six preference indices and all 923 tentative percentages ordered by similarity. Both languages use the same portrait.
+- In `?sample=mixed&chapter=report&lang=tc`, R and I tie for first and A and S tie for third. Choosing two activities gives a provisional character. The same 923 percentages appear before and after choosing. In `?sample=creative&chapter=report&lang=en`, choosing I or S resolves a third-place tie and reveals the same career ranking either way. Restart the comparison to clear the choice.
 - `?sample=nearby&chapter=report&lang=en` gives ASR and a preview of ASI. A preview never edits the result. The other guide examples are `insufficient`, `similar` and `lowInterest`.
 
 ## Ten synthetic journeys | 十個模擬流程
@@ -49,9 +49,9 @@ Each row exercises one specific path. The sample was deliberately varied and can
 | University · always Strongly A | 19 / 0 | Guide · same side | Guide |
 | University · repeating six choices, three Equal | 17 / 3 | Guide · mixed choices | Provisional RSC · Dependable Ally |
 
-The fixtures in `scripts/education/characterCases.cjs` reconstruct unspecified choices. The six clear profiles use neutral warm-ups. CIR skips core pairs 6 and 12. ECS uses 85 for each style preference. The mixed case repeats Strongly A, Slightly B, Equal, Strongly B, Slightly A and Skip. The reconstruction uses warm-up ratings 1, 3, 2, 4, 0, 2 in **R S A C I E** order and the original left/right orientation. This reproduces R 72, I 45, A 36, S 55, E 42, C 51 and G ≈ 0.274. These inputs are synthetic. The last four rows remain unranked.
+The fixtures in `scripts/education/characterCases.cjs` reconstruct unspecified choices. The six clear profiles use neutral warm-ups. CIR skips core pairs 6 and 12. ECS uses 85 for each style preference. The mixed case repeats Strongly A, Slightly B, Equal, Strongly B, Slightly A and Skip. The reconstruction uses warm-up ratings 1, 3, 2, 4, 0, 2 in **R S A C I E** order and the original left/right orientation. This reproduces R 72, I 45, A 36, S 55, E 42, C 51 and G ≈ 0.274. These inputs are synthetic. The three guide cases have no percentages. The mixed case has a tentative similarity ranking.
 
-喜好隨情境而變的例子按 R、S、A、C、I、E 的暖身次序，推算評分為 1、3、2、4、0、2。重演所得 R 72、S 55、C 51 排首三位，暫定角色為「可靠同行者」。一致性約為 0.274，低於 0.60，最後四列均不顯示職業排名。這些重演設定只供軟件測試。
+喜好隨情境而變的例子按 R、S、A、C、I、E 的暖身次序，推算評分為 1、3、2、4、0、2。重演所得 R 72、S 55、C 51 排首三位，暫定角色為「可靠同行者」。一致性約為 0.274，低於 0.60，相似度排名暫供參考。只有三個探索嚮導例子不列百分比。這些重演設定只供軟件測試。
 
 ## Try these cases | 建議試法
 
@@ -113,9 +113,9 @@ Random choices can form consistent patterns by chance. The simulation results ar
 
 The digital cards use the one to three **IH** positions in [O*NET 31.1 Career Interest Types](https://www.onetcenter.org/dictionary/31.1/excel/career_interest_types.html). In the original study deck, the riasec_top3 field lists the three highest ratings. It can include additional letters. The personal character still uses three interests. The comparison uses all six **OI** ratings and the six integer scores visible to the learner, in RIASEC order.
 
-The report calculates Pearson r across these two vectors. Its percentage is 100 × (1 − √((1 − r) / 2)), rounded once. This app-specific transform equals 100 minus 50 times the distance between centred unit profiles. O*NET publishes the occupation data. Neither a percentage nor a one-point difference estimates success or statistical significance. The older context-weighted scores remain internal. Ranks in a clear report use the new percentage, with ties sharing rank. Provisional examples use different major occupation groups and have no rank. A guide, unresolved picture-pair tie, missing profile value or constant vector supplies no personal percentage.
+The report calculates Pearson r across these two vectors. Its percentage is 100 × (1 − √((1 − r) / 2)), rounded once. This app-specific transform equals 100 minus 50 times the distance between centred unit profiles. O*NET publishes the occupation data. Neither a percentage nor a one-point difference estimates success or statistical significance. The older context-weighted scores remain internal. The full report lists all 923 similarities before any character choice, with ties sharing rank. Provisional results carry a caution. A guide, missing profile value or constant vector supplies no personal percentage.
 
-Download the [source CSV](https://www.onetcenter.org/dl_files/database/db_31_1_csv/career_interest_types.csv) as /tmp/career_interest_types.csv. The Python check compares all 923 identifiers and titles, 5,538 OI values and 2,769 IH positions. It independently recomputes the percentages from the official values using decimal arithmetic for seven usable picture-pair examples and four individual-rating examples. No student records are needed.
+Download the [source CSV](https://www.onetcenter.org/dl_files/database/db_31_1_csv/career_interest_types.csv) as /tmp/career_interest_types.csv. The Python check compares all 923 identifiers and titles, 5,538 OI values and 2,769 IH positions. It independently recomputes the percentages from the official values using decimal arithmetic for nine usable picture-pair examples and four individual-rating examples. No student records are needed.
 
 ```sh
 node scripts/evidence/interest_examples.mjs > /tmp/hkhc-synthetic-reports.json
@@ -123,3 +123,9 @@ python3 scripts/evidence/verify_interest_profiles.py /tmp/career_interest_types.
 ```
 
 在 RSC 示範報告搜尋 HKHC 777、240 及 046，應分別顯示 RC（66%）、IR（44%）及 AR（17%）。此例只用作核對計算方式。實際相似度按每位使用者的六項興趣分數計算。
+
+### Picture and ranking checks
+
+Each image in `public/activities` is a two-panel WebP. The slash suffix on an activity selects an original panel even when its on-screen position changes. Check the 15 main pairs, 15 follow-ups and practice pair, then the six warm-ups and 30 ratings. Both languages should use the same images. A report should show the exact activity in its choice history.
+
+Open the full report and check that the 923 entries appear below the six interests by default. Try the last range, return to the top and search for a card. Check the list in continuous and paged modes, then switch to six cards. Pick another tied character and compare the career order, percentages and shared ranks again.

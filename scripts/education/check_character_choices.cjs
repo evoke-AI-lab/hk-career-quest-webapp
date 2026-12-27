@@ -19,14 +19,16 @@ async function check(browser,sample,lang,width,height) {
   const values = () => page.locator(".report-bars summary .tnum").allTextContents();
   const code = sel => page.locator(sel+" [data-character-code]").evaluateAll(els=>els.map(el=>el.dataset.characterCode));
   const tie = k => click('[data-tie="'+k+'"]');
-  const rank = async (ranked, tentative=false) => {
-    const active = ranked || tentative;
-    assert.equal(await page.locator("#report-grid .match-rank").count(),ranked ? 6 : 0);
-    assert.equal(await page.locator(".match-banner[data-tentative]").count(),tentative ? 6 : 0);
-    assert.equal(await page.locator(".profile-radar").count(),Number(active));
-    assert.equal(await page.locator(".score-notice").count(),Number(active));
-    assert.equal(!!await page.locator("#report-grid .match-banner").count(),active);
-    if(!active) assert.equal(await page.locator(".match-rank,.match-value,.match-more").count(),0);
+  let initial;
+  const rank = async () => {
+    const rows=await page.locator("#similarity-list > li").evaluateAll(ns=>ns.map(n=>
+      [n.dataset.career,n.dataset.rank,n.querySelector(".index-percent strong").textContent]));
+    assert.equal(rows.length,923);
+    if (initial) assert.deepEqual(rows,initial);
+    else initial=rows;
+    assert.equal(await page.locator(".index-percent[data-tentative]").count(),mixed ? 923 : 0);
+    assert.equal(await page.locator(".profile-radar").count(),1);
+    assert.equal(await page.locator(".score-notice").count(),1);
   };
   // The question and its answer take turns. Neither stays behind.
   const blocks = async (question,answer) => assert.deepEqual(
@@ -59,26 +61,26 @@ async function check(browser,sample,lang,width,height) {
     await fit("intro");
     if(sample==="nearby") {
       assert.equal(await page.locator(".tie-choice").count(),0);
-      await rank(true);
+      await rank();
       assert.deepEqual(await code(".report-intro"),["ASR"]);
       await page.locator(".name-notes").evaluate(el=>el.scrollIntoView({block:"center"}));
       await click(".name-ties button:nth-child(2)");
       await portrait(".name-scene","ASI");
       assert.deepEqual(await code(".report-intro"),["ASR"]);
       await fit("alternative");
-      await rank(true);
+      await rank();
     } else {
       const ids=mixed ? ["IRA","IRS","RIA","RIS"] : ["AEI","AES"];
       assert.deepEqual((await code(".report-intro")).sort(),ids);
       assert.equal(await page.locator(".report-intro [data-letter],.report-intro .provisional-label").count(),0);
-      await rank(false);
+      await rank();
       await click(".tie-jump");
       assert.equal(await page.evaluate(()=>document.activeElement.id),"tie-title");
       await fit("before");
       await click(".name-ties button:first-child");
       assert.equal(await page.locator(".tie-choice").count(),1);
       assert.equal(await page.locator(".name-scene [data-character-code]").count(),1);
-      await rank(false);
+      await rank();
       if(mixed) {
         await tie("R");
         await page.locator('[data-tie="S"]').waitFor();
@@ -94,7 +96,7 @@ async function check(browser,sample,lang,width,height) {
       assert.equal(await page.innerText(".report-intro h1"),interestName(id).title[lang]);
       assert.equal(await page.locator(".provisional-label").count(),Number(mixed));
       assert.equal((await page.locator(".report-intro [data-letter]").allTextContents()).join(""),id);
-      await rank(!mixed,mixed);
+      await rank();
       await fit("after");
       // On the same page, without leaving the report in between.
       await click("#tie-reset");
@@ -115,7 +117,7 @@ async function check(browser,sample,lang,width,height) {
       await click("#story-skip");
       await click("#tie-reset");
       await page.locator(".tie-choice").waitFor();
-      await rank(false);
+      await rank();
       assert.deepEqual((await code(".report-intro")).sort(),ids);
       assert.equal(await page.locator(".report-intro [data-letter]").count(),0);
     }

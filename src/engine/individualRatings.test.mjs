@@ -25,7 +25,7 @@ test("new visitors rate activities first, while explicit pair and classic sample
     assert.equal(entryFormat(new URLSearchParams(url)),mode);
 });
 
-test("30 distinct original bilingual activities, equal coverage with an appropriate O*NET illustration per item",()=>{
+test("30 distinct original bilingual activities, equal coverage with a dedicated scene and an O*NET example per item",()=>{
   assert.equal(items.length,30);
   assert.equal(new Set(items.map(i=>i.id)).size,30);
   assert.equal(new Set(items.map(i=>activityPictures[i.id])).size,30);
@@ -34,7 +34,9 @@ test("30 distinct original bilingual activities, equal coverage with an appropri
   for (const item of items) {
     assert.match(item.tc,/[一-龥]/);
     assert.match(item.en,/[a-z]/);
-    const slug=activityPictures[item.id];
+    const slug=item.exampleSlug;
+    assert.match(activityPictures[item.id],/^rating-\d+\/[ab]$/);
+    assert.ok(existsSync(new URL("../../public/activities/"+item.art.split("/")[0]+".webp",import.meta.url)));
     assert.ok(existsSync(new URL("../../public/cards/"+slug+".webp",import.meta.url)),slug);
     assert.equal(onetCode(data.cards.find(c=>c.slug===slug))[0],item.dim,slug);
   }

@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
-import { getArtProps } from "../utils/layeredArt.ts";
+import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { awaitingChoice } from "../engine/interestNames.ts";
 import type { AIAnalysisResult, Lang, RiasecKey } from "../types/career.ts";
 import "./interestTrail.css";
@@ -52,7 +52,7 @@ export function InterestTrail({ result, lang, placement }: {
       })}
     </div>
     {activity && <div key={open} className="choice-peek" data-hue={open} id={panel} role="status">
-      <img width="80" height="60" src={getArtProps(activity.art).src} alt="" />
+      <ActivityIllustration picture={activity.art}/>
       <div><small>{tc ? "你選過的活動" : "An activity you chose"}</small>{activity[lang]}</div>
     </div>}
   </div>;

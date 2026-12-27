@@ -118,6 +118,10 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
       const left=scene.a[lang]===texts[0]?scene.a:scene.b;
       const right=scene.a===left?scene.b:scene.a;
       assert.equal(texts[1],right[lang]);
+      const panels=await page.locator(".action-image [data-picture]").evaluateAll(nodes=>nodes.map(n=>n.dataset.picture));
+      assert.deepEqual(panels,[left.art,right.art]);
+      for (const src of await page.locator(".action-image img").evaluateAll(imgs=>imgs.map(n=>n.src)))
+        assert.ok(src.endsWith("/activities/"+scene.id+".webp"),src);
       assert(await page.locator(".action-image img").evaluateAll(async all=>{
         await Promise.all(all.map(i=>i.decode()));
         return all.length===2&&all.every(i=>i.naturalWidth>100);
@@ -203,7 +207,7 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
     assert.equal(await page.locator(".profile-radar").count(),scored?1:0);
     if(scored){
       assert.equal(await page.locator(".report-bars summary b").first().textContent(),"A");
-      assert.equal(await page.locator("#report-grid .match-banner").count(),6);
+      assert.equal(await page.locator("#similarity-list > li").count(),923);
     } else {
       await page.locator(".report-intro .guide-figure").evaluate(img=>img.decode());
       assert.match(await page.innerText(".report-intro h1"),lang==="tc"?/未.*角色/:/no character match/i);
@@ -219,6 +223,8 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
     assert((await page.getAttribute(".report-method a","href")).endsWith("hybrid.html#"+lang));
     await pick("#report-jump");
     if(scored) {
+      await pick("#match-six");
+      assert.equal(await page.locator("#report-grid .match-banner").count(),6);
       const card=page.locator("#report-grid article").first();
       await card.waitFor();
       await pick(card.locator(".flip-front .tcg-art-window").first());
@@ -238,7 +244,7 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
       assert.equal(await page.locator("#gallery-grid "+selector).count(),count);
     await pick(width<=768?"#dock-quiz-btn":"#nav-quiz-btn");
     await page.waitForSelector("#report-jump");
-    assert.equal(await page.locator("#report-grid .ranked-entry").count(),scored ? 6 : 0);
+    assert.equal(await page.locator("#similarity-list > li").count(),scored ? 923 : 0);
     assert.equal(await page.locator("#report-load-more").count(),0);
     if(scored) {await pick("#report-edit");await waiting();await confirm(".feeling:last-child");}
     else {await pick("#review-pairs");await waiting();assert.equal(await phase(),"choice");}

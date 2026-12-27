@@ -1,3 +1,4 @@
+import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { getArtProps } from "../utils/layeredArt.ts";
 import { interestName } from "../engine/interestNames.ts";
 import type { Lang } from "../types/career.ts";
@@ -14,7 +15,10 @@ export function WelcomeCast({lang}: {lang: Lang}) {
 export function ActivityScene({picture}:{picture: string}) {
   return <div className="activity-scene" aria-hidden="true">
     <div className="activity-mat">
-      <div className="activity-window"><img src={getArtProps(picture).src} alt="" width={800} height={600} draggable="false" /></div>
+      <div className="activity-window">
+        {picture.includes("/") ? <ActivityIllustration picture={picture}/> :
+          <img src={getArtProps(picture).src} alt="" width={800} height={600} draggable="false" />}
+      </div>
     </div>
   </div>;
 }

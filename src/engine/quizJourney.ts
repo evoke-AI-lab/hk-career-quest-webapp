@@ -44,8 +44,8 @@ export function journeyFor(quiz: QuizInput) {
     firstPreference, firstOptional, firstExtra, pendingPairStep, end, section, sections };
 }
 
-// Just the foreground art is used while answering, with a shared neutral
-// background. The suit, job title and scoring key stay hidden until results.
+// Both live formats use task illustrations. The optional legacy item bank
+// has separate assets and never supplies a fallback for a live activity.
 export const activityPictures: Record<string, string> = {
   ...Object.fromEntries(individualItems.map(item => [item.id,item.art])),
   ...Object.fromEntries(warmUps.map(item => [item.id,item.art])),

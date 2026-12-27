@@ -1,3 +1,4 @@
+import { individualItems } from "../engine/individualRatings.ts";
 import type { ReportComparisons } from "../engine/interestComparison.ts";
 import { onetCode } from "../data/onetCode.ts";
 import { preload } from "react-dom";
@@ -11,6 +12,7 @@ import { ArrowLeft, ArrowRight, Bookmark, ChevronRight } from "lucide-react";
 import { DUEL_SCENARIOS } from "../engine/aiEngine.ts";
 import { cardSkills, careerStep, explorationPicks, skillFit } from "../engine/pathways.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
+import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { getArtProps } from "../utils/layeredArt.ts";
 import { storyTitle } from "../utils/storyTitles.ts";
 import { PaperScene } from "./PaperScene.tsx";
@@ -82,7 +84,8 @@ function StoryArtwork({art, page, characters, lang, flat}: {
   }
   return <div className="story-artwork story-snap" aria-hidden="true">
     <div className="story-print">
-      <img src={getArtProps(art).src} width={800} height={600} alt="" draggable={false} fetchPriority="high" />
+      {art.includes("/") ? <ActivityIllustration picture={art}/> :
+        <img src={getArtProps(art).src} width={800} height={600} alt="" draggable={false} fetchPriority="high" />}
     </div>
   </div>;
 }
@@ -115,8 +118,9 @@ export function CareerStory(props: ReportProps) {
   const saved = !!slug && props.savedSlugs.has(slug);
   const sampleTask = DUEL_SCENARIOS[top.key][0];
   const touch = useRef<{x: number; y: number} | null>(null);
+  const rated = result.individual && individualItems.find(item=>item.facet_en===top.driversEn[0]);
   const art = match ? match.card.art_key || match.card.slug
-    : picked?.art ?? sampleTask.artKey;
+    : picked?.art ?? rated?.art ?? sampleTask.artKey;
   const full = tc ? "完整報告" : "Full report";
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -201,7 +205,8 @@ export function CareerStory(props: ReportProps) {
     line = page === 4 && other?.sharedSkill ? (tc ? `這份工作跟第一個職業都需要「${skillLabel(other.sharedSkill, true)}」。換個環境，你還想試嗎？`
       : `This role and your first match both use ${other.sharedSkill.toLowerCase()}. Would you try it in this setting?`) : matchLine(match, props);
     if (unranked) {
-      label = example ? (tc ? "暫供參考 · 不分排名" : "Tentative comparison") :
+      label = example ? (example.tentative ? (tc ? "興趣相似度 · 暫供參考" : "Tentative comparison") :
+        (tc ? "興趣相似度" : "Interest similarity")) :
         tc ? "不分排名 · 試想一下" : "Unranked career idea";
       line = (tc ? match.card.hook_tc : match.card.hook_en).replace(/\n/g, "");
     }
