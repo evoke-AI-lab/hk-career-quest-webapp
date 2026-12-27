@@ -8,9 +8,9 @@
 
 **圖像配對（混合版 2）**先有六題暖身，再逐組展示 15 組圖像及 3 至 5 組跟進題。用下方五個選項表示偏好，亦可略過。問卷在報告階段才揭示興趣分類。配對分數反映偏好相似程度，無法預測能力、取錄或就業機會。卡庫維持卡號排序，篩選及排序由使用者決定。
 
-**摺紙角色**　首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序對應 120 個角色。故事第二頁和完整報告會顯示同一個角色。喜好隨情境而變時，報告可顯示暫定角色，職業不作排名。若同分影響角色代碼，可在完整報告自行比較活動。線索不足時，探索嚮導會說明原因並提供下一步建議。
+**摺紙角色**　首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序對應 120 個角色。故事第二頁和完整報告會顯示同一個角色。喜好隨情境而變時，報告可顯示暫定角色，興趣相似度排名暫供參考。若同分影響角色代碼，可在完整報告自行比較活動。線索不足時，探索嚮導會說明原因並提供下一步建議。
 
-**職業興趣相似度**　報告先列出六張職業卡。選擇「全部 923 個相似度」可逐頁查看，也可按職業名稱或卡號搜尋。點開「比較六項興趣」，可核對你的六項分數及 O*NET 31.1 的六項職業評分。職業代碼只列出 O*NET 選定的一至三項興趣。相似度由本程式計算，暫定角色只顯示參考百分比，不設排名。
+**職業興趣相似度**　當資料足夠時，完整報告會按相似度由高至低列出全部 923 張插畫職業卡，同分並列。每張卡頂部都有百分比和排名，翻卡後仍然可見。也可選「每頁 24 張」或「首 6 張」，或按職業名稱或卡號搜尋。點開「比較六項興趣」，可核對你的六項分數及 O*NET 31.1 的六項職業評分。職業代碼只列出 O*NET 選定的一至三項興趣。相似度由本程式計算。六項分數完全相同或資料不足時不顯示百分比。
 
 ## Choose a question format
 
@@ -24,9 +24,9 @@ Open `?view=quiz&format=pairs&lang=en` or select **Picture pairs** before starti
 
 Start with six activities. Pick between 15 illustrated pairs, then try 3–5 more in new settings. Tapping **Equal** records a tie. **Skip** leaves the comparison open. You can edit earlier answers and see any new questions before updating your report. The optional questions cover working conditions and subjects or skills.
 
-When choices vary, you may see a provisional character and unranked career ideas. Try `?sample=varied&chapter=report&lang=en` for the RSC example. An optional comparison can clarify a tie without changing the six scores. Career rankings still require the original evidence checks.
+When choices vary, the character and the interest similarity ranking may be tentative. Try `?sample=varied&chapter=report&lang=en` for the RSC example. An optional comparison can clarify a tie without changing the six scores. Suggestions about career paths still use the original evidence checks.
 
-**Interest similarity** compares the six displayed scores with an occupation’s six O*NET 31.1 interest ratings. The report starts with six cards. Choose **All 923 percentages** to browse every comparison, or search by name or number. Scores also appear in the card library, saved deck, career detail and comparison views. Expand **Compare six interests** to check the underlying values. The app calculates the percentage. O*NET publishes the job ratings and one to three leading letters. Provisional comparisons have no rank. A guide or an unresolved picture-pair tie has no percentage.
+**Interest similarity** compares the six displayed scores with an occupation’s six O*NET 31.1 interest ratings. The full report starts with all 923 illustrated career cards in descending order of similarity. Both sides of each card show the same percentage and rank. Equal percentages share a rank. Use **24 per page** or **Top 6** for a shorter view, or search by name or card number. Scores also appear in the card library, saved deck, career detail and comparison views. Expand **Compare six interests** to check the underlying values. The app calculates the percentage. O*NET publishes the job ratings and one to three leading letters. A character tie does not change these percentages. A flat profile or insufficient evidence gives no percentage. To open the first row of a sample report, use `?sample=mixed&chapter=report&lang=en#similarity-list`.
 
 [How we tested the questionnaire · 問卷測試紀錄](docs/hybrid-checks.md)
 

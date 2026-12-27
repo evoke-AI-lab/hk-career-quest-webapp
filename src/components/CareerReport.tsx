@@ -201,9 +201,18 @@ function FullReport(props: ReportProps) {
     ? (tc ? "首兩項興趣得分接近。點開看看你選過的活動，再想想最想試哪一項。" : "Your top interests are close. Open them to compare the activities you chose.")
     : null);
   useEffect(() => {
+    // The sample report loads asynchronously, after the browser resolves a fragment.
+    if (isSample && !result.archetype.chosen && window.location.hash === "#similarity-list") {
+      const first = document.getElementById("job-position-0");
+      if (first) {
+        first.focus({preventScroll:true});
+        first.scrollIntoView({block:"start", behavior:"instant"});
+        return;
+      }
+    }
     window.scrollTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({preventScroll:true});
-  }, [result.archetype.chosen]);
+  }, [isSample, result.archetype.chosen]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt);

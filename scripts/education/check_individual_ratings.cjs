@@ -54,7 +54,7 @@ async function run(browser,{lang,width,height,type,stage}) {
   };
   const verifySix=async scores=>{
     if (await loc("#match-all[aria-pressed=true]").count()) {
-      const rows=await loc("#similarity-list > li").evaluateAll(nodes=>nodes.map(n=>[n.dataset.career,n.querySelector(".index-percent strong").textContent]));
+      const rows=await loc("#similarity-list > li").evaluateAll(nodes=>nodes.map(n=>[n.dataset.career,n.querySelector(".match-value").textContent]));
       assert.deepEqual(rows,expected(scores).map(x=>[x.slug,x.pct]));
       await tap("#match-six");
     }
@@ -196,7 +196,7 @@ async function run(browser,{lang,width,height,type,stage}) {
       await verifySix(scores);
       await tap("#report-jump");
       await tap("#match-all");
-      await loc("#similarity-list li").first().waitFor();
+      await loc("#similarity-list > li").first().waitFor();
       await inspect("all");
       assert.equal(await loc("#similarity-list > li").count(),923);
       await tap("#index-mode");
@@ -207,11 +207,23 @@ async function run(browser,{lang,width,height,type,stage}) {
         if (i===1) await tap("#index-next-bottom");
         else if(i) await loc("#index-page-top").selectOption(String(i));
         await page.waitForFunction(n=>document.querySelector("#index-page-top")?.value===n,String(i));
-        const rows=await loc("#similarity-list li").evaluateAll(ns=>ns.map(n=>[n.dataset.career,n.querySelector(".index-percent strong").textContent]));
+        const rows=await loc("#similarity-list > li").evaluateAll(ns=>ns.map(n=>({
+          slug:n.dataset.career, pct:n.querySelector(".match-value").textContent,
+          face:n.querySelector(".tcg-card")?.dataset.slug,
+          number:Number(n.querySelector(".serial-number b")?.textContent),
+          artwork:n.querySelector(".tcg-art-window")?.dataset.riasecArt,
+          controls:n.querySelectorAll(".card-actions button").length,
+        })));
         assert.equal(rows.length,Math.min(24,list.length-24*i));
-        for(const [slug,pct] of rows){
+        for(const {slug,pct,face,number,artwork,controls} of rows){
           assert(!seen.has(slug),slug);
-          assert.equal(pct,list[seen.size].pct,slug);
+          const expectedCard=list[seen.size];
+          assert.equal(slug,expectedCard.slug);
+          assert.equal(face,slug);
+          assert.equal(number,expectedCard.id);
+          assert.equal(controls,4);
+          assert.equal(artwork,data.cards.find(card=>card.slug===slug).art_key || slug);
+          assert.equal(pct,expectedCard.pct,slug);
           seen.set(slug,pct);
         }
       }
@@ -219,14 +231,14 @@ async function run(browser,{lang,width,height,type,stage}) {
       assert.equal(await loc("#index-next-top").isDisabled(),true);
       for (const card of list) assert.equal(seen.get(card.slug),card.pct,card.slug);
       await loc("#report-career-search").fill("HKHC 777");
-      await loc("#similarity-list li[data-career=bakers]").waitFor();
-      assert.equal(await loc("#similarity-list li").count(),1);
+      await loc("#similarity-list > li[data-career=bakers]").waitFor();
+      assert.equal(await loc("#similarity-list > li").count(),1);
       assert.equal(await loc("#index-summary").count(),0);
       assert.equal(await loc(".lookup-state [role=status]").textContent(),"1 career found");
       await tap("#similarity-list summary");
       const baker=await loc("#similarity-list .match-more tbody tr").evaluateAll(ns=>ns.map(n=>n.cells[2].textContent));
       assert.deepEqual(baker,["6.29","1.66","2.39","1.73","2.10","4.20"]);
-      await tap("#similarity-list .match-summary");
+      await tap("#similarity-list [id^='btn-detail-']");
       await loc("#modal-close-btn").waitFor();
       assert.equal(await loc(".modal-sheet .inline-similarity strong").textContent(),seen.get("bakers"));
       await tap("#modal-close-btn");

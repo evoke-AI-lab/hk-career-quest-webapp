@@ -22,11 +22,11 @@ async function check(browser,sample,lang,width,height) {
   let initial;
   const rank = async () => {
     const rows=await page.locator("#similarity-list > li").evaluateAll(ns=>ns.map(n=>
-      [n.dataset.career,n.dataset.rank,n.querySelector(".index-percent strong").textContent]));
+      [n.dataset.career,n.dataset.rank,n.querySelector(".match-value").textContent]));
     assert.equal(rows.length,923);
     if (initial) assert.deepEqual(rows,initial);
     else initial=rows;
-    assert.equal(await page.locator(".index-percent[data-tentative]").count(),mixed ? 923 : 0);
+    assert.equal(await page.locator(".match-banner[data-tentative]").count(),mixed ? 923 : 0);
     assert.equal(await page.locator(".profile-radar").count(),1);
     assert.equal(await page.locator(".score-notice").count(),1);
   };

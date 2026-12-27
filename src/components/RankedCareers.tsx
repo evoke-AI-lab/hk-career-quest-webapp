@@ -1,7 +1,6 @@
-import { getArtProps } from "../utils/layeredArt.ts";
 import { InterestBadge } from "./InterestBadge.tsx";
 import { ArrowUp, ExternalLink, Search } from "lucide-react";
-import { useMemo, useState, type CSSProperties } from "react";
+import { createContext, memo, use, useCallback, useMemo, useState, type CSSProperties } from "react";
 import { ui } from "../../lib/i18n";
 import { onetCode } from "../data/onetCode.ts";
 import { conversationalSearch, RIASEC_KEYS } from "../engine/aiEngine.ts";
@@ -11,17 +10,21 @@ import { interestLabels } from "../utils/cardCopy.ts";
 import type { ReportProps } from "./CareerStory.tsx";
 import { CareerCard3D } from "./CareerCard3D.tsx";
 
-function MatchDetails({ item, report }: {item: InterestComparison; report: ReportProps}) {
-  const { quiz, lang, aiResult } = report;
+// Only mounted faces and expanded tables need to subscribe to changes such as
+// saving, comparing or flipping a card. The other scores can stay untouched.
+const CardReport = createContext<ReportProps | null>(null);
+type MatchProps = {item: InterestComparison; lang: ReportProps["lang"]};
+
+function MatchDetails({item, lang}: MatchProps) {
   const tc = lang === "tc";
   const { card, percent, correlation } = item;
-  const code = onetCode(card);
   const [open,setOpen] = useState(false);
+  const report = open ? use(CardReport) : null;
   return (
     <details className="match-more" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>{tc ? "比較六項興趣" : "Compare six interests"}</summary>
-      {open && <><table>
-        <caption>{tc ? "O*NET 職業興趣代碼" : "O*NET interest code"} · <b>{code}</b></caption>
+      {report && <><table>
+        <caption>{tc ? "O*NET 職業興趣代碼" : "O*NET interest code"} · <b>{onetCode(card)}</b></caption>
         <thead><tr>
           <th scope="col">{tc ? "興趣" : "Interest"}</th>
           <th scope="col">{tc ? "你" : "You"}<small>0–100</small></th>
@@ -30,7 +33,7 @@ function MatchDetails({ item, report }: {item: InterestComparison; report: Repor
         <tbody>{RIASEC_KEYS.map(k =>
           <tr key={k}>
             <th scope="row"><span className="interest-coin" style={{"--ink": "var(--hk-" + k.toLowerCase() + ")"} as CSSProperties} data-letter={k}>{k}</span>{interestLabels[k][lang]}</th>
-            <td>{aiResult.studentRiasec[k]}</td>
+            <td>{report.aiResult.studentRiasec[k]}</td>
             <td>{card.riasec[k].toFixed(2)}</td>
           </tr>
         )}</tbody>
@@ -41,36 +44,76 @@ function MatchDetails({ item, report }: {item: InterestComparison; report: Repor
       <a className="match-source" href={card.urls.onet} target="_blank" rel="noopener noreferrer">
         {card.onet_title} · O*NET {card.soc} <ExternalLink size={14} aria-hidden="true"/>
       </a>
-      <p>{careerStep(card,quiz.form,quiz.skillFocus ?? [],lang)}</p></>}
+      <p>{careerStep(card,report.quiz.form,report.quiz.skillFocus ?? [],lang)}</p></>}
     </details>
   );
 }
 
-function MatchCard({item, report}: {item: InterestComparison; report: ReportProps}) {
+// Keep the whole ranking and every score in the document. Only the illustrated
+// faces near the viewport need their images, 3D layers and interactive controls.
+function createCardObserver() {
+  if (typeof IntersectionObserver === "undefined") return;
+  const listeners = new Map<Element, (near: boolean) => void>();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) listeners.get(entry.target)?.(entry.isIntersecting);
+  }, {rootMargin: "1100px 0px"});
+  return (node: Element, update: (near: boolean) => void) => {
+    listeners.set(node, update);
+    observer.observe(node);
+    return () => {
+      observer.unobserve(node);
+      listeners.delete(node);
+    };
+  };
+}
+
+const MatchCard = memo(function MatchCard({item, lang, position, order, observe}: MatchProps & {
+  position: number;
+  order?: string[];
+  observe?: ReturnType<typeof createCardObserver>;
+}) {
   const {card, rank} = item;
-  const {lang, quiz, data} = report;
-  const tc = lang === "tc";
+  const title = lang === "tc" ? card.title_tc : card.title_en;
   const slug = card.slug;
+  const [near, setNear] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const register = useCallback((node: HTMLLIElement | null) => {
+    if (node && observe) return observe(node, setNear);
+  }, [observe]);
+  // Scrolling away must never remove the currently focused action.
+  const report = !observe || near || focused ? use(CardReport) : null;
   return (
-    <div className="ranked-entry" role="group" aria-label={tc ? card.title_tc : card.title_en} data-position={rank}>
+    <li className="ranked-entry" id={"job-position-"+position} data-career={slug} data-rank={rank}
+      aria-label={title} ref={register} tabIndex={report ? -1 : 0}
+      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
       <div className="matched-card" data-rank={rank}>
         <InterestBadge item={item} lang={lang}/>
-        <CareerCard3D card={card} cardIndex={card.id-1} totalCards={data.cards.length}
-          lang={lang} electives={data.electives} selectedElectives={quiz.electives}
-          isFlipped={report.flippedSlugs.has(slug)} isSaved={report.savedSlugs.has(slug)}
-          isCompared={report.compareSlugs.includes(slug)} onToggleFlip={report.onToggleFlip}
-          onToggleSave={report.onToggleSave} onToggleCompare={report.onToggleCompare}
-          onOpenDetail={report.onOpenDetail} onAskAi={report.onOpenAdvisor} />
+        {report ? (
+          <CareerCard3D card={card} cardIndex={card.id-1} totalCards={report.data.cards.length}
+            lang={lang} electives={report.data.electives} selectedElectives={report.quiz.electives}
+            isFlipped={report.flippedSlugs.has(slug)} isSaved={report.savedSlugs.has(slug)}
+            isCompared={report.compareSlugs.includes(slug)} onToggleFlip={report.onToggleFlip}
+            onToggleSave={report.onToggleSave} onToggleCompare={report.onToggleCompare}
+            onOpenDetail={selected => report.onOpenDetail(selected, order)} onAskAi={report.onOpenAdvisor} />
+        ) : (
+          <div className="ranked-cover">
+            <strong>{title}</strong>
+            <span>HKHC {String(card.id).padStart(3,"0")} · {onetCode(card)}</span>
+          </div>
+        )}
       </div>
-      <MatchDetails item={item} report={report}/>
-    </div>
+      <MatchDetails item={item} lang={lang}/>
+    </li>
   );
-}
+});
 
 const PAGE_SIZE = 24;
 
-function SimilarityIndex({items, report, paged}: {items: InterestComparison[]; report: ReportProps; paged: boolean}) {
-  const {lang, onOpenDetail} = report;
+const SimilarityIndex = memo(function SimilarityIndex({items, lang, paged}: {
+  items: InterestComparison[]; lang: ReportProps["lang"]; paged: boolean;
+}) {
+  const observe = useMemo(() => createCardObserver(), []);
+  const order = useMemo(() => items.length > 1 ? items.map(item => item.card.slug) : undefined, [items]);
   const tc = lang === "tc";
   const [page, setPage] = useState(0);
   const start = paged ? page*PAGE_SIZE : 0;
@@ -123,30 +166,15 @@ function SimilarityIndex({items, report, paged}: {items: InterestComparison[]; r
         target?.scrollIntoView({block:"center"});
       }}>{tc?"略過列表":"Skip list"}</button>
     </nav>}
-    <ol className="index-grid" id="similarity-list" start={start+1}>
-      {visible.map((item,i) => {
-        const {card, percent, rank} = item;
-        return <li key={card.slug} data-career={card.slug} data-rank={rank}>
-          <button type="button" id={"job-position-"+(start+i)} className="match-summary" aria-haspopup="dialog" onClick={()=>onOpenDetail(card.slug,items.length>1 ? items.map(m=>m.card.slug) : undefined)}>
-            <img src={getArtProps(card.art_key || card.slug).src} loading="lazy" alt="" width="72" height="64"/>
-            <span>
-              <span className="match-name">{tc ? card.title_tc : card.title_en}</span>
-              <small>HKHC {String(card.id).padStart(3,"0")} · {onetCode(card)}</small>
-            </span>
-            <span className="index-percent" data-tentative={item.tentative || undefined}>
-              <span className="reader-only">{ui(lang)("similarity")}</span>
-              <strong>{percent}%</strong>
-              <small>{ui(lang)("prefRank",{n:String(rank)})}</small>
-            </span>
-          </button>
-          <span className="index-meter" aria-hidden="true"><span style={{width:percent+"%"}} /></span>
-          <MatchDetails item={item} report={report}/>
-        </li>;
-      })}
+    <ol className="card-grid ranking-grid" id="similarity-list" start={start+1} role="list">
+      {visible.map((item,i) => (
+        <MatchCard key={item.card.slug} item={item} lang={lang} position={start+i} order={order}
+          observe={visible.length > PAGE_SIZE && i >= SHORTLIST_SIZE ? observe : undefined}/>
+      ))}
     </ol>
     {controls("bottom")}
   </div>;
-}
+});
 
 export function RankedCareers({ report }: { report: ReportProps }) {
   const { aiResult, lang, data, comparisons } = report;
@@ -202,13 +230,13 @@ export function RankedCareers({ report }: { report: ReportProps }) {
       <div className="match-view" role="group" aria-label={tc ? "選擇檢視方式" : "Career list view"}>
         <button type="button" id="match-all" aria-pressed={view==="all"} onClick={()=>{
           setQuery(""); setView("all");
-        }}>{tc ? `全部 ${comparisons.all.length}` : `All ${comparisons.all.length}`}</button>
+        }}>{tc ? `全部 ${comparisons.all.length} 張` : `All ${comparisons.all.length}`}</button>
         <button type="button" id="index-mode" aria-pressed={view==="paged"} onClick={()=>setView("paged")}>
-          {tc ? `每頁 ${PAGE_SIZE} 個` : `${PAGE_SIZE} per page`}
+          {tc ? `每頁 ${PAGE_SIZE} 張` : `${PAGE_SIZE} per page`}
         </button>
         <button type="button" id="match-six" aria-pressed={!expanded} onClick={()=>{
           setQuery(""); setView("six"); setLimit(SHORTLIST_SIZE);
-        }}>{tc ? "六張職業卡" : "Six cards"}</button>
+        }}>{tc ? "首 6 張" : "Top 6"}</button>
       </div>
       {searching && <div className="lookup-state">
         <span role="status">{results.length
@@ -220,9 +248,16 @@ export function RankedCareers({ report }: { report: ReportProps }) {
           document.getElementById("report-career-search")?.focus();
         }}>{expanded ? (tc ? "清除搜尋" : "Clear search") : (tc ? "返回六個職業" : "Back to six careers")}</button>
       </div>}
-      {expanded ? <SimilarityIndex key={view+"-"+query} paged={view==="paged"} report={report} items={results}/> : <div id="report-grid" className="card-grid">
-        {results.slice(0,limit).map(item => <MatchCard key={item.card.slug} item={item} report={report}/>)}
-      </div>}
+      <CardReport value={report}>
+        {expanded ? (
+          <SimilarityIndex key={view+"-"+query} paged={view==="paged"} lang={lang} items={results}/>
+        ) : (
+          <ol id="report-grid" className="card-grid ranking-grid" role="list">
+            {results.slice(0,limit).map((item,i) =>
+              <MatchCard key={item.card.slug} item={item} lang={lang} position={i}/>)}
+          </ol>
+        )}
+      </CardReport>
       <div className="report-end">
         {!expanded && searching && limit < results.length &&
           <button type="button" className="report-btn" id="report-load-more" onClick={()=>setLimit(n=>n+SHORTLIST_SIZE)}>

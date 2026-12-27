@@ -36,8 +36,14 @@ async function check(browser, lang, width, sample) {
   try {
     const url = new URL(base);
     url.search = new URLSearchParams({sample,lang,chapter:"report"});
+    if (sample==="mixed") url.hash = "similarity-list";
     await page.goto(url.href, {waitUntil:"domcontentloaded"});
     await loc("#report-jump").waitFor();
+    if (url.hash) {
+      await page.waitForFunction(()=>document.activeElement?.id==="job-position-0");
+      const firstY = await loc("#job-position-0").evaluate(el=>el.getBoundingClientRect().top);
+      assert.ok(firstY>=0 && firstY<page.viewportSize().height/2);
+    }
     await tap("#report-jump");
     if (!["varied","applied","mixed","creative"].includes(sample)) {
       assert.equal(await loc("#report-grid, .match-value, .match-rank, .profile-radar, .score-notice").count(),0);
@@ -50,9 +56,12 @@ async function check(browser, lang, width, sample) {
     assert.equal(await page.evaluate(()=>document.activeElement.id),"ranked-heading");
     assert.ok(await loc("#report-rankings").evaluate(el=>el.previousElementSibling.contains(document.querySelector(".report-bars"))));
     assert.equal(await loc("#match-all").getAttribute("aria-pressed"),"true");
-    const full = await loc("#similarity-list > li").evaluateAll(ns=>ns.map(n=>[
-      n.dataset.career,Number(n.dataset.rank),parseInt(n.querySelector(".index-percent strong").textContent),
-      n.querySelector(".index-percent").hasAttribute("data-tentative")
+    const cards = loc("#similarity-list > li");
+    assert.equal(await cards.locator(".match-banner").count(),923,"Every result needs its own card score");
+    assert.equal(await cards.locator(".match-rank").count(),923);
+    const full = await cards.evaluateAll(ns=>ns.map(n=>[
+      n.dataset.career,Number(n.dataset.rank),parseInt(n.querySelector(".match-value").textContent),
+      n.querySelector(".match-banner").hasAttribute("data-tentative")
     ]));
     assert.equal(full.length,923);
     assert.equal(new Set(full.map(r=>r[0])).size,923);
@@ -63,9 +72,41 @@ async function check(browser, lang, width, sample) {
       assert.equal(row[1],rank);
       assert.equal(row[3],tentative);
     }
+    const checkCard = async position => {
+      const card = loc("#job-position-"+position);
+      const [slug,rank,percent] = full[position];
+      const face = card.locator(".tcg-card");
+      await face.waitFor();
+      assert.equal(await face.getAttribute("data-slug"),slug);
+      assert.equal(await card.locator(".matched-card").getAttribute("data-rank"),String(rank));
+      assert.equal(await card.locator(".match-value").textContent(),percent+"%");
+      assert.equal(await card.locator(".match-meter > span").evaluate(el=>el.style.width),percent+"%");
+      assert.equal(await face.locator(".card-actions button").count(),4);
+      assert.equal(await face.locator(".card-turn").count(),1);
+      await face.locator(".tcg-art-window img").first().evaluate(img=>img.decode());
+      assert.ok(await face.evaluate(el=>el.clientWidth>230 && el.clientHeight>el.clientWidth));
+    };
+    await checkCard(0);
     await snap("complete");
     await loc("#index-jump").selectOption("900");
     assert.equal(await page.evaluate(()=>document.activeElement.id),"job-position-900");
+    await checkCard(900);
+    const last = cards.last();
+    const heightBefore = await page.evaluate(()=>document.documentElement.scrollHeight);
+    await last.scrollIntoViewIfNeeded();
+    await checkCard(922);
+    assert.ok(await last.locator(".match-banner").evaluate(el=>el.getBoundingClientRect().top < innerHeight));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),heightBefore);
+    assert.ok(await cards.locator(".tcg-card").count()<50,"Limit offscreen images and 3D controls");
+    await tap(last.locator(".tcg-art-window").first());
+    await last.locator(".is-flipped").waitFor();
+    await tap(last.locator("[id^=btn-save-]"));
+    await tap(".index-shortcuts button:first-of-type");
+    await checkCard(0);
+    await last.scrollIntoViewIfNeeded();
+    await last.locator(".is-flipped").waitFor();
+    assert.equal(await last.locator("[id^=btn-save-]").getAttribute("aria-pressed"),"true");
+    await tap(last.locator("[id^=btn-save-]"));
     await tap(".index-shortcuts button:first-of-type");
     await tap("#match-six");
     await first.waitFor();
@@ -88,17 +129,17 @@ async function check(browser, lang, width, sample) {
       assert.equal(initial[0],"91%");
       assert.equal(await first.locator(".serial-number b").innerText(),"546");
       await tap("#match-all");
-      const rows = loc("#similarity-list li");
+      const rows = loc("#similarity-list > li");
       await rows.first().waitFor();
       const order = await rows.evaluateAll(nodes => nodes.slice(0,2).map(n=>n.dataset.career));
       assert.deepEqual(order,full.slice(0,2).map(row=>row[0]));
-      await tap(rows.first().locator(".match-summary"));
+      await tap(rows.first().locator("[id^='btn-detail-']"));
       await tap("#modal-next-btn");
       const second=deck.find(card=>card.slug===order[1]);
       await loc("#modal-career-title").filter({hasText:tc?second.title_tc:second.title_en}).waitFor({timeout:6000});
       await tap("#modal-close-btn");
       await loc("#report-career-search").fill("HKHC 777");
-      await loc("#similarity-list li[data-career=bakers]").waitFor();
+      await loc("#similarity-list > li[data-career=bakers]").waitFor();
       assert.equal(await loc("#index-summary").count(),0);
       assert.equal(await loc(".lookup-state [role=status]").textContent(),tc?"找到 1 個職業":"1 career found");
       await snap("one-result");
@@ -107,6 +148,11 @@ async function check(browser, lang, width, sample) {
       await tap("#index-mode");
       await loc("#index-summary").waitFor();
       assert.equal(await rows.count(),24);
+      await checkCard(0);
+      await loc("#index-page-top").selectOption("38");
+      assert.equal(await rows.count(),11);
+      await rows.last().scrollIntoViewIfNeeded();
+      await checkCard(922);
       await tap("#match-six");
       for (const [id,code,pct] of known) {
         const number = String(id).padStart(3,"0");
