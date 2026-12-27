@@ -76,6 +76,14 @@ async function check(browser, lang, width, sample) {
       const second=deck.find(card=>card.slug===order[1]);
       await loc("#modal-career-title").filter({hasText:tc?second.title_tc:second.title_en}).waitFor({timeout:6000});
       await tap("#modal-close-btn");
+      await loc("#report-career-search").fill("HKHC 777");
+      await loc("#similarity-list li[data-career=bakers]").waitFor();
+      assert.equal(await loc("#index-summary").count(),0);
+      assert.equal(await loc(".lookup-state [role=status]").textContent(),tc?"找到 1 個職業":"1 career found");
+      await snap("one-result");
+      await tap(".lookup-state button");
+      await loc("#index-summary").waitFor();
+      assert.equal(await rows.count(),24);
       await tap("#match-six");
       for (const [id,code,pct] of known) {
         const number = String(id).padStart(3,"0");

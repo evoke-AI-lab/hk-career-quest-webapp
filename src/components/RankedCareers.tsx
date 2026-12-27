@@ -93,13 +93,13 @@ function SimilarityIndex({items, report}: {items: InterestComparison[]; report: 
   </div>;
   if (!items.length) return null;
   return <div className="match-index">
-    <div className="index-row">
+    {pages > 1 && <div className="index-row">
       <p id="index-summary" role="status" tabIndex={-1}>
         {tc ? `顯示第 ${start+1} 至 ${start+visible.length} 個，共 ${items.length} 個職業` :
           `Showing ${start+1}–${start+visible.length} of ${items.length} careers`}
       </p>
       {controls("top")}
-    </div>
+    </div>}
     <ul className="index-grid" id="similarity-list">
       {visible.map(item => {
         const {card, percent, rank} = item;

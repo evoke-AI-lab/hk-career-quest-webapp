@@ -212,6 +212,8 @@ async function run(browser,{lang,width,height,type,stage}) {
       await loc("#report-career-search").fill("HKHC 777");
       await loc("#similarity-list li[data-career=bakers]").waitFor();
       assert.equal(await loc("#similarity-list li").count(),1);
+      assert.equal(await loc("#index-summary").count(),0);
+      assert.equal(await loc(".lookup-state [role=status]").textContent(),"1 career found");
       await tap("#similarity-list summary");
       const baker=await loc("#similarity-list .match-more tbody tr").evaluateAll(ns=>ns.map(n=>n.cells[2].textContent));
       assert.deepEqual(baker,["6.29","1.66","2.39","1.73","2.10","4.20"]);
