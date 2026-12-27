@@ -1,4 +1,5 @@
-// A small static file server for the built app (dist/), with the identity gate the portal requires.
+// A small static file server for the built app (dist/), with the identity gate the portal requires, and the one request
+// that is not for a file: under the portal, the AI coach's question, passed on to the portal's AI.
 // Node built-ins only, so the deployed folder needs no `npm install`.
 //
 // Modes (decided once at start, from the environment and the build; no request can change them):
@@ -16,6 +17,7 @@ import { createReadStream, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, extname, join, posix, resolve, sep } from 'node:path'
 import { pipeline } from 'node:stream'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { coachRules } from './coach-rules.mjs'
 
 const DEFAULT_SLUG = 'hk-career-quest-webapp'
 const SLUG_FORMAT = /^[a-z0-9][a-z0-9-]{0,39}$/
@@ -247,6 +249,117 @@ function cacheControl(relPath) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// The AI coach under the portal. The portal chooses the model, holds the key, and counts the call for the visitor.
+// ---------------------------------------------------------------------------------------------------------------------
+
+const COACH_PATH = 'api/coach'
+/** The longest question (as the field on the page has it) and summary. Three cards with a report take about 2,000 characters. */
+const COACH_QUESTION_CHARS = 4_000
+const COACH_CONTEXT_CHARS = 8_000
+/** Room for both texts in Chinese (3 bytes a character), and for JSON around them. */
+const COACH_BODY_BYTES = 48_000
+/** The longest answer. 300 words, or as much in Chinese, take well under this. */
+const COACH_ANSWER_TOKENS = 1_000
+/** A little more than the portal gives its provider (120 seconds): an answer that comes after we gave up is charged all the same. */
+const COACH_TIMEOUT_MS = 125_000
+
+/** The portal's reasons that a visitor may know, each with its own status. Anything else is our own `upstream_error`. */
+const PORTAL_ERRORS = {
+  invalid_request: 400,
+  unauthenticated: 401,
+  credit_exhausted: 402,
+  account_inactive: 403,
+  app_without_ai: 403,
+  request_too_large: 413,
+  rate_limited: 429,
+  ai_paused: 503,
+  ai_not_configured: 503,
+  usage_unavailable: 503,
+}
+
+/** The body of a request as text, or null when it is longer than `limit` bytes. */
+async function readBody(req, limit) {
+  const chunks = []
+  let size = 0
+  // Not destroyed on the way out: the refusal still has to be sent.
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    size += chunk.length
+    if (size > limit) return null
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+
+/** What the page asks, checked: `{ lang, question, context }`, or null. */
+function readQuestion(text) {
+  let body
+  try {
+    body = JSON.parse(text)
+  } catch {
+    return null
+  }
+  const { lang, question, context } = body ?? {}
+  if (lang !== 'tc' && lang !== 'en') return null
+  if (typeof question !== 'string' || question.trim() === '' || question.length > COACH_QUESTION_CHARS) return null
+  if (typeof context !== 'string' || context.length > COACH_CONTEXT_CHARS) return null
+  return { lang, question: question.trim(), context }
+}
+
+/** Ask the portal's AI with the visitor's own token. Gives `{ reply }` or `{ code }`; never the portal's own message. */
+async function askPortal({ lang, question, context }, { token, portalUrl, fetchImpl, log, left }) {
+  const failed = (why) => {
+    log(`[career-quest] the coach got no answer: ${why}`)
+    return { code: 'upstream_error' }
+  }
+  // What a visitor writes or attaches is never part of the rules.
+  const messages = [
+    { role: 'system', content: coachRules(lang) },
+    ...(context ? [{ role: 'user', content: `Career summary from the app:\n${context}` }] : []),
+    { role: 'user', content: question },
+  ]
+  try {
+    const res = await fetchImpl(`${portalUrl}/api/ai/v1/chat/completions`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ messages, stream: false, max_completion_tokens: COACH_ANSWER_TOKENS }),
+      signal: AbortSignal.any([AbortSignal.timeout(COACH_TIMEOUT_MS), left]),
+      redirect: 'error',
+    })
+    const body = await res.json().catch(() => null)
+    if (!res.ok) {
+      const code = body?.error?.code
+      const known = typeof code === 'string' && Object.hasOwn(PORTAL_ERRORS, code) && PORTAL_ERRORS[code] === res.status
+      return known ? { code } : failed(`HTTP ${res.status}`)
+    }
+    const reply = body?.choices?.[0]?.message?.content
+    return typeof reply === 'string' && reply.trim() ? { reply: reply.trim() } : failed('an empty answer')
+  } catch (e) {
+    if (left.aborted) return { code: 'upstream_error' } // nobody is there to read it, and nothing went wrong
+    return failed(e?.name === 'TimeoutError' ? 'it took too long' : 'the portal could not be reached')
+  }
+}
+
+/** The coach's question from the page, for a visitor whose `token` has been checked. */
+async function askCoach(req, res, options) {
+  const fail = (status, code) => sendJson(req, res, status, { error: { code } })
+  // A form of another site cannot send this content type without asking first, so nobody spends a visitor's credit with one.
+  if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? '')) return fail(415, 'invalid_request')
+  const text = await readBody(req, COACH_BODY_BYTES)
+  if (text === null) {
+    res.setHeader('connection', 'close') // the rest of the body is not read
+    return fail(413, 'request_too_large')
+  }
+  const question = readQuestion(text)
+  if (!question) return fail(400, 'invalid_request')
+  // A visitor who has left (Stop, or a closed page) pays nothing, as long as the portal has not asked its provider yet.
+  const left = new AbortController()
+  res.once('close', () => left.abort())
+  const { reply, code } = await askPortal(question, { ...options, left: left.signal })
+  if (code) return fail(PORTAL_ERRORS[code] ?? 502, code)
+  sendJson(req, res, 200, { reply })
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // The server
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -338,11 +451,13 @@ export function createServer({ distDir = join(dirname(fileURLToPath(import.meta.
   const getKey = mode === 'portal' ? createKeyStore(portalUrl, { now, fetchImpl, log }) : null
 
   async function handle(req, res) {
-    if (req.method !== 'GET' && req.method !== 'HEAD') {
-      return send(req, res, 405, 'Method not allowed', { allow: 'GET, HEAD', 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' })
+    const pathOnly = (req.url ?? '').split('?')[0]
+    const isCoach = mode === 'portal' && pathOnly === basePath + COACH_PATH
+    const methods = isCoach ? ['POST'] : ['GET', 'HEAD']
+    if (!methods.includes(req.method)) {
+      return send(req, res, 405, 'Method not allowed', { allow: methods.join(', '), 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' })
     }
 
-    const pathOnly = (req.url ?? '').split('?')[0]
     if (healthPaths.has(pathOnly)) {
       if (mode === 'misconfigured') return sendJson(req, res, 503, { ok: false, error: 'misconfigured' })
       return sendJson(req, res, 200, { ok: true, slug })
@@ -374,10 +489,11 @@ export function createServer({ distDir = join(dirname(fileURLToPath(import.meta.
           }),
         )
       }
+      if (isCoach) return askCoach(req, res, { token, portalUrl, fetchImpl, log })
     }
 
     if (rel === null || rel === BUILD_MARKER) return sendNotFound(req, res, isApi)
-    if (isApi) return sendNotFound(req, res, true) // this app has no API besides the health check
+    if (isApi) return sendNotFound(req, res, true) // this app has no API besides the health check and the coach
 
     // The compressed copies are only sent in the place of their file.
     if (Object.values(COMPRESSED).includes(posix.extname(rel))) return sendNotFound(req, res, false)
