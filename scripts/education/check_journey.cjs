@@ -247,7 +247,8 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
   }finally{await page.close();}
 }
 async function main(){
-  const b=await (useWebkit?webkit:chromium).launch(!useWebkit&&process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{});
+  const b=await (useWebkit?webkit:chromium).launch(process.env.TEST_BROWSER_PATH ? {executablePath:process.env.TEST_BROWSER_PATH}
+    : !useWebkit&&process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {});
   const cases=[
     {stage:"school",lang:"tc",width:320,height:568,kind:"clear",extras:true},
     {stage:"university",lang:"en",width:390,height:844,kind:"equal"},

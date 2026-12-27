@@ -52,6 +52,33 @@ async function test(browser, width, height, lang) {
     const tiles=page.locator("[data-library-code]");
     assert.equal(await tiles.count(),120);
     assert.deepEqual((await tiles.evaluateAll(list=>list.map(el=>el.dataset.libraryCode))).sort(),profiles.map(p=>p.code).sort());
+    // A directory entry alone cannot prove that the portrait reached the
+    // browser. Decode the same files used by stories and full reports.
+    if (width===390 || width===1280) {
+      const decoded=await tiles.evaluateAll(async list=>{
+        const rows=[];
+        // Follow the lazy-loading path instead of forcing 120 simultaneous decodes.
+        const start=window.scrollY;
+        for (const el of list) {
+          const img=el.querySelector(".paper-character img");
+          if(!img) throw new Error("No portrait for "+el.dataset.libraryCode);
+          img.scrollIntoView({block:"center",behavior:"instant"});
+          if(!img.complete) await new Promise((resolve,reject)=>{
+            img.addEventListener("load",resolve,{once:true});
+            img.addEventListener("error",()=>reject(new Error("Failed portrait "+el.dataset.libraryCode)),{once:true});
+          });
+          await img.decode();
+          rows.push([el.dataset.libraryCode,img.src.split("/").pop(),img.alt,img.naturalWidth]);
+        }
+        window.scrollTo({top:start,behavior:"instant"});
+        return rows;
+      });
+      for (const [code,file,alt,naturalWidth] of decoded) {
+        const item=profiles.find(p=>p.code===code);
+        assert.equal(file,item.character+".webp");
+        assert.ok(alt.startsWith(item.title[lang]) && naturalWidth>100,code);
+      }
+    }
     for (const key of "RIASEC") {
       await click("#filter-"+key);
       assert.equal(await tiles.count(),20);

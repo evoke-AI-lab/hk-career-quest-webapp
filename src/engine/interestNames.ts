@@ -1,4 +1,5 @@
 import { families, combinations } from "./interestNames.copy.ts";
+import { closeInterests } from "./choiceScoring.ts";
 import type { ArchetypeProfile, TraitBreakdown } from "../types/career.ts";
 
 export { families };
@@ -18,26 +19,51 @@ export function interestName(code: string) { return byCode.get(code); }
 // Show every compatible character together, or leave the choice to the
 // report picker for large groups. Never break a tie by array order.
 export function charactersFor(profile: ArchetypeProfile) {
+  if (profile.chosen) return [byCode.get(profile.chosen)!];
   return profile.options.length <= 6 ? profile.options.map(code => byCode.get(code)!) : [];
 }
 
+export const awaitingChoice = (profile: ArchetypeProfile) => profile.options.length > 1 && !profile.chosen;
+
 type Score = Pick<TraitBreakdown, "key" | "pct">;
+type CharacterContext = {
+  provisional: boolean;
+  choice?: string;
+  scores: Record<Score["key"], number>;
+};
+
+// One swap at a time, using unrounded indices and the existing three-point
+// boundary. Include every near neighbour across the third-place boundary.
+function nearby(ranked: Score[], scores: CharacterContext["scores"]) {
+  const keys = ranked.map(item => item.key);
+  const alternatives: string[] = [];
+  for (let i=0; i<3; i++) {
+    for (let j=i+1; j<(i === 2 ? keys.length : i+2); j++) {
+      if (!closeInterests(scores[keys[i]],scores[keys[j]])) continue;
+      const next = keys.slice();
+      [next[i],next[j]] = [next[j],next[i]];
+      alternatives.push(next.slice(0,3).join(""));
+    }
+  }
+  return alternatives;
+}
 
 /** Read the six scores in report order. This is a display layer only.
  * Equal displayed scores can occupy either position. If a tie crosses
  * third place, keep the shared leaders and offer all compatible codes.
  */
-export function describeInterests(ranked: Score[], open: boolean): ArchetypeProfile {
+export function describeInterests(ranked: Score[], open: boolean, context?: CharacterContext): ArchetypeProfile {
   const [first, second, third, fourth] = ranked;
   const values = new Map(ranked.map(t => [t.key, t.pct]));
   const candidates = open ? [] : profiles.filter(p =>
     [...p.code].every((key,i) => values.get(key as Score["key"]) === ranked[i].pct)
   );
-  const unique = candidates.length === 1 ? candidates[0] : undefined;
-  const family = candidates.every(p => p.family === candidates[0].family) ? candidates[0]?.family : undefined;
+  const selected = candidates.length > 1 ? candidates.find(p => p.code === context?.choice) : undefined;
+  const unique = candidates.length === 1 ? candidates[0] : selected;
+  const family = unique?.family ?? (candidates.every(p => p.family === candidates[0].family) ? candidates[0]?.family : undefined);
   const leaders = third.pct === fourth.pct ? ranked.filter(t => t.pct > third.pct) : ranked.slice(0,3);
   const leading = leaders.length ? leaders : ranked.filter(t => t.pct === first.pct);
-  const topCode = open ? "" : leading.map(t => t.key).join("");
+  const topCode = open ? "" : unique?.code ?? leading.map(t => t.key).join("");
   let title = { en: "Open to exploration", tc: "自由探索" };
   let summary = { en: "There is no clear order yet.", tc: "興趣方向尚未分明。" };
   if (unique) {
@@ -54,7 +80,11 @@ export function describeInterests(ranked: Score[], open: boolean): ArchetypeProf
     summary = { en: "Some interests are tied. Compare the examples and see what you would try first.", tc: "有幾項興趣得分相同。比較各個例子，想想自己最想先試哪一項。" };
   }
   return {
-    topCode, primary:first.key, secondary:second.key, options:candidates.map(p => p.code),
+    topCode, primary:(unique?.code[0] ?? first.key) as Score["key"],
+    secondary:(unique?.code[1] ?? second.key) as Score["key"], options:candidates.map(p => p.code),
+    provisional: !open && !!context?.provisional,
+    chosen: selected?.code,
+    alternatives: candidates.length === 1 && context ? nearby(ranked,context.scores) : [],
     title_en:title.en, title_tc:title.tc, tagline:family?.tagline,
     summary_en:summary.en, summary_tc:summary.tc,
   };

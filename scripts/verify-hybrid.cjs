@@ -62,7 +62,14 @@ function open(q,reason) {
   assert.equal(p.evidence.reason,reason);
   assert.equal(p.signal,0);
   assert(!result.showMatches);
-  assert.equal(result.archetype.topCode,"");
+  if (reason === "mixed") {
+    assert.deepEqual([...result.archetype.options].sort(), ["RAE", "REA"]);
+    assert.equal(result.archetype.chosen, undefined);
+    assert.equal(result.archetype.provisional, true);
+  } else {
+    assert.equal(result.archetype.topCode,"");
+    assert.deepEqual(result.archetype.options,[]);
+  }
   assert.equal(result.closeRunnerUp,null);
   assert.doesNotMatch(result.externalPrompt,/\d+%|\/100/);
   assert.equal(result.allScored.length,923);
@@ -141,8 +148,13 @@ assert.equal(journeyFor(play(()=>"equal")).firstPreference,27);
 for(const area of keys){
   const one=play(s=>areas(s).includes(area)?{pick:area,strength:2}:"equal");
   const r=analyzeStudent(data,one);
-  assert(r.showMatches);
+  assert.equal(r.showMatches,false);
+  assert.equal(r.archetype.options.length,20);
+  assert.ok(r.archetype.options.every(code=>code[0]===area));
   assert.equal(r.archetype.topCode,area);
+  const confirmed = analyzeStudent(data,one,r.archetype.options[0]);
+  assert.ok(confirmed.showMatches);
+  assert.deepEqual(confirmed.studentRiasec,r.studentRiasec);
   close(r.evidence.agreement,1);
 }
 function* permutations(prefix,rest){

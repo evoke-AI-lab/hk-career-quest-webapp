@@ -30,7 +30,7 @@
   .exploration-guide figcaption {font-size:.78rem;padding:2px 6px;right:2%;bottom:3%}
 }
 @media (prefers-reduced-motion:no-preference) {
-  .guide-figure {animation:paper-rise .55s .08s ease-out backwards}
+  .guide-figure {animation:portrait-settle .35s ease-out}
 }
 .welcome-cast {position:absolute;width:100%;height:100%;inset:0;display:flex;align-items:end;justify-content:center;container-type:size}
 .welcome-cast .paper-character {width:min(32%,43cqh);height:62%;bottom:10%;background:none}
@@ -153,8 +153,10 @@
   background:radial-gradient(closest-side,#40243854,transparent)
 }
 .paper-scene .profile-figure strong {background:#fffdf4;padding:2px 10px;border-radius:15px;color:#102748;font-size:.89rem}
+/* A decoded result is visible even in the first frame of the reveal. */
+@keyframes portrait-settle {from {transform:translateY(7px)}}
 @media (prefers-reduced-motion:no-preference) {
-  .paper-scene .profile-figure {animation:paper-rise .62s .08s cubic-bezier(.17,.71,.25,1) backwards}
+  .paper-scene .profile-figure {animation:portrait-settle .35s ease-out}
 }
 @media (max-width:600px) {
   .paper-scene .profile-cast:not([data-count="1"]) {inset:3% 6% 4%}

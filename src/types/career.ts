@@ -153,7 +153,7 @@ export interface ChoiceEvidence {
 export type OnetFitTier = "Best" | "Good" | "Okay" | "Explore";
 
 export interface ProfileValidity {
-  status: "valid" | "low_diff" | "flat";
+  status: "valid" | "low_diff" | "flat" | "provisional";
   differentiation: number;
   elevation: number;
   bestFitCount: number;
@@ -252,9 +252,15 @@ export interface NlpLabel {
 }
 
 export interface ArchetypeProfile {
-  /** Shared leading interests. Only a single option gives an unambiguous ordered code. */
+  /** Shared leading interests until a unique or explicitly chosen code is available. */
   topCode: string;
   options: string[];
+  /** A description of this run only. Never enables career scores. */
+  provisional: boolean;
+  /** An explicit selection among tied profiles. Does not add points. */
+  chosen?: string;
+  /** Nearby profiles to compare, kept separate from exact ties. */
+  alternatives: string[];
   tagline?: Record<Lang, string>;
   primary: RiasecKey;
   secondary: RiasecKey;

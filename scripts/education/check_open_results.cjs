@@ -85,9 +85,9 @@ async function check(browser, width, height, lang, sample) {
   const browser = await engine.launch({ executablePath: process.env.TEST_BROWSER_PATH || undefined });
   try {
     for (const [width,height,lang,sample] of [
-      [1112,922,"tc","oneSide"], [390,844,"tc","mixed"], [375,667,"en","oneSide"],
+      [1112,922,"tc","oneSide"], [390,844,"tc","insufficient"], [375,667,"en","oneSide"],
       [320,568,"en","lowInterest"], [390,844,"en","insufficient"], [320,568,"tc","similar"],
-      [1280,740,"en","mixed"],
+      [1280,740,"en","similar"], [1280,740,"tc","lowInterest"],
     ]) await check(browser,width,height,lang,sample);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

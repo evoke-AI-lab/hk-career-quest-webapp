@@ -4,6 +4,7 @@ import { RIASEC_KEYS } from "../engine/aiEngine.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
+import { awaitingChoice } from "../engine/interestNames.ts";
 import type { AIAnalysisResult, Lang, RiasecKey } from "../types/career.ts";
 import "./interestTrail.css";
 
@@ -14,12 +15,14 @@ export function InterestTrail({ result, lang, placement }: {
   const [open, setOpen] = useState<RiasecKey>();
   const panel = useId();
   const tc = lang === "tc";
-  const flat = result.validity.status === "flat";
-  const keys = flat ? RIASEC_KEYS : [...result.archetype.topCode] as RiasecKey[];
+  const profile = result.archetype;
+  const flat = !profile.options.length;
+  const keys = flat ? RIASEC_KEYS : [...profile.topCode] as RiasecKey[];
   const choices = result.evidence?.areas;
   const activity = open && choices?.[open].activities[0];
-  const label = flat || result.archetype.options.length !== 1
-    ? (tc ? "興趣方向" : "Interest areas") : hollandCode[lang];
+  // A deterministic sort order on equal scores is not a chosen code.
+  if (result.evidence && awaitingChoice(profile)) return null;
+  const label = flat || awaitingChoice(profile) ? (tc ? "興趣方向" : "Interest areas") : hollandCode[lang];
 
   return <div className={"interest-trail " + (placement === "story" ? "story-interests" : "report-code")}>
     <div role="group" className="trail-chips" data-many={keys.length > 3 || undefined} aria-label={label}>

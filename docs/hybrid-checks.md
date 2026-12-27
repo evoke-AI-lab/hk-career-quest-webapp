@@ -1,6 +1,6 @@
 # Hybrid 2 | 混合版 2
 
-**26 December 2026 · 2026 年 12 月 26 日**
+**27 December 2026 · 2026 年 12 月 27 日**
 
 This activity helps people choose work activities to explore. A percentage describes similarity to the preferences in this session. It cannot estimate ability, eligibility, success or the chance of getting hired. The thresholds are provisional. A Hong Kong study with participants is still needed to measure repeatability and validity, including equivalence across languages.
 
@@ -18,7 +18,32 @@ A clear order gives three letters. The first pair, in either order, selects one 
 - 試用 `?sample=creative&chapter=profile&lang=tc`。AEI 和 AES 並列時可查看兩個角色。超過六個組合同分時，可在完整報告逐一選看。全選「一樣」則不指定角色。
 
 - `?sample=oneSide&chapter=report&lang=tc` 會顯示探索嚮導，解釋為甚麼選擇大多在同一邊時未能配對。按「重溫故事」查看地圖、熱氣球和望遠鏡。
-- `?sample=mixed&chapter=report&lang=en` opens a synthetic report where choices vary by situation. The guide appears without a Holland code or career percentages. The other sample keys are `insufficient`, `similar` and `lowInterest`. The scoring logic processes all of these examples just as it would a completed quiz.
+- `?sample=varied&chapter=report&lang=en` shows the reconstructed RSC example. Look for Dependable Ally, the provisional label, six preference indices and unranked career ideas. Both languages use the same portrait.
+- In `?sample=mixed&chapter=report&lang=tc`, R and I tie for first and A and S tie for third. Choosing two activities gives a provisional character. Jobs remain unranked. In `?sample=creative&chapter=report&lang=en`, choosing I or S resolves a third-place tie and reveals the same career ranking either way. Restart the comparison to clear the choice.
+- `?sample=nearby&chapter=report&lang=en` gives ASR and a preview of ASI. A preview never edits the result. The other guide examples are `insufficient`, `similar` and `lowInterest`.
+
+## Ten synthetic journeys | 十個模擬流程
+
+Each row exercises one specific path. The sample was deliberately varied and cannot estimate a production match rate. Answered counts include Equal. These tests use new browser sessions and cannot diagnose a separate report from answer counts alone.
+
+每一列測試一種作答情況。這批例子特意涵蓋不同路線，不能推算實際配對率。已答組數包括「一樣」。所有測試均使用獨立瀏覽器工作階段，單憑作答組數無法推斷另一份報告的原因。
+
+| Stage and choices · 階段及選擇 | Answered / skipped · 已答／略過 | Illustrated release · 原版 | Local review · 本機測試版 |
+| --- | --- | --- | --- |
+| Secondary · IASCRE | 18 / 0 | IAS · Nostalgic Dreamer | IAS |
+| University · RICSAE | 18 / 0 | RIC · Methodical Explorer | RIC |
+| Adult · SEACIR | 18 / 0 | SEA · Playful Guide | SEA |
+| Secondary · CIRESA | 18 / 2 | CIR · Methodical Thinker | CIR |
+| Adult · ASIRCE, all slight | 18 / 0 | ASI · Nostalgic Champion | ASI |
+| Secondary · ECSA, R and I tied, style completed | 18 / 0 | ECS · Considerate Achiever | ECS |
+| Secondary · all Equal | 20 / 0 | Guide · too similar | Guide |
+| Adult · all Skip | 0 / 20 | Guide · insufficient evidence | Guide |
+| University · always Strongly A | 19 / 0 | Guide · same side | Guide |
+| University · repeating six choices, three Equal | 17 / 3 | Guide · mixed choices | Provisional RSC · Dependable Ally |
+
+The fixtures in `scripts/education/characterCases.cjs` reconstruct unspecified choices. The six clear profiles use neutral warm-ups. CIR skips core pairs 6 and 12. ECS uses 85 for each style preference. The mixed case repeats Strongly A, Slightly B, Equal, Strongly B, Slightly A and Skip. The reconstruction uses warm-up ratings 1, 3, 2, 4, 0, 2 in **R S A C I E** order and the original left/right orientation. This reproduces R 72, I 45, A 36, S 55, E 42, C 51 and G ≈ 0.274. These inputs are synthetic. The last four rows remain unranked.
+
+喜好隨情境而變的例子按 R、S、A、C、I、E 的暖身次序，推算評分為 1、3、2、4、0、2。重演所得 R 72、S 55、C 51 排首三位，暫定角色為「可靠同行者」。一致性約為 0.274，低於 0.60，最後四列均不顯示職業排名。這些重演設定只供軟件測試。
 
 ## Try these cases | 建議試法
 
@@ -51,6 +76,8 @@ export CARD_APP_URL="file://$PWD/dist-single/index.html"
 node scripts/education/check_interest_guide.cjs
 node scripts/education/check_result_story.cjs
 node scripts/education/check_open_results.cjs
+node scripts/education/check_character_cases.cjs
+node scripts/education/check_character_choices.cjs
 node scripts/education/check_report_restart.cjs
 node scripts/education/check_compare.cjs
 node scripts/education/check_journey.cjs
@@ -59,11 +86,11 @@ node scripts/education/check_journey.cjs
 | Check · 測試 | Observed · 結果 |
 | --- | --- |
 | Six interests in every strict order and its mirror · 六項興趣所有明確排序及左右對調 | 720 orders, each tested both ways |
-| Every decisive A/B path **with all six warm-ups neutral** · 暖身全部中立、其後每題明確選 A 或 B | 509,312 paths, including 2,240 otherwise eligible paths exactly at the 0.60 threshold. All decisions agreed with an integer calculation. |
+| Every decisive A/B path **with all six warm-ups neutral** · 暖身全部中立、其後每題明確選 A 或 B | 509,312 paths, including 2,240 otherwise eligible paths exactly at the 0.60 threshold. The evidence checks agreed with an integer calculation. Of 13,905 paths passing those checks, 5,333 ranked immediately and 8,572 needed a tie choice. |
 | Change one strong answer to slight on the same side, with all other comparisons following the original strict order · 把一項明確偏好改為稍偏向，其他選擇保留原來次序 | 10,800 edits. The first interest and first job stayed the same in this scenario. The leading percentage changed by up to five points. |
 | Reverse every follow-up · 跟進題全部改選相反方向 | All 720 orders returned exploration prompts without a ranking. |
 | All 81 work-style sets and 176 skill selections including blank choices · 全部工作偏好和技能選項組合，包括留空 | 74,763 style and 162,448 skill comparisons across 923 jobs agreed with a separate fixed-point calculation. |
-| Independent uniform random choices on the five-point scales · 以五個選項等機會隨機作答 | Across seeds 20261226, 365808 and 923017, 2,647 of 60,000 received rankings. The highest score was 78%. |
+| Independent uniform random choices on the five-point scales · 以五個選項等機會隨機作答 | Across seeds 20261226, 365808 and 923017, 2,647 of 60,000 passed the career evidence checks. Of those, 2,393 ranked immediately and 254 waited for a tie choice. The highest immediate score was 78%. |
 
 Random choices can form consistent patterns by chance. The simulation results are specific to these input rules. They do not predict performance with students. The 509,312 paths exclude slight, equal and skipped answers. The random trials include slight and equal responses and exclude skips.
 

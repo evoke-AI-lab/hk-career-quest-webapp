@@ -5,6 +5,7 @@ import type { ChoiceEvidence, PairAnswer, QuizInput, RiasecKey as Area } from ".
 // HKHC exploratory rules v2. All constants are design choices, not calibrated
 // item parameters. See public/education/hybrid.html for worked examples and the pilot protocol.
 export const closeInterests = (x: number, y: number) => precise(Math.abs(x - y)) < .06;
+export const interestIndex = (value: number) => Math.round(precise(50 + 50 * value));
 const MIN_AGREEMENT = .60;
 const KEYS: Area[] = ["R", "I", "A", "S", "E", "C"];
 const byArea = <T,>(f: (key: Area) => T) => Object.fromEntries(KEYS.map(k => [k, f(k)])) as Record<Area, T>;
@@ -186,6 +187,15 @@ export function choiceProfile(input: Answers) {
   else if ((distinct < 6 && !focused) || precise(spread) < .11) evidence.reason = "similar";
   else if (evidence.reversals >= 2 || evidence.agreement < MIN_AGREEMENT) evidence.reason = "mixed";
 
+  // A character can describe this session even when the answers do not
+  // support career rankings. Weakly differentiated profiles need both
+  // enough nonzero comparisons and an unambiguous displayed top three.
+  // Neither complete ties nor a handful of preferences qualify.
+  const ordered = rawOrder.map(interestIndex);
+  const distinctTop = ordered.slice(0,3).every((n,i) => n > ordered[i+1]);
+  const canDescribe = !evidence.reason || evidence.reason === "mixed" ||
+    (evidence.reason === "similar" && distinct >= 6 && distinctTop);
+
   // Magnitude contributes to separation, never to a probability estimate.
   const signal = evidence.reason ? 0 : (observed / 15) * spread / Math.hypot(spread, .20)
     * Math.sqrt(evidence.agreement);
@@ -196,7 +206,7 @@ export function choiceProfile(input: Answers) {
   const matchVector = vector.map(x => precise(vector.reduce((sum, y) =>
     sum + Math.max(-1, Math.min(1, (x-y) / .16)), 0) / 5));
   const close = !evidence.reason && closeInterests(rawOrder[0],rawOrder[1]);
-  return { scores, vector, matchVector, spread, evidence, signal, close };
+  return { scores, vector, matchVector, spread, evidence, signal, close, canDescribe };
 }
 
 export function demoChoices(ratings: Record<string,number>) {

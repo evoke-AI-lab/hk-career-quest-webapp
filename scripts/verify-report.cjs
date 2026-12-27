@@ -55,9 +55,15 @@ for (const example of Object.values(DEMO_PRESETS)) {
   assert.ok(pairs.every(p => quiz.pairs[p.id]));
   for (const stage of Object.keys(stages)) {
     const q = changeStage(quiz, stage);
-    const result = analyzeStudent(data, q);
+    const initial = analyzeStudent(data, q);
+    const choice = initial.archetype.options.length > 1 ? initial.archetype.options[0] : undefined;
+    if (choice) {
+      assert.equal(initial.showMatches, false);
+      assert.ok(initial.allScored.every(m => m.totalPct === 0));
+    }
+    const result = choice ? analyzeStudent(data, q, choice) : initial;
     const ranked = result.allScored;
-    assert.deepEqual(analyzeStudent(withoutPay, q).allScored.map(m => [m.card.id,m.totalPct]),
+    assert.deepEqual(analyzeStudent(withoutPay, q, choice).allScored.map(m => [m.card.id,m.totalPct]),
       ranked.map(m => [m.card.id,m.totalPct]), "Market information altered a preference score");
     assert.equal(ranked.length, cards.length);
     assert.equal(new Set(ranked.map(m => m.card.slug)).size, cards.length);
@@ -94,9 +100,9 @@ for (const example of Object.values(DEMO_PRESETS)) {
       assert.deepEqual(q.electives, []);
       assert.equal(q.track, "unsure");
       assert.ok(ranked.every(m => m.breakdown.electivePct === null && m.breakdown.skillPct === null));
-      const stale = analyzeStudent(data, { ...q, electives: ["chem", "phy", "bio"], track: "degree" });
+      const stale = analyzeStudent(data, { ...q, electives: ["chem", "phy", "bio"], track: "degree" }, choice);
       assert.deepEqual(stale.allScored.map(m => [m.card.slug, m.totalPct]), ranked.map(m => [m.card.slug, m.totalPct]));
-      const revised = analyzeStudent(data, { ...q, skillFocus: ["digital", "people"] });
+      const revised = analyzeStudent(data, { ...q, skillFocus: ["digital", "people"] }, choice);
       assert.ok(revised.allScored.some(m => m.totalPct !== result.bySlug[m.card.slug].totalPct));
       assert.ok(revised.allScored.every(m => (m.breakdown.skillPct != null) === (skills(m.card).length > 0) && m.breakdown.electivePct === null));
       for (const lang of ["en", "tc"]) {

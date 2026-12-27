@@ -45,6 +45,10 @@ async function check(browser, lang, width) {
     const answer = await loc(".feeling[aria-pressed=true]").getAttribute("id");
     await click(".edit-jumps button:last-child");
     await click("#story-skip");
+    // The tech sample ties R and C. Resolve the tie before saving a
+    // ranked card, then check that cancelling restart retains that choice.
+    await click('[data-tie="R"]');
+    await loc('.report-intro [data-character-code="IRC"]').waitFor();
     await loc("#report-career-search").fill("HKHC 001");
     await loc("#report-grid .serial-number b").filter({hasText:"001"}).waitFor();
     await click('#report-grid [id^="btn-save-"]');
@@ -56,6 +60,7 @@ async function check(browser, lang, width) {
     const kept = async () => {
       await dialog.waitFor({state:"hidden"});
       await focused("#report-restart");
+      assert.equal(await loc('.report-intro [data-character-code="IRC"]').count(),1);
       assert.deepEqual(await report(), before);
     };
     await trigger.press("Enter");
@@ -87,6 +92,8 @@ async function check(browser, lang, width) {
     assert.equal(await loc(".feeling[aria-pressed=true]").getAttribute("id"), answer);
     await click(".edit-jumps button:last-child");
     await click("#story-skip");
+    assert.equal(await loc("#tie-reset").count(),0);
+    assert.equal(await loc(".tie-choice").count(),1);
     await trigger.press("Enter");
     await focused("#report-keep");
     await page.keyboard.press("Tab");

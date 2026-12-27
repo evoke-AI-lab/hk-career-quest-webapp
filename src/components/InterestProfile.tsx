@@ -1,6 +1,9 @@
 import { useRef, useState, type CSSProperties } from "react";
 import { ArrowLeft, ArrowLeftRight, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { families, profiles, interestName } from "../engine/interestNames.ts";
+import { warmUps } from "../engine/choiceBank.ts";
+import { getCharacterArtSrc } from "../utils/format.ts";
+import { getArtProps } from "../utils/layeredArt.ts";
 import type { ArchetypeProfile, Lang, RiasecKey } from "../types/career.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
@@ -22,10 +25,9 @@ export function Catchphrase({ text, lang }: { text: Record<Lang,string>; lang: L
 
 export function PaperCharacter({ item, lang, lazy }: { item: Variant; lang: Lang; lazy?: boolean }) {
   const [failed, setFailed] = useState(false);
-  const base = location.protocol === "file:" ? "./" : import.meta.env.BASE_URL;
   return <span className="paper-character" data-character-code={item.code}>
     {failed ? <b>{item.code}</b> :
-      <img width={640} height={960} src={base + "characters/" + item.character + ".webp"}
+      <img width={640} height={960} src={getCharacterArtSrc(item.character)}
         alt={item.title[lang] + " · " + item.motif[lang]} referrerPolicy="no-referrer"
         loading={lazy ? "lazy" : "eager"} draggable={false} onError={() => setFailed(true)}/>}
   </span>;
@@ -154,21 +156,76 @@ export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide
   </div>;
 }
 
+// Ask only about letters that actually tie. A tie at a lower position
+// cannot displace a higher, untied interest.
+export function TieChoice({ profile, lang, onChoose }: {
+  profile: ArchetypeProfile; lang: Lang; onChoose: (code?: string) => void;
+}) {
+  const tc = lang === "tc";
+  const [prefix, setPrefix] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pool = profile.options.filter(code=>code.startsWith(prefix));
+  const slot = [0,1,2].find(i=>pool.some(code=>code[i] !== pool[0][i]));
+  if (slot === undefined) return null;
+  const activities = warmUps.filter(item=>pool.some(code=>code[slot] === item.dim));
+  const choose = (letter: RiasecKey) => {
+    const next = pool.filter(code=>code[slot] === letter);
+    if (next.length === 1) onChoose(next[0]);
+    else {
+      setPrefix(next[0].slice(0,slot+1));
+      heading.current?.focus();
+    }
+  };
+  if (profile.chosen) return <div className="report-guidance tie-reset">
+    <p>{tc ? `你在同分組合中選了 ${profile.chosen}。六項興趣分數維持不變。`
+      : `You chose ${profile.chosen} from the tied combinations. Your six scores are unchanged.`}</p>
+    <button type="button" className="report-btn" id="tie-reset" onClick={()=>onChoose()}>
+      {tc ? "重新比較同分項目" : "Compare the tie again"}
+    </button>
+  </div>;
+  return <section className="report-section tie-choice" aria-labelledby="tie-title">
+    <span className="report-small">{tc ? "同分項目 · 自選" : "Tied interests · Optional"}</span>
+    <h2 id="tie-title" ref={heading} tabIndex={-1} aria-live="polite">
+      {prefix ? (tc ? "接着想試哪一項？" : "What would you try next?") :
+        (tc ? "你想先試哪一項？" : "What would you try first?")}
+    </h2>
+    <p>{profile.provisional
+      ? (tc ? "喜好隨情境而變。選一項可查看暫定角色，職業仍不作排名。" :
+        "Your choices varied. Pick an activity to see a provisional character. Careers stay unranked.")
+      : (tc ? "選擇同分項目的次序，查看角色和職業排名。六項分數維持不變。" :
+        "Choose the order to see your character and career ranking. Your scores stay the same.")}</p>
+    <div className="tie-activities">
+      {activities.map(item=><button type="button" key={item.dim} data-tie={item.dim} onClick={()=>choose(item.dim)}>
+        <img src={getArtProps(item.art).src} alt="" width="88" height="66"/>
+        <span><small>{item.dim} · {interestLabels[item.dim][lang]}</small>{tc ? item.facet_tc : item.facet_en}</span>
+      </button>)}
+    </div>
+    {prefix && <button type="button" className="report-btn" onClick={()=>{setPrefix(""); heading.current?.focus();}}>
+      {tc ? "從頭比較" : "Start comparison again"}
+    </button>}
+  </section>;
+}
+
 export function ProfileNotes({ profile, lang }: { profile: ArchetypeProfile; lang: Lang }) {
   const tc = lang === "tc";
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string>();
   const {options} = profile;
   if (!options.length) return null;
-  const tied = options.length > 1;
-  const active = interestName(preview && options.includes(preview) ? preview : options[0])!;
+  const nearby = profile.alternatives.length > 0;
+  const compare = nearby ? [options[0],...profile.alternatives] : options;
+  const tied = options.length > 1 && !profile.chosen;
+  const selected = preview && compare.includes(preview) ? preview : undefined;
+  const active = interestName(selected ?? profile.chosen ?? options[0])!;
   return <section className="name-notes report-section" aria-label={tc ? "興趣組合例子" : "Interest examples"}>
-    {tied && <>
-      <h2>{tc ? "同分的組合" : "Equally ranked combinations"}</h2>
-      <p>{tc ? "選擇一個同分組合，看看角色和例子。職業排名會保持不變。" : "Choose a tied combination to see its character and example. Your career ranking stays the same."}</p>
+    {(tied || nearby) && <>
+      <h2>{nearby ? (tc ? "分數接近的其他組合" : "Other close combinations") : (tc ? "同分的組合" : "Equally ranked combinations")}</h2>
+      <p>{nearby ? (tc ? "有些興趣相差不足 3 分。看看調換次序後的例子，哪一個更像你？" :
+        "Some interests are less than three points apart. Compare the examples. Which sounds more like you?") :
+        (tc ? "先看看各個角色，預覽不會改變報告。" : "Preview each character without changing your report.")}</p>
       <div className="name-ties">
-        {options.length <= 6 ? options.map(code => <button type="button" key={code} className="report-btn"
-          aria-pressed={preview === code} onClick={() => setPreview(code)}>{code} · {interestName(code)!.title[lang]}</button>)
+        {compare.length <= 6 ? compare.map(code => <button type="button" key={code} className="report-btn"
+          aria-pressed={selected === code || (nearby && !selected && code===options[0])} onClick={() => setPreview(code)}>{code} · {interestName(code)!.title[lang]}</button>)
           : <select aria-label={tc ? "選擇同分組合" : "Choose a tied combination"} value={preview ?? ""}
               onChange={e=>setPreview(e.target.value || undefined)}>
               <option value="">{tc ? `查看 ${options.length} 個同分組合` : `Explore ${options.length} tied combinations`}</option>
@@ -176,8 +233,9 @@ export function ProfileNotes({ profile, lang }: { profile: ArchetypeProfile; lan
             </select>}
       </div>
     </>}
-    {(!tied || preview && options.includes(preview)) && <div className="name-scene" aria-live="polite">
-      {tied && <>
+    {(!tied || selected) && <div className="name-scene" aria-live="polite">
+      {profile.provisional && !tied && !nearby && <p>{active.summary[lang]}</p>}
+      {(tied || nearby) && <>
         <PaperCharacter key={active.code} item={active} lang={lang}/>
         <h3>{active.title[lang]}</h3><Catchphrase text={active.family.tagline} lang={lang}/><p>{active.summary[lang]}</p>
       </>}

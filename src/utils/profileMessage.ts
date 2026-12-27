@@ -78,3 +78,21 @@ export function openProfileCopy(result: Pick<AIAnalysisResult, "evidence">, lang
     tip: broad ? (tc ? "如果週末有空，你最想先試哪一項？" : "Which one would you try first this weekend?") : guidance.tip,
   };
 }
+
+export function provisionalCopy(result: AIAnalysisResult, lang: Lang) {
+  const tc = lang === "tc";
+  const close = result.evidence?.reason === "similar";
+  const code = result.archetype.topCode;
+  return {
+    label: tc ? "暫定角色" : "Provisional character",
+    reason: close
+      ? (tc ? "幾項興趣的得分很接近。" : "Several interests scored close together.")
+      : (tc ? "你在不同情境下有不同喜好。" : "Your choices varied across situations."),
+    summary: result.archetype.chosen
+      ? (tc ? `你在同分組合中選了 ${code}。這次的職業例子不分排名。`
+        : `You chose ${code} from the tied combinations. Careers remain unranked.`)
+      : (tc ? `${code} 反映你這次得分最高的三項興趣。` : `${code} reflects your top three interests today.`),
+    tip: tc ? "目前未有足夠把握排列職業。先選兩項不同的活動試試，看看哪一項令你想再做一次。"
+      : "There’s too much uncertainty to rank careers. Try two different activities. Which would you do again?",
+  };
+}

@@ -55,7 +55,9 @@ test('profile and selected careers have separate opt-ins and no raw answers', as
   for (const lang of ['en','tc']) {
     const base = ask({ selected, lang })
     assert.equal(contextToSend(base, false, true), '')
-    const full = { ...base, aiResult: analyzeStudent(data, quiz) }
+    const pending = { ...base, aiResult: analyzeStudent(data, quiz) }
+    assert.doesNotMatch(contextToSend(pending,false,true), /RIASEC|PRIVATE_TEST_NOTE|\d+%/)
+    const full = { ...base, aiResult: analyzeStudent(data, quiz, "IRC") }
     assert.equal(contextToSend(full), '')
     const cards = contextToSend(full,true)
     const profile = contextToSend(full,false,true)

@@ -41,7 +41,10 @@ test("all 923 similarities use the order of the six interests, partial gaps and 
   })
   assert(contrasts.every((x,i)=>Math.abs(x-profile.matchVector[i])<1e-10))
   const student=unit(contrasts)
-  const found=analyzeStudent(data,quiz).allScored
+  const pending=analyzeStudent(data,quiz)
+  assert.ok(pending.archetype.options.includes("IRC"))
+  assert.equal(pending.showMatches,false)
+  const found=analyzeStudent(data,quiz,"IRC").allScored
   for(const match of found) {
     const occupation=unit(keys.map(k=>match.card.riasec[k]))
     const distance=Math.hypot(...student.map((x,i)=>x-occupation[i]))
