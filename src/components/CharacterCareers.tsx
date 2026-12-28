@@ -67,6 +67,9 @@ export function CharacterCareers(props:Props) {
   const reasons=tc ? ["共同興趣","首項相同","首項相同","首兩項相同","代碼相同"]
     : ["Shared interest","Same first","Same first","Same first two","Exact code"];
   const personal = Boolean(useComparisons()?.bySlug.size);
+  const matchCount=pairCount
+    ? (tc?pairCount+" 個職業以 "+pair+" 開首":pairCount+(pairCount===1?" code starts":" codes start")+" with "+pair)
+    : (tc?"未有 "+pair+"，先看以 "+code[0]+" 開首的職業":"No "+pair+" codes. Showing "+code[0]+" first");
   const section = useRef<HTMLElement>(null);
   const hand = useRef<HTMLOListElement>(null);
   // A shared link may arrive before the lazy character view mounts.
@@ -97,29 +100,25 @@ export function CharacterCareers(props:Props) {
   const open = (slug:string)=>links.onDetail(slug, order);
   return <section className="character-jobs" id="character-jobs" ref={section} data-jobs-for={code} tabIndex={-1} aria-labelledby="jobs-title">
     <header className="jobs-heading">
-      <h2 id="jobs-title">{tc ? code+" 的 10 張職業卡" : "10 career cards for "+code}</h2>
+      <h2 id="jobs-title">{tc ? code+" 的 10 張職業卡" : "10 careers for "+code}</h2>
       <button type="button" className="deck-link" id="browse-code" onClick={()=>links.onBrowse(code)}
         aria-label={tc ? "更多職業，按 "+code+" 搜尋" : "More careers matching "+code}>
         <Search size={17} aria-hidden="true"/>{tc ? "更多職業" : "More careers"}
       </button>
     </header>
-    <p className="jobs-order">{tc
-      ? "按 "+code.split("").join(" → ")+" 的次序選卡。"+(pairCount
-        ? "其中 "+pairCount+" 張職業卡以 "+pair+" 開首。"
-        : "沒有以 "+pair+" 開首的職業，先看看同樣以 "+code[0]+" 開首的職業。")
-      : "Selected in "+code.split("").join(" → ")+" order. "+(pairCount
-        ? pairCount+" of these 10 "+(pairCount===1?"starts":"start")+" with "+pair+"."
-        : "No career starts with "+pair+". These careers also put "+code[0]+" first.")}</p>
+    <p className={personal?"jobs-order personal-note":"jobs-order"}>
+      {personal
+        ? (tc?"依 "+code+" 排序，百分比是你的興趣相似度。":"Ordered by "+code+" · % is your match")
+        : <>{code.split("").join(" → ")} · {matchCount}</>}
+    </p>
     <div className="jobs-intro">
-      <p>{tc ? "點卡面翻卡，按編號換卡。" : "Tap the card to flip it or the number to jump to another career."}</p>
+      <p>{tc ? "點卡面翻卡，按編號換卡。" : "Tap to flip. Jump by number."}</p>
       <details>
-        <summary><Info size={16} aria-hidden="true"/>{tc ? "怎樣選卡？" : "Why these cards?"}</summary>
-        <p>{tc ? "先找 O*NET 代碼為 "+code+" 的職業，再找以 "+pair+" 開首的職業。餘下先找以 "+code[0]+" 開首、也有 "+code[1]+" 的職業，然後是其他以 "+code[0]+" 開首的職業。每組內會比較全部六項評分，計算符合角色次序的興趣配對數，首三項排在其餘三項之前。每組同分的興趣計半次。配色比例不參與排名。" :
+        <summary><Info size={16} aria-hidden="true"/>{tc ? "怎樣選卡？" : "Why these?"}</summary>
+        <p>{personal && <>{matchCount}{tc?"。按角色的興趣次序排卡，百分比則來自你的測驗報告。":". The character sets the order. Each percentage comes from your quiz report. "}</>}{tc ? "先找 O*NET 代碼為 "+code+" 的職業，再找以 "+pair+" 開首的職業。餘下先找以 "+code[0]+" 開首、也有 "+code[1]+" 的職業，然後是其他以 "+code[0]+" 開首的職業。每組內會比較全部六項評分，計算符合角色次序的興趣配對數，首三項排在其餘三項之前。每組同分的興趣計半次。配色比例不參與排名。" :
           "First come O*NET codes matching "+code+", then others starting with "+pair+". Next come codes starting with "+code[0]+" that also include "+code[1]+", then the remaining codes starting with "+code[0]+". Within a group, we compare all six ratings in pairs. Each pair in the character’s order counts once and a tie counts half. The three letters come ahead of the other interests. Colours do not affect the order."}</p>
       </details>
     </div>
-    {personal && <p className="personal-note">{tc ? "卡片依角色的興趣次序排列，百分比來自你的個人報告。" :
-      "Cards follow the character’s interest order. The percentages come from your own report."}</p>}
     <div className="career-layout">
       <ol className="career-hand" ref={hand}>
         {list.map(({card,exact,shared,tier},i)=>{

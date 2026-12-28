@@ -11,7 +11,7 @@ const shots=process.env.HOLLAND_SHOTS;
 
 async function scenario(browser,width,lang) {
   const phone=width<=768;
-  const p=await browser.newPage({viewport:{width,height:width<=360?630:844},hasTouch:phone,isMobile:phone,reducedMotion:"reduce"});
+  const p=await browser.newPage({viewport:{width,height:width<=360?630:width===375?812:844},hasTouch:phone,isMobile:phone,reducedMotion:"reduce"});
   p.setDefaultTimeout(18000);
   const errors=[];
   p.on("pageerror",e=>errors.push(e.message));
@@ -50,6 +50,28 @@ async function scenario(browser,width,lang) {
     assert.deepEqual(ids.slice(0,3).sort((a,b)=>a-b),[48,373,589]);
     await topTen.locator("img").first().evaluate(img=>img.decode());
     await snap("ten");
+    // The first row should be usable immediately after the jump on both
+    // portrait touch layouts. A tap on the dock can look like a missed click.
+    async function checkVisibleActions() {
+      if (!phone || width<375) return;
+      const obscured=await topTen.first().evaluate(card=>{
+        const dock=document.querySelector(".mobile-dock").getBoundingClientRect();
+        const title=document.querySelector("#jobs-title").getBoundingClientRect();
+        const header=document.querySelector(".topbar").getBoundingClientRect();
+        const row=card.getBoundingClientRect().top;
+        const buttons=Array.from(document.querySelectorAll("[data-related-job] .card-actions button"));
+        return [
+          ...(title.top < header.bottom ? ["section heading"] : []),
+          ...buttons.filter(button=>{
+            if(Math.abs(button.closest("[data-related-job]").getBoundingClientRect().top-row)>1) return false;
+            const rect=button.getBoundingClientRect();
+            return rect.bottom>dock.top || !button.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+          }).map(button=>button.id)
+        ];
+      });
+      assert.deepEqual(obscured,[],"First-row career controls must clear the fixed bars at "+width);
+    }
+    await checkVisibleActions();
     await press('[data-related-job="'+ids[0]+'"] [id^="btn-detail-"]');
     await loc("#card-detail-modal").waitFor();
     await press("#modal-close-btn");
@@ -101,6 +123,7 @@ async function scenario(browser,width,lang) {
     }));
     assert.deepEqual(individual,inReport.map(([slug,,score])=>[slug,slug,score]));
     await snap("ten-personal");
+    await checkVisibleActions();
     await press(nav("riasec"));await press("#guide-start");
     await loc(".report-intro").waitFor();
     assert.equal(await loc(".report-intro [data-character-code]").getAttribute("data-character-code"),"RSC");
@@ -111,6 +134,6 @@ async function scenario(browser,width,lang) {
 (async()=>{
  const browser=await engine.launch({executablePath:process.env.TEST_BROWSER_PATH});
  try {
-   for(const [width,lang] of [[390,"tc"],[320,"en"],[1280,"en"],[768,"tc"],[1024,"en"]]) await scenario(browser,width,lang);
+   for(const [width,lang] of [[390,"tc"],[390,"en"],[375,"en"],[320,"en"],[1280,"en"],[768,"tc"],[768,"en"],[1024,"en"]]) await scenario(browser,width,lang);
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
