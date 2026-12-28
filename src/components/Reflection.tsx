@@ -10,6 +10,8 @@ import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { PaperScene, ExplorationGuide } from "./PaperScene.tsx";
 import { PaperCharacter } from "./CharacterCard.tsx";
 import "./reflection.css";
+import { LifeSituations, StorySituation } from "./LifeSituations.tsx";
+import { ResearchLink } from "./ResearchLink.tsx";
 
 function Mark({letter}:{letter:string}) {
   return <b className="interest-coin" data-letter={letter}
@@ -57,14 +59,14 @@ export function ReflectionStory({report,heading}:{report:ReportProps;heading:Ref
       </PaperScene>
     </div>
     <div className="reflection-story" data-reflection={model.kind}>
-      <header>
-        <span>{item ? (aiResult.archetype.provisional?(tc?"暫定 · ":"Tentative · "):"")+item.code+" · "+item.title[lang]
-          : model.kind==="tied" ? (tc?"同分興趣":"Tied interests") : (tc?"探索練習":"An experiment")}</span>
-        <h1 ref={heading} tabIndex={-1}>{reading?.title ?? exercise!.title}</h1>
-        {reading && <p className="reflection-setting">{reading.scene}</p>}
-      </header>
-      <Takeaways model={model} story/>
-      <Question model={model}/>
+      {reading && item ? <StorySituation key={code} code={code} lang={lang} form={quiz.form} cards={report.data.cards}
+        heading={heading} label={(aiResult.archetype.provisional?(tc?"暫定 · ":"Tentative · "):"")+item.code+" · "+item.title[lang]}/> : <>
+        <header>
+          <span>{model.kind==="tied" ? (tc?"同分興趣":"Tied interests") : (tc?"探索練習":"An experiment")}</span>
+          <h1 ref={heading} tabIndex={-1}>{exercise!.title}</h1>
+        </header>
+        <Takeaways model={model} story/>
+      </>}
     </div>
   </>;
 }
@@ -133,12 +135,13 @@ export function ReflectionReport({report}:{report:ReportProps}) {
   return <section id="self-discovery" className="report-section reflection-report" aria-labelledby="reflection-heading" data-reflection={model.kind}>
     <header>
       <span className="report-small">{code?code+" · "+(tc?"優勢與挑戰":"Strengths & challenges"):(tc?"自我探索":"Self-exploration")}</span>
-      <h2 id="reflection-heading" tabIndex={-1}>{reading?.title ?? exercise!.title}</h2>
+      <h2 id="reflection-heading" tabIndex={-1}>{reading ? (tc?"甚麼情況下最想投入？":"When do you want to get involved?") : exercise!.title}</h2>
       <p>{model.context}</p>
     </header>
+    <LifeSituations code={reading?code:""} lang={lang} cards={report.data.cards}/>
     <div className="reflection-spread">
       <div>
-        {reading && <p className="reflection-setting">{reading.scene}</p>}
+        {reading && <><h3>{reading.title}</h3><p className="reflection-setting">{reading.scene}</p></>}
         <Takeaways model={model}/>
         <Question model={model}/>
       </div>
@@ -155,5 +158,6 @@ export function ReflectionReport({report}:{report:ReportProps}) {
       <p>{researchNote[lang]}</p>
       <ul>{researchLinks.map(r=><li key={r.href}><a href={r.href} target="_blank" rel="noreferrer">{r[lang]}</a></li>)}</ul>
     </details>
+    <ResearchLink lang={lang}/>
   </section>;
 }

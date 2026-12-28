@@ -1,11 +1,15 @@
-import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
+import { PDFDocument, PDFName, PDFString, rgb, type PDFPage } from "pdf-lib";
 import fontkit from "@pdf-lib/fontkit";
 import { fontBytes, lines } from "./text.ts";
+import { balancedLines } from "./lines.ts";
 import type { ReportProps } from "../components/CareerStory.tsx";
 import { charactersFor, interestName } from "../engine/interestNames.ts";
 import { colours, costume } from "../engine/characterDesign.ts";
 import { characterInsights, reading, basis } from "../engine/characterInsights.ts";
 import { reflectOnInterests, researchLinks } from "../engine/interestReflection.ts";
+import { lifeCases, openCases } from "../engine/lifeCases.copy.ts";
+import { references } from "../engine/references.copy.ts";
+import { subjects, situations } from "../utils/references.ts";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
 import { developmentCopy, developmentSources, ksao } from "../engine/development.ts";
 import { portraitCanvas } from "../utils/characterCanvas.ts";
@@ -51,9 +55,12 @@ export async function reportPdf(report:ReportProps) {
     page.drawText(s,{x:x-anchor*actual*scale,y:h-y,
       size:size*scale,color:colour(fill)});
   }
-  function paragraph(s:string,x:number,y:number,b:number,d:number,size=11.8,fill=navy) {
+  function paragraph(s:string,x:number,y:number,b:number,d:number,size=11.8,fill=navy,wrap=lines) {
+    // Use narrow quotes for English prose in the HK font. Preserve exact
+    // typography in occupation titles, source names and other labels.
+    if(!tc) s=s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
     for (let v=size; v>=8; v-=.35) {
-      const rows=lines(s,b,str=>width(str,v));
+      const rows=wrap(s,b,str=>width(str,v));
       const step=v*1.46;
       if(rows.length*step>d) continue;
       rows.forEach((row,i)=>text(row,x,y+v+i*step,v,fill,b));
@@ -70,6 +77,15 @@ export async function reportPdf(report:ReportProps) {
     text((isSample?copy("示範報告","SAMPLE")+"   /   ":"")+section,w-pad,33,10,muted,245,"right");
     box(pad,45,inside,1,"#d4e1e8");
     text(heading,pad,83,24.5,navy);
+  }
+  // Link only to curated public sources. Report details never become URL parameters.
+  function sourceLink(url:string,x:number,y:number,b:number,d:number) {
+    if(!url.startsWith("https://")) return;
+    const annotation=doc.context.obj({
+      Type:"Annot",Subtype:"Link",Rect:[x,h-y-d,x+b,h-y],Border:[0,0,0],
+      A:{Type:"Action",S:PDFName.of("URI"),URI:PDFString.of(url)},
+    });
+    page.node.addAnnot(doc.context.register(annotation));
   }
   function panel(x:number,y:number,b:number,d:number,title:string,s:string,bg=pale) {
     box(x,y,b,d,bg);
@@ -279,7 +295,7 @@ export async function reportPdf(report:ReportProps) {
     panel(pad,619,inside,88,copy("比較兩種工作","Compare two roles"),
       copy("想像你要跟隨其中一位從業員工作半天。你想親手試哪個步驟？哪個步驟會令你猶豫？","Imagine spending half a day alongside someone doing each job. Which task would you try? Which might make you hesitate?"));
   }
-  paragraph(copy("第 6 頁是 KSAO 練習。第 7 頁起列出全部 "+jobs.length+" 個職業和各自的 O*NET 六項興趣評分。","Try the KSAO exercises on page 6. The list of all "+jobs.length+" careers and their six O*NET interest ratings starts on page 7."),pad,753,inside,36,10.5,teal);
+  paragraph(copy("第 6 至 8 頁有 KSAO 練習、四個生活情境和研究資料庫。第 9 頁起列出全部 "+jobs.length+" 個職業和各自的 O*NET 六項興趣評分。","See pages 6–8 for KSAO practice, four situations and sources. All "+jobs.length+" careers with six O*NET interest ratings start on page 9."),pad,753,inside,36,10.5,teal);
 
   sheet("04    /    "+method,copy("我的活動紀錄","My activity record"));
   if(direct) {
@@ -417,13 +433,58 @@ export async function reportPdf(report:ReportProps) {
     text(r.href,pad,748+i*33,8.8,muted);
   });
 
+  const scenarios=insight?lifeCases[reflection.code]:openCases;
+  const role=insight?report.data.cards.find(c=>c.id===lifeCases[reflection.code].role):undefined;
+  sheet("07    /    "+copy("生活情境","Everyday situations"),
+    (insight?reflection.code+"    ":"")+copy("哪一步想親自試試？","Which part would you try?"));
+  text(copy("選一個情境，試完再比較想重做和想交給別人的部分。右上角的編號對應下頁的研究資料。",
+    "Try one task. Which part would you repeat or hand over? Source numbers refer to page 8."),pad,108,11.4,muted);
+  if(role) {
+    text(copy("模擬求職與在職情境","Job search and work examples")+"    /    "+title(role)+"    ·    O*NET "+role.soc,pad,129,10.6,teal);
+    sourceLink(role.urls.onet,pad,114,inside,19);
+  } else {
+    text(copy("毋須先選定角色。可以試兩種做法，觀察甚麼令自己想繼續。",
+      "No character is required. Try both approaches and notice what draws you back."),pad,129,10.6,teal);
+  }
+  const tones=["#154f85","#804609","#654193",teal];
+  situations.forEach((topic,i)=>{
+    const y=144+i*131;
+    const [question,experiment,reflectionPrompt]=scenarios[topic][lang];
+    const ids=references.filter(r=>r.topic===topic).map(r=>r.id).join(" · ");
+    box(pad,y,inside,122,["#eff5fc",cream,"#f5f1fb","#e9f7f0"][i]);
+    box(pad,y,3.5,122,tones[i]);
+    text(subjects[topic][lang],pad+15,y+21,12.4,tones[i]);
+    text(copy("參考 ","Sources ")+ids,w-pad-13,y+21,10.2,tones[i],152,"right");
+    paragraph(question,pad+15,y+26,inside-30,31,11.2,navy,balancedLines);
+    paragraph(copy("試一試    ","Try this    ")+experiment,pad+15,y+58,inside-30,30,10.6,muted,balancedLines);
+    paragraph(copy("再想一步    ","Reflect    ")+reflectionPrompt,pad+15,y+89,inside-30,30,10.6,tones[i],balancedLines);
+  });
+  text(copy("回想剛才的選擇","Think back to your choice"),pad,690,13.3,teal);
+  paragraph(copy("哪一步即使沒有人評分，你仍然想再做？如果換了題材或拍檔，答案會有甚麼不同？",
+    "Which step would you repeat with no one grading you? Would changing the subject or your partner change your answer?"),pad,699,inside,39,12.1);
+  for (const y of [754,784]) box(pad,y,inside,.8,"#becdd6");
+
+  sheet("08    /    "+copy("參考資料","References"),copy("研究資料庫","Research library"));
+  paragraph(copy("按每項資料可開啟原文。研究有助理解興趣和設計練習。角色及情境由本網站編寫，不能用來判斷性格、能力或求職成功率。",
+    "Select a source to open it. Research informs the exercises. These original scenarios cannot establish personality, ability or the chance of getting hired."),pad,96,inside,37,11.6,muted);
+  references.forEach((r,i)=>{
+    const step=650/references.length, y=140+i*step;
+    if(i%2===0) box(pad,y,inside,step,pale);
+    text(r.id,pad+8,y+15,11.3,teal);
+    text(subjects[r.topic][lang],pad+8,y+30,9.2,muted,62);
+    text(r.title,pad+80,y+11.5,10.2,navy,inside-87);
+    text(r.venue,pad+80,y+22.5,8.7,muted,inside-87);
+    text(r.url,pad+80,y+33.4,8.6,"#155599",inside-87);
+    sourceLink(r.url,pad,y,inside,step);
+  });
+
   const rows=33, rowHeight=18.85;
   const appendix=ranked?copy("職業興趣相似度","Career interest similarities"):copy("職業一覽 · 不分排名","Career index · Unranked");
   const cols=[49,83,122,146,365,395,423,451,479,507,535];
   const labels=[copy("排名","Rank"),copy("相似度","Match"),"HKHC",copy("職業","Occupation"),copy("代碼","Code"),...areas];
   for(let start=0; start<jobs.length; start+=rows) {
     const slice=jobs.slice(start,start+rows);
-    sheet("07    /    "+(start+1)+"–"+(start+slice.length)+"    /    "+jobs.length,appendix);
+    sheet("09    /    "+(start+1)+"–"+(start+slice.length)+"    /    "+jobs.length,appendix);
     const guide=ranked ? (provisional ? copy("暫定排名","Tentative ranks") : copy("同分並列","Ties share a rank")) :
       copy("按卡號排列，未有相似度","Card order, no similarity available");
     text(guide+"     /     "+copy("O*NET 主要興趣代碼及六項評分（1 至 7）","O*NET interest code and six ratings (1–7)"),pad,107,10.4,muted);

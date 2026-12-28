@@ -6,7 +6,7 @@ import type { DirectoryState } from "./components/InterestGuide.tsx";
 import { creator, reprint } from "./utils/education.ts";
 import { CardMotion, useArtBackground } from "./utils/useArtBackground.ts";
 import { t } from "../lib/i18n";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
   BookOpen,
@@ -39,6 +39,12 @@ import "./components/hongKong.css";
 import { CardDeckGallery } from "./components/CardDeckGallery.tsx";
 import { codeGallery, type GallerySnapshot } from "./components/galleryState.ts";
 import { PortalBar } from "./components/PortalBar.tsx";
+import { ResearchLink } from "./components/ResearchLink.tsx";
+const ResearchLibrary=lazy(()=>import("./components/ResearchLibrary.tsx").catch(()=>({
+  default:({initialLang}:{initialLang:Lang})=><main className="load-page">
+    <button type="button" className="pill-btn" onClick={()=>location.reload()}>{initialLang==="tc"?"重新載入研究資料庫":"Reload research library"}</button>
+  </main>,
+})));
 type AppView = "quiz" | "cards" | "compare" | "deck" | GuideView;
 
 const entry = entryParams(new URL(window.location.href));
@@ -58,10 +64,17 @@ function example(preset: Omit<QuizInput, "step">, mode: QuizInput["mode"], form?
 }
 
 export function App() {
-  const { cards, search } = useCareers();
-  const { extra, load, retry } = useFullLibrary(fullEntry);
   const preferred = entry.get("lang");
   const lang = preferred === "en" || preferred === "tc" ? preferred : visitorLang();
+  if(entry.get("view")==="references") return <Suspense fallback={<main className="load-page" role="status">
+    {lang==="tc"?"載入研究資料庫…":"Loading research library…"}
+  </main>}><ResearchLibrary initialLang={lang}/></Suspense>;
+  return <QuestLoader lang={lang}/>;
+}
+
+function QuestLoader({lang}:{lang:Lang}) {
+  const { cards, search } = useCareers();
+  const { extra, load, retry } = useFullLibrary(fullEntry);
   const data = search.value ?? cards.value;
   if (!data || (fullEntry && !extra)) return <main className="load-page">
     <LoadNotice lang={lang} load={fullEntry ? load : cards}
@@ -440,6 +453,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           </nav>
 
           <div className="top-actions">
+            {!focused && <ResearchLink lang={lang} header/>}
             <button
               type="button"
               id="topbar-advisor-btn"

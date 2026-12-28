@@ -7,6 +7,9 @@
 | `?lang=tc&view=quiz` | New quiz, individual ratings first | 新測驗，預設逐項評分 |
 | `?lang=en&sample=varied` | Synthetic picture-pair example with tentative RSC | 圖像配對示範，暫定角色 RSC |
 | `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=report#self-discovery` | Jump to the adult AES reflection and the ratings behind it | 直接查看成人逐項評分的 AES 例子與依據 |
+| `?lang=tc&view=references` | Search the research library | 搜尋研究資料庫 |
+| `?lang=en&view=references&topic=search` | Research on job search and work samples | 求職及作品示例的參考資料 |
+| `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=reflection` | Adult AES story at the rehearsal | 成人 AES 排練情境 |
 | `?lang=tc&sample=varied&chapter=reflection` | Try the RSC reflection in chapter six | 第六頁的 RSC 自我探索示範 |
 | `?lang=tc&sample=varied&chapter=report` | Full sample report and downloads | 完整示範報告及下載 |
 | `?lang=tc&view=characters` | All 120 characters in 30 categories | 30 個類別，共 120 個角色 |
@@ -22,9 +25,23 @@ Use `lang=en` or `lang=tc` on any example. Keep a real report open in its origin
 
 ## From answers to a report · 從作答到報告
 
-The first chapter shows counts and examples from actual responses. Each of the next three chapters explains one position in the interest order. A shared position keeps the tied letters together. Chapter five presents the character or the guide. Chapter six invites a short reflection. Chapter seven uses the first three entries in the full similarity ranking. Tied percentages share their global rank. Unranked results show exploration examples with no invented percentage. Use Full report at any step.
+The first chapter shows counts and examples from actual responses. Each of the next three chapters explains one position in the interest order. A shared position keeps the tied letters together. Chapter five presents the character or the guide. Chapter six offers four situations for a named character. An open or tied result offers a choice of tasks. Chapter seven uses the first three entries in the full similarity ranking. Tied percentages share their global rank. Unranked results show exploration examples with no invented percentage. Use Full report at any step.
 
-故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁提供一個反思情境。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁可以切換角色的四個生活情境。同分或未有配對時，讀者可以先比較分工。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+
+### Four situations for each character · 每個角色的四個情境
+
+Each of the 120 ordered codes has separate examples for study, a hobby, job search and work. A question about an obstacle opens each example, followed by something observable to try and a question about the experience. Students see study first. Adults see work first. Switching examples leaves the quiz and the comparison order unchanged. The full report and directory show all four together.
+
+For AES, a player at the back of a rehearsal enters late. Would moving the cue above the music stand help? Repeat the phrase and ask when it was visible. Would the extra rehearsal still be interesting without an audience? Another code can draw on the same occupation but explore a different part of the work. A simulation is an occasion to compare preferences. It cannot establish competence or personality.
+
+每個角色均有學習、興趣活動、求職及在職四個情境。每個例子先提出一個難處，再試一個看得到效果的做法，最後追問哪個環節吸引自己。學生版先顯示學習，成人版先顯示在職。切換情境不會改動作答或職業排名。角色圖鑑及完整報告會同時展示四個情境。
+
+以 AES 為例，樂手遲了入拍，坐在後排看得見起拍嗎？試把手勢提高，重奏同一句，請樂手指出哪一刻看清楚。即使沒有觀眾，還想多排一次嗎？求職及在職情境取材自該角色十個相關職業之一。不同角色可以借用相同職業，比較不同任務。這些練習供讀者反思興趣，不能判定性格或能力。
+
+The book link opens a separate tab with the language and topic only. Neither the selected character nor the learner's answers travel with it. Library searches run on the device. Each entry links to the original publication and distinguishes its finding, an application written for this app and a limit on interpretation. The local library remains available offline. Opening the original publications requires a connection.
+
+書本連結在新分頁開啟，只帶語言和主題，不會傳送角色或答案。資料庫在裝置上搜尋，分開說明每項資料的重點、本站的應用例子和解讀限制。離線時仍可查閱資料庫，開啟原文則需要連線。
 
 ### How the reflection works · 自我探索的設計
 
@@ -81,9 +98,9 @@ For ARE, compare placements for a team shirt print and ask what happens when som
 
 ## Save a copy · 保存副本
 
-The PDF has six opening pages covering the profile, reflection, six job examples, response record, method and sources, and a career exercise. Pages 7–34 list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four exercises on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
+The PDF has six opening pages covering the profile, reflection, six job examples, response record, method and sources, and a career exercise. Page 7 has four practical exercises. Page 8 links to the sources by number. Pages 9–36 list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four exercises on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
 
-PDF 首六頁包括興趣組合、自我探索、六個職業例子、作答紀錄、方法與來源和練習。第 7 至 34 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
+PDF 首六頁包括興趣組合、自我探索、六個職業例子、作答紀錄、方法與來源和練習。第 7 頁列出四個情境及追問，第 8 頁按編號列出可點選的參考資料。第 9 至 36 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
 
 Files are generated locally on request. Save them before reloading. A saved copy can disclose interests and answers to anyone with access to the file.
 
@@ -101,6 +118,7 @@ For measurement context see the [Interest Profiler manual](https://www.onetcente
 
 Use `npm test`, `npm run lint`, `npm run build`, `npm run build:365` and `npm run build:singlefile`. Optional browser tests in `scripts/education/` use a local Playwright installation and `CARD_APP_URL` ending with a slash. Set `BROWSER=webkit` to exercise the second engine.
 
+- `check_life_cases.cjs` covers lesson and work defaults, context switches, independent source tabs, the report and changes of character. `check_reference_library.cjs` exercises the filters, search, language and size of the navigation.
 - `check_result_story.cjs` and `check_character_cases.cjs` exercise the reveal, ties, guide and ranking.
 - `check_holland.cjs` and `check_profile_catalogue.cjs` check filters, all characters, practice text, illustrated careers and report percentages.
 - `check_character_cards.cjs` checks card faces, touch and keyboard controls, category paging, career selection, shared saves, comparisons, AI coach selection and navigation. Set `CHARACTER_SHOTS` to save screenshots.

@@ -11,7 +11,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RAC: {
     tc: entry(
       "讓造型經得起日常使用",
-      "你會把漂亮的杯沿疊起來試，找出好看又好收納的做法。",
+      "把漂亮的杯沿疊起來試，找出好看又好收納的做法。",
       "反覆微調曲線，容易花光試用的時間。",
       "試做一件小器皿，看看自己最期待塑形、量度還是聽用家意見。",
       "查一查杯沿厚度怎樣影響疊放。",
@@ -33,7 +33,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RAE: {
     tc: entry(
       "用實物打開話題",
-      "你能用兩個印花紙袋，讓店主說清楚想給客人甚麼感覺。",
+      "用兩個印花紙袋，讓店主說清楚想給客人甚麼感覺。",
       "急於取得認同，可能只展示自己最喜歡的一款。",
       "替小店試做一次包裝，分辨自己較享受手作、設計還是提案。",
       "了解油墨在兩種袋紙上的吸收差異。",
@@ -55,7 +55,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RAI: {
     tc: entry(
       "從一對翅膀找線索",
-      "你能保留摺法，只換紙張，從細微形變找到下一個設計問題。",
+      "保留摺法，只換紙張，從細微形變找到下一個設計問題。",
       "一次成功的試摺可能令你太早認定原因。",
       "參加一次材料工作坊，留意你想多做幾件作品還是追查變形原因。",
       "查閱紙紋方向與摺痕的關係。",
@@ -77,7 +77,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RAS: {
     tc: entry(
       "把手藝傳到另一雙手",
-      "示範一針再讓朋友選線色，你能給初學者一點創作空間。",
+      "示範一針再讓朋友選線色，能給初學者一點創作空間。",
       "替對方補好每一針，可能令他沒有機會掌握手勢。",
       "試帶一節修補活動，記下自己何時想專心縫製，何時樂於停下來教。",
       "找出疏針和密針各適合哪種布料。",
@@ -99,7 +99,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RCA: {
     tc: entry(
       "逐格砌出心中的畫面",
-      "你能把海岸線拆成小格，讓隊友接手時仍然看得到整個圖案。",
+      "把海岸線拆成小格，讓隊友接手時仍然看得到整個圖案。",
       "過早固定格線，可能錯過實物拼出來更有趣的效果。",
       "試做一幅小型拼畫，看看按圖施工和改動構圖各有甚麼吸引力。",
       "認識磚縫寬度如何改變成品尺寸。",
@@ -121,7 +121,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RCE: {
     tc: entry(
       "讓全隊知道何時可以開始",
-      "你會把試音結果變成清楚的綵排決定，讓台前幕後都有準備。",
+      "把試音結果變成清楚的綵排決定，讓台前幕後都有準備。",
       "只看器材清單，可能聽不到台上隊員的疑慮。",
       "在活動中輪流做音響助手和舞台聯絡，看看喜歡哪一種責任。",
       "畫出聲音由咪高峰到揚聲器的路徑。",
@@ -131,7 +131,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Give the team a clear start signal",
-      "You can turn sound checks into a rehearsal decision that both stage and crew understand.",
+      "Could you turn sound checks into a rehearsal decision that both stage and crew understand?",
       "A completed equipment list can drown out a performer's concern.",
       "Rotate between sound assistant and stage liaison at an event. Which responsibility suits you?",
       "Trace the sound path from a microphone to a speaker.",
@@ -143,7 +143,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RCI: {
     tc: entry(
       "沿着訊號逐步查證",
-      "你會保留每次試驗的紀錄，讓下一位接手的人知道問題出在哪裏。",
+      "保留每次試驗的紀錄，讓下一位接手的人知道問題出在哪裏。",
       "太依賴既定次序，容易漏看清單以外的線索。",
       "試一次模擬故障排查，問自己是否也喜歡覆核別人的維修紀錄。",
       "用方塊圖認識收音機各部分的功能。",
@@ -165,7 +165,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RCS: {
     tc: entry(
       "讓新手找得到下一步",
-      "你會從別人停頓的位置，找出工具擺放和標籤可以改進的地方。",
+      "從別人停頓的位置，找出工具擺放和標籤可以改進的地方。",
       "每個問題都加一張標籤，反而令工作枱更難看清。",
       "試為社區工作室當值，看看你較享受整理工具還是協助新會員。",
       "認識按用途和按使用次數收納的分別。",
@@ -187,7 +187,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   REA: {
     tc: entry(
       "讓一個構思動起來",
-      "你能先造出會擺動的鯨尾，讓隊友看見花車的可能性。",
+      "先造出會擺動的鯨尾，讓隊友看見花車的可能性。",
       "示範效果搶眼，容易低估整隊人推動和收納的難度。",
       "試做一場巡遊模型展示，留意自己最想接手製作、造型還是帶隊。",
       "了解支點位置如何影響擺動幅度。",
@@ -209,7 +209,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   REC: {
     tc: entry(
       "親身走過才分工",
-      "你會先走一遍開檔流程，令時間表貼近實際工序。",
+      "先走一遍開檔流程，令時間表貼近實際工序。",
       "以自己的速度分配工作，可能令新手追不上。",
       "試負責半天市集，記下你想留在攤位操作還是統籌多個崗位。",
       "畫出開檔前哪些工序必須依次完成。",
@@ -231,7 +231,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   REI: {
     tc: entry(
       "走過現場再說服人",
-      "你把沿途坡度和休息點變成具體理據，方便同行者一起揀路。",
+      "把沿途坡度和休息點變成具體理據，方便同行者一起選擇路線。",
       "熟悉路線後，容易忘記初次到訪的人需要更多時間。",
       "試帶一次校園導賞，看看較享受實地勘察還是向人解釋取捨。",
       "了解等高線疏密和斜坡的關係。",
@@ -253,7 +253,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RES: {
     tc: entry(
       "帶出下一位示範者",
-      "你把單車檢查拆成人人可以示範的小任務，讓義工也試試帶人。",
+      "把單車檢查拆成人人可以示範的小任務，讓義工也試試帶人。",
       "太快交棒，可能忽略義工還不敢回答的問題。",
       "輪流試做器材助手和義工組長，記下哪種責任令你期待下次活動。",
       "讀單車說明書，分清日常觀察和要交技師處理的項目。",
@@ -275,7 +275,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RIA: {
     tc: entry(
       "用光影驗證想像",
-      "你會移動光源，看清影子怎樣變，再用觀察結果營造氣氛。",
+      "移動光源，看清影子怎樣變，再用觀察結果營造氣氛。",
       "追求意外的光影效果，可能忘了觀眾要看清甚麼。",
       "試為同一場景做展品照明和戲劇燈光，看看哪種目標較吸引你。",
       "了解光源距離與影子大小的關係。",
@@ -297,7 +297,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RIC: {
     tc: entry(
       "把偏差變成可重做的測試",
-      "你用地上的直線做基準，能把「有點歪」說得更準確。",
+      "用地上的直線做基準，能把「有點歪」說得更準確。",
       "不斷收窄誤差，有時會忘記實際需要多準。",
       "試做模型測試紀錄，想想長時間覆核和臨場修正哪一項更適合你。",
       "找出基準線和容許誤差各有甚麼用途。",
@@ -319,7 +319,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RIE: {
     tc: entry(
       "讓改善有證據可看",
-      "你會把兩種搭架方式並排試，讓隊友親眼看見差異。",
+      "把兩種搭架方式並排試，讓隊友親眼看見差異。",
       "最快完成的做法，未必是另一位隊員最容易學的。",
       "體驗一次流程改善工作，分辨自己喜歡試工具、分析還是帶人轉用新方法。",
       "認識完成時間、耗力和穩定度三種衡量方法。",
@@ -341,7 +341,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RIS: {
     tc: entry(
       "為不同的人試出合適工具",
-      "你會一邊觀察握球，一邊問使用者的感覺，讓選擇更貼近本人。",
+      "一邊觀察握球，一邊問使用者的感覺，讓選擇更貼近本人。",
       "看到某個動作有改善，可能太快把原因歸於器材。",
       "試做體育活動助手，看看你較想改良器材還是陪人學習新動作。",
       "了解球的大小、質感和握法有甚麼關係。",
@@ -363,7 +363,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RSA: {
     tc: entry(
       "讓別人的點子演出來",
-      "你會跟着小朋友的配音改手偶動作，把他們的想像放進故事。",
+      "跟着小朋友的配音改手偶動作，把他們的想像放進故事。",
       "太投入操控手偶，可能錯過安靜參加者的反應。",
       "參與一次手偶劇，分別試做道具和帶領活動，記低哪一段最投入。",
       "認識嘴形、節奏和角色表情的關係。",
@@ -385,7 +385,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RSC: {
     tc: entry(
       "教到對方自己做得到",
-      "你把收拾睡袋拆成看得見的步驟，新手下次可以照圖自己做。",
+      "把收拾睡袋拆成看得見的步驟，新手下次可以照圖自己做。",
       "一見對方停下就接手，可能看不到他真正的難處。",
       "試帶一次露營入門活動，想想較享受示範、陪人練習還是整理教材。",
       "查閱睡袋的保養指引，分清運送和長期存放的要求。",
@@ -407,7 +407,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RSE: {
     tc: entry(
       "帶到全組都接得上",
-      "你能用短節拍建立默契，再讓其他人接棒帶領。",
+      "用短節拍建立默契，再讓其他人接棒帶領。",
       "全組聽起來很整齊，可能仍有人只是在跟旁邊的人。",
       "試做一次節奏活動的領拍和導師，看看你喜歡表演還是培養下一位領拍。",
       "認識拍子、重音和速度的分別。",
@@ -429,7 +429,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   RSI: {
     tc: entry(
       "試出同伴聽得明的提示",
-      "你會換一種口令再試，找出兩個人容易一起跟上的節奏。",
+      "換一種口令再試，找出兩個人容易一起跟上的節奏。",
       "只看動作是否同步，可能忽略哪一種提示令同伴緊張。",
       "試一次岸上協作訓練，留意你較喜歡示範動作還是觀察學習過程。",
       "了解視覺和聲音提示在嘈雜環境各有甚麼限制。",
@@ -451,7 +451,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IAC: {
     tc: entry(
       "把聽見的細節記下來",
-      "你能從反覆聆聽中發現音長差異，再發明一套記得住的符號。",
+      "從反覆聆聽中發現音長差異，再發明一套記得住的符號。",
       "記號只有自己看得懂，別人就難以重現你聽到的旋律。",
       "試做一頁自然聲音筆記，想想你最想花時間在辨音、編排還是整理資料。",
       "了解音高、音長和音色分別描述甚麼。",
@@ -473,7 +473,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IAE: {
     tc: entry(
       "從兩個版本找到故事開頭",
-      "你善於從傳說的分歧引出疑問，讓聽眾想追看證據。",
+      "從傳說的分歧引出疑問，讓聽眾想追看證據。",
       "一個精彩的開場，容易讓尚待查證的細節聽來像事實。",
       "試寫研究摘要和節目提案各一份，看看哪種讀者令你更有動力。",
       "分清最早找到的記載與事件發生日期。",
@@ -495,7 +495,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IAR: {
     tc: entry(
       "從自然形態想出新設計",
-      "你能把壁虎腳掌的觀察轉化成兩款可摸、可比較的鞋底紋理。",
+      "把壁虎腳掌的觀察轉化成兩款可摸、可比較的鞋底紋理。",
       "外形相似，功能卻可能要靠另一種結構才能做到。",
       "試一次仿生設計，看看最想深入的是生物原理、畫草圖還是製作模型。",
       "了解壁虎趾墊的微細結構如何幫助附着。",
@@ -517,7 +517,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IAS: {
     tc: entry(
       "讓舊街景為新街坊帶路",
-      "你會把照片裏的細節和今天的路口連起來，讓陌生的地方有故事可循。",
+      "把照片裏的細節和今天的路口連起來，讓陌生的地方有故事可循。",
       "熟悉舊地名後，容易忘記新街坊只看得到現在的招牌。",
       "試做一段社區導賞，看看查史料、畫路線和陪人試走哪一段最吸引你。",
       "分辨舊地圖上的地名、比例和方位。",
@@ -539,7 +539,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ICA: {
     tc: entry(
       "用看得見的線索重建時間",
-      "你會把招牌、碼頭和岸線整理成一幅可以追查來歷的圖像。",
+      "把招牌、碼頭和岸線整理成一幅可以追查來歷的圖像。",
       "整齊的時間線有時會蓋過互相矛盾的線索。",
       "試替相片做編目和展板，留意你偏愛查證年代還是說明變化。",
       "了解拍攝日期和相片出版日期可以相隔多久。",
@@ -561,7 +561,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ICE: {
     tc: entry(
       "把數字變成可商量的選擇",
-      "你能把印刷報價拆開，指出組員真正可以改動的一項成本。",
+      "把印刷報價拆開，指出組員真正可以改動的一項成本。",
       "太着眼每張單價，可能漏計印多了用不完的數量。",
       "替活動比較兩份報價，看看核算、採購和向人解釋各佔多少心力。",
       "分清固定開支、單價和實際用量。",
@@ -583,7 +583,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ICR: {
     tc: entry(
       "從時間紀錄追查怪聲",
-      "你會把異響和維修時間放在一起，縮小模型需要測試的範圍。",
+      "把異響和維修時間放在一起，縮小模型需要測試的範圍。",
       "兩件事接近同一時間發生，未必代表其中一件造成另一件。",
       "試做一次模擬故障調查，看看偏好分析紀錄還是親手重現問題。",
       "認識齒輪轉速和重複聲音之間的關係。",
@@ -605,7 +605,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ICS: {
     tc: entry(
       "在細節中認出物主",
-      "你能有次序地排除不符的紀錄，也顧及失主焦急的心情。",
+      "有次序地排除不符的紀錄，也顧及失主焦急的心情。",
       "太想快些幫忙，問話時可能不小心透露了答案。",
       "試做失物處的模擬個案，想想自己是否享受同時核證資料和安撫別人。",
       "了解認領流程中哪些特徵要由物主主動說出。",
@@ -615,7 +615,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Find the owner in the details",
-      "You can rule out mismatched records while keeping an anxious owner in mind.",
+      "Could you rule out mismatched records while keeping an anxious owner in mind?",
       "A wish to help quickly can give away the very detail you need to verify.",
       "Try a mock lost-property desk. Would you enjoy checking claims while reassuring people?",
       "Learn which identifying features the owner should supply unprompted.",
@@ -627,7 +627,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IEA: {
     tc: entry(
       "把冷門展品變成開場謎題",
-      "你會從觀眾的腳步找出一個被忽略的題材，再提出新切入點。",
+      "從觀眾的腳步找出一個被忽略的題材，再提出新切入點。",
       "停留時間長可能只因看不明白，未必代表投入。",
       "試策劃一個小展覽，分辨自己想繼續研究觀眾、設計故事還是爭取支持。",
       "了解停留時間和觀眾回憶各可以反映甚麼。",
@@ -649,7 +649,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IEC: {
     tc: entry(
       "先定條件再推薦場地",
-      "你能把交通、租金和使用限制放在同一頁，方便團隊比較。",
+      "把交通、租金和使用限制放在同一頁，方便團隊比較。",
       "最容易量化的開支，可能蓋過參加者出入是否方便。",
       "參與一次場地篩選，看看你更願意做資料分析還是主持取捨討論。",
       "認識基本租金以外的按金、加時費和取消條款。",
@@ -671,7 +671,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IER: {
     tc: entry(
       "找出人龍停住的地方",
-      "你會先觀察人流，再用一個小改動驗證攤主是否值得重排場地。",
+      "先觀察人流，再用一個小改動驗證攤主是否值得重排場地。",
       "縮短眼前的人龍，有可能把擠塞推到另一個入口。",
       "營運工作常要邊做邊決定。試在繁忙時段向負責人提出一次改動，看看感受如何。",
       "了解抵達人數和每分鐘服務人數怎樣影響等候。",
@@ -693,7 +693,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IES: {
     tc: entry(
       "從離開的原因找出留下的條件",
-      "你會聽幾段離會經歷，把共通困難轉成幹事可以試行的支援。",
+      "聽幾段離會經歷，把共通困難轉成幹事可以試行的支援。",
       "最常聽到的原因，可能蓋過少數人更迫切的需要。",
       "會員工作既要聆聽也要爭取資源。各試一次訪談和提案，留意哪一項最耗神。",
       "了解自願參與和匿名回應的分別。",
@@ -715,7 +715,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IRA: {
     tc: entry(
       "令看不見的風有節奏",
-      "你會從不同帆角的轉動中發現規律，再用形狀把規律表現出來。",
+      "從不同帆角的轉動中發現規律，再用形狀把規律表現出來。",
       "一心想讓模型轉得好看，可能同時改了太多條件。",
       "試把紙帆做成科學示範和動態展品，分辨解釋原理和創作各有甚麼吸引力。",
       "認識受風面積和轉動方向的關係。",
@@ -737,7 +737,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IRC: {
     tc: entry(
       "讓預測接受重量考驗",
-      "你會先寫下預測，再逐步加重，令紙橋的差別有紀錄可查。",
+      "先寫下預測，再逐步加重，令紙橋的差別有紀錄可查。",
       "太想證實原先的預測，可能忽略橋腳位置也改變了。",
       "試跟足一份測試程序，再自己設計一份，看看哪種工作自由度較合適。",
       "了解跨度、摺形和承重各代表甚麼。",
@@ -759,7 +759,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IRE: {
     tc: entry(
       "把漏水的發現變成提案",
-      "你會用接水杯收集前後數據，令改善花盆的建議容易理解。",
+      "用接水杯收集前後數據，令改善花盆的建議容易理解。",
       "只展示變化最大的一天，可能令大家高估成效。",
       "環保項目要長期追蹤也要定期匯報。試做一週紀錄和一次簡報，看看能否兼顧。",
       "認識水量、時段和量杯刻度之間的關係。",
@@ -781,7 +781,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   IRS: {
     tc: entry(
       "由使用者決定甚麼才就手",
-      "你會觀察拉鏈卡住的動作，再讓使用者試出舒服的繩圈長度。",
+      "觀察拉鏈卡住的動作，再讓使用者試出舒服的繩圈長度。",
       "自己覺得方便的改動，可能令對方操作其他物件時更麻煩。",
       "試做一次輔助用品設計，留意你是否願意按使用者意見多次重做。",
       "認識握距和物件表面對抓握的影響。",
@@ -803,7 +803,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ISA: {
     tc: entry(
       "讓一個猜想帶出科學故事",
-      "你會讓孩子先猜月形，再用光和球把不同觀點演出來。",
+      "讓孩子先猜月形，再用光和球把不同觀點演出來。",
       "揭曉太精彩，孩子可能記得影戲卻說不出月相的原因。",
       "試分別寫科普短文和帶現場示範，看看你喜歡哪種解說方式。",
       "了解月相與觀察位置和受光面的關係。",
@@ -825,7 +825,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ISC: {
     tc: entry(
       "替陌生路線找出安心的走法",
-      "你會從車程差異和新生的疑問，整理出一份跟得上的轉車指引。",
+      "從車程差異和新生的疑問，整理出一份跟得上的轉車指引。",
       "時間表排得太密，一班車延誤便會令整段指引失效。",
       "試做一週交通資訊更新，想想你能否接受服務工作中反覆核對的部分。",
       "分清班次、候車時間和步行轉車時間。",
@@ -847,7 +847,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ISE: {
     tc: entry(
       "把查證變成大家都會做的事",
-      "你能邀請朋友一起找回原文，讓查證過程成為下一次的示範。",
+      "邀請朋友一起找回原文，讓查證過程成為下一次的示範。",
       "太快指出誤差，可能令分享消息的人不敢再提問。",
       "試主持一次查證練習，留意自己喜歡獨立追資料還是帶領有不同意見的討論。",
       "分清原始報告、二手摘要和意見。",
@@ -869,7 +869,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ISR: {
     tc: entry(
       "用一次試拉打開對話",
-      "你會先聽同伴的預測，再讓他親手用模型找證據。",
+      "先聽同伴的預測，再讓他親手用模型找證據。",
       "過早暗示哪一種滑輪較省力，會少了聽見同伴推理的機會。",
       "試帶小型實驗，看看你喜歡研究裝置還是追問別人怎樣理解它。",
       "了解滑輪組如何改變施力和拉繩距離。",
@@ -891,7 +891,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ACE: {
     tc: entry(
       "從散場那一刻倒着想",
-      "你會先想觀眾想帶走甚麼，再把節目排成一段有起伏的晚上。",
+      "先想觀眾想帶走甚麼，再把節目排成一段有起伏的晚上。",
       "太着緊結尾的氣氛，可能把換場時間壓得太短。",
       "試寫節目構思和執行時間表，看看是否享受把創意帶進場地限制之中。",
       "了解演出時間、換場和撤場各需要預留甚麼。",
@@ -913,7 +913,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ACI: {
     tc: entry(
       "讓舊字款說出它的年代",
-      "你會從筆畫找到視覺線索，替封套挑選有來歷的字形。",
+      "從筆畫找到視覺線索，替封套挑選有來歷的字形。",
       "喜歡一種復古感覺，可能令你把不同年代的字款當成同一時期。",
       "試做一次字款資料搜集和限時排版，看看你需要多少研究時間才能放心交稿。",
       "認識襯線、筆畫粗幼和字面比例。",
@@ -935,7 +935,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ACR: {
     tc: entry(
       "把牆上的節奏變成安裝次序",
-      "你能先看相框之間的留白，再編出一套大家跟得上的佈置次序。",
+      "先看相框之間的留白，再編出一套大家跟得上的佈置次序。",
       "太依賴正面草圖，容易忽略從門口望入來的角度。",
       "試做桌面展牆，分辨自己喜歡策劃視覺、量尺寸還是親手佈展。",
       "了解視線高度與相框中心線的關係。",
@@ -945,7 +945,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Turn visual rhythm into an installation order",
-      "You can translate the empty spaces between frames into a hanging sequence others can follow.",
+      "Could you translate the empty spaces between frames into a hanging sequence others can follow?",
       "A front view can hide what a visitor sees through the doorway.",
       "Try a tabletop gallery. Do you prefer visual planning, measurements or installing the work?",
       "Learn how viewing height relates to the centre line of a frame.",
@@ -957,7 +957,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ACS: {
     tc: entry(
       "把觸感編成一段旅程",
-      "你能將材料按感覺排序，給參觀者一個說出細微差別的機會。",
+      "將材料按感覺排序，給參觀者一個說出細微差別的機會。",
       "預先說出自己想營造的感覺，可能影響對方的描述。",
       "試做互動展品，問自己是否願意為不同參加者重排原先的創作。",
       "了解質感、軟硬度和溫度是不同的觸覺線索。",
@@ -979,7 +979,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AEC: {
     tc: entry(
       "把靈感變成全隊看得懂的提示",
-      "你能把風車的轉動化成一連串燈光提示，讓燈光組抓到同一節奏。",
+      "把風車的轉動化成一連串燈光提示，讓燈光組抓到同一節奏。",
       "創意一有變化就改指令，容易令隊員手持不同版本。",
       "試為短演出兼任設計和叫場，看看即場協調會否影響你創作的樂趣。",
       "認識燈光提示的觸發點、轉換時間和完成狀態。",
@@ -989,7 +989,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Turn inspiration into cues a crew can read",
-      "You can turn a windmill's motion into lighting cues that give the crew a shared rhythm.",
+      "Could you turn a windmill's motion into lighting cues that give the crew a shared rhythm?",
       "Changing cues as ideas arrive can leave people working from different drafts.",
       "Design and call a short show. How does live coordination affect your enjoyment of creating?",
       "Learn the trigger, transition time and end state of a lighting cue.",
@@ -1001,7 +1001,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AEI: {
     tc: entry(
       "在觀眾最想知道時揭曉",
-      "你會為一個驚喜試兩種鋪排，再從觀眾反應調整節奏。",
+      "為一個驚喜試兩種鋪排，再從觀眾反應調整節奏。",
       "一個向前傾的動作可以有多種原因，未必代表期待。",
       "試領導兩次小演出，看看你較想花時間創作橋段還是了解觀眾反應。",
       "了解懸念、提示和揭曉在表演中的作用。",
@@ -1023,7 +1023,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AER: {
     tc: entry(
       "讓整隊人走進同一個鏡頭",
-      "你會把腦中的畫面畫成移動路線，方便演員和攝影組互相配合。",
+      "把腦中的畫面畫成移動路線，方便演員和攝影組互相配合。",
       "只顧鏡頭流暢，容易低估演員轉身和讓路需要的空間。",
       "試輪流做導演和攝影助手，看看哪個位置最能發揮你的創意。",
       "認識景別、視線和鏡頭移動的關係。",
@@ -1045,7 +1045,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AES: {
     tc: entry(
       "替每個人設計入場方式",
-      "你能讓舞蹈保留整體形狀，同時給怕羞的隊員一個自在的位置。",
+      "讓舞蹈保留整體形狀，同時給怕羞的隊員一個自在的位置。",
       "為了照顧所有意見，可能令隊員摸不清最後的安排。",
       "試帶一段小組舞，看看編舞、鼓勵參與和作最後決定哪樣最有挑戰。",
       "認識群舞中的隊形、間距和進場節拍。",
@@ -1055,7 +1055,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Give everyone a way into the dance",
-      "You can preserve a group shape while offering a shy dancer a comfortable place to start.",
+      "Could you preserve a group shape while offering a shy dancer a comfortable place to start?",
       "Keeping every suggestion open can leave the group unclear about the final plan.",
       "Lead a short dance. Which stretches you most, choreography, encouragement or making a final call?",
       "Learn how formations, spacing and entry beats fit together.",
@@ -1067,7 +1067,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AIC: {
     tc: entry(
       "讓想像經得起時間線核對",
-      "你會把重複的一天寫出變化，同時為讀者保留能追查的線索。",
+      "把重複的一天寫出變化，同時為讀者保留能追查的線索。",
       "忙着填補每一個時間漏洞，可能令故事失去推進的力量。",
       "試用同一份史料寫小說和做資料核對，想想你想為哪一項負責。",
       "分辨史實、合理推測和虛構設定。",
@@ -1077,7 +1077,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Keep an imagined world consistent in time",
-      "You can vary a repeating day while leaving readers clues they can trace across scenes.",
+      "Could you vary a repeating day while leaving readers clues they can trace across scenes?",
       "Filling every gap in a chronology can stall the story.",
       "Use one archive for fiction and for fact-checking. Which responsibility would you want on a team?",
       "Distinguish a historical fact, a plausible inference and a fictional premise.",
@@ -1089,7 +1089,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AIE: {
     tc: entry(
       "把一程電車變成玩家的選擇",
-      "你從舊街景找出可以互動的細節，令團隊具體看見玩法。",
+      "從舊街景找出可以互動的細節，令團隊具體看見玩法。",
       "太想保留每個歷史細節，可能把真正有趣的選擇藏起來。",
       "試向同伴提案一個關卡，看看你樂於修改玩法，還是想專注世界設定。",
       "了解玩家目標、可選行動和後果的關係。",
@@ -1111,7 +1111,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AIR: {
     tc: entry(
       "把海底的光帶到桌面",
-      "你會把水下街景的想像化成透明模型，讓人看得見光線怎樣移動。",
+      "把水下街景的想像化成透明模型，讓人看得見光線怎樣移動。",
       "沉醉於光效時，可能忘記模型原本要表達的空間關係。",
       "試做場景概念圖和實體樣辦，看看自己更喜歡哪一種修改過程。",
       "了解光由空氣進入水中時方向怎樣改變。",
@@ -1133,7 +1133,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   AIS: {
     tc: entry(
       "讓孩子自己找到故事的答案",
-      "你會把兔子的真實習性藏進故事，讓孩子有線索可以推理。",
+      "把兔子的真實習性藏進故事，讓孩子有線索可以推理。",
       "太喜歡原定的結局，容易略過孩子另有根據的猜想。",
       "試編寫和帶領同一次故事活動，看看你較享受安靜寫作還是即場回應。",
       "查找兔子的活動時間和躲藏習性，分清幻想元素。",
@@ -1155,7 +1155,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ARC: {
     tc: entry(
       "讓喜歡的輪廓可以再做一次",
-      "你把布袋線條和縫口位置記得清楚，下一件仍可保留原作的形狀。",
+      "把布袋線條和縫口位置記得清楚，下一件仍可保留原作的形狀。",
       "太早把試樣當成定稿，可能把不順手的細節也複製下去。",
       "試做一件獨立作品和三件小批量作品，看看重複製作會否影響興趣。",
       "認識布紋方向、縫份和成品尺寸的關係。",
@@ -1177,7 +1177,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ARE: {
     tc: entry(
       "把隊伍的動作穿在身上",
-      "你能從隊員的動作提煉出圖案，用一件樣辦令大家有具體意見可談。",
+      "從隊員的動作提煉出圖案，用一件樣辦令大家有具體意見可談。",
       "票數最高的圖案，穿上身活動時未必仍然清楚。",
       "試接一次隊衫設計，看看你喜歡自由創作，還是享受按客人意見改稿。",
       "了解布料伸展和印花位置如何影響圖案。",
@@ -1199,7 +1199,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ARI: {
     tc: entry(
       "在造型和穩定之間試角度",
-      "你會把線條變成立體模型，試出櫈腳交叉角度帶來的差別。",
+      "把線條變成立體模型，試出櫈腳交叉角度帶來的差別。",
       "模型站得穩，未必代表放大後適合承重。",
       "試參與家具模型評圖，看看你想繼續打磨外形還是了解結構測試。",
       "了解支撐範圍和重心位置怎樣影響穩定。",
@@ -1221,7 +1221,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ARS: {
     tc: entry(
       "讓手指告訴你怎樣改設計",
-      "你會把握柄上的受力位置畫出來，方便用家指出哪裏要改。",
+      "把握柄上的受力位置畫出來，方便用家指出哪裏要改。",
       "只照一個人的手形修改，可能令其他人更難使用。",
       "試為兩位用家改同一款手柄，體驗設計工作如何取捨不同需要。",
       "認識手指接觸面積與握柄粗幼的關係。",
@@ -1243,7 +1243,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ASC: {
     tc: entry(
       "讓街坊決定怎樣被聽見",
-      "你能把不同聲音串成沿途故事，也讓分享者保留選擇的空間。",
+      "把不同聲音串成沿途故事，也讓分享者保留選擇的空間。",
       "為了剪出流暢的導賞，可能刪去了說話者重視的語境。",
       "試做社區聲音導賞，看看你是否願意為取得同意和反覆核稿預留時間。",
       "認識錄音、剪輯和公開播放各自需要的同意。",
@@ -1253,7 +1253,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Give neighbours a say in how they are heard",
-      "You can weave voices into a walk while giving speakers choices about their contribution.",
+      "Could you weave voices into a walk while giving speakers choices about their contribution?",
       "A smooth edit can lose context the speaker considers important.",
       "Try a community audio walk. How do you feel about setting aside time for consent and repeated reviews?",
       "Explore how consent for recording, editing and public playback differs.",
@@ -1265,7 +1265,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ASE: {
     tc: entry(
       "把一個人的故事變成全場合唱",
-      "你會替一段經歷找出大家容易加入的部分，讓現場有共同的表達。",
+      "替一段經歷找出大家容易加入的部分，讓現場有共同的表達。",
       "氣氛愈熱烈，當事人可能愈難開口說想保留某個細節。",
       "試帶一場小型合唱，分辨你享受創作、教唱還是凝聚一群人。",
       "了解音域、句長和換氣位置如何影響合唱。",
@@ -1275,7 +1275,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Bring a room together around one story",
-      "You can find a phrase in a personal experience that gives a whole room a way to join in.",
+      "Could you find a phrase in a personal experience that gives a whole room a way to join in?",
       "Enthusiasm in the room can make it harder for the storyteller to ask for privacy.",
       "Lead a small singalong. Which do you enjoy most, writing, teaching or bringing people together?",
       "Learn how range, phrase length and breathing points affect group singing.",
@@ -1287,7 +1287,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ASI: {
     tc: entry(
       "讓一段回憶容得下不同版本",
-      "你用三格漫畫打開話題，讓長輩可以補充自己的街道記憶。",
+      "用三格漫畫打開話題，讓長輩可以補充自己的街道記憶。",
       "畫面太具體，有時會令對方順着你的版本回想。",
       "試做口述歷史小誌，想想在不同說法之間保留疑問會否令你不自在。",
       "了解個人回憶和同期地圖各有甚麼限制。",
@@ -1309,7 +1309,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ASR: {
     tc: entry(
       "把難說的心情演出來",
-      "你會透過醒獅動作，讓初來報到的人也能表達緊張和期待。",
+      "透過醒獅動作，讓初來報到的人也能表達緊張和期待。",
       "一個令全場發笑的橋段，也可能令有相似經歷的人感到尷尬。",
       "試做社區劇場的道具和排演，看看你較享受幕後製作還是陪演員找感覺。",
       "認識醒獅動作和傳統道具的文化含意。",
@@ -1331,7 +1331,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SAC: {
     tc: entry(
       "讓進步有自己的顏色",
-      "你會讓朋友選擇值得記住的一刻，將抽象的進步變成他認得出的記號。",
+      "讓朋友選擇值得記住的一刻，將抽象的進步變成他認得出的記號。",
       "太用心設計紀錄，可能令對方把填好每一格也當成壓力。",
       "試陪人做一週進度紀錄，看看持續跟進和設計工具哪一項更吸引你。",
       "分清過程目標和結果目標，為兩者各舉一例。",
@@ -1353,7 +1353,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SAE: {
     tc: entry(
       "為安靜的聲音找一個開場",
-      "你會帶頭做一個簡單手勢，讓平日少說話的人也能把心意傳出去。",
+      "帶頭做一個簡單手勢，讓平日少說話的人也能把心意傳出去。",
       "好意點名鼓勵，可能令不想被注視的人更有壓力。",
       "試帶一次可匿名參與的活動，看看你享受站在台前還是設計幕後的參與方式。",
       "了解自願發言和輪流點名對參與感的影響。",
@@ -1375,7 +1375,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SAI: {
     tc: entry(
       "讓畫畫的人先說明",
-      "你會由小朋友自己選的顏色和人物開始，讓他說出甚麼時候想有人陪。",
+      "由小朋友自己選的顏色和人物開始，讓他說出甚麼時候想有人陪。",
       "只憑顏色猜心情，容易把自己的解讀放進孩子的故事。",
       "試協助一節兒童藝術活動，了解陪伴、記錄和需要支援時的分工。",
       "了解觀察紀錄和主觀解釋有甚麼分別。",
@@ -1397,7 +1397,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SAR: {
     tc: entry(
       "讓道具配合演員的聲音",
-      "你會先聽演員想怎樣演，再替小狐狸做一副能配合語氣的面具。",
+      "先聽演員想怎樣演，再替小狐狸做一副能配合語氣的面具。",
       "太想令演員滿意，可能接下彼此矛盾的修改要求。",
       "試當一次服飾道具助手，練習在演員舒適、設計和交稿時間之間協商。",
       "了解面具的視野、通風和固定方式。",
@@ -1419,7 +1419,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SCA: {
     tc: entry(
       "把「可以到達」畫清楚",
-      "你會先問訪客的需要，再把升降機和斜道畫成一條可跟隨的路。",
+      "先問訪客的需要，再把升降機和斜道畫成一條可跟隨的路。",
       "一條適合某位訪客的路，未必能照顧所有出入需要。",
       "試做場地導向圖，看看你是否願意走遍現場，按訪客意見多次修訂。",
       "認識無障礙通道常用圖示和場地通告。",
@@ -1441,7 +1441,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SCE: {
     tc: entry(
       "令每個上車安排有人跟進",
-      "你能把零散的接送需要整理成司機可以逐班確認的安排。",
+      "把零散的接送需要整理成司機可以逐班確認的安排。",
       "太快答應每個方便的地點，可能令整條路線趕不及。",
       "試協調一次模擬接送，看看面對臨時改動時你能否清楚說明限制。",
       "了解上落客時間、座位數和路程如何互相影響。",
@@ -1463,7 +1463,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SCI: {
     tc: entry(
       "找出表格令人停筆的地方",
-      "你會留意新生在哪一頁猶豫，將多次求助整理成可改進的問題。",
+      "留意新生在哪一頁猶豫，將多次求助整理成可改進的問題。",
       "幫人填得太快，可能掩蓋了表格本身難明的字眼。",
       "試做服務櫃枱和改寫表格兩項工作，看看哪種幫助別人的方式更吸引你。",
       "分清必填、附條件填寫和選填欄目。",
@@ -1485,7 +1485,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SCR: {
     tc: entry(
       "從收件人的第一個動作開始",
-      "你會由一戶人的實際需要想起，把最常用的東西放在一開箱就拿得到的位置。",
+      "由一戶人的實際需要想起，把最常用的東西放在一開箱就拿得到的位置。",
       "習慣了標準清單，容易漏看某戶特別提出的份量。",
       "試參與物資整理，留意你較想了解家庭需要還是改善包裝流程。",
       "了解物品重量、易碎程度和取用次序的關係。",
@@ -1507,7 +1507,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SEA: {
     tc: entry(
       "由一個名字建立歸屬感",
-      "你讓新隊員選擇稱呼和動作，令第一次見面有容易記住的連繫。",
+      "讓新隊員選擇稱呼和動作，令第一次見面有容易記住的連繫。",
       "熱鬧的破冰遊戲，可能令不想表演的人感到被迫加入。",
       "試主持兩種氣氛的迎新，看看你較擅長帶動全場還是逐個認識新人。",
       "了解偏好的稱呼、讀音和自我介紹的界線。",
@@ -1529,7 +1529,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SEC: {
     tc: entry(
       "一邊照顧義工，一邊補上空檔",
-      "你能從義工方便的時間排出輪值，也看得見備料和派餐之間的交接。",
+      "從義工方便的時間排出輪值，也看得見備料和派餐之間的交接。",
       "不想令任何人失望，最後可能把所有空缺留給自己。",
       "試排一次義工更表，看看你能否在關心隊友之餘說明人手限制。",
       "了解備料、分配和收拾各階段的先後關係。",
@@ -1539,7 +1539,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Care for volunteers while covering the gaps",
-      "You can turn availability into shifts that cover the handover from preparation to meal service.",
+      "Could you turn availability into shifts that cover the handover from preparation to meal service?",
       "Wanting to keep everyone happy can leave you covering every vacancy.",
       "Plan a volunteer rota. Can you explain staffing limits while showing care for the team?",
       "Learn how preparation, distribution and clean-up depend on one another.",
@@ -1551,7 +1551,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SEI: {
     tc: entry(
       "讓分組方式回應真實感受",
-      "你會先私下聽取意見，再試一個小改動，看看更多人是否願意參與。",
+      "先私下聽取意見，再試一個小改動，看看更多人是否願意參與。",
       "分享共通意見時，太多背景細節可能令當事人被認出。",
       "試主持一次分組討論，留意在保守信任和推動改變之間有甚麼難處。",
       "分清保密、匿名和獲准轉述的範圍。",
@@ -1573,7 +1573,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SER: {
     tc: entry(
       "看見還沒有接到飛碟的人",
-      "你會調整圈子的大小，讓每個隊員都有一次成功參與的機會。",
+      "調整圈子的大小，讓每個隊員都有一次成功參與的機會。",
       "刻意把焦點放在一位新手身上，反而可能令他感到壓力。",
       "試帶一節康樂活動，看看你是否喜歡邊觀察全組邊調整規則。",
       "認識距離、拋接速度和場地空間對難度的影響。",
@@ -1595,7 +1595,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SIA: {
     tc: entry(
       "把卡住的一步畫出來",
-      "你會聽同學怎樣想，再把分數題最難的轉折畫成一格漫畫。",
+      "聽同學怎樣想，再把分數題最難的轉折畫成一格漫畫。",
       "自己的比喻很生動，對方卻可能把故事和數學關係混在一起。",
       "試教同一道題和設計一頁教材，看看較投入即時互動還是構思圖解。",
       "分清分數的整體、等份和分子各指甚麼。",
@@ -1617,7 +1617,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SIC: {
     tc: entry(
       "把別人的節奏放進計劃",
-      "你會陪朋友比較溫習時段，讓下週的時間表有實際經驗可依。",
+      "陪朋友比較溫習時段，讓下週的時間表有實際經驗可依。",
       "一次狀態好便排滿同類時段，可能忽略休息和其他安排。",
       "試陪人訂計劃和跟進一次，看看你是否願意在進度有變時重新協商。",
       "了解任務長度和環境干擾怎樣影響時間紀錄。",
@@ -1639,7 +1639,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SIE: {
     tc: entry(
       "把第一次參加的顧慮帶入會議",
-      "你能從新會員的提問找出共通阻力，再提出幹事可以立即試的小安排。",
+      "從新會員的提問找出共通阻力，再提出幹事可以立即試的小安排。",
       "只訪問已經加入的人，可能遺漏最難跨過門檻的一群。",
       "試做迎新訪談和爭取一項改動，看看你是否享受跟進到落實的一段。",
       "認識只聽取參加者意見可能造成的偏差。",
@@ -1649,7 +1649,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Bring first-visit concerns to the meeting",
-      "You can find a shared hurdle in new members' questions and offer a small change a committee can try.",
+      "Could you find a shared hurdle in new members' questions and offer a small change a committee can try?",
       "Speaking only with people who joined can miss those facing the highest barriers.",
       "Interview newcomers and advocate for one change. Do you enjoy following it through to delivery?",
       "Learn how relying on feedback from participants alone can skew a picture.",
@@ -1661,7 +1661,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SIR: {
     tc: entry(
       "從對方的感覺找出下一次練習",
-      "你會先問投球哪一刻不順，再把距離調近，讓對方有機會專心試一個動作。",
+      "先問投球哪一刻不順，再把距離調近，讓對方有機會專心試一個動作。",
       "一下子給太多動作提示，對方可能不知道先改哪一項。",
       "試當練習伙伴，想想你喜歡自己反覆練技術還是陪別人慢慢掌握。",
       "了解投球準備、出手和跟隨動作的順序。",
@@ -1683,7 +1683,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SRA: {
     tc: entry(
       "讓修補保留物主的心意",
-      "你會先問背囊怎樣用，再讓物主為補丁加上喜歡的動物。",
+      "先問背囊怎樣用，再讓物主為補丁加上喜歡的動物。",
       "專注繡花的細節，容易漏看周圍布料是否也開始磨薄。",
       "試做一件委託修補，體驗在物主喜好、耐用程度和工時之間作取捨。",
       "認識布料磨損方向和補丁覆蓋範圍的關係。",
@@ -1705,7 +1705,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SRC: {
     tc: entry(
       "把收拾變成下一次的準備",
-      "你會陪新隊員按取用次序放好球拍，讓下一組人容易接手。",
+      "陪新隊員按取用次序放好球拍，讓下一組人容易接手。",
       "編號太仔細，器材一有增減便要花很多時間更新。",
       "試負責借出和歸還器材各一節，看看日常服務和倉務管理哪一項較合適。",
       "了解物品編號和存放位置編號的分別。",
@@ -1727,7 +1727,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SRE: {
     tc: entry(
       "從一小塊花圃建立合作",
-      "你會先聽街坊怎樣用花園，再讓大家透過一次小整理看到合作成果。",
+      "先聽街坊怎樣用花園，再讓大家透過一次小整理看到合作成果。",
       "有興趣參加開幕的人，未必有時間長期照料。",
       "試協調一個月的花圃輪值，看看你喜歡開展新活動還是維持日常運作。",
       "了解花圃日照和季節如何影響照料安排。",
@@ -1749,7 +1749,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   SRI: {
     tc: entry(
       "陪人一起等候細微變化",
-      "你會選街坊有興趣的香草，讓每週觀察新葉成為彼此期待的事。",
+      "選街坊有興趣的香草，讓每週觀察新葉成為彼此期待的事。",
       "想快點看到進展，可能同時改了澆水和擺放位置。",
       "試持續帶一次種植觀察，留意在未見明顯成果時你是否仍享受陪伴。",
       "了解光照、水分和新葉生長有甚麼關係。",
@@ -1771,7 +1771,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EAC: {
     tc: entry(
       "先爭取一個讓作品出現的機會",
-      "你能從短短的借場時段倒排工序，把快閃展變成可行的邀請。",
+      "從短短的借場時段倒排工序，把快閃展變成可行的邀請。",
       "一談到合適場地就急於落實，可能未計搬入和還場時間。",
       "試籌辦一個小展，看看洽談場地和設計展覽各佔多少你想投入的時間。",
       "分清可進場、對外開放和必須交還場地的時間。",
@@ -1793,7 +1793,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EAI: {
     tc: entry(
       "替創意爭取一次公平試映",
-      "你能說服團隊多拍一個開場，讓觀眾的記憶幫助大家選擇。",
+      "說服團隊多拍一個開場，讓觀眾的記憶幫助大家選擇。",
       "花力氣爭取的版本，很容易成為自己最想看到的答案。",
       "試做一次短片監製，看看你願意為觀眾意見放下多少原來的偏好。",
       "了解觀眾記得的內容和個人喜好有何分別。",
@@ -1815,7 +1815,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EAR: {
     tc: entry(
       "把街坊的支持變成舞台",
-      "你會把一幅可摺街景拆成大家可以動手髹的部分，令支持者成為製作者。",
+      "把一幅可摺街景拆成大家可以動手髹的部分，令支持者成為製作者。",
       "邀請太多人一起開工，可能令有限的畫面和工具不夠分。",
       "試統籌一日佈景製作，留意自己較享受動員街坊、畫圖還是落手製作。",
       "認識摺線、畫面接縫和收納尺寸的關係。",
@@ -1837,7 +1837,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EAS: {
     tc: entry(
       "為新演員創造一次發揮的機會",
-      "你會把團隊的主題化成一個新演員有把握嘗試的角色。",
+      "把團隊的主題化成一個新演員有把握嘗試的角色。",
       "替新人作太多安排，可能低估了他自己想接受的挑戰。",
       "試選角和陪人排練，看看在作品方向和演員成長之間你怎樣分配時間。",
       "了解角色目標、對手反應和舞台走位的關係。",
@@ -1847,7 +1847,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Create a first chance to shine on stage",
-      "You can turn a group theme into a part a first-time performer feels ready to try.",
+      "Could you turn a group theme into a part a first-time performer feels ready to try?",
       "Planning too much for a newcomer may underestimate the challenge they would like to take on.",
       "Try casting and coaching. How would you divide time between the show and a performer's growth?",
       "Learn how a character's goal, a partner's response and stage positions interact.",
@@ -1859,7 +1859,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ECA: {
     tc: entry(
       "讓全場在同一刻看見成果",
-      "你能把各組的交接承諾串成倒數，令台前幕後知道何時一起行動。",
+      "把各組的交接承諾串成倒數，令台前幕後知道何時一起行動。",
       "太重視準時揭幕，可能令隊員不敢報告還未完成的工序。",
       "試掌管開幕前最後一分鐘，感受自己能否在眾人等候時決定延後。",
       "認識流程表上的前置條件和後備提示。",
@@ -1869,7 +1869,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Give the whole room one moment to share",
-      "You can link team handovers into a countdown that tells everyone when to act together.",
+      "Could you link team handovers into a countdown that tells everyone when to act together?",
       "Pressure to open on time can make people reluctant to report unfinished work.",
       "Call the last minute of an opening. How does it feel to delay a start when a crowd is waiting?",
       "Learn to read dependencies and backup cues on a running sheet.",
@@ -1881,7 +1881,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ECI: {
     tc: entry(
       "讓籌款目標有數據跟進",
-      "你會為每次活動留下一份可比較的紀錄，幫團隊思考下次選址。",
+      "為每次活動留下一份可比較的紀錄，幫團隊思考下次選址。",
       "把總收入當成唯一成果，可能忽略不同時段和人流帶來的差距。",
       "試為一次模擬籌款分配資源，看看你能否向團隊解釋未達標的原因。",
       "分清總收入、成本和實際可用款項。",
@@ -1903,7 +1903,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ECR: {
     tc: entry(
       "讓賽前分工落到起跑點",
-      "你會把分工表拿到現場核對，把抽象的責任變成看得見的位置。",
+      "把分工表拿到現場核對，把抽象的責任變成看得見的位置。",
       "逐件親自覆核，可能令每個決定都要等你到場。",
       "模擬一次賽事準備，試把一整個區域交給同伴負責，看看能否放心授權。",
       "了解賽程、場區和器材交接之間的依賴。",
@@ -1925,7 +1925,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ECS: {
     tc: entry(
       "把團體行程留一點彈性給個人",
-      "你能先敲定班次，再逐一了解團員在乘車和用膳時的需要。",
+      "先敲定班次，再逐一了解團員在乘車和用膳時的需要。",
       "為照顧臨時要求而改了名單，可能忘記通知負責接待的人。",
       "試統籌一次小旅行，看看你能否兼顧硬性截數時間和個別需要。",
       "分清預留、確認和更改人數的期限。",
@@ -1935,7 +1935,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Leave room for individuals in a group plan",
-      "You can secure a departure time and still ask travellers about their needs at boarding and meals.",
+      "Could you secure a departure time and still ask travellers about their needs at boarding and meals?",
       "A last-minute adjustment can leave the host working with an older list.",
       "Coordinate a small trip. Can you balance firm booking deadlines with individual requests?",
       "Distinguish deadlines for holding places, confirming and changing numbers.",
@@ -1947,7 +1947,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EIA: {
     tc: entry(
       "為另一個結局爭取機會",
-      "你會找出觀眾最難忘的一幕，用它說明為甚麼值得試寫另一個結局。",
+      "找出觀眾最難忘的一幕，用它說明為甚麼值得試寫另一個結局。",
       "最容易被記住的情節，未必就是最適合收尾的情節。",
       "試主持一次劇本討論，看看你享受為故事辯護還是吸收意見後重寫。",
       "了解情節伏線、轉折和收結各有甚麼作用。",
@@ -1969,7 +1969,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EIC: {
     tc: entry(
       "把優惠條件也算進建議",
-      "你會帶隊試新路線，逐程查清轉乘條件，讓組員知道節省從哪裏來。",
+      "帶隊試新路線，逐程查清轉乘條件，讓組員知道節省從哪裏來。",
       "為了爭取最低車費，可能忽略等車和趕轉乘的代價。",
       "試向兩種出行需要的人推薦路線，看看你能否接受同一份資料帶來不同決定。",
       "了解轉乘時限、適用車站和付款方式的限制。",
@@ -1991,7 +1991,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EIR: {
     tc: entry(
       "把改善建議帶到飯堂試一次",
-      "你能先爭取一個小規模試行，再用剩食紀錄和餐盤實物讓人討論。",
+      "先爭取一個小規模試行，再用剩食紀錄和餐盤實物讓人討論。",
       "只比較剩食重量，可能忽略用餐人數和當天菜式不同。",
       "試做一次減廢項目，看看你更想爭取試行機會，還是長期跟進現場數據。",
       "認識容器重量、淨重和人均重量的分別。",
@@ -2013,7 +2013,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   EIS: {
     tc: entry(
       "替未被看見的讀者發聲",
-      "你能將傍晚座位紀錄和讀者經歷結合，讓延長開放的建議更有根據。",
+      "將傍晚座位紀錄和讀者經歷結合，讓延長開放的建議更有根據。",
       "只詢問仍在館內的人，聽不到趕不及入館的聲音。",
       "試向場地負責人提案，看看自己是否願意在不同使用者和員工需要之間協商。",
       "了解使用率的分母和觀察時段怎樣影響解讀。",
@@ -2035,7 +2035,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ERA: {
     tc: entry(
       "讓分頭製作的部件一起動起來",
-      "你能召集隊員各做一部分，把支架和紙鯉拼成一個躍起的動作。",
+      "召集隊員各做一部分，把支架和紙鯉拼成一個躍起的動作。",
       "各組太快分頭開工，接口尺寸可能到最後才發現不合。",
       "試帶隊做小型花車，看看統籌不同手藝和自己完成作品哪樣更有滿足感。",
       "了解活動接點、擺動範圍和紙件重量的關係。",
@@ -2057,7 +2057,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ERC: {
     tc: entry(
       "先試一個花槽再承諾長期營運",
-      "你會帶隊從小規模種植開始，按真正的照料時間安排輪值。",
+      "帶隊從小規模種植開始，按真正的照料時間安排輪值。",
       "試行碰上連日下雨，可能低估天晴時的照料需要。",
       "試輪流負責建設和維護，看看新鮮感過後你是否仍想帶隊照料。",
       "了解花槽容量、排水和日照對澆水安排的影響。",
@@ -2079,7 +2079,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ERI: {
     tc: entry(
       "讓全隊用同一條路試車",
-      "你能帶隊造出手推車，再把選輪的爭論變成大家可以重做的比較。",
+      "帶隊造出手推車，再把選輪的爭論變成大家可以重做的比較。",
       "自己參與製作後，可能特別想證明原先的選擇正確。",
       "試帶一個製作小組，看看你願意為了測試結果重新分工和改裝多少次。",
       "了解輪徑、負重和路面如何影響推動阻力。",
@@ -2101,7 +2101,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ERS: {
     tc: entry(
       "讓新手有一道拿手工序",
-      "你會召集街坊，用一道家常菜讓第一次參加的人找到有把握的位置。",
+      "召集街坊，用一道家常菜讓第一次參加的人找到有把握的位置。",
       "怕新手出錯而總讓他做最簡單的一步，可能限制了學習。",
       "試主持一次煮食小組，看看你較喜歡完成一道菜還是令組員學會一道菜。",
       "認識示範時食材、用具和工作區的衞生要求。",
@@ -2123,7 +2123,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ESA: {
     tc: entry(
       "把每戶的小故事接成街景",
-      "你會邀請不同住戶挑選生活片段，讓大家在同一幅畫裏找到自己。",
+      "邀請不同住戶挑選生活片段，讓大家在同一幅畫裏找到自己。",
       "想統一整幅畫的風格，可能磨走每戶最想保留的細節。",
       "試策劃一幅社區壁畫草圖，看看協調畫面和處理不同意見各需要多少心力。",
       "了解公共展示的場地許可和圖像使用同意。",
@@ -2145,7 +2145,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ESC: {
     tc: entry(
       "讓一對共讀伙伴有時間再見",
-      "你會把故事喜好和空閒時段放在一起，讓一次配對有機會延續。",
+      "把故事喜好和空閒時段放在一起，讓一次配對有機會延續。",
       "名單一排好就當作合適，可能忽略兩人的閱讀速度和相處感受。",
       "試協調一輪共讀，看看你願意花多少時間在配對後的聯絡和調整。",
       "了解閱讀程度、興趣和可參與時段各自的作用。",
@@ -2167,7 +2167,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ESI: {
     tc: entry(
       "用一次試談校準彼此期望",
-      "你能先安排短談，讓導師和學員有機會說清楚各自想投入甚麼。",
+      "先安排短談，讓導師和學員有機會說清楚各自想投入甚麼。",
       "初次談得投契，未必代表雙方對長期目標也有共識。",
       "試為模擬師友計劃安排配對，體驗遇到不合適時如何讓雙方自在地轉換。",
       "認識導師、學員和統籌者各自的角色界線。",
@@ -2189,7 +2189,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   ESR: {
     tc: entry(
       "讓首次參加的人有伙伴同行",
-      "你會把兩個學會的人力連起來，再親自示範怎樣分組完成淨灘工作。",
+      "把兩個學會的人力連起來，再親自示範怎樣分組完成淨灘工作。",
       "急於完成整段海岸，容易忽略新手需要停下來確認指引。",
       "試協調戶外義工活動，看看你較願意聯絡合作單位還是帶領現場小組。",
       "熟讀主辦方的場地界線、危險物品和求助指引。",
@@ -2211,7 +2211,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CAE: {
     tc: entry(
       "把版面選擇帶進編輯會議",
-      "你會整理好同一批標題，讓編輯容易比較兩款封面各自突出的重點。",
+      "整理好同一批標題，讓編輯容易比較兩款封面各自突出的重點。",
       "過分追求格式一致，可能令最值得突出的故事失去位置。",
       "試替校刊排一期封面，看看你喜歡維護出版規格還是說服團隊試新設計。",
       "了解主標題、副標題和留白如何引導視線。",
@@ -2233,7 +2233,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CAI: {
     tc: entry(
       "讓剪接後的每一句都有來處",
-      "你先標好時間再剪故事，方便把一段回憶追查到原聲和同期紀錄。",
+      "先標好時間再剪故事，方便把一段回憶追查到原聲和同期紀錄。",
       "為了吻合單一報道，可能太快把受訪者記得的日期當成錯誤。",
       "試做一段口述史剪輯，看看查證所需的耐性和敍事節奏能否兼顧。",
       "認識錄音時間碼、事件日期和報道日期的分別。",
@@ -2255,7 +2255,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CAR: {
     tc: entry(
       "把相簿的次序縫進書脊",
-      "你會兼顧頁序、封面和翻頁手感，令成品由頭到尾都容易閱讀。",
+      "兼顧頁序、封面和翻頁手感，令成品由頭到尾都容易閱讀。",
       "太遲才試翻，可能要拆開書脊才能修正一頁倒轉的相片。",
       "試做一本小誌，分辨自己較想做編務、設計還是裝訂工藝。",
       "了解對頁、摺帖和書脊預留位置的關係。",
@@ -2277,7 +2277,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CAS: {
     tc: entry(
       "讓新手看得出下一步",
-      "你把食譜按次序畫出來，令初學者可以從食材外觀判斷進度。",
+      "把食譜按次序畫出來，令初學者可以從食材外觀判斷進度。",
       "自己太熟悉食材變化，可能略過了新手最需要的一幅圖。",
       "試做一張入門食譜圖，看看你較享受整理程序、畫圖還是陪人試做。",
       "分辨材料份量、操作時間和外觀描述各自的作用。",
@@ -2299,7 +2299,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CEA: {
     tc: entry(
       "讓進度一眼看得明",
-      "你會把各組承諾的日期變成一套圖示，讓大家看得見工程走到哪一步。",
+      "把各組承諾的日期變成一套圖示，讓大家看得見工程走到哪一步。",
       "圖示太漂亮也可能掩蓋了「開始了」和「完成了」之間的分別。",
       "試負責一週活動進度，看看你是否願意追問延誤，再把壞消息講清楚。",
       "分清里程碑、截止日期和驗收條件。",
@@ -2321,7 +2321,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CEI: {
     tc: entry(
       "從預算上限追到差額來源",
-      "你能先和組員議定開支界線，再有次序地追查實際支出和預算的落差。",
+      "先和組員議定開支界線，再有次序地追查實際支出和預算的落差。",
       "最大的差額最顯眼，細小但重複的開支卻可能逐步累積。",
       "試向活動小組解釋一次超支，看看你喜歡找原因還是協商刪減項目。",
       "分清固定成本、可調整開支和備用款項。",
@@ -2343,7 +2343,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CER: {
     tc: entry(
       "把送貨承諾放回路上檢驗",
-      "你會讓紙上的時段接受實際路線考驗，找出最容易遲到的一段。",
+      "讓紙上的時段接受實際路線考驗，找出最容易遲到的一段。",
       "只用一次順暢的路程估時，可能把緩衝時間留得太少。",
       "試排模擬送貨更次，看看臨時改道和向人交代延誤能否接受。",
       "了解派送時段、停留時間和路程的關係。",
@@ -2365,7 +2365,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CES: {
     tc: entry(
       "替第一次預約的人理清選擇",
-      "你會先把名額和時段確認清楚，再陪第一次參加的人比較兩個適合的選項。",
+      "先把名額和時段確認清楚，再陪第一次參加的人比較兩個適合的選項。",
       "急於幫對方訂好，可能錯過他還有一個重要顧慮。",
       "試做預約服務，體驗既要守住名額規則又要陪人作決定的情況。",
       "分辨可預約、暫留、確認和候補的狀態。",
@@ -2387,7 +2387,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CIA: {
     tc: entry(
       "把排名轉折畫給人看",
-      "你會排好賽果，找出反超前的時刻，再用位置變化讓讀者跟得上。",
+      "排好賽果，找出反超前的時刻，再用位置變化讓讀者跟得上。",
       "只畫名次，讀者可能以為兩隊分數相差很遠。",
       "試做一份比賽圖解，看看你想把更多時間花在核實數據還是視覺敍事。",
       "分清排名、得分和分差三種資料。",
@@ -2409,7 +2409,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CIE: {
     tc: entry(
       "把繁忙時段變成增援理據",
-      "你會先統一售票紀錄的時段，再找出值得增開櫃位的重複高峰。",
+      "先統一售票紀錄的時段，再找出值得增開櫃位的重複高峰。",
       "活動日的短暫人潮，可能令平日的人手需要看來比實際更高。",
       "試向主管提一個調更方案，看看你願不願意為不確定的預測說明風險。",
       "了解交易宗數、等候時間和服務容量的分別。",
@@ -2431,7 +2431,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CIR: {
     tc: entry(
       "讓每次量度都有相同起點",
-      "你會先找出植物增長最明顯的一天，再親手核實尺上的起點。",
+      "先找出植物增長最明顯的一天，再親手核實尺上的起點。",
       "太快把突變當成量錯，有機會抹去真正值得研究的現象。",
       "試做一週生長紀錄，看看你喜歡例行量度還是追查異常的時刻。",
       "認識量度基準、單位和讀數誤差。",
@@ -2453,7 +2453,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CIS: {
     tc: entry(
       "從錯題找出可以一起練的一步",
-      "你會把類似錯誤整理好，再陪朋友用另一道題試出新方法。",
+      "把類似錯誤整理好，再陪朋友用另一道題試出新方法。",
       "太快替錯誤分類，可能沒有聽到對方這次用了不同的思路。",
       "試做一次課後支援，看看你是否願意為同一個課題反覆改變講法。",
       "分清概念理解、步驟遺漏和抄寫差異。",
@@ -2475,7 +2475,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CRA: {
     tc: entry(
       "把一排展板裝出連貫的線條",
-      "你從編號和尺寸出發，也會退後看看接縫在整面牆上是否自然。",
+      "核對編號和尺寸後，退後看看接縫在整面牆上是否自然。",
       "只對齊每塊板的邊緣，末端仍可能累積出明顯偏差。",
       "試做縮小展牆，看看你較喜歡施工前的規劃、組裝還是最後的視覺調整。",
       "了解基準線和累積誤差對長排展板的影響。",
@@ -2485,7 +2485,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Make a row of panels read as one line",
-      "You can check each panel's number and dimensions and still step back to judge the joins as a whole.",
+      "Could you check each panel's number and dimensions and still step back to judge the joins as a whole?",
       "Aligning only adjacent edges can allow a visible drift to build up at the far end.",
       "Make a scale exhibition wall. Do you enjoy planning, assembly or the final visual adjustments most?",
       "Learn how a reference line and cumulative error affect a long row of panels.",
@@ -2497,7 +2497,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CRE: {
     tc: entry(
       "讓更換工具有清楚的先後",
-      "你會把工具紀錄連到實際磨損，讓小組明白為甚麼有些項目要先處理。",
+      "把工具紀錄連到實際磨損，讓小組明白為甚麼有些項目要先處理。",
       "只按外觀排次序，可能忽略使用頻率和故障後果。",
       "試為一批模擬器材排更換次序，看看你願意怎樣在有限預算下解釋取捨。",
       "查閱製造商的檢查項目和停用指引。",
@@ -2519,7 +2519,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CRI: {
     tc: entry(
       "從一個尺寸追溯整道工序",
-      "你會將量度結果連回零件編號和圖則，讓差異有清楚的追查路線。",
+      "將量度結果連回零件編號和圖則，讓差異有清楚的追查路線。",
       "只追查製作工序，可能忘記核對手上的圖則是否最新版本。",
       "試做一輪品質檢查，看看你能否接受先覆核文件才動手解決問題。",
       "認識圖則比例、標註尺寸和容許範圍。",
@@ -2541,7 +2541,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CRS: {
     tc: entry(
       "讓裝備次序成為新手的提示",
-      "你能把一堆營柱排成容易跟隨的次序，示範一次後讓新手接手。",
+      "把一堆營柱排成容易跟隨的次序，示範一次後讓新手接手。",
       "別人照清單做得到，未必知道碰到缺件時怎樣處理。",
       "試做戶外活動的器材助教，分辨自己偏好管理裝備還是引導初學者。",
       "認識營柱分段、接點和配件編碼的作用。",
@@ -2563,7 +2563,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CSA: {
     tc: entry(
       "把最容易錯過的轉角畫清楚",
-      "你會沿着新生真正要走的路，把流程表上的地點畫成有方向感的地圖。",
+      "沿着新生真正要走的路，把流程表上的地點畫成有方向感的地圖。",
       "熟悉校園後，容易把自己認為明顯的入口畫得太小。",
       "試參與迎新資訊設計，看看你喜歡整理程序、陪人試路還是重畫地圖。",
       "了解樓層轉換、地標和朝向在導向圖上的作用。",
@@ -2585,7 +2585,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CSE: {
     tc: entry(
       "補上空更，也照顧人的界線",
-      "你能把更表上的空格逐一找出來，先確認意願才邀請義工補位。",
+      "把更表上的空格逐一找出來，先確認意願才邀請義工補位。",
       "每次都問最容易答應的人，可能令工作慢慢集中在少數人身上。",
       "試處理一次臨時缺席，看看你是否能接受被拒絕，再公平地尋找其他安排。",
       "分清可當值時段、已承諾時數和候補意願。",
@@ -2595,7 +2595,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Fill an open shift while respecting limits",
-      "You can find gaps in a rota and check willingness before inviting someone to step in.",
+      "Could you find gaps in a rota and check willingness before inviting someone to step in?",
       "Always asking the quickest volunteer can quietly concentrate work on a few people.",
       "Handle a mock absence. Can you accept a refusal and keep looking for a fair arrangement?",
       "Distinguish availability, committed hours and willingness to be on standby.",
@@ -2607,7 +2607,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CSI: {
     tc: entry(
       "從一本等不到的書看見需求",
-      "你會先照顧輪候次序，再找出讀者當下可以使用的替代資料。",
+      "先照顧輪候次序，再找出讀者當下可以使用的替代資料。",
       "太快按書名推薦相近讀物，可能忽略讀者真正需要的內容。",
       "試在圖書角整理預約和回答查詢，看看你是否享受在固定規則內尋找彈性。",
       "了解主題分類、館藏地和預約次序各表示甚麼。",
@@ -2629,7 +2629,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
   CSR: {
     tc: entry(
       "讓借來的器材真正用得上",
-      "你不只核對配件，也會陪借用人把腳架調到合適高度，確認他能自己操作。",
+      "核對配件後，陪借用人把腳架調到合適高度，確認他能自己操作。",
       "忙着協助眼前的會員，可能忘了把剛補回的配件記入紀錄。",
       "試做一次器材借用服務，看看同時要核對物件和回應使用問題時是否自在。",
       "按說明書認識腳架配件和調節位置。",
@@ -2639,7 +2639,7 @@ export const playbooks:Record<string,Record<Lang,ReturnType<typeof entry>>> = {
     ),
     en: entry(
       "Help a borrower put the equipment to use",
-      "You can check a loan kit and help a member set the tripod height so they can repeat it independently.",
+      "Could you check a loan kit and help a member set the tripod height so they can repeat it independently?",
       "Helping someone at the desk can distract you from recording a part that just came back.",
       "Try an equipment desk. How do you feel about checking items while answering questions about use?",
       "Use the manual to identify tripod parts and adjustment points.",

@@ -3,6 +3,7 @@ const assert=require("node:assert/strict");
 const {chromium,webkit}=require("playwright");
 const {relatedCareers}=require("../../src/engine/hollandSearch.ts");
 const {profiles}=require("../../src/engine/interestNames.ts");
+const {lifeCases}=require("../../src/engine/lifeCases.copy.ts");
 const {playbooks}=require("../../src/engine/characterPlaybooks.copy.ts");
 const {cards}=require("../../src/data/careers_oss.json");
 const {onetCode}=require("../../src/data/onetCode.ts");
@@ -27,6 +28,12 @@ async function audit(browser,lang,width) {
           code:q("[data-development]").dataset.development,
           title:q("[data-development] h2").textContent,
           practice:all("[data-practice] dd").map(x=>x.textContent),
+          scenes:all(".life-cases article").map(x=>[
+            x.dataset.topic,x.querySelector(".case-prompt").textContent,
+            x.querySelector(".case-action").lastChild.textContent.trim(),x.querySelector(".case-follow").textContent,
+            new URL(x.querySelector(".research-link").href).searchParams.get("topic"),
+          ]),
+          source:q(".case-role a")?.getAttribute("href"),
           jobsFor:q("[data-jobs-for]").dataset.jobsFor,
           jobs:all("[data-related-job]").map(x=>[Number(x.dataset.relatedJob),x.dataset.highPoint]),
           // The studio subset uses separate portrait and prop canvases.
@@ -43,7 +50,7 @@ async function audit(browser,lang,width) {
           pickers:all(".career-picker select").filter(n=>n.options.length===10 &&
             n.getBoundingClientRect().width<=n.parentElement.getBoundingClientRect().width+1).length,
           outputs:all("[data-export]").map(x=>x.dataset.export),
-          clipped:all(".character-development *,.character-jobs button,.name-card button,.portrait-inner :is(h1,li,p,small),.character-tile strong")
+          clipped:all(".life-cases *,.character-development *,.character-jobs button,.name-card button,.portrait-inner :is(h1,li,p,small),.character-tile strong")
             .filter(x=>x.clientWidth>0&&x.scrollWidth>x.clientWidth+2).map(x=>x.className),
           overflow:document.documentElement.scrollWidth-innerWidth
         };
@@ -51,6 +58,9 @@ async function audit(browser,lang,width) {
       const notes=playbooks[code][lang];
       assert.equal(info.code,code);
       assert.equal(info.jobsFor,code);
+      assert.deepEqual(info.scenes,["study","hobby","search","work"].map(topic=>
+        [topic,...lifeCases[code][topic][lang],topic]),code);
+      assert.equal(info.source,cards.find(c=>c.id===lifeCases[code].role).urls.onet,code);
       assert.equal(info.title,notes.title);
       assert.deepEqual(info.practice,notes.practice);
       assert.deepEqual(info.outputs,["card","back"]);

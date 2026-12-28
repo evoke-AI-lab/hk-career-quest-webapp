@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const {mkdirSync, readFileSync, writeFileSync} = require("node:fs");
 const {join} = require("node:path");
-const {PDFDocument} = require("pdf-lib");
+const {PDFDocument, PDFName} = require("pdf-lib");
 const {costume} = require("../../src/engine/characterDesign.ts");
 const {chromium,webkit}=require("playwright");
 const engine=process.env.BROWSER==="webkit"?webkit:chromium;
@@ -38,7 +38,14 @@ async function run() {
         const bytes=readFileSync(await d.path());
         if (kind==="report") {
           const pdf=await PDFDocument.load(bytes);
-          assert.equal(pdf.getPageCount(),34,"Expected six report pages plus all 923 occupations");
+          assert.equal(pdf.getPageCount(),36,"Expected eight report pages plus all 923 occupations");
+          const annotations=pdf.getPage(7).node.Annots();
+          assert.equal(annotations?.size(),17,"Each entry links to its publication");
+          for(let i=0;i<annotations.size();i++) {
+            const action=annotations.lookup(i).lookup(PDFName.of("A"));
+            assert.equal(action.get(PDFName.of("S")).toString(),"/URI");
+            assert.equal(new URL(action.lookup(PDFName.of("URI")).decodeText()).protocol,"https:");
+          }
           assert.ok(pdf.getPages().every(page=>Math.abs(page.getWidth()-595)<1));
           assert.ok(pdf.getPages().every(page=>page.node.normalizedEntries().Font.keys().length===1),
             "Reuse one reference to the same embedded font on each page");

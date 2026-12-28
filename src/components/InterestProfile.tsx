@@ -11,7 +11,8 @@ import { developmentCopy, developmentSources, ksao } from "../engine/development
 import { CharacterCareers, type CareerLinks } from "./CharacterCareers.tsx";
 import { CharacterCard, CharacterTile, Catchphrase, PaperCharacter, PaperColours, type Variant } from "./CharacterCard.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
-import type { ArchetypeProfile, Lang, RiasecKey } from "../types/career.ts";
+import { LifeSituations } from "./LifeSituations.tsx";
+import type { ArchetypeProfile, CareerCard, Lang, RiasecKey } from "../types/career.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import type { OpenGuide } from "../utils/entry.ts";
 import { ExplorationGuide, type GuideProp } from "./PaperScene.tsx";
@@ -20,6 +21,7 @@ import "./profileGallery.css";
 
 type GalleryProps = {
   jobs?: CareerLinks;
+  cards?: CareerCard[];
   lang: Lang; initialCode: string; onStart?: () => void; startLabel?: string;
   onSelectCode?: (code: string) => void; onGuide?: OpenGuide;
 };
@@ -208,7 +210,7 @@ function CategoryShelf({item, lang, select}: {item:Variant; lang:Lang; select:(s
 }
 
 // Browsing a character never changes the interests or career ranking in a report.
-export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide, onSelectCode, jobs }: GalleryProps) {
+export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide, onSelectCode, jobs, cards=jobs?.cards }: GalleryProps) {
   const [selection, setSelection] = useState(initialCode);
   const stage = useRef<HTMLDivElement>(null);
   const item = interestName(selection) ?? profiles[0];
@@ -259,6 +261,7 @@ export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide
         </button>
       </div>}
     </div>
+    {cards && <LifeSituations code={item.code} lang={lang} cards={cards}/>}
     <CategoryShelf item={item} lang={lang} select={pick}/>
     {jobs && <CharacterCareers key={item.code} item={item} links={jobs} lang={lang} onReturn={()=>reveal(stage.current)}/>}
     <p className="name-note">{developmentCopy(lang).context}</p>
@@ -318,7 +321,7 @@ export function TieChoice({ profile, lang, onChoose, ratings }: {
   </section>;
 }
 
-export function ProfileNotes({ profile, lang }: { profile: ArchetypeProfile; lang: Lang }) {
+export function ProfileNotes({ profile, lang, cards }: { profile: ArchetypeProfile; lang: Lang; cards: CareerCard[] }) {
   const tc = lang === "tc";
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string>();
@@ -357,9 +360,10 @@ export function ProfileNotes({ profile, lang }: { profile: ArchetypeProfile; lan
       <Insight code={active.code} lang={lang}/>
     </div>}
     {(!tied || selected) && <CharacterDevelopment code={active.code} lang={lang}/>}
+    {selected && (tied || selected!==options[0]) && <LifeSituations code={selected} lang={lang} cards={cards}/>}
     <details onToggle={event=>setOpen(event.currentTarget.open)}>
       <summary>{tc ? "試試其他興趣組合" : "Try different combinations"}</summary>
-      {open && <ProfileGallery key={active.code} lang={lang} initialCode={active.code}/>}
+      {open && <ProfileGallery key={active.code} lang={lang} initialCode={active.code} cards={cards}/>}
     </details>
   </section>;
 }

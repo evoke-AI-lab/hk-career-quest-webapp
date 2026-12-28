@@ -263,7 +263,7 @@ function FullReport(props: ReportProps) {
               const title=document.getElementById("reflection-heading");
               title?.closest("section")?.scrollIntoView({block:"start"});
               title?.focus({preventScroll:true});
-            }}>{flat || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"優勢與挑戰":"Strengths & challenges")}</button>
+            }}>{flat || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"生活情境與優勢":"Everyday situations & strengths")}</button>
             <button type="button" className="report-btn" id="report-jump" onClick={() => {
               const destination = hasComparisons ? "ranked-heading" : pending ? "tie-title" : "interest-heading";
               const title = document.getElementById(destination);
@@ -336,7 +336,7 @@ function FullReport(props: ReportProps) {
           {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}
       </div>}
       <ReflectionReport report={props} key={result.archetype.chosen ?? result.archetype.topCode}/>
-      {!flat && <ProfileNotes profile={result.archetype} lang={lang} key={"notes-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}/>}
+      {!flat && <ProfileNotes profile={result.archetype} cards={props.data.cards} lang={lang} key={"notes-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}/>}
       <Interests report={props}/>
       {hasComparisons && <RankedCareers report={props}/>}
       {verify && !checked && <details className="report-section report-optional">

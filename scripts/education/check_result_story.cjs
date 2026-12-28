@@ -76,7 +76,7 @@ async function testStory(browser, width, height, lang, motion) {
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
       await fit();
       if (i === 6) {
-        assert.equal(await page.locator(".reflection-story .reflection-lines dd").count(),3);
+        assert.equal(await page.locator(".reflection-story .story-contexts button").count(),4);
         assert.match(await page.innerText(".reflection-story .reflection-question"),tc?/收音機/:/radio/);
         assert.equal(await page.locator(".story-meter").count(),0);
         const clearance=await page.evaluate(()=>document.querySelector(".story-navigation").getBoundingClientRect().top

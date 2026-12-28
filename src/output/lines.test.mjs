@@ -1,8 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lines } from "./lines.ts";
+import { lines, balancedLines } from "./lines.ts";
 
 const measure=s=>s.length;
+
+test("a short last line in an exercise is rebalanced without losing punctuation or adding a row",()=>{
+  for(const [phrase,width] of [
+    ["Would you show the next part of the interview or move on?",53],
+    ["重奏同一句，請後排指出哪一刻看清楚。",16],
+  ]) {
+    const original=lines(phrase,width,measure);
+    const balanced=balancedLines(phrase,width,measure);
+    assert.equal(balanced.length,original.length);
+    assert.equal(balanced.join("").replaceAll(" ",""),phrase.replaceAll(" ",""));
+    assert.ok(balanced.every(row=>row.length<=width&&row.length>=6));
+    assert.ok(balanced.at(-1).length>original.at(-1).length);
+  }
+});
 
 test("report comparisons keep quotation marks with whole words and ratings",()=>{
   const phrase='Compare "Build props (7/7)" with "Check tickets (4/7)".';

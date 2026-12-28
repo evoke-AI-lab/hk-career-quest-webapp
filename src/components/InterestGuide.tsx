@@ -9,6 +9,7 @@ import { interestLabels } from "../utils/cardCopy.ts";
 import { CharacterTile, PaperCharacter, PaperColours } from "./CharacterCard.tsx";
 import { reading } from "../engine/characterInsights.ts";
 import { developmentSources, ksao } from "../engine/development.ts";
+import { ResearchLink } from "./ResearchLink.tsx";
 import "./interestGuide.css";
 
 type GuideProps = { lang: Lang; startLabel: string; onStart: () => void; onGuide: OpenGuide };
@@ -72,6 +73,7 @@ export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSe
       <button type="button" className="guide-link" onClick={()=>document.getElementById("try-code")?.focus()}>
         {tc?"試組三個字母":"Try a three-letter code"}<ArrowRight size={16} aria-hidden="true"/>
       </button>
+      <ResearchLink lang={lang}/>
     </div>
     <div className="area-cards">
       {RIASEC_KEYS.map(letter => {

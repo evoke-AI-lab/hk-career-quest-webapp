@@ -13,3 +13,15 @@ export function lines(text:string, max:number, measure:(s:string)=>number) {
   if (line) result.push(line.trimEnd());
   return result;
 }
+
+// Exercise panels have room for two lines. Avoid a word or a single
+// character on the second line, without changing the amount of space used.
+export function balancedLines(text:string,max:number,measure:(s:string)=>number) {
+  const initial=lines(text,max,measure);
+  if(initial.length!==2 || measure(initial[1])>max*.6) return initial;
+  for(const fraction of [.55,.62,.7,.78,.86,.94]) {
+    const trial=lines(text,max*fraction,measure);
+    if(trial.length===2) return trial;
+  }
+  return initial;
+}
