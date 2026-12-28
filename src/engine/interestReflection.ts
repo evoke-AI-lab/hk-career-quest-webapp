@@ -1,13 +1,13 @@
 import type { AIAnalysisResult, Lang, QuizInput, RiasecKey } from "../types/career.ts";
 import { RIASEC_KEYS } from "./quizDefaults.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
-import { individualItems, rated, ratingScale } from "./individualRatings.ts";
+import { individualItems, NEUTRAL_RATING, rated, ratingScale } from "./individualRatings.ts";
 import { interestScale, newScenes, roundRobin } from "./choiceBank.ts";
 import { followUps } from "./choiceScoring.ts";
 import { answeredActivities } from "./storySteps.ts";
-import { directions } from "./interestSituations.copy.ts";
+import { characterReading } from "./characterInsights.ts";
+export { characterReading };
 import { activityAngles } from "./activityAngles.copy.ts";
-import { characterQuestions } from "./characterQuestions.copy.ts";
 
 export const researchLinks = [
   {tc:"O*NET · 興趣、能力與工作風格",en:"O*NET · Interests, abilities and work styles",href:"https://www.onetcenter.org/content.html"},
@@ -21,23 +21,13 @@ export const researchNote = {
   en:"O*NET describes interests, abilities and work styles separately. Two people who share an interest can still enjoy different tasks. In a review of 60 studies, how well interests fitted the setting was more closely linked to performance than interest scores alone. That finding cannot tell us what you personally do well. Our team wrote the 30 interpretations, 120 character questions and activity prompts for you to check against your own experience.",
 };
 
-// The example, its companion and the third-interest question are editorial.
-// Never feed readers' reflections back into the interest or occupation scores.
-export function characterReading(code:string, lang:Lang) {
-  const one=directions.get(code.slice(0,2))!;
-  const two=directions.get(code[1]+code[0])!;
-  const {title,strength,friction,adjust,start,follow}=one[lang];
-  return {title,strength,friction,adjust,scene:one.scene[lang],
-    first:start,second:two[lang].start,follow,otherFollow:two[lang].follow,question:characterQuestions[code][lang]};
-}
-
 export const reflectionLabels=(lang:Lang)=>lang==="tc"?{
-  strength:"可能發揮的優勢", friction:"容易卡住的地方", adjust:"換個做法", question:"換個情境，這一步也吸引你嗎？",
-  choices:"從你的選擇看興趣", context:"換個情境再想想", compare:"你想從哪裏開始？",
+  strength:"可能發揮的優勢", friction:"容易卡住的地方", adjust:"換個做法", question:"想一想",
+  choices:"回看你的答案", context:"同一類興趣，不同的活動", compare:"你想從哪裏開始？",
   boundary:"興趣反映你想做甚麼。至於做得怎樣，要靠實際嘗試和回饋來了解。",
 }:{
-  strength:"Possible strength",friction:"Watch for",adjust:"Try this",question:"In another setting, what appeals?",
-  choices:"Clues from your choices",context:"A change of context",compare:"Where would you start?",
+  strength:"Possible strength",friction:"Watch for",adjust:"Try this",question:"Does that fit?",
+  choices:"Your answers",context:"How the activity matters",compare:"Where would you start?",
   boundary:"Interests tell you what draws you in. Practice and feedback show what you can do.",
 };
 
@@ -124,7 +114,27 @@ function pairContrast(quiz:QuizInput,keys:RiasecKey[],lang:Lang) {
     :"Picture pairs compare preferences in one situation. Think of two activities you saw together. How would you feel about trying each separately?";
 }
 
-type Clue={key:RiasecKey;task:string;answer:string;art:string;angles:string};
+// The same average can represent very different sets of answers. Use the
+// learner’s own scale labels. Only individual ratings have a neutral point
+// for each activity. A picture pair does not tell us whether either is liked.
+function ratingPattern(quiz:QuizInput,key:RiasecKey,lang:Lang) {
+  const values=individualItems.filter(item=>item.dim===key).map(item=>quiz.riasecAnswers[item.id]).filter(rated);
+  if(!values.length) return "";
+  const tc=lang==="tc", high=Math.max(...values), count=values.length;
+  const label=ratingScale[high][lang];
+  const above=values.filter(value=>value>NEUTRAL_RATING).length;
+  if(!above) return tc ? "這類活動的最高評分是「"+label+"」。" : "Your highest "+key+" rating was “"+label+"”.";
+  if(values.every(value=>value===high)) return tc
+    ? count+" 項活動都選了「"+label+"」。"
+    : "You rated all "+count+" "+key+" activities “"+label+"”.";
+  return tc ? count+" 項活動中有 "+above+" 項高於「一般」。"
+    : "You rated "+above+" of "+count+" "+key+" activities above neutral.";
+}
+
+type Clue={
+  key:RiasecKey;score:number;task:string;answer:string;art:string;angles:string;
+  count?:number;mean?:number;basis?:string;
+};
 export function reflectOnInterests(quiz:QuizInput,result:AIAnalysisResult,lang:Lang) {
   const p=result.archetype,tc=lang==="tc";
   const code=p.chosen ?? (p.options.length===1?p.options[0]:undefined);
@@ -140,9 +150,24 @@ export function reflectOnInterests(quiz:QuizInput,result:AIAnalysisResult,lang:L
   const context:string[]=[];
   if(p.provisional) context.push(tc?"這個角色屬暫定，試用另一個情境核對自己的喜好。":"This match is tentative. Check it against a different situation.");
   if(p.chosen) context.push(tc?"同分項目的次序由你選擇，分數維持不變。":"You chose the order of the tied interests. Your scores are unchanged.");
-  if(result.studentRiasec[keys[2]]<=50) context.push(tc?"第三項排在前列，分數仍在中點或以下。想想哪些活動你才想試。":"Third place is at or below the midpoint. Consider which specific tasks appeal.");
-  if(!context.length) context.push(tc?"先用首兩項興趣想像自己在活動中的分工，再換個情境，看看第三項興趣會帶來甚麼不同。"
-    :"Picture a role that combines your first two interests. Then try a different setting to see what your third interest might add.");
+  const [first,second,third]=keys;
+  const score=result.studentRiasec[third];
+  if(result.individual && !p.chosen && !p.provisional) {
+    const pattern=ratingPattern(quiz,first,lang);
+    context.push(tc?first+" 排第一，"+pattern:first+" ranks first. "+pattern);
+  }
+  if(score<=50) {
+    const why = p.chosen?(tc?" 在這個組合排第三":" comes third in this choice"):(tc?" 排第三":" ranks third");
+    const detail=result.individual?ratingPattern(quiz,third,lang):"";
+    context.push(tc
+      ? third+why+"，得 "+score+" 分，"+(score===50?"剛好在中點 50。":"低於中點 50。")+(detail || "可以先看看當中有沒有想試的活動。")
+      : third+why+" at "+score+" out of 100, "+(score===50?"right at the midpoint.":"below the midpoint of 50.")+" "+(detail || "See which activities, if any, appeal."));
+  } else if(result.individual && !p.chosen && !p.provisional) {
+    context.push(tc ? "其次是 "+second+" 和 "+third+"。" : second+" and "+third+" come next.");
+  }
+  if(!context.length) context.push(tc
+    ? first+" 得分最高，其次是 "+second+" 和 "+third+"。字母次序反映今次的興趣排名，做事時可以從任何一步開始。"
+    : first+" scored highest, followed by "+second+" and "+third+". The order reflects your interests. You can do the activities in any order.");
   for(const key of keys) {
     const event=answers.find(t=>t.key===key);
     if(!event) continue;
@@ -150,7 +175,16 @@ export function reflectOnInterests(quiz:QuizInput,result:AIAnalysisResult,lang:L
     const answer=rated(event.rating) ? (event.rating+1)+"/7 · "+ratingScale[event.rating][lang] :
       event.warmup!==undefined ? (tc?"暖身 · ":"Warm-up · ")+interestScale[event.warmup][lang] :
       a ? (tc?"較偏好此類 ":"Preferred in ")+a.selected+" / "+a.compared+(tc?" 次":" pairs") : "";
-    evidence.push({key,task:event[lang],art:event.art,answer,angles:activityAngles[event.art][lang]});
+    // Stored ratings use 0–6. Present the same 1–7 scale that the learner saw.
+    // Use only answered items here, exactly as the scorer does.
+    const area=result.individual?.areas[key];
+    const count=area?.count;
+    const mean=area?.count ? (area.sum+area.count)/area.count : undefined;
+    const basis=mean!==undefined
+      ? tc ? count+" 題平均 "+mean+" / 7，換算為 "+result.studentRiasec[key]+" / 100"
+           : count+" ratings · Average "+mean+" / 7 · "+result.studentRiasec[key]+" / 100"
+      : undefined;
+    evidence.push({key,count,mean,basis,score:result.studentRiasec[key],task:event[lang],art:event.art,answer,angles:activityAngles[event.art][lang]});
   }
   const contrast=result.individual?ratingContrast(quiz,keys,lang):result.evidence?pairContrast(quiz,keys,lang):trial;
   return {code,kind:p.provisional?"provisional":p.chosen?"chosen":"matched",labels,trial,evidence,

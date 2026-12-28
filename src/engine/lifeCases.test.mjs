@@ -10,26 +10,29 @@ const topics = ["study","hobby","search","work"];
 
 for (const lang of ["tc","en"]) {
   const end = lang === "tc" ? /？$/ : /\?$/;
-  test(lang+" · every character opens with a question the reader can disagree with", () => {
-    for (const p of profiles) assert.match(p.summary[lang], end, p.code);
+  test(lang+" · the opening explains the interests before inviting reflection", () => {
+    for (const p of profiles) {
+      assert.doesNotMatch(p.summary[lang], /[?？]|你是|你天生|you (are|always|must)\b/i, p.code);
+      assert.match(p.summary[lang], lang==="tc" ? /。$/ : /\.$/, p.code);
+    }
   });
 
-  test(lang+" · 480 distinct situations, with an action for each and a real job from that character’s ten cards", async () => {
+  test(lang+" · 480 distinct situations, one action and one question each, with a job from that character’s ten cards", async () => {
     const { lifeCases } = await import("./lifeCases.copy.ts");
     assert.deepEqual(Object.keys(lifeCases).sort(), profiles.map(p=>p.code).sort());
-    const questions = new Set(), actions = new Set(), reconsider = new Set();
+    const questions = new Set(), actions = new Set();
     for (const {code} of profiles) {
       const row = lifeCases[code];
       assert.ok(relatedCareers(cards,code).some(({card}) => card.id === row.role), code);
       for (const topic of topics) {
-        const [question,action,reflection] = row[topic][lang];
-        assert.match(reflection,end,code+" "+topic);
-        assert.ok(reflection.length <= (lang==="tc" ? 52 : 122), reflection);
-        reconsider.add(reflection);
+        assert.equal(row[topic][lang].length,2,code+" "+topic);
+        const [action,question] = row[topic][lang];
         assert.match(question,end,code+" "+topic);
+        assert.equal(question.match(/[？?]/g).length,1);
+        assert.doesNotMatch(action,/[？?]/);
         assert.ok(question.length <= (lang==="tc" ? 52 : 114), question);
         assert.ok(action.length <= (lang==="tc" ? 59 : 144), action);
-        for (const s of [question,action,reflection]) {
+        for (const s of [question,action]) {
           assert.ok(s.trim()===s && s.length>6, code+" "+topic);
           assert.match(s,lang==="tc" ? /[一-龥]/ : /^[^一-龥]+$/);
           assert.doesNotMatch(s,/你天生|你就是|你一定|你總是|你適合|你屬於|you are (?:an? |naturally)|you always|your personality/i);
@@ -40,7 +43,6 @@ for (const lang of ["tc","en"]) {
     }
     assert.equal(questions.size,480);
     assert.equal(actions.size,480);
-    assert.equal(reconsider.size,480);
   });
 }
 

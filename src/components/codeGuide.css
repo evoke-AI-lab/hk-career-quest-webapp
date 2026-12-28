@@ -1,0 +1,126 @@
+.code-guide {--deep-green:#075f55;color:#17334f;min-width:0;line-height:1.47}
+.code-caption h3 {margin:0;font-weight:810;color:#163450}
+.code-caption p {color:#35566e;margin:.28em 0 .6em}
+.code-guide .code-parts {list-style:none;display:grid;padding:0;margin:0;gap:0}
+.code-parts li {min-width:0;display:flex;align-items:flex-start;gap:.86em;padding:.94em 0}
+.code-parts li+li {border-top:1px solid #dbe6eb}
+.code-parts .interest-coin {flex:none;font-size:1.18em;width:2.04em;line-height:1;box-shadow:0 2px 0 #142b4318}
+.code-parts .code-text {flex:1;min-width:0}
+.code-line {display:flex;align-items:baseline;flex-wrap:wrap;gap:.14em .65em;line-height:1.42}
+.code-line strong {font-weight:820;color:#142e4c;font-size:1.06em}
+.code-line>span {font-size:.93em;color:#456079}
+.code-line .code-total {margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.05}
+.code-total b {color:#174c83;font-size:1.28em;font-weight:810}
+.code-total small {font-size:.9em}
+.code-guide .code-text p {margin:.18em 0 0;text-wrap:pretty;color:#233e57}
+.code-reply {display:block;font-weight:710;font-size:.94em;color:#086459}
+.code-reply .item-mean {margin-inline-start:.7em;font-weight:550;color:#415c76;white-space:nowrap}
+.code-guide .reflection-question,.answer-note {
+  display:flex;gap:.6em;align-items:flex-start;background:#e5f4ef;padding:1em 1.1em;border-radius:14px;
+  color:#126253;font-size:1em;line-height:1.46;margin:.48em 0 0
+}
+.code-guide .reflection-question svg,.answer-note svg {flex:none;margin-top:.13em}
+.code-guide .reflection-question p,.reflection-report .code-guide .reflection-question p,.reflection-story .code-guide .reflection-question p {
+  margin:0;font-weight:650;color:#105547;text-wrap:pretty
+}
+.story-case {--teal:#075e53;min-width:0}
+.story-contexts {display:flex;gap:4px;padding:4px;border-radius:15px;background:#e7efee;margin:.64em 0 1.1em}
+.story-contexts button {
+  flex:1;display:flex;gap:7px;align-items:center;justify-content:center;min-height:44px;min-width:0;
+  border:0;border-radius:12px;background:none;color:#184945;font:inherit;font-weight:760;
+  font-size:.93em;line-height:1.2;padding:6px;touch-action:manipulation
+}
+.story-contexts button:focus-visible {outline:3px solid #155dab;outline-offset:2px}
+.story-contexts button[aria-pressed=true] {color:white;background:var(--teal);box-shadow:0 2px 4px #03443c20}
+@media(hover:hover) {.story-contexts button[aria-pressed=false]:hover {background:#d4e6e4}}
+.reflection-story .story-case h1 {font-size:clamp(1.22rem,2.15vw,2rem);line-height:1.26;margin:0 0 .3em;text-wrap:pretty}
+.reflection-story .story-case h1:lang(zh) {line-height:1.39}
+.story-case .code-parts li {padding:.72em 0}
+.story-case .code-parts .interest-coin {width:1.94em}
+.story-case .code-line strong {font-size:1em}
+.story-case .code-text p {margin:.06em 0 0}
+.story-case .code-reply,.story-case .answer-note {font-size:.9em}
+.story-case .code-parts {line-height:1.32}
+.reflection-report .code-guide {margin:1.15em 0 1.5em}
+.reflection-report .code-parts {grid-template-columns:repeat(3,minmax(0,1fr));gap:1em}
+.reflection-report .code-parts li {background:#f3f7fb;border:1px solid #d9e5ef;padding:1.05em;border-radius:16px;gap:.75em}
+.reflection-report .code-line>span:not(.code-total) {order:3;width:100%;font-size:.91em}
+.reflection-report .code-guide .code-action {margin-top:.56em;font-weight:675}
+.reflection-report .code-guide .reflection-question {margin-top:.9em}
+@media(prefers-reduced-motion:no-preference) {
+  .career-story[data-motion=on] .code-parts li {animation:reflection-in .25s ease-out backwards}
+  .story-case .code-parts li:nth-child(2) {animation-delay:.07s}
+  .story-case .code-parts li:nth-child(3) {animation-delay:.14s}
+}
+@media(max-width:1040px) {
+  .reflection-report .code-parts {grid-template-columns:1fr;gap:.55em}
+  .reflection-report .code-parts li {padding:.88em}
+  .reflection-report .code-guide .code-action {margin-top:.2em}
+  .reflection-report .code-line>span:not(.code-total) {order:0;width:auto}
+}
+@media(max-width:650px) {
+  .reflection-report .code-line>span:not(.code-total) {order:3;width:100%}
+  .code-parts .interest-coin {width:1.9em}
+  .code-parts li {gap:.65em}
+}
+@media(max-width:860px),(max-height:750px) {
+  .story-contexts {margin:.48em 0 .66em}
+  .story-case .code-parts li {padding:.56em 0}
+  .reflection-story .story-case h1 {font-size:1.26rem}
+  .story-case .code-guide .reflection-question,.story-case .answer-note {padding:.72em;margin-top:.22em}
+}
+@media(max-width:355px),(max-height:680px) {
+  .story-case .code-parts li {padding:.4em 0}
+  .story-case .code-parts .interest-coin {font-size:1em}
+  .story-case .code-guide .reflection-question,.story-case .answer-note {gap:.42em;padding:.6em;line-height:1.3}
+  .story-case .code-guide .reflection-question svg,.story-case .answer-note svg,.story-contexts button svg {display:none}
+  .story-contexts {margin:.36em 0 .55em;padding:3px}
+  .reflection-story .story-case h1 {font-size:1.06rem}
+}
+
+/* Reserve a consistent strip of artwork so changing the example does not
+   move the controls. On the shortest screens, give priority to the text. */
+@media(max-width:760px) and (orientation:portrait),(max-width:600px) {
+  .career-story[data-scene=reflection]:has(.story-case) .story-panel {
+    grid-template-rows:clamp(62px,calc(100svh - 781px),168px) 1fr
+  }
+  .reflection-story:has(.story-case) {align-self:start}
+}
+@media(max-width:760px) and (max-height:765px),(max-height:480px) {
+  .career-story[data-scene=reflection]:has(.story-case) .story-panel {
+    grid-template-columns:minmax(0,1fr);grid-template-rows:auto
+  }
+  .story-panel:has(.story-case) .reflection-portrait {display:none}
+  .story-case .code-parts li {padding:.4em 0;gap:.55em}
+  .story-case .code-parts .interest-coin {font-size:1em}
+  .story-case .code-line,.story-case .code-line strong,.story-case .code-text :is(.code-action,.code-answer) {display:inline}
+  .story-case .code-line strong {font-size:.95em;margin-right:.4em}
+  .story-case .code-total {float:right;margin-inline-start:.3em;font-size:.9em}
+  .story-case .code-total b {font-size:1.08em}
+  .story-case .code-guide .reflection-question p {font-weight:610;line-height:1.3}
+  .story-case .code-reply {display:inline-block;margin-left:.36em}
+  .story-case .code-guide .reflection-question,.story-case .answer-note {padding:.58em;gap:.45em;margin-top:.36em}
+  .story-case .code-guide .reflection-question svg,.story-case .answer-note svg {display:none}
+  .story-case .story-contexts {margin:.3em 0 .43em}
+  .reflection-story .story-case h1 {font-size:1.06rem;line-height:1.22}
+}
+@media(max-width:360px) and (max-height:630px),(max-height:480px) {
+  .reflection-story:has(.story-case) {padding:6px 12px}
+  .story-case .code-parts li {padding:.32em 0}
+  .story-case .code-parts .code-text {line-height:1.26}
+  .story-case .code-parts .code-line {line-height:1.26}
+  .story-case .story-contexts {padding:2px;margin:.16em 0 .46em}
+}
+@media(min-width:601px) and (max-height:480px) {
+  .story-case>header {float:left;max-width:43%;padding:.84em 0;line-height:1.2}
+  .story-case>.story-contexts {margin-left:45%;margin-top:0}
+  .story-case>[aria-live] {clear:both}
+  .story-case .code-guide .code-parts {grid-template-columns:repeat(3,minmax(0,1fr));gap:.55em}
+  .story-case .code-parts li+li {border-top:none;border-left:1px solid #dfe3e6;padding-left:.56em}
+  .story-case .code-guide .reflection-question,.story-case .answer-note {font-size:.95em}
+}
+
+@media(max-width:360px) and (max-height:630px) {
+  .story-case>header {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .story-case .story-contexts {margin-top:0}
+}

@@ -1,35 +1,34 @@
-import { useId, useState, type CSSProperties, type RefObject } from "react";
-import { Lightbulb, Footprints, MessageCircleQuestion, TriangleAlert, BookOpen, Check } from "lucide-react";
-import { colours } from "../engine/characterDesign.ts";
+import { useId, useState, type RefObject } from "react";
+import { Lightbulb, Compass, MessageCircleQuestion, TriangleAlert, BookOpen, Check } from "lucide-react";
+import { Mark, CodeGuide, StoryGuide } from "./CodeGuide.tsx";
 import { reflectOnInterests, researchLinks, researchNote, type Reflection } from "../engine/interestReflection.ts";
+import { playbooks } from "../engine/characterPlaybooks.copy.ts";
+import { developmentCopy } from "../engine/development.ts";
 import { interestName } from "../engine/interestNames.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
-import type { Lang, RiasecKey } from "../types/career.ts";
+import type { Lang } from "../types/career.ts";
 import type { ReportProps } from "./CareerStory.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { PaperScene, ExplorationGuide } from "./PaperScene.tsx";
 import { PaperCharacter } from "./CharacterCard.tsx";
 import "./reflection.css";
-import { LifeSituations, StorySituation } from "./LifeSituations.tsx";
+import { LifeSituations } from "./LifeSituations.tsx";
 import { ResearchLink } from "./ResearchLink.tsx";
 
-function Mark({letter}:{letter:string}) {
-  return <b className="interest-coin" data-letter={letter}
-    style={{"--ink":colours[letter as RiasecKey]} as CSSProperties}>{letter}</b>;
-}
-
-function Takeaways({model,story=false}:{model:Reflection;story?:boolean}) {
-  const {reading,exercise,labels}=model;
+function Takeaways({model,lang,story=false}:{model:Reflection;lang:Lang;story?:boolean}) {
+  const {reading,exercise}=model;
   if(!reading) return <div className="reflection-open">
     <p>{exercise.scene}</p>
     <ul>{exercise.roles.map(({key,task})=><li key={key}><Mark letter={key}/><span>{task}</span></li>)}</ul>
     <p>{exercise.question}</p>
     {!story && <p>{exercise.adjust}</p>}
   </div>;
+  const {strength,caution,planning}=playbooks[model.code][lang];
+  const {topics}=developmentCopy(lang);
   const lines=[
-    {Icon:Lightbulb,heading:labels.strength,body:reading.strength},
-    {Icon:TriangleAlert,heading:labels.friction,body:reading.friction},
-    {Icon:Footprints,heading:labels.adjust,body:reading.adjust},
+    {Icon:Lightbulb,heading:topics[0],body:strength},
+    {Icon:TriangleAlert,heading:topics[1],body:caution},
+    {Icon:Compass,heading:topics[2],body:planning},
   ];
   return <dl className="reflection-lines">
     {lines.map(({Icon,heading,body})=><div key={heading}>
@@ -37,14 +36,6 @@ function Takeaways({model,story=false}:{model:Reflection;story?:boolean}) {
       <dd>{body}</dd>
     </div>)}
   </dl>;
-}
-
-function Question({model}:{model:Reflection}) {
-  if(!model.reading) return null;
-  return <div className="reflection-question">
-    <Mark letter={model.code[2]}/>
-    <div><strong>{model.labels.question}</strong><p>{model.reading.question}</p></div>
-  </div>;
 }
 
 export function ReflectionStory({report,heading}:{report:ReportProps;heading:RefObject<HTMLHeadingElement|null>}) {
@@ -59,13 +50,13 @@ export function ReflectionStory({report,heading}:{report:ReportProps;heading:Ref
       </PaperScene>
     </div>
     <div className="reflection-story" data-reflection={model.kind}>
-      {reading && item ? <StorySituation key={code} code={code} lang={lang} form={quiz.form} cards={report.data.cards}
+      {reading && item ? <StoryGuide key={code} model={model} scores={aiResult.studentRiasec} individual={!!aiResult.individual} reading={reading} lang={lang}
         heading={heading} label={(aiResult.archetype.provisional?(tc?"暫定 · ":"Tentative · "):"")+item.code+" · "+item.title[lang]}/> : <>
         <header>
           <span>{model.kind==="tied" ? (tc?"同分興趣":"Tied interests") : (tc?"探索練習":"An experiment")}</span>
           <h1 ref={heading} tabIndex={-1}>{exercise!.title}</h1>
         </header>
-        <Takeaways model={model} story/>
+        <Takeaways model={model} lang={lang} story/>
       </>}
     </div>
   </>;
@@ -112,12 +103,13 @@ function Evidence({model,report}:{model:Reflection;report:ReportProps}) {
       : (tc?"每類舉一個例子。次數涵蓋該類所有已答配對，分數亦考慮偏好強度和暖身。":
         "One example per area. Counts cover all its answered pairs. Scores also reflect preference strength and warm-ups.")}</p>
     <p className="angles-intro">{tc?"每項活動下面列出兩個可能吸引你的地方。哪些符合你的經驗？你也可能另有想法。":"Consider two parts of each task. Which appeals to you? It could be both, neither or something else."}</p>
-    <ul>{model.evidence.map(({key,task,art,answer,angles})=><li key={key} data-clue={key}>
+    <ul>{model.evidence.map(({key,task,art,answer,angles,basis})=><li key={key} data-clue={key}>
       <ActivityIllustration picture={art} lazy/>
       <div>
         <strong><Mark letter={key}/>{interestLabels[key][lang]}</strong>
         <span>{task}</span>
-        <small>{answer}</small>
+        <small>{basis?(tc?"此題 ":"This item "):""}{answer}</small>
+        {basis && <span className="area-basis">{basis}</span>}
         <span className="activity-angles">{angles}</span>
       </div>
     </li>)}</ul>
@@ -134,20 +126,25 @@ export function ReflectionReport({report}:{report:ReportProps}) {
   const {labels,reading,exercise,code}=model;
   return <section id="self-discovery" className="report-section reflection-report" aria-labelledby="reflection-heading" data-reflection={model.kind}>
     <header>
-      <span className="report-small">{code?code+" · "+(tc?"優勢與挑戰":"Strengths & challenges"):(tc?"自我探索":"Self-exploration")}</span>
-      <h2 id="reflection-heading" tabIndex={-1}>{reading ? (tc?"甚麼情況下最想投入？":"When do you want to get involved?") : exercise!.title}</h2>
-      <p>{model.context}</p>
+      <span className="report-small">{code?code+" · "+interestName(code)!.title[lang]:(tc?"自我探索":"Self-exploration")}</span>
+      <h2 id="reflection-heading" tabIndex={-1}>{reading ? (tc?"怎樣理解 "+code+"？":"What does "+code+" mean?") : exercise!.title}</h2>
+      {reading && <p className="connection">{reading.connection}</p>}
+      <p className="score-context">{model.context}</p>
     </header>
-    <LifeSituations code={reading?code:""} lang={lang} cards={report.data.cards}/>
+    {reading && <CodeGuide reading={reading} lang={lang} scores={aiResult.studentRiasec}/>}
     <div className="reflection-spread">
       <div>
-        {reading && <><h3>{reading.title}</h3><p className="reflection-setting">{reading.scene}</p></>}
-        <Takeaways model={model}/>
-        <Question model={model}/>
+        {reading && <><h3>{tc?"這個組合可以怎樣發揮？":"How could these interests work together?"}</h3>
+          <p className="reflection-setting">{code} · {playbooks[code][lang].title}</p></>}
+        <Takeaways model={model} lang={lang}/>
       </div>
       <Evidence model={model} report={report}/>
     </div>
     <TwoStarts model={model} lang={lang}/>
+    <details className="everyday-practice">
+      <summary>{tc?"延伸練習 · 學習、興趣、求職與工作":"More examples in study, hobbies, job search and work"}</summary>
+      <LifeSituations code={reading?code:""} lang={lang} cards={report.data.cards}/>
+    </details>
     <div className="reflection-next">
       <h3>{tc?"怎樣知道自己是否擅長？":"How could you check a strength?"}</h3>
       <p>{model.trial}</p>

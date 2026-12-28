@@ -178,3 +178,8 @@
 @media (max-width:768px) {
   #main.page-wrap:has(>.name-gallery) {padding:9px max(14px,env(safe-area-inset-right)) calc(28px + var(--nav-space)) max(14px,env(safe-area-inset-left))}
 }
+
+.character-notes .connection {font-size:1rem;line-height:1.53;color:#224b69;margin:.2rem 0 .9rem;text-wrap:pretty}
+.character-notes .code-parts li {padding:.63em 0}
+.character-notes .code-guide .reflection-question {padding:.84em .94em}
+.character-notes .code-guide .code-action {font-weight:650}

@@ -14,14 +14,14 @@ export const ksao = [
 
 export function developmentCopy(lang:Lang) {
   return lang==="tc"?{
-    topics:["可以發揮的優勢","容易忽略的地方","職涯選擇"],
+    topics:["可能發揮的優勢","容易忽略的地方","選工作時問一問"],
     heading:"角色解讀",practice:"KSAO 成長練習",
     context:"把這些情境當作反思起點。興趣測驗沒有評定你的性格、能力或工作表現。",
-    next:"選一項先試，留下作品或紀錄，再想想自己願不願意多做一次。",
+    next:"選一項試做，記下哪一步做得順利、哪一步還想再練。",
   }:{
-    topics:["Possible strength","Watch out for","Career choices"],
+    topics:["Possible strength","What to watch for","A question for your job search"],
     heading:"Character notes",practice:"KSAO practice",
     context:"Use these situations for reflection. The quiz does not assess personality, ability or job performance.",
-    next:"Try one exercise. Keep a sample or a note, then ask yourself if you would do it again.",
+    next:"Try one exercise. Note what went well and what you would like to practise again.",
   };
 }

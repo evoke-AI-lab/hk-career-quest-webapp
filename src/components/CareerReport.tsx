@@ -3,7 +3,6 @@ import { useComparisons } from "./careerContext.ts";
 import { ArrowDown, ChevronRight, RotateCcw } from "lucide-react";
 import { InterestTrail } from "./InterestTrail.tsx";
 import { PaperScene } from "./PaperScene.tsx";
-import { Catchphrase } from "./CharacterCard.tsx";
 import { ProfileCharacters, ProfileNotes, ProfileSummary, TieChoice } from "./InterestProfile.tsx";
 import { awaitingChoice, charactersFor } from "../engine/interestNames.ts";
 import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
@@ -245,9 +244,8 @@ function FullReport(props: ReportProps) {
             : pending ? (tc ? `有 ${result.archetype.options.length} 個可能角色` : `${result.archetype.options.length} possible characters`)
             : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
           {characters.length===1 && <span className="report-small" data-report-category={characters[0].category.key}>
-            {characters[0].category.key} · {characters[0].category.name[lang]}
+            {characters[0].code} · {tc?"興趣組合":"Interest code"}
           </span>}
-          {!pending && !provisional && result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
           <p className="profile-sentence">{guidance ? guidance.explanation
             : pending ? <>{tc ? "有幾項興趣同分。" : "Some interests are tied. "}
               <button type="button" className="tie-jump" onClick={() => {
@@ -263,7 +261,7 @@ function FullReport(props: ReportProps) {
               const title=document.getElementById("reflection-heading");
               title?.closest("section")?.scrollIntoView({block:"start"});
               title?.focus({preventScroll:true});
-            }}>{flat || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"生活情境與優勢":"Everyday situations & strengths")}</button>
+            }}>{flat || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"了解我的興趣組合":"Understand my code")}</button>
             <button type="button" className="report-btn" id="report-jump" onClick={() => {
               const destination = hasComparisons ? "ranked-heading" : pending ? "tie-title" : "interest-heading";
               const title = document.getElementById(destination);

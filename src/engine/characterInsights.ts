@@ -1,23 +1,29 @@
-import type { Lang } from "../types/career.ts";
-import { categoryFor } from "./characterCategories.ts";
-import { activities } from "./characterActivities.copy.ts";
+import type { Lang, RiasecKey } from "../types/career.ts";
+import { interestName } from "./interestNames.ts";
+import { directions } from "./interestSituations.copy.ts";
+import { activityMeanings, connections } from "./characterActivities.copy.ts";
+import { characterQuestions } from "./characterQuestions.copy.ts";
 
-// An interest is a kind of activity, never a claim about a learner's traits.
-// Swapping the first two letters changes the starting point of the story.
 const pair = (tc: string, en: string) => ({tc,en});
-const extra: Record<string, ReturnType<typeof pair>> = {
-  R:pair("親手試一次","try it out with real materials"),
-  I:pair("追問成效背後的原因","investigate why it worked"),
-  A:pair("加入自己的創作意念","give it an original twist"),
-  S:pair("聽聽用家的想法","listen to the people involved"),
-  E:pair("爭取別人支持下一步","rally support for a next step"),
-  C:pair("記下可重複使用的步驟","record a process others can repeat"),
-};
+
 export function characterInsights(code:string, lang:Lang) {
-  const pair = categoryFor(code)!.focus[lang];
-  const finish = extra[code[2]][lang];
-  const interest = lang === "tc" ? pair+"。還可以"+finish+"。" : pair+". You could also "+finish+".";
-  return {interest,...activities[code][lang]};
+  const profile=interestName(code)!;
+  return {interest:profile.summary[lang],style:profile.example[lang],question:characterQuestions[code][lang]};
+}
+
+// Keep the same scene and the same order on paper, on screen and in the
+// directory. All three activities are examples, never additional answers.
+export function characterReading(code:string, lang:Lang) {
+  const one=directions.get(code.slice(0,2))!;
+  const two=directions.get(code[1]+code[0])!;
+  const {title,strength,friction,adjust,start:first,follow}=one[lang];
+  const profile=interestName(code)!;
+  const second=two[lang].start,third=profile.third[lang];
+  const actions=[first,second,third];
+  const parts=([...code] as RiasecKey[]).map((key,i)=>({key,meaning:activityMeanings[key][lang],action:actions[i]}));
+  return {title,strength,friction,adjust,scene:one.scene[lang],summary:profile.summary[lang],parts,
+    connection:connections[code.slice(0,2)][lang],
+    first,second,third,follow,otherFollow:two[lang].follow,question:characterQuestions[code][lang]};
 }
 
 export const reading = [

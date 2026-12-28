@@ -17,6 +17,80 @@ function ratings(points,adjust={}) {
   return quiz;
 }
 
+test("the same three activities explain the code on the card, in the story and in the report",()=>{
+  for(const lang of ["tc","en"]) {
+    const thirds=new Set(), pairs=new Set();
+    for(const {code,summary} of profiles){
+      const r=characterReading(code,lang);
+      assert.equal(r.summary,summary[lang],code);
+      for(const [i,letter] of [...code.slice(0,2)].entries()) {
+        assert.ok(r.connection.includes("("+letter+")") || r.connection.includes("（"+letter+"）"),code+" "+i);
+      }
+      pairs.add(r.connection);
+      assert.equal(r.parts.map(p=>p.key).join(""),code);
+      assert.deepEqual(r.parts.map(p=>p.action),[r.first,r.second,r.third]);
+      assert.equal(new Set(r.parts.map(p=>p.action)).size,3);
+      for(const part of r.parts){
+        assert.ok(part.meaning.length>=4,code);
+        assert.ok(part.action.length>=5,code);
+        assert.doesNotMatch(part.action,/[?？]|\d+%/);
+        assert.match(part.action,lang==="tc"?/[一-龥]/:/^[^一-龥]+$/);
+      }
+      thirds.add(r.third);
+    }
+    assert.equal(thirds.size,120);
+    assert.equal(pairs.size,30);
+    const film=characterReading("AES",lang);
+    assert.match(film.first,/海報|poster/i);
+    assert.match(film.second,/伙伴|義工|team|volunteer/i);
+    assert.match(film.third,/義工|volunteer/i);
+    assert.match(film.question,/義工|volunteer/i);
+  }
+});
+
+test("an interest in third place can be neutral or lower. Display the real score and best answer separately",()=>{
+  const quiz=ratings({A:6,E:5,S:2,I:1,C:0,R:1},{"rate-S1":3});
+  const before=JSON.stringify(quiz);
+  const result=analyzeStudent(data,quiz);
+  for(const lang of ["tc","en"]){
+    const r=reflectOnInterests(quiz,result,lang);
+    assert.equal(r.code,"AES");
+    assert.ok(result.studentRiasec.S<50);
+    assert.ok(r.context.includes(String(result.studentRiasec.S)));
+    assert.match(r.context,/S/);
+    assert.match(r.context,/中點|midpoint/i);
+    assert.match(r.evidence.at(-1).answer,/4\/7/);
+    assert.equal(r.evidence.at(-1).mean,3.2);
+    assert.equal(r.evidence.at(-1).count,5);
+    assert.match(r.evidence.at(-1).basis,/3\.2/);
+    assert.deepEqual(r.evidence.map(x=>x.score),[...r.code].map(k=>result.studentRiasec[k]));
+  }
+  assert.equal(JSON.stringify(quiz),before);
+});
+
+test("the opening describes real ratings, separating rank from liking and ignoring skipped activities",()=>{
+  for (const lang of ["tc","en"]) {
+    const quiz=ratings({A:6,E:4,S:2,I:1,C:0,R:1},{"rate-A1":-1,"rate-S1":3});
+    const r=reflectOnInterests(quiz,analyzeStudent(data,quiz),lang);
+    assert.equal(r.code,"AES");
+    assert.match(r.context,/4 項|all 4/i);
+    assert.match(r.context,/很喜歡|Like a lot/);
+    assert.match(r.context,/最高.*一般|highest.*Neutral/i);
+    // The same score can include a liked task as well as a disliked one.
+    const other=ratings({A:6,E:4,S:2,I:1,C:0,R:1},{"rate-A1":-1,"rate-S1":4,"rate-S2":1});
+    const mixed=reflectOnInterests(other,analyzeStudent(data,other),lang);
+    assert.equal(mixed.code,"AES");
+    assert.equal(mixed.evidence[2].mean,r.evidence[2].mean);
+    assert.match(mixed.context,/1 項.*高於|1 of 5.*above/i);
+    assert.doesNotMatch(mixed.context,/最高.*一般|highest.*Neutral/i);
+    const closer=ratings({A:6,E:5,S:4,I:1,C:0,R:1},{"rate-A1":2});
+    const next=reflectOnInterests(closer,analyzeStudent(data,closer),lang);
+    assert.match(next.context,/4 項.*高於|4 of 5.*above/i);
+    assert.match(next.context,/E.*S/);
+    assert.doesNotMatch(next.context,/5 項.*都選|all 5/i);
+  }
+});
+
 test("the character reveal is still chapter five, with space for reflection before jobs",()=>{
   assert.equal(REVEAL_PAGE,4);
   assert.equal(STORY_LENGTH,7);
@@ -89,6 +163,8 @@ for(const lang of ["tc","en"]) {
     assert.equal(r.evidence[0].art,"rating-1/b");
     assert.match(r.evidence[0].answer,/7\/7/);
     assert.match(r.evidence[2].answer,/4\/7/);
+    assert.equal(r.evidence[0].count,4);
+    assert.equal(r.evidence[0].mean,6);
     assert.match(r.evidence[2].answer,/一般|Neutral/);
     assert.ok(r.contrast.includes(individualItems.find(q=>q.id==="rate-A5")[lang]));
     assert.ok(r.contrast.includes("3/7"));

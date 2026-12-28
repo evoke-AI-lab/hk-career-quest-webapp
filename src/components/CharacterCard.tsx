@@ -3,7 +3,7 @@ import { RotateCw, Sparkle, Star, Check } from "lucide-react";
 import { getCharacterArtSrc } from "../utils/format.ts";
 import { renderPortrait } from "../utils/characterCanvas.ts";
 import { costume, colours } from "../engine/characterDesign.ts";
-import { characterInsights } from "../engine/characterInsights.ts";
+import { characterReading } from "../engine/characterInsights.ts";
 import { profiles } from "../engine/interestNames.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import type { Lang, RiasecKey } from "../types/career.ts";
@@ -129,12 +129,12 @@ export function CharacterCard({item,lang,embedded}:Props & {embedded:boolean}) {
         <div className="portrait-reverse" inert={!back}>
           <div className="reverse-id"><b>{code}</b> {item.title[lang]}</div>
           <div className="reverse-story">
-            <strong>{tc ? "角色主題" : "Character theme"}</strong>
-            <p>{item.motif[lang]}</p>
-            <strong>{tc ? "想像一下" : "Picture this"}</strong>
+            <strong>{tc ? "生活例子" : "Example"}</strong>
+            <p>{characterReading(code,lang).scene}</p>
+            <strong>{tc ? "三項興趣" : "Three interests"}</strong>
             <p>{item.example[lang]}</p>
             <strong>{tc ? "想一想" : "Your turn"}</strong>
-            <p>{characterInsights(code,lang).question}</p>
+            <p>{characterReading(code,lang).question}</p>
           </div>
           <PaperColours code={code} lang={lang}/>
         </div>

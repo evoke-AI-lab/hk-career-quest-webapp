@@ -32,7 +32,7 @@ async function testStory(browser, width, height, lang, motion) {
     assert.ok(await home.isVisible());
     const title = tc ? "現實策略家" : "Practical Strategist";
     assert.equal(await page.locator("main h1").textContent(), title);
-    assert.equal(await page.locator(".story-label").textContent(),tc ? "RC · 精準製作者" : "RC · Precision Maker");
+    assert.equal(await page.locator(".story-label").textContent(),tc ? "你的興趣角色 · RCI" : "Meet your character · RCI");
     assert.equal(await page.locator(".story-portrait [data-character-code]").getAttribute("data-character-code"), "RCI");
     await fit();
     const choices = page.locator(".story-interests button");
@@ -76,8 +76,8 @@ async function testStory(browser, width, height, lang, motion) {
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
       await fit();
       if (i === 6) {
-        assert.equal(await page.locator(".reflection-story .story-contexts button").count(),4);
-        assert.match(await page.innerText(".reflection-story .reflection-question"),tc?/收音機/:/radio/);
+        assert.equal(await page.locator(".reflection-story .story-contexts button").count(),2);
+        assert.match(await page.innerText(".reflection-story .reflection-question"),tc?/接線/:/cable/);
         assert.equal(await page.locator(".story-meter").count(),0);
         const clearance=await page.evaluate(()=>document.querySelector(".story-navigation").getBoundingClientRect().top
           -document.querySelector(".reflection-story .reflection-question p").getBoundingClientRect().bottom);

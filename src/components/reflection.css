@@ -102,11 +102,8 @@
   .reflection-story .reflection-setting {margin-bottom:.47em}
   .reflection-story h1 {font-size:1.23rem}
 }
-/* Keep navigation within reach when text zoom, a short screen or a longer
-   translation needs extra space. The entire chapter scrolls with the page. */
-.career-story[data-scene=reflection] .story-navigation {
-  position:sticky;bottom:var(--nav-space,0px);background:var(--surface);z-index:1
-}
+/* Long translations must scroll naturally with the page without a floating
+   strip obscuring the last letter or its question. */
 @media(max-width:600px) and (max-height:700px) {
   .career-story[data-scene=reflection] .story-panel {grid-template-rows:minmax(0,1fr) auto}
   .reflection-story .reflection-lines>div {padding-inline-start:0}
@@ -181,3 +178,12 @@
   .reflection-report .reflection-question {padding:1em .85em;gap:.58em}
   .reflection-report .reflection-question .interest-coin {width:1.6em}
 }
+
+.reflection-report .everyday-practice {margin:1.4em 0 0;border:1px solid #cbdce8;border-radius:14px}
+.reflection-report .everyday-practice>summary {padding:1em 1.1em;color:#174e82;font-weight:760;cursor:pointer}
+.everyday-practice .life-cases {margin:.3em 1em 1em}
+.reflection-report .reflection-spread h3 {margin:0 0 .58em}
+
+.reflection-report header .connection {font-size:1.14em;font-weight:650;line-height:1.6;max-width:67ch;color:#173f58;text-wrap:pretty}
+.reflection-report .connection+.score-context {margin-top:.58em;color:#445d79}
+.reflection-evidence .area-basis {font-variant-numeric:tabular-nums;font-size:.92em;color:#124c80;font-weight:650;margin:.26em 0}

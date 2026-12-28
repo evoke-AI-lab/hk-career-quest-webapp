@@ -93,7 +93,8 @@ async function check(browser,c,lang) {
     await tap("#story-next");
     if(!baseline) {
       await page.locator('[data-chapter="6"]').waitFor();
-      assert.equal(await page.locator(".story-contexts button").count(),code?4:0);
+      assert.equal(await page.locator(".story-contexts button").count(),code?2:0);
+      assert.equal(await page.locator(".story-case [data-part]").evaluateAll(nodes=>nodes.map(n=>n.dataset.part).join("")),code || "");
       assert.equal(await page.locator(".reflection-open li").count(),code?0:6);
       await tap("#story-next");
     }

@@ -1,3 +1,4 @@
+import { directions } from "./interestSituations.copy.ts";
 import { series, combinations } from "./interestNames.copy.ts";
 import { categories } from "./characterCategories.ts";
 import { closeInterests } from "./choiceScoring.ts";
@@ -11,9 +12,14 @@ const surnames = new Map(series.flatMap(f => [[f.key,f], [f.key[1]+f.key[0],f]] 
 export const profiles = categories.flatMap(category => {
   const series = surnames.get(category.key)!;
   return combinations.filter(p=>p.code.startsWith(category.key)).map(p=>{
-    const {code, adjective, summary, example, character, motif} = p;
+    const {code, adjective, summary, third, character, motif} = p;
+    const first=directions.get(code.slice(0,2))!, second=directions.get(code[1]+code[0])!;
+    const example={
+      tc:first.tc.start+"，"+second.tc.start+"，"+third.tc+"。",
+      en:first.en.start+". "+second.en.start+". "+third.en+".",
+    };
     const title = { en: adjective.en + " " + series.noun.en, tc: adjective.tc + series.noun.tc };
-    return {code, category, series, title, summary, example, character, motif};
+    return {code, category, series, title, summary, third, example, character, motif};
   });
 });
 

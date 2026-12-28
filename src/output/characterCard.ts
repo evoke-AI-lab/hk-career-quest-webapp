@@ -129,7 +129,7 @@ export async function characterCard(item:Character,lang:Lang,kind:CardKind="stan
     box(70,973,1060,2,"#d1dcda");
     label(tc?"興趣焦點":"Interests",70,1032,33,teal,true);
     paragraph(info.interest,70,1046,1060,143,tc?39:35,navy);
-    label(tc?"做事風格示例":"A way to work",70,1231,33,teal,true);
+    label(tc?"生活例子":"An example",70,1231,33,teal,true);
     paragraph(info.style,70,1245,1060,141,tc?38:35,navy);
     box(56,1402,1088,111,"#e0f3ec",22);
     paragraph(info.question,84,1410,1032,95,tc?38:35,teal,true);

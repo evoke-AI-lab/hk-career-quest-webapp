@@ -4,6 +4,7 @@ const {chromium,webkit}=require("playwright");
 const {relatedCareers}=require("../../src/engine/hollandSearch.ts");
 const {profiles}=require("../../src/engine/interestNames.ts");
 const {lifeCases}=require("../../src/engine/lifeCases.copy.ts");
+const {characterReading}=require("../../src/engine/characterInsights.ts");
 const {playbooks}=require("../../src/engine/characterPlaybooks.copy.ts");
 const {cards}=require("../../src/data/careers_oss.json");
 const {onetCode}=require("../../src/data/onetCode.ts");
@@ -19,7 +20,7 @@ async function audit(browser,lang,width) {
     await p.goto(base+"?lang="+lang+"&view=characters");
     await p.locator('[data-library-code="'+profiles[0].code+'"]').tap();
     const visited=new Set();
-    for (const {code,category,summary} of profiles) {
+    for (const {code,category,summary,title} of profiles) {
       await p.locator('[data-profile="'+code+'"] canvas[data-panels]').waitFor();
       const info=await p.evaluate(()=>{
         const q=sel=>document.querySelector(sel);
@@ -27,9 +28,14 @@ async function audit(browser,lang,width) {
         return {
           code:q("[data-development]").dataset.development,
           title:q("[data-development] h2").textContent,
+          actions:all("#reading-overview [data-part]").map(li=>[li.dataset.part,li.querySelector(".code-action").textContent]),
+          question:q("#reading-overview .reflection-question p").textContent,
+          example:q("#reading-overview .code-caption p").textContent,
+          project:q("#reading-ksao h3").textContent,
+          tips:all("#reading-insight .practice-topics p").map(x=>x.textContent),
           practice:all("[data-practice] dd").map(x=>x.textContent),
           scenes:all(".life-cases article").map(x=>[
-            x.dataset.topic,x.querySelector(".case-prompt").textContent,
+            x.dataset.topic,
             x.querySelector(".case-action").lastChild.textContent.trim(),x.querySelector(".case-follow").textContent,
             new URL(x.querySelector(".research-link").href).searchParams.get("topic"),
           ]),
@@ -61,8 +67,14 @@ async function audit(browser,lang,width) {
       assert.deepEqual(info.scenes,["study","hobby","search","work"].map(topic=>
         [topic,...lifeCases[code][topic][lang],topic]),code);
       assert.equal(info.source,cards.find(c=>c.id===lifeCases[code].role).urls.onet,code);
-      assert.equal(info.title,notes.title);
+      const reading=characterReading(code,lang);
+      assert.equal(info.title,code+" · "+title[lang]);
+      assert.equal(info.example,reading.scene);
+      assert.deepEqual(info.actions,reading.parts.map(({key,action})=>[key,action]));
+      assert.equal(info.question,reading.question);
+      assert.ok(info.project.includes(notes.title));
       assert.deepEqual(info.practice,notes.practice);
+      assert.deepEqual(info.tips,[notes.strength,notes.caution,notes.planning]);
       assert.deepEqual(info.outputs,["card","back"]);
       assert.deepEqual(info.clipped,[],code);
       assert.ok(info.overflow<=1,code);

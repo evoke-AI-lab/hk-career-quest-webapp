@@ -15,7 +15,6 @@ import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
 import { REVEAL_PAGE, STORY_LENGTH, storyTitle } from "../utils/storyTitles.ts";
 import { ReflectionStory } from "./Reflection.tsx";
 import { interestLabels } from "../utils/cardCopy.ts";
-import { Catchphrase } from "./CharacterCard.tsx";
 import { ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { PaperScene } from "./PaperScene.tsx";
@@ -162,10 +161,8 @@ function Reveal({heading,report}:Chapter) {
       </PaperScene>
     </div>
     <div className="story-copy" data-wordy={line.length>(tc?40:96)||undefined}>
-      <span className="story-label">{items.length===1 && !provisional && !profile.chosen
-        ? items[0].category.key+" · "+items[0].category.name[lang] : label}</span>
+      <span className="story-label">{label}{items.length===1 && " · "+items[0].code}</span>
       <h1 ref={heading} tabIndex={-1} className={title.length>(tc?11:23)?"long":""}>{title}</h1>
-      {!provisional&&profile.tagline&&<Catchphrase text={profile.tagline} lang={lang}/>}
       <p><ProfileSummary text={line} lang={lang}/></p>
       <InterestTrail result={result} lang={lang} placement="story"/>
     </div>
@@ -229,7 +226,7 @@ export function CareerStory(props:ReportProps) {
   }
   const full=tc?"完整報告":"Full report";
   const next=last?(tc?"查看完整報告":"See full report"):
-    reveal?(open || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"試試四個情境":"Try four situations")):
+    reveal?(open || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"讀懂 "+result.archetype.topCode:"Understand "+result.archetype.topCode)):
     reflection?(props.comparisons.all.length?(tc?"揭曉三個職業":"See top 3 careers"):(tc?"探索職業":"Explore careers")):
     page===3?(open?(tc?"查看配對提示":"Why no match?"):pending?(tc?"揭曉同分組合":"See tied characters"):(tc?"揭曉角色":"Reveal character")):
     open?(tc?"認識興趣方向":"Explore interests"):

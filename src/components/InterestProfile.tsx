@@ -5,11 +5,12 @@ import { CategoryPicker, InterestOrder } from "./CategoryPicker.tsx";
 import { profiles, interestName } from "../engine/interestNames.ts";
 import { individualItems } from "../engine/individualRatings.ts";
 import { warmUps } from "../engine/choiceBank.ts";
-import { basis, characterInsights, reading } from "../engine/characterInsights.ts";
+import { basis, characterReading, reading } from "../engine/characterInsights.ts";
+import { CodeGuide } from "./CodeGuide.tsx";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
 import { developmentCopy, developmentSources, ksao } from "../engine/development.ts";
 import { CharacterCareers, type CareerLinks } from "./CharacterCareers.tsx";
-import { CharacterCard, CharacterTile, Catchphrase, PaperCharacter, PaperColours, type Variant } from "./CharacterCard.tsx";
+import { CharacterCard, CharacterTile, PaperCharacter, PaperColours, type Variant } from "./CharacterCard.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { LifeSituations } from "./LifeSituations.tsx";
 import type { ArchetypeProfile, CareerCard, Lang, RiasecKey } from "../types/career.ts";
@@ -50,11 +51,15 @@ const flip = (code: string) => code[1] + code[0] + code[2];
 
 function Insight({code,lang}: {code:string;lang:Lang}) {
   const tc=lang==="tc";
-  const text=characterInsights(code,lang);
+  const text=characterReading(code,lang);
+  const application=playbooks[code][lang];
   return <div className="profile-insight" data-insights={code}>
-    <div><strong>{tc?"興趣焦點":"Interests"}</strong> {text.interest}</div>
-    <div><strong>{tc?"做事風格示例":"A way to work"}</strong> {text.style}</div>
-    <div className="character-question"><strong>{tc?"想一想":"Reflect"}</strong> {text.question}</div>
+    <div><strong>{application.title}</strong> {text.scene}</div>
+    <Topics code={code} lang={lang}/>
+    <details className="insight-research">
+      <summary>{code.slice(0,2)} · {text.title}</summary>
+      <p>{text.strength} {text.friction} {text.adjust}</p>
+    </details>
     <details className="insight-research">
       <summary>{tc?"這些描述有甚麼依據？":"What informs these descriptions?"}</summary>
       <p>{basis[lang]}</p>
@@ -84,7 +89,7 @@ function Practice({code, lang}: {code:string; lang:Lang}) {
   const {practice}=playbooks[code][lang];
   const labels=developmentCopy(lang);
   return <div className="practice-panel">
-    <h3>{labels.practice}</h3>
+    <h3>{labels.practice} · {playbooks[code][lang].title}</h3>
     <p>{labels.next}</p>
     <dl>{ksao.map(({letter,...name},i)=><div key={letter} data-practice={letter}>
       <dt><b aria-hidden="true">{letter}</b>{name[lang]}</dt><dd>{practice[i]}</dd>
@@ -92,15 +97,15 @@ function Practice({code, lang}: {code:string; lang:Lang}) {
   </div>;
 }
 
-function CharacterDevelopment({code,lang}: {code:string;lang:Lang}) {
+function CharacterDevelopment({code,lang,preview}: {code:string;lang:Lang;preview:boolean}) {
   const labels=developmentCopy(lang);
   return <section className="character-development" data-development={code} aria-label={code+" "+labels.heading}>
     <div className="practice-heading">
-      <span>{code}　/　{labels.heading}</span>
-      <h2>{playbooks[code][lang].title}</h2>
+      <span>{code} · {lang==="tc"?"延伸練習":"Practice project"}</span>
+      <h2>{interestName(code)!.title[lang]}</h2>
       <p>{labels.context}</p>
     </div>
-    <Topics code={code} lang={lang}/>
+    {preview && <Topics code={code} lang={lang}/>}
     <Practice code={code} lang={lang}/>
   </section>;
 }
@@ -110,15 +115,15 @@ function CharacterNotes({item, lang}: {item:Variant; lang:Lang}) {
   const {code} = item;
   const tc = lang==="tc";
   const headings = [
-    ["overview", tc ? "角色解讀" : "Key points"],
-    ["insight", tc ? "興趣與風格" : "Interests & style"],
+    ["overview", tc ? "三項興趣" : "The letters"],
+    ["insight", tc ? "優勢與挑戰" : "Strengths & challenges"],
     ["ksao", tc ? "KSAO 練習" : "KSAO practice"],
   ];
   return <section className="character-development character-notes" data-development={code}
     aria-label={code+" "+developmentCopy(lang).heading}>
     <div className="practice-heading">
-      <p className="profile-eyebrow" data-category-key={item.category.key}>{item.category.key} · {item.category.name[lang]} · {item.motif[lang]}</p>
-      <h2>{playbooks[code][lang].title}</h2>
+      <p className="profile-eyebrow" data-category-key={item.category.key}>{item.category.key} · {item.category.name[lang]}</p>
+      <h2>{code} · {item.title[lang]}</h2>
       <p>{item.summary[lang]}</p>
     </div>
     <div className="reading-options" role="group" aria-label={tc?"角色資料":"Character information"}>
@@ -126,7 +131,8 @@ function CharacterNotes({item, lang}: {item:Variant; lang:Lang}) {
         aria-pressed={panel===id} aria-controls={"reading-"+id} onClick={()=>setPanel(id)}>{label}</button>)}
     </div>
     <div id="reading-overview" hidden={panel!=="overview"}>
-      <Topics code={code} lang={lang}/>
+      <p className="connection">{characterReading(code,lang).connection}</p>
+      <CodeGuide reading={characterReading(code,lang)} lang={lang}/>
     </div>
     <div id="reading-insight" hidden={panel!=="insight"}>
       <Insight code={code} lang={lang}/>
@@ -349,17 +355,20 @@ export function ProfileNotes({ profile, lang, cards }: { profile: ArchetypeProfi
       </div>
     </>}
     {(!tied || selected) && <div className="name-scene" aria-live="polite">
-      {profile.provisional && !tied && !nearby && <p>{active.summary[lang]}</p>}
       {(tied || nearby) && <>
         <PaperCharacter key={active.code} item={active} lang={lang}/>
-        <h3>{active.title[lang]}</h3><Catchphrase text={active.category.tagline} lang={lang}/><p>{active.summary[lang]}</p>
+        <h3>{active.code} · {active.title[lang]}</h3><p>{active.summary[lang]}</p>
+        <CodeGuide reading={characterReading(active.code,lang)} lang={lang}/>
       </>}
-      <p className="profile-eyebrow">{active.category.key} · {active.category.name[lang]} · <InterestOrder pair={active.category.key} lang={lang}/></p>
-      <div><strong>{tc ? "想像一下" : "Picture this"}</strong> {active.example[lang]}</div>
-      <PaperColours code={active.code} lang={lang}/>
-      <Insight code={active.code} lang={lang}/>
+      <details className="practice-fold">
+        <summary>{tc?"想試這份分工？看看 KSAO 練習":"Practise this role with four KSAO exercises"}</summary>
+        <CharacterDevelopment code={active.code} lang={lang} preview={tied || (!!selected && selected!==options[0])}/>
+      </details>
+      <details className="colour-fold">
+        <summary>{tc?"角色的三種顏色代表甚麼？":"What do the three colours show?"}</summary>
+        <PaperColours code={active.code} lang={lang}/>
+      </details>
     </div>}
-    {(!tied || selected) && <CharacterDevelopment code={active.code} lang={lang}/>}
     {selected && (tied || selected!==options[0]) && <LifeSituations code={selected} lang={lang} cards={cards}/>}
     <details onToggle={event=>setOpen(event.currentTarget.open)}>
       <summary>{tc ? "試試其他興趣組合" : "Try different combinations"}</summary>

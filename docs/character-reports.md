@@ -9,7 +9,7 @@
 | `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=report#self-discovery` | Jump to the adult AES reflection and the ratings behind it | 直接查看成人逐項評分的 AES 例子與依據 |
 | `?lang=tc&view=references` | Search the research library | 搜尋研究資料庫 |
 | `?lang=en&view=references&topic=search` | Research on job search and work samples | 求職及作品示例的參考資料 |
-| `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=reflection` | Adult AES story at the rehearsal | 成人 AES 排練情境 |
+| `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=reflection` | Compare the AES film night with the adult sample answers | 成人 AES 放映會例子與作答對照 |
 | `?lang=tc&sample=varied&chapter=reflection` | Try the RSC reflection in chapter six | 第六頁的 RSC 自我探索示範 |
 | `?lang=tc&sample=varied&chapter=report` | Full sample report and downloads | 完整示範報告及下載 |
 | `?lang=tc&view=characters` | All 120 characters in 30 categories | 30 個類別，共 120 個角色 |
@@ -25,19 +25,19 @@ Use `lang=en` or `lang=tc` on any example. Keep a real report open in its origin
 
 ## From answers to a report · 從作答到報告
 
-The first chapter shows counts and examples from actual responses. Each of the next three chapters explains one position in the interest order. A shared position keeps the tied letters together. Chapter five presents the character or the guide. Chapter six offers four situations for a named character. An open or tied result offers a choice of tasks. Chapter seven uses the first three entries in the full similarity ranking. Tied percentages share their global rank. Unranked results show exploration examples with no invented percentage. Use Full report at any step.
+The first chapter shows counts and examples from actual responses. Each of the next three chapters explains one position in the interest order. A shared position keeps the tied letters together. Chapter five presents the character or the guide. Chapter six shows how each letter contributes to one event. Switch between the example and actual answers, when available. An open or tied result offers a choice of tasks. Chapter seven uses the first three entries in the full similarity ranking. Tied percentages share their global rank. Unranked results show exploration examples with no invented percentage. Use Full report at any step.
 
-故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁可以切換角色的四個生活情境。同分或未有配對時，讀者可以先比較分工。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁用同一個活動說明三項興趣，可以切換至測驗答案，對照自己的選擇。同分或未有配對時，讀者可以先比較分工。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
 
 ### Four situations for each character · 每個角色的四個情境
 
-Each of the 120 ordered codes has separate examples for study, a hobby, job search and work. A question about an obstacle opens each example, followed by something observable to try and a question about the experience. Students see study first. Adults see work first. Switching examples leaves the quiz and the comparison order unchanged. The full report and directory show all four together.
+Each of the 120 ordered codes has a study, hobby, job search and workplace example. In the full report, open the extra examples under the character reading. The directory and PDF also include these exercises. Each contains one practical action and one question. For the two work examples, the occupation is one of the ten cards for that character. The activities are original exercises.
 
-For AES, a player at the back of a rehearsal enters late. Would moving the cue above the music stand help? Repeat the phrase and ask when it was visible. Would the extra rehearsal still be interesting without an audience? Another code can draw on the same occupation but explore a different part of the work. A simulation is an occasion to compare preferences. It cannot establish competence or personality.
+For AES, design an opening for a presentation and practise it with a classmate who has never presented. Which felt more rewarding, inventing the opening or hearing your partner deliver it confidently? To explore the work of a music director, compare choosing a programme, leading a rehearsal and coaching new members. Which would you want to repeat every week?
 
-每個角色均有學習、興趣活動、求職及在職四個情境。每個例子先提出一個難處，再試一個看得到效果的做法，最後追問哪個環節吸引自己。學生版先顯示學習，成人版先顯示在職。切換情境不會改動作答或職業排名。角色圖鑑及完整報告會同時展示四個情境。
+120 個角色各有學習、興趣活動、求職及在職四個情境。可在完整報告的角色解讀下展開「延伸練習」，亦可在角色圖鑑和 PDF 查看。每個例子包含一個行動和一條問題。兩個工作情境選用該角色的十大相關職業之一作背景，練習由本團隊編寫。
 
-以 AES 為例，樂手遲了入拍，坐在後排看得見起拍嗎？試把手勢提高，重奏同一句，請樂手指出哪一刻看清楚。即使沒有觀眾，還想多排一次嗎？求職及在職情境取材自該角色十個相關職業之一。不同角色可以借用相同職業，比較不同任務。這些練習供讀者反思興趣，不能判定性格或能力。
+以 AES 為例，設計一段匯報開場，再陪第一次匯報的同學試講。想出開場和聽見同學講得順暢，哪一刻更有滿足感？了解音樂總監的工作時，選曲、帶排練和指導新人，哪一項最想每週都做？
 
 The book link opens a separate tab with the language and topic only. Neither the selected character nor the learner's answers travel with it. Library searches run on the device. Each entry links to the original publication and distinguishes its finding, an application written for this app and a limit on interpretation. The local library remains available offline. Opening the original publications requires a connection.
 
@@ -45,15 +45,15 @@ The book link opens a separate tab with the language and topic only. Neither the
 
 ### How the reflection works · 自我探索的設計
 
-An ordered pair sets the starting point in one of 15 shared situations. The 30 directions each illustrate a potential contribution, a difficulty it can introduce and a change to try. In the same film project, AE can start by sketching an idea to attract collaborators. EA can start by bringing together people with different talents. The third letter adds one of 120 character questions in a different setting. A role comparison in the full report invites readers to test an alternative. It can also accommodate both roles or a different setting.
+An ordered pair sets the starting point in one of 15 shared situations. The 30 directions each illustrate a potential contribution, a difficulty it can introduce and a change to try. In the same film project, AE can start by sketching an idea to attract collaborators. EA can start by bringing together people with different talents. The third letter adds a distinct task and question in that same setting. In AES, would helping a new volunteer practise greeting guests appeal after the event is ready? A role comparison in the full report invites readers to test an alternative. It can also accommodate both roles or a different setting.
 
-The reader’s evidence comes from the quiz. Individual ratings show a highest-rated activity in each leading area and, where available, contrast a higher and lower response within one area. Picture pairs show an actual selection or a labelled warm-up. The fraction counts choices of that interest across all its answered pairs. A change of preference compares actual choices between the same two interests in two settings. The two suggested sources of enjoyment per activity are editorial. They add no scores.
+The reader’s evidence comes from the quiz. For each area, compare one of its highest ratings with its average. Subtract one from the average on the seven-point scale, divide by six and multiply by 100. Skipped items are excluded. An interest can rank third even when its highest rating was neutral. For example, the AES demo has a highest Social rating of 4/7 and a mean of 3.6/7, yielding 43/100. The report also compares a higher and lower response within the same area when ratings differ. Picture pairs show an actual selection or a labelled warm-up. The fraction counts choices of that interest across all its answered pairs. A change of preference compares actual choices between the same two interests in two settings. The two suggested sources of enjoyment per activity are editorial. They add no scores.
 
 A provisional match keeps its qualification. An unresolved tie prompts a comparison of roles for the letters still in question. A guide result explores all six roles without assigning strengths. The optional follow-up stays in component memory. It never changes a result, gets sent to the coach or appears in a download.
 
-首兩個字母決定從哪個角度切入。以社區電影活動為例，AE 可以先畫出構思再找人合作，EA 可以先召集有不同專長的人。第三個字母會帶出角色專屬的另一個情境。兩個切入點各有值得試的地方，沒有優劣之分。
+首兩個字母決定從哪個角度切入。以社區電影活動為例，AE 可以先畫出構思再找人合作，EA 可以先召集有不同專長的人。第三個字母在同一情境加入特定任務和問題。以 AES 為例，活動已經籌備好，還想陪新義工練習接待觀眾嗎？兩個切入點各有值得試的地方，沒有優劣之分。
 
-逐項評分會列出首三類各一項評分最高的活動，並在同一類別內比較有差異的評分。圖像配對只引用實際選過的項目，或有標示的暖身答案。分數旁的次數涵蓋該類所有已答配對。每項活動另列兩個可能吸引讀者的地方，並無量度讀者的動機。暫定配對會保留提示。同分時比較相關分工，沒有明確配對時可嘗試六種分工。反思選擇只在畫面中使用，並不影響計分、顧問訊息或下載內容。
+逐項評分會列出首三類各一項評分最高的活動及整類平均分。平均分減一，除以六再乘一百，略過的題目不計。AES 示範中，社會型排第三，最高一題是「一般」（4/7），平均為 3.6/7，換算得 43/100。報告亦會比較同類別內有差異的評分。圖像配對只引用實際選過的項目，或有標示的暖身答案。分數旁的次數涵蓋該類所有已答配對。每項活動另列兩個可能吸引讀者的地方，並無量度讀者的動機。暫定配對會保留提示。同分時比較相關分工，沒有明確配對時可嘗試六種分工。反思選擇只在畫面中使用，並不影響計分、顧問訊息或下載內容。
 
 ## Reading a character · 怎樣讀角色卡
 
@@ -61,9 +61,9 @@ The directory groups characters by their first two letters in order. Six first i
 
 角色圖鑑先按首項興趣分為 6 組，每組有 5 種第二項興趣，共 30 個類別。每類再按第三項興趣分為 4 個角色。例如 AE「創意推動者」包括 AER、AEI、AES 和 AEC。將 AER 的首兩項對調，即可認識 EA「創意領軍者」的 EAR。舊有 15 組配對只用來保留角色名稱中的共用部分。首兩項同分時會保留兩種次序。類別名稱由本圖鑑創作。
 
-Select a portrait in the directory. Flip the card to see a short scene and a question to try. The three sections beside or below the card cover key points, interests and style, and KSAO practice. Choose another illustrated card in the same category to compare third interests. On a phone, swipe the row or use its paging buttons.
+Select a portrait in the directory. Flip the card to see a short scene and a question to try. The three sections cover the letters, strengths and challenges, and KSAO practice. The same scenario connects the three tasks to the character’s own potential contribution, pitfall, career question and four exercises. The first two letters have an additional shared interpretation. Choose another illustrated card in the same category to compare third interests. On a phone, swipe the row or use its paging buttons.
 
-在圖鑑點選角色，翻到背面閱讀情境和思考題。卡旁或下方分為「角色解讀」、「興趣與風格」及「KSAO 練習」。要比較不同的興趣組合，可點選同類別的角色卡。手機上可以橫掃卡列或按鍵翻頁。
+在圖鑑點選角色，翻到背面閱讀情境和思考題。卡旁或下方分為「三項興趣」、「優勢與挑戰」及「KSAO 練習」。每個角色沿用同一情境，配以可能的優勢、容易忽略的地方、選工作時可問的問題和四項練習。亦可展開首兩項興趣的解讀。要比較不同的興趣組合，可點選同類別的角色卡。手機上可以橫掃卡列或按鍵翻頁。
 
 Choose **10 career cards**. Tap a card to turn it over, or select its number to jump to another occupation by name. Saved cards and comparison choices carry over to the library in this session. When you have a report with percentages, the cards show those same personal values in the character’s order.
 

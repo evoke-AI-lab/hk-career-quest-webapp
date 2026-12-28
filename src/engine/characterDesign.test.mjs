@@ -70,3 +70,26 @@ test("every character has its own bilingual strengths, cautions, career trial an
     }
   }
 });
+
+test("character practice follows the three-letter example and invites a career decision", async () => {
+  const {playbooks}=await import("./characterPlaybooks.copy.ts");
+  const {characterReading}=await import("./characterInsights.ts");
+  for (const lang of ["tc","en"]) {
+    const tc=lang==="tc";
+    for (const {code} of profiles) {
+      const book=playbooks[code][lang];
+      const fields=[book.strength,book.caution,book.planning,...book.practice];
+      assert.match(book.planning,tc?/？$/:/\?$/,code);
+      assert.doesNotMatch(fields.join(" "),/你天生|你就是|你一定|你總是|你適合|你屬於|you are (?:an? |naturally)|you always|your personality/i);
+      for (const line of fields) assert.ok(line.length<=(tc?56:119),code+" "+line);
+      for (const line of book.practice) assert.ok(line.length<=(tc?41:90),code+" "+line);
+      assert.equal(characterReading(code,lang).parts[2].key,code[2]);
+    }
+    const aes=playbooks.AES[lang];
+    const all=[aes.title,aes.strength,aes.caution,aes.planning,...aes.practice].join(" ");
+    assert.match(all,/放映|film|screening/i);
+    assert.match(all,/義工|volunteer/i);
+    assert.doesNotMatch(all,/舞蹈|絲帶|dance|ribbon/i);
+    assert.match(playbooks.RSC[lang].practice.join(" "),/摺|fold/i);
+  }
+});
