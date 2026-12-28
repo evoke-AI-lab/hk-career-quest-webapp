@@ -16,16 +16,16 @@ Try `?view=quiz&stage=adult&format=pairs&lang=tc` to run the original picture-pa
 
 ## Paper characters and names | 摺紙角色及名稱
 
-A clear order gives three letters. The first pair, in either order, selects one of 15 nouns. Each noun has two orders and four remaining choices for third place, giving eight titles. The adjective is written for the whole sequence. The 120 names and colloquial lines are discussion prompts created for this app. They have no diagnostic status or scoring weight.
+Read the first two interests in order. The six starting interests each have five possible second interests, giving 30 categories. Each category has four possible third interests and four characters. Some names share a word from the original 15 pairs. Only the ordered code determines which description and related career cards appear. The character names and short lines have no scoring weight.
 
-首兩項興趣決定角色類型。每種類型有兩種次序，第三項另有四個選擇，合共 15 × 2 × 4 個組合。形容詞按完整次序編寫。顯示分數相同時可比較不同組合，偏好未分明時不會指定角色。這些名稱和口頭禪只供討論，不代表能力。
+首兩項興趣的次序決定角色類別。首項有六個選擇，第二項有五個，共 30 類。每類再按第三項興趣分成四個角色，合共 120 個。部分名稱沿用原來 15 組配對的共用詞語，解讀和相關職業卡則按完整次序選取。顯示分數相同時可比較不同組合，偏好未分明時不會指定角色。名稱和口頭禪不參與計分。
 
-- Open `?profile=AER&lang=tc` and swap A and E. The camera and paint roller distinguish the two characters. The shared noun and spoken line stay the same.
-- 比較 AER 和 EAR。再用兩份首三項相同、後三項不同的答卷，確認名稱相同，職業配對仍會參考全部六項興趣。
+- Open `?profile=AER&lang=tc` and swap A and E. Compare how AE gives priority to creating original work while EA gives priority to influencing direction. Check that the category heading, portrait and career suggestions update.
+- 比較 AER 和 EAR，留意 AE 以創作為先，EA 則以帶領方向為先。再用兩份首三項相同、後三項不同的答卷，確認名稱相同，職業配對仍會參考全部六項興趣。
 - Try `?sample=applied&chapter=profile&lang=en`. RCI (Practical Strategist, 現實策略家) appears with a pocket radio in the fifth chapter and full report. Switch languages, replay the story and confirm the character stays the same. The shortcut is available only for built-in examples.
 - 試用 `?sample=creative&chapter=profile&lang=tc`。AEI 和 AES 並列時可查看兩個角色。超過六個組合同分時，可在完整報告逐一選看。全選「一樣」則不指定角色。
 
-- `?sample=oneSide&chapter=report&lang=tc` 會顯示探索嚮導，解釋為甚麼選擇大多在同一邊時未能配對。按「重溫故事」查看作答回顧、六個興趣方向、角色配對提示、社區開放日的分工練習和三個不排名的職業例子。
+- `?sample=oneSide&chapter=report&lang=tc` 會顯示探索嚮導，解釋為甚麼選擇大多在同一邊時未能配對。按「重溫故事」查看作答回顧、六個興趣方向、角色配對提示、興趣與能力的反思問題和三個不排名的職業例子。
 - `?sample=varied&chapter=report&lang=en` shows the reconstructed RSC example. Look for Dependable Ally, the provisional label, six preference indices and all 923 tentative percentages ordered by similarity. Both languages use the same portrait.
 - In `?sample=mixed&chapter=report&lang=tc`, R and I tie for first and A and S tie for third. Choosing two activities gives a provisional character. The same 923 percentages appear before and after choosing. In `?sample=creative&chapter=report&lang=en`, choosing I or S resolves a third-place tie and reveals the same career ranking either way. Restart the comparison to clear the choice.
 - `?sample=nearby&chapter=report&lang=en` gives ASR and a preview of ASI. A preview never edits the result. The other guide examples are `insufficient`, `similar` and `lowInterest`.

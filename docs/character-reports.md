@@ -49,11 +49,11 @@ Read the first two letters as possible priorities. AE begins with developing ori
 
 The reader’s evidence comes from the quiz. For each area, compare one of its highest ratings with its average. Subtract one from the average on the seven-point scale, divide by six and multiply by 100. Skipped items are excluded. An interest can rank third even when its highest rating was neutral. For example, the AES demo has a highest Social rating of 4/7 and a mean of 3.6/7, yielding 43/100. The report also compares a higher and lower response within the same area when ratings differ. Picture pairs show an actual selection or a labelled warm-up. The fraction counts choices of that interest across all its answered pairs. A change of preference compares actual choices between the same two interests in two settings. The two suggested sources of enjoyment per activity are editorial. They add no scores.
 
-A provisional match keeps its qualification. An unresolved tie prompts a comparison of roles for the letters still in question. A guide result explores all six roles without assigning strengths. The optional follow-up stays in component memory. It never changes a result, gets sent to the coach or appears in a download.
+A provisional match keeps its qualification. An unresolved tie invites comparison of the interests that share a score. A guide result explores all six interests without assigning strengths. The optional follow-up stays in component memory. It never changes a result, gets sent to the coach or appears in a download.
 
 首兩項興趣的次序提示讀者思考工作的吸引力。AE 可能先重視原創，繼而爭取別人支持。EA 可能先重視影響方向，並希望有創作空間。第三項興趣引出另一個選擇。以 AES 為例，協助別人發展自己的想法有多吸引？讀者可以選擇其中一項、兩者同樣重要，或視乎工作條件而定。個人解讀對得分在中點或以下的項目會以問題引導思考。
 
-逐項評分會列出首三類各一項評分最高的活動及整類平均分。平均分減一，除以六再乘一百，略過的題目不計。AES 示範中，社會型排第三，最高一題是「一般」（4/7），平均為 3.6/7，換算得 43/100。報告亦會比較同類別內有差異的評分。圖像配對只引用實際選過的項目，或有標示的暖身答案。分數旁的次數涵蓋該類所有已答配對。每項活動另列兩個可能吸引讀者的地方，並無量度讀者的動機。暫定配對會保留提示。同分時比較相關分工，沒有明確配對時可嘗試六種分工。反思選擇只在畫面中使用，並不影響計分、顧問訊息或下載內容。
+逐項評分會列出首三類各一項評分最高的活動及整類平均分。平均分減一，除以六再乘一百，略過的題目不計。AES 示範中，社會型排第三，最高一題是「一般」（4/7），平均為 3.6/7，換算得 43/100。報告亦會比較同類別內有差異的評分。圖像配對只引用實際選過的項目，或有標示的暖身答案。分數旁的次數涵蓋該類所有已答配對。每項活動另列兩個可能吸引讀者的地方，並無量度讀者的動機。暫定配對會保留提示。同分時可比較相關興趣帶來的滿足感，未有明確配對時可先了解六種興趣。反思選擇只在畫面中使用，並不影響計分、顧問訊息或下載內容。
 
 ## Reading a character · 怎樣讀角色卡
 
@@ -73,9 +73,9 @@ A code is an ordered choice of three different interests from six. The 120 chara
 
 角色代表六項興趣中三項的次序。服飾彩紙和色帶依次以 50%、30%、20% 呈現首三個字母。透明位置、膚色、頭髮和中性細節保留原貌。像素取整或會有一個像素的差別。配色比例不參與興趣計分或職業排序。
 
-The examples are original discussion prompts. Each describes a possible work situation, a useful approach, a risk and a career decision to try. Look for evidence from your own experience and disagree with a description when it does not fit. There is no personality, aptitude or performance score. The sources below support the concepts. They do not validate 120 separate personality types.
+The portraits describe sources of motivation, working conditions and trade-offs. Pick a strength to develop, a risk to watch for and a question to ask before accepting a job. Compare the description with your experience. It is fine to disagree. The research supports career exploration, and these 120 original combinations have no personality, aptitude or performance score.
 
-角色描述以原創活動作為討論起點。你可以用自己的經歷印證或質疑描述。想想這種做法何時有幫助、何時可能造成困難，以及可以先試哪一種工作。這些資料沒有評定性格、能力或工作表現。下列研究和資料提供概念基礎，沒有驗證 120 種人格分類。
+每個角色的解讀從工作帶來的滿足感、工作條件和取捨出發。你可以參照自己的經驗，找出值得培養的優勢、需要留意的地方和求職時想問的問題。這 120 種原創組合供探索興趣之用，並無評定性格、能力或工作表現。
 
 | Lens | Practice question | 練習方向 |
 | --- | --- | --- |
@@ -84,9 +84,9 @@ The examples are original discussion prompts. Each describes a possible work sit
 | A · Abilities | What observation or reasoning does the task call for? | 能力 · 過程需要怎樣觀察、推理或想像？ |
 | O · Other characteristics | Which habit would help you do the work responsibly? | 其他特質 · 哪種工作習慣有助完成任務？ |
 
-For ARE, compare placements for a team shirt print and ask what happens when someone raises an arm. For RSC, let a new camper try your illustrated packing instructions. Keep the first version, gather feedback and make one change. Notice which part you want to do again.
+ARE and ARC both start with developing original work and making it by hand. For ARE, would you want to keep a style because it sells well? For ARC, which standards help you maintain quality and which have become habits you could reconsider?
 
-例如 ARE 可以試印隊衫，看看舉手時圖案會否被衣摺遮住。RSC 可以畫出收拾睡袋的步驟，請新手試用。留下初稿，聽取意見，修改一次，再想想自己最想重複哪個部分。
+ARE 和 ARC 都從原創和親手製作出發。對 ARE 來說，一種風格很受歡迎，會令你更想延續它嗎？對 ARC 來說，哪些準則有助維持品質，哪些只是可以重新考慮的習慣？
 
 ## Three ways to explore work · 三種探索方法
 
