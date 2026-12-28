@@ -3,9 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import fontkit from "@pdf-lib/fontkit";
 import { profiles } from "./interestNames.ts";
-import { relatedCareers } from "./hollandSearch.ts";
-
-const { cards } = JSON.parse(readFileSync(new URL("../data/careers_oss.json",import.meta.url)));
 const topics = ["study","hobby","search","work"];
 
 for (const lang of ["tc","en"]) {
@@ -17,19 +14,25 @@ for (const lang of ["tc","en"]) {
     }
   });
 
-  test(lang+" · 480 distinct situations, one action and one question each, with a job from that character’s ten cards", async () => {
+  test(lang+" · 30 ordered pairs give four selection criteria each, with 480 distinct questions and no preset occupation", async () => {
     const { lifeCases } = await import("./lifeCases.copy.ts");
     assert.deepEqual(Object.keys(lifeCases).sort(), profiles.map(p=>p.code).sort());
     const questions = new Set(), actions = new Set();
     for (const {code} of profiles) {
       const row = lifeCases[code];
-      assert.ok(relatedCareers(cards,code).some(({card}) => card.id === row.role), code);
+      assert.deepEqual(Object.keys(row),topics,code);
       for (const topic of topics) {
         assert.equal(row[topic][lang].length,2,code+" "+topic);
         const [action,question] = row[topic][lang];
         assert.match(question,end,code+" "+topic);
         assert.equal(question.match(/[？?]/g).length,1);
         assert.doesNotMatch(action,/[？?]/);
+        assert.doesNotMatch(action+question,/聚會|義工|主題圖案|車輪|單車|放映|海報|volunteer|wheel|poster|screening|film night/i,code);
+        for (const other of profiles.filter(p=>p.code.startsWith(code.slice(0,2))&&p.code!==code)) {
+          const [sameAdvice,differentQuestion]=lifeCases[other.code][topic][lang];
+          assert.equal(action,sameAdvice);
+          assert.notEqual(question,differentQuestion);
+        }
         assert.ok(question.length <= (lang==="tc" ? 52 : 114), question);
         assert.ok(action.length <= (lang==="tc" ? 59 : 144), action);
         for (const s of [question,action]) {
@@ -42,7 +45,7 @@ for (const lang of ["tc","en"]) {
       }
     }
     assert.equal(questions.size,480);
-    assert.equal(actions.size,480);
+    assert.equal(actions.size,30*4);
   });
 }
 
@@ -72,7 +75,7 @@ test("the independent library supplies sources, applications and limits in both 
   }
 });
 
-test("the downloadable report can print every character exercise", async () => {
+test("the downloadable report can print every career guidance prompt", async () => {
   const { lifeCases, openCases } = await import("./lifeCases.copy.ts");
   const { references } = await import("./references.copy.ts");
   const font = fontkit.create(readFileSync(new URL("../assets/fonts/report-hk.ttf",import.meta.url)));

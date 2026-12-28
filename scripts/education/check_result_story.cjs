@@ -77,7 +77,8 @@ async function testStory(browser, width, height, lang, motion) {
       await fit();
       if (i === 6) {
         assert.equal(await page.locator(".reflection-story .story-contexts button").count(),2);
-        assert.match(await page.innerText(".reflection-story .reflection-question"),tc?/接線/:/cable/);
+        const {characterReading}=require("../../src/engine/characterInsights.ts");
+        assert.equal(await page.innerText(".reflection-story .reflection-question p"),characterReading("RCI",lang).question);
         assert.equal(await page.locator(".story-meter").count(),0);
         const clearance=await page.evaluate(()=>document.querySelector(".story-navigation").getBoundingClientRect().top
           -document.querySelector(".reflection-story .reflection-question p").getBoundingClientRect().bottom);

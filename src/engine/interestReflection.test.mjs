@@ -17,16 +17,14 @@ function ratings(points,adjust={}) {
   return quiz;
 }
 
-test("the same three activities explain the code on the card, in the story and in the report",()=>{
+test("the same three preferences explain the code on the card, in the story and in the report",()=>{
   for(const lang of ["tc","en"]) {
     const thirds=new Set(), pairs=new Set();
     for(const {code,summary} of profiles){
       const r=characterReading(code,lang);
       assert.equal(r.summary,summary[lang],code);
-      for(const [i,letter] of [...code.slice(0,2)].entries()) {
-        assert.ok(r.connection.includes("("+letter+")") || r.connection.includes("（"+letter+"）"),code+" "+i);
-      }
-      pairs.add(r.connection);
+      pairs.add(r.driver);
+      assert.equal(r.question,profiles.find(p=>p.code===code).question[lang]);
       assert.equal(r.parts.map(p=>p.key).join(""),code);
       assert.deepEqual(r.parts.map(p=>p.action),[r.first,r.second,r.third]);
       assert.equal(new Set(r.parts.map(p=>p.action)).size,3);
@@ -40,11 +38,10 @@ test("the same three activities explain the code on the card, in the story and i
     }
     assert.equal(thirds.size,120);
     assert.equal(pairs.size,30);
-    const film=characterReading("AES",lang);
-    assert.match(film.first,/海報|poster/i);
-    assert.match(film.second,/伙伴|義工|team|volunteer/i);
-    assert.match(film.third,/義工|volunteer/i);
-    assert.match(film.question,/義工|volunteer/i);
+    const aes=characterReading("AES",lang);
+    assert.match(aes.first,/構思|創|表達|idea|creat|original/i);
+    assert.match(aes.second,/支持|認同|人|support|others|backing/i);
+    assert.match(aes.third,/參與|別人|people|others|particip/i);
   }
 });
 
@@ -129,16 +126,16 @@ test("a real seven-point rating profile can reach each reading in both languages
 
 for(const lang of ["tc","en"]) {
   test(lang+" · all 120 readings have a distinct question and 30 ordered interpretations",()=>{
-    const questions=new Set(), strengths=new Set(), frictions=new Set(), adjustments=new Set();
+    const questions=new Set(), drivers=new Set(), settings=new Set(), comparisons=new Set();
     for(const {code} of profiles) {
       const reading=characterReading(code,lang);
       const opposite=characterReading(code[1]+code[0]+code[2],lang);
-      assert.equal(reading.scene,opposite.scene);
-      assert.equal(reading.first,opposite.second);
+      assert.equal(reading.driver,opposite.reverse);
+      assert.equal(reading.follow,opposite.otherFollow);
       assert.notEqual(reading.first,reading.second);
-      assert.notEqual(reading.strength,opposite.strength);
-      assert.notEqual(reading.friction,opposite.friction);
-      for(const field of ["title","strength","friction","adjust","question","first","second","scene","follow","otherFollow"]) {
+      assert.notEqual(reading.driver,opposite.driver);
+      assert.notEqual(reading.environment,opposite.environment);
+      for(const field of ["headline","summary","environment","driver","question","first","second","third","follow","otherFollow"]) {
         const s=reading[field];
         assert.ok(s.trim().length>4,code+" "+field);
         assert.match(s,lang==="tc"?/[一-龥]/:/^[^一-龥]+$/);
@@ -146,11 +143,11 @@ for(const lang of ["tc","en"]) {
       }
       assert.match(reading.question,/[?？]$/);
       questions.add(reading.question);
-      strengths.add(reading.strength);
-      frictions.add(reading.friction);
-      adjustments.add(reading.adjust);
+      drivers.add(reading.driver);
+      settings.add(reading.environment);
+      comparisons.add(reading.follow);
     }
-    assert.deepEqual([questions.size,strengths.size,frictions.size,adjustments.size],[120,30,30,30]);
+    assert.deepEqual([questions.size,drivers.size,settings.size,comparisons.size],[120,30,30,30]);
   });
 
   test(lang+" · the evidence preserves actual ratings, skips, and differences inside a letter",()=>{

@@ -7,6 +7,7 @@ import { followUps } from "./choiceScoring.ts";
 import { answeredActivities } from "./storySteps.ts";
 import { characterReading } from "./characterInsights.ts";
 export { characterReading };
+import { activityMeanings } from "./characterActivities.copy.ts";
 import { activityAngles } from "./activityAngles.copy.ts";
 
 export const researchLinks = [
@@ -23,22 +24,12 @@ export const researchNote = {
 
 export const reflectionLabels=(lang:Lang)=>lang==="tc"?{
   strength:"可能發揮的優勢", friction:"容易卡住的地方", adjust:"換個做法", question:"想一想",
-  choices:"回看你的答案", context:"同一類興趣，不同的活動", compare:"你想從哪裏開始？",
+  choices:"回看你的答案", context:"同一類興趣，不同的活動", compare:"哪一種滿足感對你更重要？",
   boundary:"興趣反映你想做甚麼。至於做得怎樣，要靠實際嘗試和回饋來了解。",
 }:{
   strength:"Possible strength",friction:"Watch for",adjust:"Try this",question:"Does that fit?",
-  choices:"Your answers",context:"How the activity matters",compare:"Where would you start?",
+  choices:"Your answers",context:"How the activity matters",compare:"Which would you find more rewarding?",
   boundary:"Interests tell you what draws you in. Practice and feedback show what you can do.",
-};
-
-const copy=(tc:string,en:string)=>({tc,en});
-const fieldDay:Record<RiasecKey,Record<Lang,string>>={
-  R:copy("動手架設展示桌","Set up a display table"),
-  I:copy("找出人流集中在哪裏","Investigate where crowds gather"),
-  A:copy("設計活動的主題圖案","Design a motif for the event"),
-  S:copy("陪第一次參加的人熟習場地","Show a newcomer around"),
-  E:copy("召集伙伴一起辦活動","Recruit a team to run the event"),
-  C:copy("核對報名名單和時間表","Check bookings and schedules"),
 };
 
 // In an unresolved tie, invite the reader to compare the actual competing
@@ -47,25 +38,25 @@ function exploration(options:string[],lang:Lang){
   const tc=lang==="tc";
   const tied=options.length>1;
   const keys=RIASEC_KEYS.filter(k=>!tied || new Set(options.map(o=>o.indexOf(k))).size>1);
-  const roles=keys.map(k=>({key:k,task:fieldDay[k][lang]}));
+  const roles=keys.map(k=>({key:k,task:activityMeanings[k][lang]}));
   return {
     roles,
-    title:tied ? (tc?"同分時，想先試甚麼？":"What would you try first?") : (tc?"哪一步令你想再試？":"What would you do again?"),
-    scene:tc?"想像你正籌備一次社區開放日。":"Imagine helping with a neighbourhood open day.",
-    context:tied?(tc?"幾項興趣同分。試想像同一個活動中的不同分工，再決定想不想選定角色。":"Some interests are tied. Picture different roles in the same event before deciding whether to choose a character.")
-      :(tc?"這次未有足夠線索配對角色。下面是可以試的活動，次序不分先後。":"There is no clear match yet. These activities are ideas to try in any order."),
-    question:tc?"哪一項即使做得不熟練，你也願意再試？哪一項即使做得好，你也想交給別人？":"Which task would you repeat even as a beginner? Which would you gladly pass on even if you did it well?",
-    adjust:tc?"試兩種分工。把「還想再做」和「做得順利」分開記下來，看看兩者是否相同。":"Try two roles. Record what you wanted to repeat separately from what went smoothly. Did they overlap?",
+    title:tied ? (tc?"幾項興趣同分，怎樣理解？":"What does a tie mean?") : (tc?"甚麼令你想持續投入？":"What holds your interest?"),
+    scene:tc?"假如報酬和別人的期望一樣，哪些活動本身最吸引你？":"If pay and expectations were equal, which activities would you enjoy for their own sake?",
+    context:tied?(tc?"這些興趣的分數相同。你可以比較它們帶來的滿足感，也可以保留同分。":"These interests have the same score. You can compare what makes them rewarding or leave the tie in place.")
+      :(tc?"這次未有足夠線索配對角色。以下六種興趣不分先後。":"There is no clear match yet. These six interests are unranked."),
+    question:tc?"哪一項即使未熟習，你也想繼續？哪一項即使做得好，你也不想每天做？":"What would you enjoy even as a beginner? What would you prefer to do less often, even if you did it well?",
+    adjust:tc?"喜歡一類活動的某些部分已經是線索。留意題材、自主程度和合作對象是否影響你的選擇。":"You might enjoy only some aspects of an activity. Consider how the subject, freedom to choose and people involved affect your preference.",
   };
 }
 
 function nextTrial(form:QuizInput["form"],lang:Lang) {
-  if(form==="adult") return lang==="tc"?"下次工作或做義工時，跟同伴交換一項任務。請對方說出你哪一步幫得上忙，再想想自己最想重複哪一步。"
-    :"At work or while volunteering, swap tasks with a colleague. Ask which step helped them most. Which step would you choose to repeat?";
-  if(form==="university") return lang==="tc"?"在下一次小組專題或實習中，主動試一項新分工。請同伴說出你哪個動作對團隊有幫助。"
-    :"Try a different role in your next group project or internship. Ask a teammate to name one specific thing you did that helped.";
-  return lang==="tc"?"在下次小組活動中跟同學輪流試兩種分工。互相指出哪一步幫了大家，再各自說出想再做哪一步。"
-    :"Swap roles during a group activity. Tell each other which action helped the group, then name the step you would choose again.";
+  if(form==="adult") return lang==="tc"?"目前的職責中，哪些是因為擅長而經常接手，哪些是你真正想花更多時間做的？兩者重疊的部分，值得在下次商討分工時提出。"
+    :"Which responsibilities come to you because you are good at them? Which would you like more time for? Where they overlap, you have a starting point for a conversation about your role.";
+  if(form==="university") return lang==="tc"?"選擇主修或實習前，分開考慮喜歡的學科和想每天做的工作。畢業生最常用的技能，有哪些是你願意長期磨練的？"
+    :"When choosing a course or internship, distinguish a subject you enjoy from work you would want to do every day. Which skills used by graduates would you like to keep developing?";
+  return lang==="tc"?"有些科目容易取高分，有些令你下課後還想了解更多。兩者有甚麼重疊？選科時，成績和好奇心都值得考慮。"
+    :"Which subjects come easily, and which keep you curious after class? Look for overlap. Both marks and curiosity matter when choosing what to study.";
 }
 
 // Show the largest within-area difference among the three displayed
@@ -80,7 +71,7 @@ function ratingContrast(quiz:QuizInput,keys:RiasecKey[],lang:Lang) {
   }).sort((a,b)=>b.difference-a.difference);
   const example=candidates[0];
   if(!example?.difference) return lang==="tc"
-    ?"在首三項興趣中，你給同一類活動的評分都相同。想一想，如果要連續做幾次，哪個步驟仍然吸引你？"
+    ?"在首三項興趣中，你給同一類活動的評分都相同。想一想，如果要連續做幾次，哪種活動仍然吸引你？"
     :"Within each of these three interests, you gave the same rating to the activities you rated. Which would still appeal after several tries?";
   const {k,high,low}=example;
   const a=high[lang]+" ("+(value(high)+1)+"/7)", b=low[lang]+" ("+(value(low)+1)+"/7)";
@@ -148,7 +139,7 @@ export function reflectOnInterests(quiz:QuizInput,result:AIAnalysisResult,lang:L
   const keys=[...code] as RiasecKey[];
   const answers=answeredActivities(quiz,result);
   const context:string[]=[];
-  if(p.provisional) context.push(tc?"這個角色屬暫定，試用另一個情境核對自己的喜好。":"This match is tentative. Check it against a different situation.");
+  if(p.provisional) context.push(tc?"這個角色屬暫定。哪些描述符合你一貫的喜好？":"This match is tentative. Which parts reflect what you usually enjoy?");
   if(p.chosen) context.push(tc?"同分項目的次序由你選擇，分數維持不變。":"You chose the order of the tied interests. Your scores are unchanged.");
   const [first,second,third]=keys;
   const score=result.studentRiasec[third];
@@ -166,8 +157,8 @@ export function reflectOnInterests(quiz:QuizInput,result:AIAnalysisResult,lang:L
     context.push(tc ? "其次是 "+second+" 和 "+third+"。" : second+" and "+third+" come next.");
   }
   if(!context.length) context.push(tc
-    ? first+" 得分最高，其次是 "+second+" 和 "+third+"。字母次序反映今次的興趣排名，做事時可以從任何一步開始。"
-    : first+" scored highest, followed by "+second+" and "+third+". The order reflects your interests. You can do the activities in any order.");
+    ? first+" 得分最高，其次是 "+second+" 和 "+third+"。字母先後反映這次的興趣排名。"
+    : first+" scored highest, followed by "+second+" and "+third+". The order reflects your answers this time.");
   for(const key of keys) {
     const event=answers.find(t=>t.key===key);
     if(!event) continue;

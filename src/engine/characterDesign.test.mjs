@@ -25,11 +25,16 @@ test("each paper costume uses its ordered HK colours, preserving skin, hair, sha
   }
 });
 
-test("all 120 characters have distinct bilingual working approaches and reflection questions", async () => {
+test("all 120 characters have distinct bilingual interest combinations and reflection questions", async () => {
   const { characterInsights } = await import("./characterInsights.ts");
   for (const lang of ["en","tc"]) {
-    for (const field of ["interest","style","question"]) {
-      const values=profiles.map(p=>characterInsights(p.code,lang)[field]);
+    for (const field of ["interest","focus","question"]) {
+      const values=profiles.map(p=>{
+        const value=characterInsights(p.code,lang)[field];
+        if (field!=="focus") return value;
+        assert.equal(value.map(row=>row[0]).join(""),p.code);
+        return value.join(" ");
+      });
       assert.equal(new Set(values).size,120);
       assert.ok(values.every(v=>v.length>=(lang==="tc"?9:20) && v.trim()===v));
       if (field==="question") assert.ok(values.every(v=>v.endsWith(lang==="tc"?"？":"?")));
@@ -71,7 +76,7 @@ test("every character has its own bilingual strengths, cautions, career trial an
   }
 });
 
-test("character practice follows the three-letter example and invites a career decision", async () => {
+test("each character has transferable development advice and invites a career decision", async () => {
   const {playbooks}=await import("./characterPlaybooks.copy.ts");
   const {characterReading}=await import("./characterInsights.ts");
   for (const lang of ["tc","en"]) {
@@ -87,9 +92,9 @@ test("character practice follows the three-letter example and invites a career d
     }
     const aes=playbooks.AES[lang];
     const all=[aes.title,aes.strength,aes.caution,aes.planning,...aes.practice].join(" ");
-    assert.match(all,/放映|film|screening/i);
-    assert.match(all,/義工|volunteer/i);
-    assert.doesNotMatch(all,/舞蹈|絲帶|dance|ribbon/i);
-    assert.match(playbooks.RSC[lang].practice.join(" "),/摺|fold/i);
+    assert.match(all,/創作|creat/i);
+    assert.match(all,/參與|particip|involv|inclu|join|voice/i);
+    assert.doesNotMatch(all,/放映|義工|絲帶|film night|screening|volunteer|ribbon/i);
+    assert.match(playbooks.RSC[lang].practice.join(" "),/支援|跟進|support|follow/i);
   }
 });

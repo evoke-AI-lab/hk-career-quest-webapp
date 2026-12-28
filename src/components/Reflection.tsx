@@ -53,7 +53,7 @@ export function ReflectionStory({report,heading}:{report:ReportProps;heading:Ref
       {reading && item ? <StoryGuide key={code} model={model} scores={aiResult.studentRiasec} individual={!!aiResult.individual} reading={reading} lang={lang}
         heading={heading} label={(aiResult.archetype.provisional?(tc?"暫定 · ":"Tentative · "):"")+item.code+" · "+item.title[lang]}/> : <>
         <header>
-          <span>{model.kind==="tied" ? (tc?"同分興趣":"Tied interests") : (tc?"探索練習":"An experiment")}</span>
+          <span>{model.kind==="tied" ? (tc?"同分興趣":"Tied interests") : (tc?"探索興趣":"Your interests")}</span>
           <h1 ref={heading} tabIndex={-1}>{exercise!.title}</h1>
         </header>
         <Takeaways model={model} lang={lang} story/>
@@ -70,18 +70,19 @@ function TwoStarts({model,lang}:{model:Reflection;lang:Lang}) {
   if(!model.reading) return null;
   const {reading:r,code}=model;
   const options=[
-    {label:r.first, feedback:r.follow},
-    {label:r.second, feedback:r.otherFollow},
-    {label:tc?"兩樣都想試":"I would try both", feedback:tc?
-      "想像兩次分工都試過了。哪一步令你在活動結束後仍然想繼續？為甚麼？":
-      "Picture trying each role. Which part would you want to carry on doing after the event, and why?"},
-    {label:tc?"想換個情境":"Change the setting", feedback:tc?
-      "試把題材換成自己熟悉的事，保留同樣的分工。你的選擇會改變嗎？":
-      "Try the same roles with a subject you care about. Would that change what you want to do?"}
+    {label:r.driver, feedback:r.follow},
+    {label:r.reverse, feedback:r.otherFollow},
+    {label:tc?"兩者同樣重要":"Both matter equally", feedback:tc?
+      "如果工作長期只能滿足其中一項，少了哪一項會令你最想轉職？":
+      "If a job consistently offered only one of these, which would you miss enough to look for a change?"},
+    {label:tc?"視乎工作條件":"It depends on the job", feedback:tc?
+      "自主程度、合作對象和工作節奏之中，哪一項最容易改變你的取捨？":
+      "Which matters most to your choice, the freedom to decide, the people involved or the pace of work?"}
   ];
   return <div className="reflection-starts">
     <h3 id={id}>{model.labels.compare}</h3>
-    <p>{r.scene} {tc?"選一項看看追問，分數和角色維持不變。":"Choose a starting point to see a question. Your scores and character stay the same."}</p>
+    <p>{tc?"同樣是 "+code[0]+" 和 "+code[1]+"，看重的地方可以不同。選一項再想想，分數和角色維持不變。":
+      "You can value both "+code[0]+" and "+code[1]+" for different reasons. Choose a prompt to reflect on. Your scores and character stay the same."}</p>
     <div role="group" aria-labelledby={id}>
       {options.map(({label},i)=><button type="button" key={i} aria-pressed={choice===i}
         onClick={()=>setChoice(choice===i?undefined:i)}>
@@ -128,25 +129,22 @@ export function ReflectionReport({report}:{report:ReportProps}) {
     <header>
       <span className="report-small">{code?code+" · "+interestName(code)!.title[lang]:(tc?"自我探索":"Self-exploration")}</span>
       <h2 id="reflection-heading" tabIndex={-1}>{reading ? (tc?"怎樣理解 "+code+"？":"What does "+code+" mean?") : exercise!.title}</h2>
-      {reading && <p className="connection">{reading.connection}</p>}
+      {reading && <p className="connection">{reading.summary}</p>}
       <p className="score-context">{model.context}</p>
     </header>
     {reading && <CodeGuide reading={reading} lang={lang} scores={aiResult.studentRiasec}/>}
     <div className="reflection-spread">
       <div>
-        {reading && <><h3>{tc?"這個組合可以怎樣發揮？":"How could these interests work together?"}</h3>
+        {reading && <><h3>{tc?"工作中可能有甚麼感受？":"What might this mean at work?"}</h3>
           <p className="reflection-setting">{code} · {playbooks[code][lang].title}</p></>}
         <Takeaways model={model} lang={lang}/>
       </div>
       <Evidence model={model} report={report}/>
     </div>
     <TwoStarts model={model} lang={lang}/>
-    <details className="everyday-practice">
-      <summary>{tc?"延伸練習 · 學習、興趣、求職與工作":"More examples in study, hobbies, job search and work"}</summary>
-      <LifeSituations code={reading?code:""} lang={lang} cards={report.data.cards}/>
-    </details>
+    <LifeSituations code={reading?code:""} lang={lang}/>
     <div className="reflection-next">
-      <h3>{tc?"怎樣知道自己是否擅長？":"How could you check a strength?"}</h3>
+      <h3>{tc?"喜歡做和擅長做，哪裏有重疊？":"Where do your interests and skills overlap?"}</h3>
       <p>{model.trial}</p>
       <p>{labels.boundary}</p>
     </div>

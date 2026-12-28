@@ -1,861 +1,2144 @@
 import type { Lang } from "../types/career.ts";
 import type { Topic } from "./references.copy.ts";
 
-// Original exercises, independent of scoring. Each job is one of the ten
-// examples for the ordered code. A result without a code has its own prompts.
-type Scene = Record<Lang,readonly [action:string, question:string]>;
-export type LifeCases = {role:number} & Record<Topic,Scene>;
-
-function scene(tcAction:string,tcQuestion:string,enAction:string,enQuestion:string):Scene {
-  return {tc:[tcAction,tcQuestion],en:[enAction,enQuestion]};
+// The first two interests suggest an environment to look for. Each third
+// interest changes the question a reader can use to assess that environment.
+type Guidance = Record<Lang,readonly [advice:string, question:string]>;
+export type LifeCases = Record<Topic,Guidance>;
+type Areas = Record<Lang,readonly [study:string,hobby:string,search:string,work:string]>;
+function combine(advice:Areas,questions:Areas):LifeCases {
+  const area=(index:number):Guidance=>({
+    tc:[advice.tc[index],questions.tc[index]],
+    en:[advice.en[index],questions.en[index]],
+  });
+  return {study:area(0),hobby:area(1),search:area(2),work:area(3)};
 }
 
-export const openCases:Omit<LifeCases,"role"> = {
-  study: scene("用圖畫和口頭說明各解釋一次怎樣乘車到圖書館。", "哪一種講法令你想多試幾次？", "Draw a route to the library, then explain the same journey out loud.", "Which way of explaining it would you want to practise again?"),
-  hobby: scene("挑一個最近試過的興趣，回想第一次準備和動手做的過程。", "哪一步令你忘了時間，哪一步想請朋友幫忙？", "Think of a recent hobby and recall how you set up and got started the first time.", "When did you lose track of time, and when did you want help from a friend?"),
-  search: scene("選兩份職位廣告，遮住職稱，各圈出三件每天要做的事。", "如果只看工作內容，哪一件事最想親自試試？", "Cover the titles on two vacancies and underline three daily tasks in each.", "Looking only at the work, which task would you most like to try?"),
-  work: scene("回想一次跟別人合作的經歷，記下你主動接手和交給別人的工作。", "如果明天換一組人再做，你還會選同一部分嗎？", "Recall a group task and note what you volunteered for and what you handed over.", "If you worked with a different team tomorrow, would you choose the same part?"),
+export const openCases:LifeCases = {
+  study:{
+    tc:["比較課程時，分開考慮學習內容和評核方式。","如果成績相同，哪門課的日常學習方式更吸引你？"],
+    en:["Separate the subject of a course from the way you would be assessed.","If your marks were the same, which course would you enjoy studying each week?"],
+  },
+  hobby:{
+    tc:["有些興趣靠新鮮感吸引人，有些要熟習後才有樂趣。","即使進步放慢，你還會想花時間做甚麼？"],
+    en:["Some interests start with novelty and others grow with familiarity.","What would you still enjoy if your progress slowed down?"],
+  },
+  search:{
+    tc:["職稱相近的工作，每天接觸的人和要處理的問題可能很不同。","一星期內佔最多時間的職責，哪些會令你期待上班？"],
+    en:["Similar job titles can hide different demands on your time and attention.","Which of the main weekly responsibilities would you look forward to?"],
+  },
+  work:{
+    tc:["一項職責做得熟練，也可能令你感到疲累。","有哪些工作完成後很有滿足感，你卻不想每天重複？"],
+    en:["A responsibility you handle well can still be tiring.","Which tasks feel satisfying to finish but would be hard to enjoy every day?"],
+  },
 };
 
-export const lifeCases:Record<string,LifeCases> = {
-  RIA: {
-    role: 187,
-    study: scene("用紙板做一個小公園模型，移動樹的位置，畫出哪裏會有樹蔭。", "你會想繼續試樹的位置，還是畫出心目中的公園？", "Build a cardboard park, move the trees and sketch the shade they cast.", "Would you enjoy testing more positions or sketching your ideal park?"),
-    hobby: scene("在窗邊種兩盆相同的植物，記下日照，再替陽台畫一個新佈局。", "觀察生長會令你更想重新設計空間嗎？", "Grow two similar plants near a window, note the light and sketch a balcony layout.", "Would watching them grow make you curious about redesigning the space?"),
-    search: scene("準備園境作品集時，展示一次實地觀察怎樣改變了草圖。", "你想在現場量度和在室內繪圖各花多少時間？", "Show how a site observation changed a sketch in your landscape portfolio.", "How would you divide your week between measuring on site and drawing indoors?"),
-    work: scene("在公園平面圖標出行人實際走的路線，再設計一條較順路的小徑。", "你會想回到現場看看行人怎樣使用它嗎？", "Map the routes people take through a park and sketch a path that follows them.", "Would you want to return and see how people actually use the path?"),
-  },
-  RIS: {
-    role: 411,
-    study: scene("跟同學試用計步器，比較同一路段的讀數，再教大家調校佩戴位置。", "你會想跟讀數差距最大的人一起找原因嗎？", "Test step counters on the same route and show classmates how to position them.", "Would you enjoy helping someone work out why their count differed?"),
-    hobby: scene("跟朋友在公園散步，試用兩個方法記錄步程，再分享最易看懂的結果。", "朋友學會自己記錄後，你還想研究哪些數字？", "Try two ways of recording a walk with a friend and explain the results.", "Once your friend can log a walk, which figures would you like to explore?"),
-    search: scene("向運動生理學家了解每週有多少時間操作儀器、分析紀錄和向人講解。", "哪一項是你希望經常做的？", "Ask an exercise physiologist about time spent using equipment, analysing results and explaining them.", "Which part of that week would you want to do regularly?"),
-    work: scene("用模擬紀錄比較同一活動前後的數據，練習向參加者說明圖表。", "你享受找出差異，還是幫對方看懂差異？", "Compare mock measurements from before and after an activity and explain the chart to a participant.", "Do you prefer spotting a difference or helping someone understand it?"),
-  },
-  RIE: {
-    role: 26,
-    study: scene("用相同數量的紙做兩座橋，比較承重，向組員建議採用哪個結構。", "你會想親自示範測試來爭取支持嗎？", "Build two paper bridges, compare the loads they hold and recommend a design.", "Would you want to run the test yourself to win support?"),
-    hobby: scene("用積木改裝一座塔，找出最容易倒的位置，邀請朋友試你的改法。", "你喜歡獨自反覆試，還是帶大家一起改？", "Rebuild a block tower, find its weak spot and invite friends to test a change.", "Would you rather keep experimenting alone or lead a group rebuild?"),
-    search: scene("比較兩份土木工程實習資料，查問現場測量、計算和承建商會議的比例。", "你會想參與討論改動方案嗎？", "Compare civil engineering placements for site surveys, calculations and contractor meetings.", "Would you want a part in discussions about changing the design?"),
-    work: scene("用模型比較兩條行人通道的路線和距離，向團隊解釋取捨。", "完成測量後，說服大家採納一條路線也有趣嗎？", "Measure two pedestrian routes on a model and present the trade-off to a team.", "After measuring, would you enjoy making the case for one route?"),
-  },
-  RIC: {
-    role: 231,
-    study: scene("讓模型車從同一高度滑下，逐次換一個車輪，記錄行走距離。", "你會享受按同一方法做多次測試嗎？", "Release a model car from one height, change one wheel at a time and record the distance.", "Would you enjoy repeating a test under the same conditions?"),
-    hobby: scene("拆開積木風車，換一片葉，再記下它在相同風力下轉了多少圈。", "你想把每次改動和結果記下來，方便下次比較嗎？", "Replace a blade on a toy windmill and count the turns at the same fan speed.", "Would you enjoy recording each change and its result for the next comparison?"),
-    search: scene("申請汽車技術職位時，帶一頁測試紀錄，標明調整前後的讀數。", "你希望面試官多問動手步驟，還是數據的意思？", "Bring a one-page test log showing readings before and after a change to an automotive interview.", "Would you like to discuss the physical adjustment or the evidence?"),
-    work: scene("用一份模擬試車報告找出異常讀數，列明下次要重測的條件。", "問題暫時消失了，你還想按紀錄重做一次嗎？", "Flag an unusual reading in a mock vehicle report and specify how to repeat the test.", "If the fault disappeared, would you enjoy trying to reproduce it?"),
-  },
-  RAI: {
-    role: 851,
-    study: scene("用幼線和粗線各做一個吊飾，比較哪種較能保持設計的形狀。", "你會想再試第三種材料找出原因嗎？", "Make a pendant in thin and thick cord and compare how each holds its shape.", "Would you try a third material to understand the difference?"),
-    hobby: scene("重串手鏈時，換一次珠子的排列，再試戴比較舒適程度。", "你會想知道重量分佈怎樣影響佩戴感嗎？", "Restring a bracelet and try a different arrangement of beads.", "Would you enjoy testing how the weight changes the way it feels?"),
-    search: scene("為珠寶製作職位準備一件作品，附上試過的兩種接合法。", "你會期待向人解釋為何最後選了這種做法嗎？", "Prepare a jewellery sample with notes on two joining methods you tried.", "Would explaining why you chose one method be part of the appeal?"),
-    work: scene("試做兩款手鏈扣，請試戴者分別說明容易和困難的地方。", "你會想根據回應繼續改結構嗎？", "Make two clasp prototypes and ask someone to try fastening each.", "Would their feedback make you curious to investigate the mechanism further?"),
-  },
-  RAS: {
-    role: 816,
-    study: scene("示範怎樣把布章縫上袋，讓同學自己選位置和配色。", "你享受完成自己的作品，還是看見同學學會縫製？", "Demonstrate how to sew on a patch and let a classmate choose colours and placement.", "Would you prefer finishing your own piece or watching a classmate master the stitch?"),
-    hobby: scene("幫朋友把舊恤衫改成想要的款式，先別上紙樣讓他看看。", "聽完試身意見，你還想陪他再改一次嗎？", "Pin a paper pattern to a friend’s old shirt to try a new style.", "Would you enjoy adjusting the design again after hearing how it feels?"),
-    search: scene("找裁縫工作時，查問試身、改衣和設計新款各佔多少時間。", "你希望經常直接和客人討論衣服嗎？", "Ask a tailor how much time goes into fittings, alterations and new designs.", "Would you like regular conversations with customers about their clothes?"),
-    work: scene("客人覺得衣袖太緊，先用別針試兩個袖口位置，請他活動手臂比較。", "你喜歡一邊聽取感受一邊修改嗎？", "Mock up two cuff positions on a sample sleeve and ask the wearer to compare the fit.", "Would you enjoy adapting the piece in response to feedback?"),
-  },
-  RAE: {
-    role: 371,
-    study: scene("為班會做兩款桌花，讓同學看實物，再推介其中一款。", "向人講解自己的選材會令製作更有趣嗎？", "Make two table arrangements for a class event and recommend one.", "Would explaining your choice of materials add to the fun?"),
-    hobby: scene("把同一束花換三種包裝，試拍一張想送給朋友的照片。", "你會想為自己的花束寫一句推介語嗎？", "Try three ways of wrapping a bouquet and photograph your favourite.", "Would you enjoy writing a line to promote your arrangement?"),
-    search: scene("比較花店職位的插花、訂單和銷售工作，問清楚由誰接待客人。", "你想有多少時間親自推介花材？", "Compare florist jobs for arranging, orders and sales, and check who meets customers.", "How much time would you like to spend recommending flowers?"),
-    work: scene("用一個預算試配兩束不同風格的花，向客人解釋各自的效果。", "你最期待動手配花還是聽到客人作出選擇？", "Prepare two bouquets on one budget and explain their different effects.", "Would arranging the flowers or helping the buyer decide feel more satisfying?"),
-  },
-  RAC: {
-    role: 857,
-    study: scene("為班刊封面手繪重複圖案，用紙樣固定每個圖案的位置。", "逐一對齊會讓你更享受製作嗎？", "Paint a repeating cover design using a template for spacing.", "Would lining up each detail add to the pleasure of making it?"),
-    hobby: scene("替幾個舊玻璃瓶畫上同系列花紋，記下用色和圖案大小。", "你願意照原來的規格再做一套嗎？", "Decorate a set of jars and note the colours and pattern size.", "Would you enjoy making a second set to the same specifications?"),
-    search: scene("為工藝彩繪職位整理作品時，同時展示原創設計和三件同款成品。", "你希望工作多一點試新款，還是重現同一款？", "Show an original painted design and three matching pieces in a craft portfolio.", "Would you prefer more time inventing patterns or reproducing one accurately?"),
-    work: scene("試用色辦核對一批手繪圖案，標出需要補色的部分。", "你對最後逐件檢查有多少興趣？", "Check painted samples against a colour swatch and mark spots needing a touch-up.", "How much would you enjoy the final inspection of each piece?"),
-  },
-  RSI: {
-    role: 545,
-    study: scene("向同學示範怎樣摺同一架紙飛機，觀察哪一步最常摺錯。", "你會想比較兩種示範方法的效果嗎？", "Show a classmate how to fold a paper plane and notice where they hesitate.", "Would you like to compare two ways of teaching that fold?"),
-    hobby: scene("教朋友一個拋接球動作，輪流試用口頭提示和慢動作示範。", "你會好奇哪種提示更容易掌握嗎？", "Teach a friend to juggle using a spoken cue and a slow demonstration.", "Would you be curious to find out which cue helps more?"),
-    search: scene("了解動物訓練工作時，問從業員怎樣示範給飼主看、怎樣觀察動物反應。", "哪項工作讓你想進一步學習？", "Ask an animal trainer how they demonstrate a task to an owner and observe the animal’s response.", "Which part would you want to learn more about?"),
-    work: scene("觀看一段訓練示範，標出提示出現的時刻，再向飼主講解觀察所得。", "你喜歡找反應規律還是教人掌握提示？", "Watch a training demonstration, note the timing of cues and explain your observations to an owner.", "Would you enjoy spotting patterns or helping someone use a cue?"),
-  },
-  RSA: {
-    role: 528,
-    study: scene("做一件立體紙藝作品，為初學者畫一張最難步驟的示意圖。", "你想親自展示，還是想出更易看懂的圖解？", "Make a paper sculpture and draw the hardest step for a beginner.", "Would you enjoy giving a demonstration or designing a clearer drawing?"),
-    hobby: scene("教朋友調一杯凍飲，讓他挑喜歡的顏色，再一起設計擺盤。", "為別人改變外觀會令你更投入嗎？", "Show a friend how to make a cold drink and create a presentation in their favourite colour.", "Would adapting the look for a friend add to your enjoyment?"),
-    search: scene("問咖啡師一天之內調製飲品、介紹口味和設計新飲品各佔多少時間。", "若不能自訂配方，你仍會期待上班嗎？", "Ask a barista about making drinks, explaining flavours and designing new recipes.", "If the recipes were fixed, would the work still appeal?"),
-    work: scene("按顧客喜好試做兩種裝飾，讓他說出哪一款更合心意。", "你享受親手製作，還是為不同顧客構思變化？", "Make two sample garnishes based on a customer’s preference and ask which they like.", "Would you prefer making the drink or inventing variations for each person?"),
-  },
-  RSE: {
-    role: 528,
-    study: scene("學會一種繩結後，示範給兩位同學看，再分組輪流教其他人。", "你想繼續動手教，還是負責帶領整個練習？", "Learn a knot, show two classmates and set up groups to teach the rest.", "Would you rather keep demonstrating or lead the whole practice?"),
-    hobby: scene("準備野餐時，教朋友折疊餐巾，安排大家分工佈置。", "召集大家一起動手會令這件事更吸引嗎？", "Teach friends to fold napkins for a picnic and organise the setup.", "Would getting everyone involved make it more enjoyable?"),
-    search: scene("比較咖啡師和咖啡店當值主管的工作，問清誰帶新人和分配崗位。", "帶隊會否增加你對調製飲品的興趣？", "Compare barista and shift lead roles for training and assigning stations.", "Would leading a shift add to the appeal of making drinks?"),
-    work: scene("模擬繁忙時段，先示範一張訂單，再安排新人和熟手配對。", "你願意暫停手頭工作，協助整隊人配合嗎？", "Simulate a rush, demonstrate one order and pair a newcomer with an experienced colleague.", "Would you enjoy pausing your own tasks to coordinate the team?"),
-  },
-  RSC: {
-    role: 546,
-    study: scene("學一個摺紙步驟，陪同學試做，再記下他最容易漏掉的兩個摺位。", "你也想把示範整理成一份可以交給下一班的指引嗎？", "Learn a paper fold, practise with a classmate and note two easily missed steps.", "Would you like to turn the demonstration into a guide for the next class?"),
-    hobby: scene("跟第一次露營的朋友試搭帳篷，把收起來的配件逐件點算。", "你較喜歡搭建、帶新手練習，還是檢查配件？", "Pitch a tent with a first-time camper and check the pieces as you pack up.", "Would you prefer putting it up, guiding the beginner or checking the parts?"),
-    search: scene("問動物護理員一天要用多少時間整理用品、帶新人和寫交更紀錄。", "即使接觸動物的時間較少，你還想做哪些部分？", "Ask an animal care worker about supplies, training new helpers and shift records.", "Which duties would appeal even on a day with little animal contact?"),
-    work: scene("用模擬值班表示範怎樣補充物資，再請接班人按紀錄指出還欠甚麼。", "你會想把交更表改得讓新同事更容易接手嗎？", "Demonstrate restocking with a sample shift log and ask the next person what is missing.", "Would you like to improve the handover sheet for new colleagues?"),
-  },
-  REI: {
-    role: 659,
-    study: scene("做一塊可以調校斜度的模型板，邀請同學比較不同角度接收到的光。", "你會想帶大家驗證自己的預測嗎？", "Build a tilting panel and invite classmates to compare light at several angles.", "Would you enjoy leading a test of your own prediction?"),
-    hobby: scene("用積木做兩款手機架，找朋友試用，觀察哪款較穩。", "你會想再試一次找出穩定的原因嗎？", "Build two phone stands from blocks, recruit friends to try them and compare stability.", "Would you enjoy another round to discover why one is steadier?"),
-    search: scene("了解太陽能工程管理工作時，問清楚現場跟進、帶隊和分析發電紀錄的比例。", "你希望一星期有多少時間在現場？", "Ask a solar project manager about field visits, crew leadership and performance analysis.", "How much of your week would you want to spend on site?"),
-    work: scene("比較兩個模型的遮蔭情況，向小組提議下一次測試的擺放位置。", "你想親手安排測試，還是負責解釋數據？", "Compare shade on two models and recommend the next test position to a team.", "Would you rather set up the test or explain the readings?"),
-  },
-  REA: {
-    role: 523,
-    study: scene("帶小組用相同食材製作兩款三文治，再推介其中一款。", "你最喜歡製作、分工還是設計賣相？", "Lead a team making two sandwiches from the same ingredients and recommend one.", "Would you most enjoy assembling, leading or presenting the food?"),
-    hobby: scene("替朋友野餐準備一款小食，召集兩位朋友試不同擺盤。", "若大家都吃得滿意，你還想花時間試新造型嗎？", "Make a picnic snack and get two friends to try different arrangements.", "If everyone already liked the taste, would you still want to experiment with presentation?"),
-    search: scene("見習廚師面試時，查問誰負責試菜、分配工作和決定擺盤。", "你會想有機會帶人試做自己的菜式嗎？", "At a cookery interview, ask who tests recipes, assigns tasks and decides presentation.", "Would you like to lead a trial of a dish you invented?"),
-    work: scene("模擬餐廳出餐，帶伙伴用同一款配菜做兩種擺盤，比較需時。", "你會選擇親手示範新款還是協調出餐？", "Run a mock kitchen service and time two ways to plate one side dish with a teammate.", "Would you rather demonstrate the design or coordinate the service?"),
-  },
-  RES: {
-    role: 578,
-    study: scene("試裝兩款文具替換芯，向同學推介一款，再讓他自己試換。", "你喜歡說明賣點還是教對方換得順手？", "Fit two pen refills, recommend one to a classmate and show them how to replace it.", "Would explaining the benefits or helping them fit it appeal more?"),
-    hobby: scene("替朋友揀一款適合單車的配件，用現有配件示範安放位置。", "教朋友自己挑選會令你更有滿足感嗎？", "Choose a bicycle accessory with a friend and demonstrate its position using an existing one.", "Would you enjoy helping them learn how to choose for themselves?"),
-    search: scene("向零件銷售員了解示範產品、達成銷售目標和售後支援的比例。", "即使客人未決定購買，你也願意花時間解答嗎？", "Ask a parts salesperson about demonstrations, sales targets and after-sales help.", "Would you like answering questions even when a buyer is undecided?"),
-    work: scene("用兩個模擬零件讓客人比較，請他示範哪一步不懂，再解釋選擇。", "你會想跟進他回去後能否使用嗎？", "Compare two sample parts with a customer and help them through a difficult step.", "Would you want to follow up on how they got on at home?"),
-  },
-  REC: {
-    role: 578,
-    study: scene("用實物示範兩種接頭的用途，讓組員選購，再按型號記下數量。", "你願意同時負責推介和核對訂單嗎？", "Demonstrate two connectors, invite a choice and record quantities by model.", "Would you enjoy both recommending the part and checking the order?"),
-    hobby: scene("替舊玩具找替換零件，核對尺寸和編號，再向朋友建議買哪款。", "你會想把合適的型號整理成表嗎？", "Match replacement parts to an old toy, check the sizes and recommend one to a friend.", "Would you enjoy compiling a table of compatible models?"),
-    search: scene("申請零件銷售工作前，查問找實物、報價和更新存貨各需多少時間。", "你喜歡接觸產品，也喜歡跟進文件嗎？", "Ask about finding parts, quoting prices and updating stock before applying for a sales job.", "Would you enjoy the records as well as handling the products?"),
-    work: scene("按一份模擬訂單揀零件，向客人確認替代型號，再更新數量。", "你最願意負責哪個容易出錯的步驟？", "Pick parts for a mock order, confirm a substitute with the customer and update quantities.", "Which step would you enjoy taking responsibility for getting right?"),
-  },
-  RCI: {
-    role: 24,
-    study: scene("按清單接好一套電池供電的教學模型，逐項測試，在圖上標出問題。", "你享受照圖裝配，還是找出哪一步跟預期不同？", "Assemble a battery-powered classroom model from a checklist, test each step and mark unexpected results.", "Would you enjoy following the diagram or tracing a discrepancy?"),
-    hobby: scene("整理耳機和音響接線，逐條貼標籤，試出哪條接線有雜音。", "你願意隔天按紀錄再測試一次嗎？", "Label your audio cables and test which one produces noise.", "Would you enjoy repeating the check from your notes the next day?"),
-    search: scene("準備電子維修職位面試時，展示一份由故障現象到測試結果的紀錄。", "你希望面試官多問修理過程還是判斷依據？", "Show a log of symptoms and test results when applying for an electronics repair role.", "Would you prefer to discuss the repair itself or how you isolated the fault?"),
-    work: scene("用模擬維修單列出已排除的原因和仍要查明的地方。", "若故障只間中出現，你想繼續找出規律嗎？", "List causes ruled out and questions still open on a sample repair ticket.", "If the fault appeared only occasionally, would you enjoy looking for a pattern?"),
-  },
-  RCA: {
-    role: 667,
-    study: scene("照方格紙的尺寸剪出紙磚，排成兩款牆面圖案。", "你會較享受準確裁剪，還是設計花紋？", "Cut paper tiles to a grid and lay out two wall patterns.", "Would you prefer cutting each piece accurately or composing the pattern?"),
-    hobby: scene("用舊雜誌拼一張小型馬賽克，把同色紙片分好再逐格貼上。", "你能享受一邊按格排列一邊選色嗎？", "Make a mosaic from old magazines, sorting pieces by colour before placing them.", "Would you enjoy fitting a design into a fixed grid?"),
-    search: scene("了解鋪瓦工作時，問師傅誰量度、核對數量和決定花紋。", "若圖案由客人選定，哪項工作仍然吸引你？", "Ask a tile installer who measures, counts pieces and chooses patterns.", "If the customer supplied the design, which part would still appeal?"),
-    work: scene("在模型牆試排兩種磚紋，數一數每款要裁多少塊。", "你會喜歡在圖案效果和物料用量之間作選擇嗎？", "Lay out two patterns on a model wall and count how many cuts each needs.", "Would you enjoy balancing the look of a pattern with the materials it uses?"),
-  },
-  RCS: {
-    role: 531,
-    study: scene("按清單預備小組實驗用品，核對數量後帶組員找齊工具。", "你喜歡整理用品，還是協助同學順利開始？", "Pack supplies for a class experiment, check quantities and help others find their tools.", "Would you rather prepare the kit or help classmates get started?"),
-    hobby: scene("為朋友聚餐擺好餐具，按名單核對座位，再問誰需要幫忙。", "令每位客人坐得舒適會增加你的滿足感嗎？", "Set a table for friends, check the seating list and offer help.", "Would making each guest comfortable add to your enjoyment?"),
-    search: scene("詢問餐廳服務助理開店前後的工作，了解執枱、補貨和接待客人的時間。", "你希望多少工作需要直接跟客人接觸？", "Ask a dining room assistant about resetting tables, restocking and meeting guests.", "How much direct contact with diners would you enjoy?"),
-    work: scene("模擬一張臨時加位的訂單，按人數補齊餐具，請客人確認座位。", "哪一步令你覺得自己幫上忙？", "Practise adding a place at a table, checking the settings and confirming the seat with a guest.", "Which step would give you the clearest sense of helping?"),
-  },
-  RCE: {
-    role: 776,
-    study: scene("按步驟組裝積木模型，核對零件，再向小組提議改分工。", "你會想負責示範新安排嗎？", "Assemble a block model, check the parts and suggest a new division of tasks.", "Would you enjoy demonstrating the revised arrangement?"),
-    hobby: scene("和朋友製作手工禮盒，記錄每盒用料，再討論怎樣分工更順暢。", "你想做哪一站，還是想統籌各站？", "Make gift boxes with friends, log materials per box and discuss how to share the work.", "Would you prefer one station or coordinating them all?"),
-    search: scene("找裝配員職位時，了解有多少機會提出工序改善建議。", "若要帶小組試新做法，你願意參與嗎？", "Look for assembly roles that invite suggestions for improving a process.", "Would you like to lead a small trial of a new method?"),
-    work: scene("試把零件按使用次序排列，核對漏件情況，向組長解釋改動。", "說服別人採用你的方法有多吸引？", "Arrange parts in order of use, check for omissions and explain the change to a supervisor.", "How much would you enjoy getting others to adopt the method?"),
-  },
-  IRA: {
-    role: 252,
-    study: scene("研究光照角度怎樣改變影子的長度，再用實物和草圖講解。", "你會想把這個現象畫成一組連續圖嗎？", "Explore how light changes the length of a shadow and explain it with objects and sketches.", "Would you enjoy drawing the effect as a sequence?"),
-    hobby: scene("拍攝水杯折射窗邊景物的效果，試改變水量並比較照片。", "若拍到喜歡的效果，你還想知道它為何出現嗎？", "Photograph a window through a glass of water and vary the water level.", "After getting a shot you like, would you still want to explain the effect?"),
-    search: scene("向物理研究人員了解，一個項目中有多少時間做實驗、分析和製作圖表。", "你最期待親自參與哪個環節？", "Ask a physicist how a project divides between experiments, analysis and making figures.", "Which stage would you be keen to join in person?"),
-    work: scene("用紙模型示範光線的路徑，再把結果畫成一幅會議用圖。", "你願意為了讓人看懂而多試幾種表達方式嗎？", "Model a light path and prepare a figure for a research meeting.", "Would you enjoy trying several visual explanations to make the result clear?"),
-  },
-  IRS: {
-    role: 14,
-    study: scene("比較校園幾處的氣溫和遮蔭，再向同學解釋為甚麼數據有差異。", "你願意帶另一組同學重做量度嗎？", "Compare temperatures in sunny and shaded areas at school and explain the differences.", "Would you enjoy guiding another group through the measurements?"),
-    hobby: scene("到公園記下蝴蝶常停留的植物，帶朋友沿同一路線找一次。", "你會想教朋友怎樣認出蝴蝶喜歡的植物嗎？", "Note which plants attract butterflies in a park and walk the route with a friend.", "Would you like to teach your friend how to find the same plants?"),
-    search: scene("找環境科學職位時，留意有沒有實地採樣和向公眾解說的機會。", "若主要在室內分析資料，你會掛念哪一部分？", "Check environmental science vacancies for field sampling and public outreach.", "If most work happened indoors, which part would you miss?"),
-    work: scene("把河岸觀察紀錄整理成一張地圖，向居民解釋哪裏仍缺資料。", "你會想帶居民到現場補做觀察嗎？", "Map riverbank observations and explain gaps in the data to residents.", "Would you enjoy helping residents make observations on site?"),
-  },
-  IRE: {
-    role: 105,
-    study: scene("研究校園哪裏最常積水，實地量度，再提出一個改善建議。", "你想自己帶同學向學校介紹發現嗎？", "Investigate where water collects at school, measure the area and propose a change.", "Would you like to lead a presentation of the findings?"),
-    hobby: scene("下雨後觀察花盆排水，試兩種墊高方法，邀請朋友選一種。", "哪一部分最吸引你，找原因、試做還是推介？", "Observe a planter after rain, test two supports and recommend one to a friend.", "What appeals most, investigating, making or recommending?"),
-    search: scene("了解水資源專員的工作時，查問實地調查結果怎樣影響項目決定。", "你希望自己有多少機會說服決策者？", "Ask a water resources specialist how field findings influence project decisions.", "How much would you want to take part in persuading decision makers?"),
-    work: scene("按模擬用水數據找出高峰，核對現場情況，再向團隊建議試行時間。", "團隊有不同意見時，你願意主持討論嗎？", "Find a peak in sample usage data, check the site and propose a time for a trial.", "If the group disagreed, would you want to lead the discussion?"),
-  },
-  IRC: {
-    role: 255,
-    study: scene("比較不同紙張的吸水量，固定每次用水量和時間，把結果整理成表。", "控制每個條件會令你更投入嗎？", "Compare how papers absorb water, holding time and volume constant, and tabulate the results.", "Would keeping the conditions consistent make the test more interesting?"),
-    hobby: scene("用兩款布做杯墊，測試哪款乾得快，記下每次所需時間。", "一次試驗之後，你還想保留整週的紀錄嗎？", "Make coasters from two fabrics, compare drying times and keep a log.", "After the first test, would you want to collect a week of readings?"),
-    search: scene("向材料科學家了解，從準備樣本到整理結果，哪些步驟每天都要重做。", "哪一項重複工作你願意長期做？", "Ask a materials scientist which sample preparation and recording tasks recur every day.", "Which repeated step could you see yourself enjoying?"),
-    work: scene("有一件樣本跟其他結果不同，翻查編號和測試條件，再安排複測。", "你享受逐項排除可能原因的過程嗎？", "Trace an unusual sample back to its label and test conditions, then plan a repeat.", "Would you enjoy ruling out possible causes one by one?"),
-  },
-  IAR: {
-    role: 45,
-    study: scene("觀察同學怎樣找到圖書館網頁的續借功能，再用紙做一個新畫面。", "你想親手試做不同的按鈕位置嗎？", "Watch how classmates find a library renewal button and make a paper screen.", "Would you like to try several button positions by hand?"),
-    hobby: scene("比較兩款常用程式的選單，把喜歡的做法做成能翻頁的紙模型。", "你最享受找出差異、設計還是製作？", "Compare the menus of two apps and make a paper model with movable pages.", "Would you prefer analysing differences, designing or building?"),
-    search: scene("準備介面設計作品集時，展示觀察紀錄、草圖和一個可操作的樣辦。", "你希望新工作在哪個階段給你最多時間？", "Include observations, sketches and a working prototype in an interface design portfolio.", "Which stage would you want the most time for?"),
-    work: scene("使用者找不到提交位置，先觀察操作，再做出一個可以點按的修改版。", "你會期待親手測試新版本嗎？", "Observe someone looking for a submit button, then build a clickable revision.", "Would you look forward to testing your revised version yourself?"),
-  },
-  IAS: {
-    role: 272,
-    study: scene("查證一幢舊建築的用途，寫成一段讓低年級同學聽懂的故事。", "你喜歡回答他們聽完後追問的細節嗎？", "Check the history of a local building and write a story for a younger class.", "Would you enjoy answering the pupils’ questions after the story?"),
-    hobby: scene("拿一張舊街景照找出拍攝地點，帶家人找仍然認得的招牌。", "跟人分享發現，會令你更想繼續查資料嗎？", "Locate the viewpoint of an old street photo and help relatives spot familiar signs.", "Would sharing the discovery make you want to keep researching?"),
-    search: scene("詢問歷史研究人員，工作中有多少機會寫導賞和向市民講解。", "若主要翻查檔案，你最想保留哪種交流？", "Ask a historian how often they write guides or explain findings to visitors.", "If most days involved archives, what contact with others would you want to keep?"),
-    work: scene("用兩張不同時期的碼頭照片寫一段圖說，請第一次看的人指出哪裏不明白。", "你願意根據他的疑問再寫一次嗎？", "Caption photographs of a pier from two periods and ask a new reader what is unclear.", "Would you enjoy revising the story around that person’s questions?"),
-  },
-  IAE: {
-    role: 28,
-    study: scene("調查同學常用的校園路線，把發現畫成地圖，提出一項改動。", "你想親自向校方介紹自己的構思嗎？", "Survey routes through school, map your findings and propose a change.", "Would you want to present your idea to the school yourself?"),
-    hobby: scene("觀察街坊怎樣使用小公園，畫一幅改善座位的草圖給朋友看。", "你希望說服其他人支持這個設計嗎？", "Watch how people use a park and sketch a seating change for friends.", "Would you enjoy persuading others to back your design?"),
-    search: scene("了解城市規劃工作時，問清誰分析資料、誰畫方案、誰出席諮詢會。", "向公眾解釋方案對你有多吸引？", "Ask a planning team who analyses data, draws proposals and attends consultations.", "How much would you enjoy explaining a plan to the public?"),
-    work: scene("參考人流紀錄畫兩個巴士站位置方案，向小組解釋各自的好處。", "你會想帶大家作出選擇嗎？", "Use sample pedestrian counts to sketch two bus stop locations and make a case for each.", "Would you like to lead the decision between them?"),
-  },
-  IAC: {
-    role: 18,
-    study: scene("分析一份匿名問卷，把最有意思的發現畫成圖，保留每個計算步驟。", "你希望別人能按你的紀錄重做嗎？", "Analyse an anonymous survey, illustrate a finding and record the calculations.", "Would making your work easy to reproduce be enjoyable in itself?"),
-    hobby: scene("研究自己的運動紀錄，試兩款圖表，再整理一套固定格式。", "你會想每月更新同一張圖嗎？", "Explore your activity records, try two charts and settle on a format.", "Would you look forward to updating that chart every month?"),
-    search: scene("在數據分析作品集中放入問題、圖表和整理資料的紀錄。", "你希望面試官跟你深入討論哪一部分？", "Include the question, chart and data preparation notes in an analytics portfolio.", "Which part would you like an interviewer to explore in depth?"),
-    work: scene("用一份模擬銷售表找出異常月份，在圖上標示，列明處理缺漏的方法。", "你喜歡令每個數字都有跡可尋嗎？", "Flag an unusual month in sample sales figures, chart it and document missing values.", "Would you enjoy making each figure traceable?"),
-  },
-  ISR: {
-    role: 4,
-    study: scene("用兩款字體印同一段文字，請同學找出最易閱讀的版本並講解差異。", "你會想親手調整字距再測試嗎？", "Print the same passage in two typefaces and ask classmates which is easier to read.", "Would you like to adjust the spacing yourself and test it again?"),
-    hobby: scene("拍攝同一個招牌在不同光線下的樣子，讓朋友比較哪張最清晰。", "你想親自調相機找出差異的原因嗎？", "Photograph a sign under different lighting and ask friends which image is clearer.", "Would you enjoy adjusting the camera to investigate the difference?"),
-    search: scene("了解視光師的工作時，問清楚操作儀器、分析結果和向人解說的時間。", "你最希望親身觀察哪一步？", "Ask an optometrist about equipment, interpretation and explaining results to clients.", "Which part would you most like to observe in person?"),
-    work: scene("用虛構的視力測試表練習向人解釋不同欄目的用途，再示範如何讀表。", "你會享受把數字講得讓人聽懂嗎？", "Use a fictional eye test chart to explain its columns and demonstrate how to read them.", "Would you enjoy making the figures understandable to a visitor?"),
-  },
-  ISA: {
-    role: 318,
-    study: scene("調查校內垃圾的種類，設計一張圖讓同學看懂比例。", "你願意因應低年級同學的疑問改畫一次嗎？", "Investigate waste at school and illustrate the proportions for classmates.", "Would you like to redraw it in response to younger pupils’ questions?"),
-    hobby: scene("觀察潮汐前後的海岸照片，為朋友畫一頁圖解。", "你會為了讓人看懂多想幾種比喻嗎？", "Compare coastal photos at different tides and make an illustrated page for a friend.", "Would you enjoy inventing another way to explain the difference?"),
-    search: scene("查問環境科學講師如何分配研究、教學和製作教材的時間。", "哪一部分會令你期待準備下一堂課？", "Ask an environmental science lecturer about research, teaching and designing materials.", "Which part would make you look forward to preparing the next lesson?"),
-    work: scene("把一組氣溫數據畫成兩幅圖，讓學生說出各自看見的趨勢。", "你喜歡分析走勢，也喜歡設計講解方法嗎？", "Draw two views of temperature data and ask learners what trend they see.", "Would designing the explanation appeal as much as analysing the trend?"),
-  },
-  ISE: {
-    role: 269,
-    study: scene("研究同學選擇課外活動的原因，向學生會提出一項更方便參與的安排。", "你會想代表受訪同學解釋建議嗎？", "Investigate how classmates choose clubs and propose a way to make joining easier.", "Would you want to present the case on their behalf?"),
-    hobby: scene("了解朋友缺席聚會的原因，試提議一個更多人能出席的時間。", "你會期待把不同意見變成共識嗎？", "Ask friends why they miss meetups and propose a time more people can attend.", "Would you enjoy building agreement from their different responses?"),
-    search: scene("了解社會研究職位時，查問誰分析訪談、誰回應社區意見、誰提出建議。", "你希望親自參與推動改變嗎？", "Ask who analyses interviews, responds to communities and presents proposals in a social research team.", "Would you want to take part in advocating change?"),
-    work: scene("把匿名訪談的共同需要整理成一頁建議，請服務使用者先看一次。", "根據回應修訂後，你想向機構爭取試行嗎？", "Turn themes from anonymous interviews into a one-page proposal and invite user feedback.", "After revising it, would you want to persuade an organisation to run a trial?"),
-  },
-  ISC: {
-    role: 249,
-    study: scene("用課堂提供的匿名數據找出一個趨勢，列明限制，再向同學講解。", "你能享受逐一核對數字的部分嗎？", "Identify a trend in anonymous class data, document the limits and explain it to a peer.", "Would you enjoy checking every figure as part of that task?"),
-    hobby: scene("替跑步小組整理自願分享的里數，向大家解釋平均數受哪些紀錄影響。", "你會想保留清楚的計算方法嗎？", "Summarise distances volunteered by a running group and explain what affects the mean.", "Would you enjoy keeping a clear record of the calculation?"),
-    search: scene("向流行病學研究人員了解資料核查、分析和公眾解說各佔多少。", "你會期待把研究限制講給非專家聽嗎？", "Ask an epidemiology researcher about data checks, analysis and public communication.", "Would you enjoy explaining the limits of a study to non-specialists?"),
-    work: scene("用教學數據找出重複紀錄，記下處理方式，再向同事解釋總數變化。", "你會想負責維持這份查核紀錄嗎？", "Find duplicates in a teaching dataset, document their handling and explain the revised total.", "Would you like to maintain that audit record?"),
-  },
-  IER: {
-    role: 28,
-    study: scene("實地觀察校門人流，找出最擠迫的地方，用紙板示範改道建議。", "你想帶小組到現場驗證新路線嗎？", "Study congestion at the school gate and demonstrate a route change on a model.", "Would you like to lead a group in checking the route on site?"),
-    hobby: scene("研究附近步道的上落位置，畫出兩條路線，邀朋友實地試走。", "你較喜歡分析路線，還是帶大家試行？", "Compare two local routes with different slopes and invite friends to walk them.", "Would you prefer analysing the routes or leading the walk?"),
-    search: scene("了解城市規劃職位時，問清楚調查、向人提案和實地視察的機會。", "哪種現場工作最吸引你？", "Ask an urban planner about surveys, presentations and site visits.", "Which part of the fieldwork would you most look forward to?"),
-    work: scene("把行人過路的觀察整理成一項改善建議，向同事展示現場照片。", "提出方案後，你願意親身回去量度成效嗎？", "Turn observations of a crossing into a proposal and show site photos to colleagues.", "Would you like to return in person to measure the effect of the change?"),
-  },
-  IEA: {
-    role: 256,
-    study: scene("比較兩個校園減廢方案的成效，設計一張圖向同學推介。", "你會享受設計圖像來說服別人嗎？", "Compare two school waste reduction plans and make a one-page visual pitch.", "Would designing a persuasive illustration be enjoyable for you?"),
-    hobby: scene("研究家中一週的用電紀錄，畫一幅圖，提議一個小改變。", "家人最看得懂哪款圖，會令你好奇嗎？", "Study a week of household electricity use and illustrate a proposed change.", "Would you be curious to find out which design your family understood best?"),
-    search: scene("問氣候政策分析員怎樣把數據變成建議書和簡報。", "你希望親自設計圖表和介紹建議嗎？", "Ask a climate policy analyst how data becomes a proposal and a briefing.", "Would you want to design the visuals and present the recommendations?"),
-    work: scene("用同一組模擬數字分別向居民和同事解釋一個方案。", "你想為兩種聽眾重新設計圖表嗎？", "Explain a proposal to residents and colleagues using the same sample figures.", "Would you enjoy creating a different chart for each audience?"),
-  },
-  IES: {
-    role: 265,
-    study: scene("調查小組分工不平均的原因，提議輪流主持，陪新主持準備。", "你享受找出原因，還是支援接手的人？", "Investigate unequal participation, propose rotating the chair and coach the next chairperson.", "Would you prefer diagnosing the problem or supporting the new leader?"),
-    hobby: scene("研究球隊新人較少出席的原因，邀隊長試行伙伴制度。", "你也想親自陪一位新人參與嗎？", "Investigate why new players attend less often and persuade the captain to try a buddy system.", "Would you enjoy being a buddy yourself?"),
-    search: scene("向工商及組織心理學家了解分析問卷、向主管匯報和支援團隊的比重。", "你希望參與建議落實後的跟進嗎？", "Ask an organisational psychologist about surveys, management briefings and team support.", "Would you like to stay involved after presenting recommendations?"),
-    work: scene("用匿名意見找出新人入職的共同困難，向主管提議試行導師計劃。", "你願意親自聽取新人的使用經驗嗎？", "Use anonymous feedback to identify an onboarding problem and propose a mentoring trial.", "Would you enjoy listening to new staff describe how it worked for them?"),
-  },
-  IEC: {
-    role: 263,
-    study: scene("比較校內兩項節能措施的成本和效果，整理試算表並提出建議。", "你會想每月更新一次數據嗎？", "Compare the costs and effects of two school energy measures and recommend one in a spreadsheet.", "Would you enjoy updating the figures each month?"),
-    hobby: scene("分析自己一週的交通開支，向朋友推介一條路線，留下費用紀錄。", "你想繼續追蹤車費變化嗎？", "Review a week of travel costs, recommend a route to a friend and keep a fare log.", "Would you like to keep tracking how fares change?"),
-    search: scene("了解環境經濟學職位時，查問研究結果如何影響撥款決定。", "你期待的是建立分析、提出建議，還是管理數據？", "Ask an environmental economist how research affects funding decisions.", "Which appeals most, building the analysis, making a case or maintaining the figures?"),
-    work: scene("用模擬計劃比較每元經費能減少多少廢物，列明假設再匯報。", "若要逐項跟進實際開支，你仍有興趣嗎？", "Compare waste reduction per dollar in two sample projects and present the assumptions.", "Would you also enjoy tracking the actual spending line by line?"),
-  },
-  ICR: {
-    role: 168,
-    study: scene("找出試算表的錯誤公式，列出重現條件，再用另一部裝置測試。", "你會想親自換幾種裝置試出分別嗎？", "Trace a spreadsheet error, document the conditions and repeat the test on another device.", "Would you enjoy trying several devices to see what changes?"),
-    hobby: scene("觀察運動手錶在室內和室外的步數差異，記錄每次佩戴位置。", "你享受邊走邊試和回家整理結果嗎？", "Compare the step counts on a watch indoors and outside and log how it was worn.", "Would you enjoy field testing as much as sorting the results?"),
-    search: scene("詢問軟件測試員平日怎樣分配查錯、寫報告和實機測試。", "你會想自己接駁和操作不同裝置嗎？", "Ask a software tester about investigating errors, logging results and testing on devices.", "Would you like to set up and operate different devices yourself?"),
-    work: scene("在測試版本重做一個顯示問題，記下畫面大小，再換一部手機核實。", "問題消失後，你還想找出是哪個條件造成嗎？", "Reproduce a display issue in a test build, note the screen size and try another phone.", "If it disappeared, would you still want to identify the cause?"),
-  },
-  ICA: {
-    role: 272,
-    study: scene("核對兩張舊地圖的年份，整理地名，再畫出海岸線變化。", "你對查證史料和設計圖像各有多少興趣？", "Check dates on two old maps, catalogue place names and illustrate the changing shoreline.", "How much do you enjoy interpreting sources compared with drawing the result?"),
-    hobby: scene("翻查家庭相簿，按年代排好照片，為其中一段時期做一頁拼貼。", "你會想把查到的故事做成一本小誌嗎？", "Research a family album, sort photos by decade and make a collage for one period.", "Would you enjoy turning that research into a small illustrated book?"),
-    search: scene("詢問歷史學家怎樣從檔案研究走到展覽設計。", "你希望自己的職位有多少創作和展示機會？", "Ask a historian how archival work becomes an exhibition.", "How often would you like the chance to design a display of your own?"),
-    work: scene("查證展品的年代，按時間排列，再構思一張導賞地圖。", "你會為了讓人看懂時序而改變展覽設計嗎？", "Verify the dates of exhibits, arrange them chronologically and sketch a guide map.", "Would you enjoy redesigning the display to clarify the timeline?"),
-  },
-  ICS: {
-    role: 285,
-    study: scene("分析同學使用圖書館的匿名問卷，整理未填項目，教同學怎樣看總數。", "你會想幫另一組檢查他們的分析嗎？", "Study a class library survey, log missing answers and explain the totals.", "Would you enjoy helping another group check its analysis?"),
-    hobby: scene("把社區活動的匿名意見分組，找出共同需要，向義工講解。", "你較想整理回應還是解答義工的疑問？", "Group anonymous event feedback, identify common needs and explain them to volunteers.", "Would you rather organise the responses or answer the volunteers’ questions?"),
-    search: scene("了解社會研究助理的職務時，查問資料整理、分析和協助訪問的時間。", "接觸參加者會增加你對研究的興趣嗎？", "Ask a social research assistant about coding data, analysis and supporting interviews.", "Would direct contact with participants make research more appealing?"),
-    work: scene("發現一條問卷題目經常留空，記錄出現次數，再請試填者解釋難處。", "你喜歡用數據幫助受訪者表達意見嗎？", "Log how often a survey item is blank and ask a trial participant what made it difficult.", "Would using data to make participation easier appeal to you?"),
-  },
-  ICE: {
-    role: 181,
-    study: scene("研究校巴到站紀錄，整理延誤時段，向班代表建議另一個集合時間。", "你想爭取大家試行一週嗎？", "Analyse school bus records, sort delays by time and recommend a different meeting time.", "Would you like to win support for a one-week trial?"),
-    hobby: scene("研究朋友聚會的交通時間，整理幾個集合地點，再向大家推介一個。", "你會期待主持最後的選擇嗎？", "Compare travel times, organise a shortlist of meeting points and recommend one.", "Would you look forward to leading the final choice?"),
-    search: scene("問運籌分析員，分析和整理方案後由誰向管理層提議改動。", "你希望有多少機會為自己的建議辯護？", "Ask an operations research analyst who presents options to managers after the analysis.", "How much opportunity would you like to argue for a recommendation?"),
-    work: scene("用模擬訂單比較兩種配送次序，列好時間和成本，請同事試用一款。", "推動別人改用新安排也令你滿足嗎？", "Use sample orders to compare delivery sequences, log costs and persuade a colleague to try one.", "Would you find getting others to change their routine satisfying?"),
-  },
-  ARI: {
-    role: 370,
-    study: scene("設計一款方便單手打開的筆盒，用卡紙試做，觀察同學怎樣開合。", "你會想追查他們在哪一步要換手嗎？", "Sketch a pencil case for one-handed use, make a paper model and watch someone open it.", "Would you want to investigate when they need a second hand?"),
-    hobby: scene("畫兩款手機座，摺成紙樣，比較不同斜度的觀看效果。", "哪種測試結果會令你想改畫下一版？", "Draw two phone stands, fold paper models and compare viewing angles.", "Which test result would make you curious to redraw the design?"),
-    search: scene("向產品設計團隊了解，設計師能否親手做模型和觀察用家試用。", "若只能交設計圖，你會掛念哪個步驟？", "Ask a product team whether designers build prototypes and observe people using them.", "If the role ended at the drawing, what would you miss?"),
-    work: scene("設計新杯柄時，用紙板試兩款形狀，記下不同握法。", "你會想知道哪個細節令別人改變握法嗎？", "Mock up two cup handles and observe how people grip each one.", "Would you want to find out which detail changed the way someone held it?"),
-  },
-  ARS: {
-    role: 370,
-    study: scene("為同學設計一個容易辨認的書包吊牌，做出樣辦讓他試用。", "你會期待跟使用者一起動手改嗎？", "Design a distinctive schoolbag tag and let a classmate try a handmade prototype.", "Would you look forward to revising it together?"),
-    hobby: scene("和家人設計一個容易拿取的收納盒，用舊紙箱試做。", "對方用得順手會令你更想繼續做嗎？", "Design a storage tray with a family member and mock it up in cardboard.", "Would seeing them use it comfortably make you want to design more?"),
-    search: scene("在產品設計作品集中，展示一位試用者的意見和相應改動。", "你希望職位提供多少直接接觸用家的機會？", "Show a user’s comment alongside the change it inspired in a product portfolio.", "How much direct contact with users would you like in this job?"),
-    work: scene("試做一款可調較高度的書架紙樣，帶第一次使用的人試調一次。", "你享受設計操作方法，還是親自教人使用？", "Make a paper model of an adjustable shelf and show a new user how to change its height.", "Would you rather design the adjustment or coach the person using it?"),
-  },
-  ARE: {
-    role: 48,
-    study: scene("為校服設計一款配件，試做一件樣辦，向同學說明它的用途。", "你會想爭取把樣辦做成全班都能用的版本嗎？", "Design an accessory for a school uniform, make a sample and explain its purpose.", "Would you enjoy pitching a version for the whole class?"),
-    hobby: scene("為舊外套配一個自製布章，拍下改造前後的照片。", "你會想推介這種改造方法給其他人嗎？", "Design a patch for an old jacket and photograph the change.", "Would you like to persuade other people to try the idea?"),
-    search: scene("準備時裝設計面試時，帶一幅草圖、一件樣辦和一段推介。", "哪一部分最能展示你想每天做的工作？", "Bring a sketch, a sample and a short pitch to a fashion design interview.", "Which best represents the work you would like to do every day?"),
-    work: scene("用同一塊布試做兩款領口，向買手說明各自適合的場合。", "親自向買手提案，會令這項設計更吸引你嗎？", "Make two collars from the same fabric and explain to a buyer where each might be worn.", "Would presenting to the buyer add to the appeal of designing them?"),
-  },
-  ARC: {
-    role: 48,
-    study: scene("設計一個有口袋的圍裙，做紙樣，逐一寫下裁片尺寸。", "記錄規格是你會主動做的部分嗎？", "Design an apron with a pocket, make a paper pattern and record the measurements.", "Would you choose to handle the specifications yourself?"),
-    hobby: scene("用自己的圖案縫一對布套，為下一對保留紙樣和用料表。", "你願意再照同一張紙樣縫製嗎？", "Sew a pair of covers from your design and save the pattern and materials list.", "Would you enjoy making another pair from the same pattern?"),
-    search: scene("查閱時裝設計職位時，找出有關製辦和尺寸表的要求。", "你希望工作包括把草圖整理成生產規格嗎？", "Look for sampling and sizing duties in fashion design vacancies.", "Would you enjoy turning a sketch into a production specification?"),
-    work: scene("收到第一件樣衣後，對照設計圖和尺寸表，標明要修改的地方。", "你對每次修改都保留版本有興趣嗎？", "Check a first garment sample against the design and size chart and mark changes.", "Would you enjoy keeping track of each revision?"),
-  },
-  AIR: {
-    role: 170,
-    study: scene("為歷史專題設計一個尋路遊戲，查證街道資料，再用卡紙做一關。", "你喜歡構思世界，還是把一關做出來試玩？", "Invent a history trail game, check street names and build a level in card.", "Would you rather imagine the world or make a playable level?"),
-    hobby: scene("畫一張桌上遊戲地圖，觀察朋友在哪裏停下，再移動一個障礙物。", "你會想親手反覆調整難度嗎？", "Draw a board game map, see where friends hesitate and move an obstacle.", "Would you enjoy repeatedly adjusting the difficulty by hand?"),
-    search: scene("向遊戲設計師了解由誰寫玩法、分析試玩和製作原型。", "若工作主要寫設計文件，你會掛念試玩嗎？", "Ask a game designer who writes rules, studies playtests and builds prototypes.", "Would you miss hands-on playtesting in a job focused on design documents?"),
-    work: scene("試做一個教學關卡，觀察新玩家第一次迷路的地方，再移動一個提示。", "你會想親自改好再看下一個人試玩嗎？", "Prototype a tutorial, watch where a beginner gets lost and move one clue.", "Would you enjoy changing the level yourself before the next test?"),
-  },
-  AIS: {
-    role: 391,
-    study: scene("用短篇故事講一件歷史事件，查證細節後請同學指出最難懂的一段。", "你想按讀者的疑問重寫哪一段？", "Tell a historical event as a short story, check the facts and ask a classmate what was confusing.", "Which passage would you enjoy rewriting for that reader?"),
-    hobby: scene("把家人的口述回憶寫成小故事，核對年代後讀給他聽。", "陪對方補回遺漏的細節，會讓你更享受寫作嗎？", "Write a family memory as a story, check the dates and read it back to the speaker.", "Would helping them add a missing detail make writing more rewarding?"),
-    search: scene("準備創意寫作作品時，附上訪談紀錄和為特定讀者修改的例子。", "你希望寫作工作有多少機會跟讀者交流？", "Show interview notes and a revision for a particular audience in a creative writing sample.", "How much reader interaction would you like in a writing role?"),
-    work: scene("把一個難懂的概念寫成角色對話，請初次接觸的人用自己的話重述。", "你喜歡陪人讀懂故事，還是獨自打磨文字？", "Turn a difficult idea into dialogue and ask a new reader to retell it.", "Would you prefer helping the reader through it or polishing the writing alone?"),
-  },
-  AIE: {
-    role: 170,
-    study: scene("為課堂設計一個解謎遊戲，查證線索，再向老師提議試玩。", "你會想主動爭取一節課實行嗎？", "Design a classroom puzzle, verify the clues and pitch a playtest to the teacher.", "Would you enjoy making the case for giving it a lesson slot?"),
-    hobby: scene("構思一款桌遊，找朋友試玩，記錄他們最常改動的規則。", "你會想向遊戲聚會的主辦人推介嗎？", "Invent a tabletop game, playtest it and note which rules friends change.", "Would you enjoy pitching it to a local games group?"),
-    search: scene("面試遊戲設計職位時，示範一個玩法和一次試玩結果，說明下一步想做甚麼。", "你想親自爭取製作資源嗎？", "Present a game mechanic, playtest results and a next step in a design interview.", "Would you like to pitch for the resources to develop it?"),
-    work: scene("玩家略過一段故事，先比較試玩紀錄，再向團隊推介新開場。", "你較享受想新劇情還是帶領討論方向？", "Check playtest notes on a skipped story section and pitch a different opening.", "Would you prefer inventing the scene or leading the discussion about it?"),
-  },
-  AIC: {
-    role: 388,
-    study: scene("替班刊編一篇人物專訪，核對引述，逐版保留修改紀錄。", "你願意花多少時間查證每句引文？", "Edit a class interview, check quotations and keep track of revisions.", "How much time would you enjoy spending on verifying each quote?"),
-    hobby: scene("編一本旅行小誌，翻查車票確認地名，再整理照片和文字的次序。", "你對文字創作和核對資料的興趣相差多遠？", "Make a travel zine, verify names against tickets and arrange the photos and text.", "How does fact-checking appeal compared with writing the story?"),
-    search: scene("製作編輯作品集時，同時交代一次改寫、一次查證和一次校對。", "你想經常在哪類稿件上做這些工作？", "Show a rewrite, a fact check and a proofread in an editing portfolio.", "Which kinds of writing would you enjoy working on this closely?"),
-    work: scene("為一篇專題改寫開場，把數據跟原始資料核對，再統一圖說格式。", "哪個步驟即使稿件快要付印也想親自做？", "Rewrite a feature opening, verify figures and standardise the captions.", "Which step would you still want to do yourself just before publication?"),
-  },
-  ASR: {
-    role: 552,
-    study: scene("為同學畫一張製作紙模型的步驟圖，陪他跟圖摺一次。", "你最想改好插圖，還是親手示範較難的一摺？", "Draw instructions for a paper model and help a classmate follow them.", "Would you rather refine the drawings or demonstrate the tricky fold?"),
-    hobby: scene("替朋友設計一套演出服裝，用舊衣試配，再問他穿起來哪裏不方便。", "你想親手改到他活動自如嗎？", "Sketch a costume for a friend, try it with old clothes and ask what restricts their movement.", "Would you enjoy altering it until they can move freely?"),
-    search: scene("看劇場服裝助理的招聘資料，分清配搭服裝、協助換裝和即場縫補各佔多少時間。", "如果造型早已定好，後兩項還吸引你嗎？", "Check how much of a dresser’s shift involves styling, helping actors change or making repairs.", "If the look were fixed, would the other two tasks appeal?"),
-    work: scene("模擬一次快速換裝，請演員說出哪個扣最難解，再試換一種扣法。", "看到演員趕得及上場，哪一步最令你滿意？", "Rehearse a quick change, ask which fastening slows the actor down and try a different one.", "When the actor makes the cue, which part of your work feels most rewarding?"),
-  },
-  ASI: {
-    role: 391,
-    study: scene("用兩個人物的對話寫出一場爭論，請同學說說他理解了哪個觀點。", "你會想追問哪一句令他改變看法嗎？", "Write a debate as a dialogue and ask a classmate which view came across.", "Would you want to find out which line changed their mind?"),
-    hobby: scene("把一段童年回憶改寫成短篇故事，請家人圈出最有共鳴的一句。", "你較想續寫故事，還是了解他為甚麼選這一句？", "Turn a childhood memory into a story and invite a relative to mark the line that resonates.", "Would you rather continue the story or explore why they picked that line?"),
-    search: scene("找一則創意寫作職位廣告，看看作者是否有機會訪問讀者、查證背景和改稿。", "哪一項會令你更想應徵？", "Check a writing vacancy for reader interviews, background research and revisions.", "Which of those tasks would make you more likely to apply?"),
-    work: scene("試寫一段人物獨白，讓兩位讀者各自解釋人物的動機，再比較他們的理解。", "如果兩人想法相反，你想從哪個細節找原因？", "Write a monologue and ask two readers to explain the speaker’s motive independently.", "If they disagree, which detail would you want to investigate?"),
-  },
-  ASE: {
-    role: 384,
-    study: scene("為班會寫一段合唱的副歌，聽聽同學試唱後的意見，再邀請另一班加入。", "你想親自游說其他人一起唱嗎？", "Write a chorus for your class, take feedback from singers and invite another class to join.", "Would you enjoy persuading more people to sing along?"),
-    hobby: scene("跟朋友改編一首熟悉的歌，讓較害羞的朋友選一段想唱的部分。", "你想進一步組織一場小型表演嗎？", "Rearrange a familiar song with friends and let a shy singer pick their part.", "Would you also want to organise a small performance?"),
-    search: scene("留意樂手招募中，合奏、帶觀眾參與和爭取演出機會的要求。", "要主動聯絡場地會增加還是減低你的興趣？", "Look for ensemble work, audience participation and booking duties in a musician’s callout.", "Does having to approach venues make the role more or less appealing?"),
-    work: scene("設計一段讓觀眾接唱的環節，先帶一小組試唱，再向主辦人提議加入節目。", "試唱成功後，你還享受爭取演出時間的過程嗎？", "Devise a singalong, try it with a small group and pitch it to the organiser.", "After the rehearsal works, would you enjoy negotiating for a slot?"),
-  },
-  ASC: {
-    role: 399,
-    study: scene("把一課內容剪成一分鐘教學短片，請同學按片中指示做一次。", "你願意逐個調整字幕出現的時間，讓人跟得上嗎？", "Edit a one-minute lesson and ask a classmate to follow it.", "Would you enjoy timing each caption so others can keep up?"),
-    hobby: scene("為朋友的旅行片挑選片段，讓沒有同行的人看懂路線。", "你想把每段片按地點標好，方便下次再剪嗎？", "Choose clips for a friend’s travel film so someone who missed the trip can follow the route.", "Would you also enjoy tagging the footage by location for the next edit?"),
-    search: scene("看剪接職位的工作樣本，向剪接師了解跟客戶改稿及管理版本各花多少時間。", "若要保留每一版的修改紀錄，你仍想做嗎？", "Review an editing portfolio and ask how much time goes into client revisions and tracking versions.", "Would keeping a record of every cut appeal to you?"),
-    work: scene("為訪問片剪一個較短版本，跟受訪者核對意思，再逐項記下修改位置。", "除了選鏡頭，哪一項工作也令你投入？", "Shorten an interview, check the meaning with the speaker and log the changed timestamps.", "Beyond choosing shots, which task draws you in?"),
-  },
-  AER: {
-    role: 52,
-    study: scene("寫一段短片開場，找兩位同學參演，自己負責拍攝。", "畫鏡頭、帶演員還是操作相機最令你投入？", "Plan a short opening scene, recruit two classmates and film it yourself.", "Would you most enjoy framing shots, directing people or handling the camera?"),
-    hobby: scene("用手機拍同一個動作兩次，一次移動鏡頭，一次請朋友換個位置。", "你會想親自試拍到滿意嗎？", "Film a movement twice, once by moving the camera and once by directing a friend.", "Would you enjoy trying different shots yourself until one feels right?"),
-    search: scene("看影視導演職位時，查清楚導演有多少時間親自拍攝和試鏡。", "若大部分時間用來指導別人，這份工還吸引你嗎？", "Check how much hands-on camera work and testing a directing role includes.", "Would you still enjoy the job if most of it involved directing other people?"),
-    work: scene("拍攝空間太小時，向團隊示範兩個拍攝角度，讓演員各走一次。", "你較想自己移動攝影機，還是向攝影師講解效果？", "In a tight space, show the crew two angles and rehearse the scene from each.", "Would you rather move the camera yourself or explain the effect to the camera operator?"),
-  },
-  AEI: {
-    role: 390,
-    study: scene("為班刊構思兩個標題，請同學選出想讀的一篇並說明原因。", "你會想追問他們從標題猜到甚麼嗎？", "Write two headlines for a class magazine and ask readers which story they would open.", "Would you enjoy finding out what each title led them to expect?"),
-    hobby: scene("替喜歡的電影寫一段推薦文，聽聽朋友最記得哪一句。", "你會好奇甚麼字眼令他們想看這套戲嗎？", "Write a film recommendation and ask a friend which line stayed with them.", "Would you want to know exactly which words made them curious?"),
-    search: scene("準備寫作作品集時，把資料來源和一段修改前後的文字放在一起。", "希望編輯看見你的文字、選題還是查證過程？", "Put research notes beside a first and final draft in a writing portfolio.", "Which would you most like an editor to notice, your voice, your pitch or your research?"),
-    work: scene("向編輯提議一個專題，先找兩位看法不同的受訪者。", "聽到相反意見時，你會想沿着新線索再查嗎？", "Pitch a feature to an editor and find two interviewees with different views.", "If their accounts differed, would you enjoy investigating the discrepancy?"),
-  },
-  AES: {
-    role: 51,
-    study: scene("分組匯報時，設計一個開場，再陪第一次匯報的組員試講。", "哪一刻最有滿足感，想出開場還是聽見組員講得順暢？", "Design an opening for a group presentation and rehearse it with a first-time speaker.", "Which feels better, inventing the opening or hearing your partner deliver it confidently?"),
-    hobby: scene("約朋友辦小型電影夜，讓第一次參加的人選一段想討論的情節。", "散場後，你還想留下來帶大家分享嗎？", "Host a film night and invite a newcomer to choose a scene to discuss.", "Would you enjoy leading the conversation after the credits?"),
-    search: scene("了解音樂總監的工作時，問清楚誰選曲、誰帶排練、誰指導新人。", "哪一項是你希望每週都做到的？", "Ask a music director who chooses the programme, leads rehearsals and coaches new members.", "Which responsibility would you want every week?"),
-    work: scene("試帶一個小組演出，讓新成員說出最不肯定的部分，再一起練一次。", "演出效果已經很好，你仍會想花時間個別指導嗎？", "Lead a short group performance and help a newcomer rehearse the part they find hardest.", "If the show already looked good, would you still enjoy one-to-one coaching?"),
-  },
-  AEC: {
-    role: 385,
-    study: scene("設計學校展覽海報，說服組員採用，再倒數印刷和交稿日期。", "設計獲選後，你還想管交稿進度嗎？", "Design a school exhibition poster, win support for it and plan backwards from print day.", "Once the design wins, would you like to manage the deadlines?"),
-    hobby: scene("為朋友聚會編排歌單，跟主辦人商量氣氛和時間。", "你喜歡選歌多一點，還是把每段音樂安排得剛好？", "Build a party playlist and agree on the mood and timing with the host.", "Would you rather choose the tracks or fit them neatly into the schedule?"),
-    search: scene("了解活動唱片騎師的工作時，查清誰負責歌單、場地聯絡和流程表。", "哪些準備工作是你期待做的？", "Ask an event DJ who chooses tracks, coordinates with the venue and keeps the running order.", "Which part of the preparation would you look forward to?"),
-    work: scene("假設晚會提早十分鐘結束，重排最後一段歌單並通知主持。", "你會享受在限時內保留想要的氣氛嗎？", "Imagine an event ending ten minutes early and revise the last set with the host.", "Would you enjoy keeping the mood intact within a tighter schedule?"),
-  },
-  ACR: {
-    role: 47,
-    study: scene("替學會設計一本小冊子，排好頁次，再用一張紙摺出試版。", "你較想繼續改封面，還是摸清楚怎樣摺才對頁？", "Design a club booklet, number the pages and fold a paper mock-up.", "Would you keep refining the cover or figure out how to fold it so the pages line up?"),
-    hobby: scene("設計一組貼紙，用同一套尺寸排好，再剪一張試貼在水樽上。", "拿着實物調整大小，比在螢幕上改圖更有趣嗎？", "Design matching stickers, arrange them on a sheet and cut one out for a bottle.", "Do you enjoy adjusting the physical size more than editing the image on screen?"),
-    search: scene("看平面設計師的職位要求，找出哪些工作涉及印刷規格和現場看樣。", "在印刷廠核對紙張和顏色會令你興奮嗎？", "Scan design vacancies for print specifications and press checks.", "Would checking paper and colour at a printer’s be a highlight for you?"),
-    work: scene("為包裝畫出圖案，按刀模線排版，用厚紙試摺一次。", "發現圖案被摺邊遮住時，你想怎樣動手修正？", "Design a pattern for packaging, fit it to a template and fold a card sample.", "If a fold hides part of the pattern, how would you like to fix it?"),
-  },
-  ACI: {
-    role: 47,
-    study: scene("為一組數據畫兩款圖表，統一單位和圖例，再請同學各讀出一個數值。", "你想研究哪個設計較少令人看錯嗎？", "Visualise a data set in two ways, keep the units consistent and ask classmates to read off a value.", "Would you investigate which design leads to fewer mistakes?"),
-    hobby: scene("為相簿設計兩款封面，用相同字體、不同構圖，讓朋友試選。", "你想知道他最先留意哪個細節嗎？", "Make two album covers using the same type but different layouts and ask a friend to choose.", "Are you curious which detail caught their eye first?"),
-    search: scene("比較兩個平面設計職位，一個按品牌規格出圖，另一個還要測試用戶能否讀懂。", "哪一份工作的修改過程更吸引你？", "Compare a design role following brand rules with one that also tests how readers interpret designs.", "Which revision process sounds more interesting?"),
-    work: scene("重新設計一張指示牌，統一箭嘴和字距，再記錄試用者在哪裏停下來辨認方向。", "你會想逐一測試哪個改動最有用嗎？", "Redesign a sign, standardise arrows and spacing and note where readers pause for directions.", "Would you want to test the changes one at a time?"),
-  },
-  ACS: {
-    role: 367,
-    study: scene("為小組報告定好版面，再做一頁範本，陪同學排好第一頁。", "你想花時間讓組員也能自行套用嗎？", "Create a layout for a group report and help a teammate use your template for the first page.", "Would you enjoy helping them become independent with it?"),
-    hobby: scene("替攝影會挑選相片和編排展板，邀請新人一起試排。", "你比較享受配色，還是教新人看出相片之間的呼應？", "Curate a photo display and invite a new club member to arrange it with you.", "Do you enjoy matching colours or helping a beginner see links between images?"),
-    search: scene("問美術總監如何分配創作、制定視覺規範和指導設計師的時間。", "每週要跟新人逐張看稿，這樣的工作吸引你嗎？", "Ask an art director how they split creative work, visual standards and mentoring.", "Would you look forward to reviewing drafts with a junior every week?"),
-    work: scene("替一系列宣傳圖定出風格，整理三個範例，讓同事試做下一張。", "他卡住時，你想一起找出他最難掌握的地方嗎？", "Set a campaign style, prepare three examples and ask a colleague to make the next image.", "If they get stuck, would you enjoy working through the difficulty together?"),
-  },
-  ACE: {
-    role: 367,
-    study: scene("為學校刊物構思一個新欄目，排好兩頁樣稿，再向編輯組爭取一個版位。", "你最期待設計版面還是說服編輯採用？", "Invent a magazine column, lay out two sample pages and pitch it to the school editors.", "Do you look forward more to designing the spread or making the pitch?"),
-    hobby: scene("替樂隊設計一系列演出海報，訂好字體和顏色，再提議用於整季演出。", "要向隊員解釋設計決定，會增加你的興趣嗎？", "Design a series of band posters, set type and colour rules and propose using them all season.", "Does making the case to the band add to the appeal?"),
-    search: scene("細看美術總監職位，分清制定創意方向、審稿及向客戶提案的責任。", "若每週要爭取客戶認可，你想接下這部分嗎？", "Separate creative direction, quality checks and client pitches in an art director’s brief.", "Would you enjoy seeking client approval each week?"),
-    work: scene("為新品牌提出兩個視覺方向，按同一套規格做樣稿，再向客戶推薦一款。", "客戶喜歡另一款時，你想怎樣回應？", "Develop two brand concepts to the same specifications and recommend one to a client.", "If the client favours the other one, how would you want to respond?"),
-  },
-  SRI: {
-    role: 247,
-    study: scene("教同學在葉片上找葉脈，一起用放大鏡比較兩種葉。", "你享受陪人觀察，還是找出葉脈不同的原因？", "Help a classmate find leaf veins and compare two leaves under a magnifier.", "Would you rather guide their observation or investigate why the patterns differ?"),
-    hobby: scene("帶朋友走一段熟悉的自然徑，一起記下陰涼和向陽處的植物。", "你會想回來查清楚為甚麼分佈不同嗎？", "Take a friend on a nature walk and note plants in sun and shade.", "Would you come back to investigate why the plants differ?"),
-    search: scene("向自然教育導賞員查問帶團、戶外觀察和資料搜集怎樣分配。", "你會期待每天帶不同的人走同一條路嗎？", "Ask a nature guide about leading groups, field observation and background research.", "Would you enjoy guiding different people along the same route every day?"),
-    work: scene("訪客找不到樹上的昆蟲，讓他先指出合適的枝葉，再一起觀察。", "你會想記下哪些提示最有幫助嗎？", "Help a visitor locate an insect by narrowing down the branches together.", "Would you want to record which clues helped them see it?"),
-  },
-  SRA: {
-    role: 475,
-    study: scene("陪同學把常用文具放在順手的位置，再一起設計一個小筆座。", "你比較喜歡了解他的需要，還是跟他動手製作？", "Help a classmate arrange stationery within reach and design a holder together.", "Which appeals more, understanding their needs or making the holder together?"),
-    hobby: scene("陪家人佈置一個閱讀角，先聽他喜歡的風格，再試放坐墊和小枱。", "你會想為另一位家人重新設計嗎？", "Set up a reading corner with a relative, asking about their taste before moving furniture.", "Would you enjoy designing a different version for someone else?"),
-    search: scene("了解家居照顧工作時，問清楚日常陪伴、整理物品和協助安排活動的比重。", "你想用甚麼方式幫助別人過日常生活？", "Ask a home care worker about companionship, arranging belongings and helping with activities.", "Which kind of everyday support would you like to offer?"),
-    work: scene("模擬家訪時，先請住戶選擇想放相片的位置，再一起佈置相架。", "配合對方的喜好去動手，對你有多吸引？", "In a practice visit, let the resident choose where to put photographs and arrange the frames together.", "Would adapting a practical task to their tastes make it more rewarding?"),
-  },
-  SRE: {
-    role: 570,
-    study: scene("陪初學者練習傳球，讓他選一個想改善的動作，再帶小組輪流試。", "你願意由教一個人轉為帶領整組嗎？", "Help a beginner practise a pass and lead the group through the move they chose.", "Would you enjoy moving from individual help to leading a group?"),
-    hobby: scene("組織一次新手單車聚會，陪朋友熟習車輛，讓他決定想練的部分。", "你會更期待籌辦聚會還是陪人練習？", "Organise a beginners’ cycling meetup and help a friend get familiar with the bike.", "Which would you look forward to more, planning the meetup or coaching?"),
-    search: scene("向健身教練查問一對一指導、小組課和招收學員的時間。", "你希望自己也要負責招募新學員嗎？", "Ask a fitness instructor about individual coaching, classes and attracting new clients.", "Would you want recruiting clients to be part of the job?"),
-    work: scene("模擬帶新班，示範一個簡單節奏動作，再安排伙伴各自練習。", "你享受留意個別需要，還是帶起全班氣氛？", "Practise leading a class with a simple rhythm game and organise people into pairs.", "Would you enjoy noticing individual needs or energising the whole group?"),
-  },
-  SRC: {
-    role: 570,
-    study: scene("教同學練習一套拍手節奏，標記他已能獨自完成的段落。", "你會想下一次按紀錄調整練習嗎？", "Teach a clapping pattern and note the parts a classmate can do independently.", "Would you like to plan the next practice from those notes?"),
-    hobby: scene("陪朋友學摺紙，每次完成一個款式就拍照存檔。", "你會想為他整理一套由淺入深的練習嗎？", "Learn origami with a friend and photograph each finished piece.", "Would you enjoy arranging the examples into a practice sequence for them?"),
-    search: scene("看健身教練職位時，問清楚每堂後要跟進甚麼紀錄。", "除了示範動作，你會喜歡長期追蹤學員的進度嗎？", "Ask what records a fitness instructor updates after each session.", "Alongside demonstrating movements, would you like to follow a learner’s progress over time?"),
-    work: scene("用虛構學員的練習表，選出下一次要重溫的動作，再練習講解。", "按個別紀錄準備下一堂，會令你更期待教學嗎？", "Review a fictional participant’s practice log and rehearse explaining a movement to revisit.", "Would tailoring a session to the learner’s record make teaching more appealing?"),
-  },
-  SIR: {
-    role: 342,
-    study: scene("陪同學學用量尺，問清楚他看刻度時哪裏有困難，再一起試量。", "你會為了找出誤差跟他多做幾次嗎？", "Help a classmate read a ruler, investigate a difficulty and measure an object together.", "Would you enjoy repeating the task to locate the source of an error?"),
-    hobby: scene("教朋友用相機對焦，觀察哪一步令畫面模糊，再交換相機試一次。", "你喜歡陪人學，還是追查器材問題？", "Coach a friend in focusing a camera, observe when blur appears and swap cameras.", "Would you rather teach the technique or investigate the equipment?"),
-    search: scene("查問職業訓練導師平日示範、診斷學習難點和準備工具的工作量。", "你希望教學有多少動手操作？", "Ask a vocational instructor about demonstrations, learning difficulties and preparing tools.", "How much hands-on work would you like in teaching?"),
-    work: scene("學員完成不到一個步驟，請他慢慢示範，再試改變工具擺位。", "找出對方卡在哪裏會令你更想教下去嗎？", "Ask a learner to show a difficult step slowly, then try changing the tool layout.", "Would discovering what blocked their progress make teaching more enjoyable?"),
-  },
-  SIA: {
-    role: 337,
-    study: scene("陪同學溫習外語，找出容易混淆的兩個詞，編一段對話讓他練習。", "你會享受把語言規則變成小故事嗎？", "Help a classmate distinguish two confusing words by writing a short dialogue.", "Would turning a language rule into a story appeal to you?"),
-    hobby: scene("帶朋友讀一首短詩，了解他在哪句停下，再試用另一幅畫面講解。", "你會想跟不同讀者討論同一首詩嗎？", "Read a poem with a friend, find the puzzling line and try another image to explain it.", "Would you enjoy discussing that poem with different readers?"),
-    search: scene("了解外語講師的工作時，查問個別指導、語言研究和自編教材的機會。", "你想自己設計哪些練習？", "Ask a language lecturer about tutoring, research and writing teaching materials.", "Which exercises would you like to design yourself?"),
-    work: scene("留意學生在哪種句式反覆出錯，設計一個角色扮演讓他們再試。", "看見學生用得自然會令你想繼續改教材嗎？", "Identify a recurring sentence error and design a role-play for another attempt.", "Would seeing learners use the pattern naturally inspire you to develop more materials?"),
-  },
-  SIE: {
-    role: 308,
-    study: scene("協助小組理解一份成本表，找出兩款定價的差別，再帶大家討論。", "你想負責講解計算還是主持最後的選擇？", "Help a group compare costs for two pricing options and guide a discussion.", "Would you rather explain the calculation or lead the final choice?"),
-    hobby: scene("陪朋友規劃一次義賣，研究上次銷量，邀請伙伴試一個新價錢。", "你喜歡幫朋友分析，還是推動大家試行？", "Help a friend review previous charity sales and propose a price to the organisers.", "Would you prefer helping with the analysis or advocating a trial?"),
-    search: scene("問商學講師如何運用企業個案，了解他怎樣帶學生作決定。", "若要經常主持意見分歧的討論，你還想教嗎？", "Ask a business lecturer how they help students make decisions from company cases.", "Would you enjoy teaching if it often meant leading debate?"),
-    work: scene("用一間虛構小店的數據，陪學生找出收入下降的原因，再主持提案。", "你願意給每組時間為自己的方案辯護嗎？", "Help learners diagnose falling sales at a fictional shop and chair a pitch session.", "Would you enjoy giving each group a chance to defend its proposal?"),
-  },
-  SIC: {
-    role: 330,
-    study: scene("教同學找一篇可靠的文章，跟他比較兩個來源，再整理檢索步驟。", "你會想把方法寫成別人也能用的指引嗎？", "Help a classmate compare two sources and record the steps used to find them.", "Would you like to write a guide another student could follow?"),
-    hobby: scene("替讀書會成員找一本記不起書名的書，核對線索再整理書單。", "你會享受追查和整理書目兩件事嗎？", "Help a book club member trace a forgotten title and update the reading list.", "Would you enjoy maintaining the list as well as solving the puzzle?"),
-    search: scene("了解圖書館學講師的工作時，查問學生指導、檢索研究和教材整理的比重。", "你會想經常示範資料查核嗎？", "Ask a library studies lecturer about tutoring, search research and course materials.", "Would you enjoy regularly demonstrating how to verify a source?"),
-    work: scene("學生找不到合適資料，陪他測試兩組關鍵詞，再記下有效的組合。", "你會想把發現整理成全班可用的例子嗎？", "Help a learner test two keyword combinations and record which one worked.", "Would you like to turn that discovery into a worked example for the class?"),
-  },
-  SAR: {
-    role: 355,
-    study: scene("幫同學理解月相，先問他哪裏不明白，再用電筒和球作示範。", "對方明白後，你仍想動手搭一個模型嗎？", "Ask a classmate what confuses them about moon phases and demonstrate with a torch and ball.", "Once they understand, would you still want to build a model?"),
-    hobby: scene("陪初學者做一張立體賀卡，讓對方自己選圖案和摺法。", "你喜歡看他自己試，還是一起動手剪出機關？", "Help a beginner make a pop-up card and let them choose the design and folds.", "Do you enjoy watching them experiment or cutting the mechanism together?"),
-    search: scene("問手作班導師如何分配課堂時間，了解個別指導、設計樣辦和準備材料的比例。", "若每堂都要預先裁好材料，這會吸引你嗎？", "Ask a craft tutor how time is split between coaching, designing samples and preparing materials.", "Would cutting materials before every class appeal to you?"),
-    work: scene("有人跟不上編織步驟，試用兩種顏色的粗繩把同一個結放大示範。", "哪一刻令你想再教一次，想到新方法還是看到學員打好繩結？", "When a learner falls behind, demonstrate the knot with two thick cords in contrasting colours.", "What makes you want to teach again, devising the method or seeing them tie the knot?"),
-  },
-  SAI: {
-    role: 343,
-    study: scene("陪低年級同學認字，試用故事和圖卡各教一次。", "你會好奇哪種方法讓他隔天仍認得那個字嗎？", "Teach a younger pupil a word using a story and then picture cards.", "Would you be curious which clue they remember the next day?"),
-    hobby: scene("跟小朋友用玩偶講故事，留意他在哪個情節開始主動接話。", "你想再改一個角色，看看他有甚麼不同反應嗎？", "Tell a puppet story with a child and notice when they start adding lines.", "Would you change a character to see how their response differs?"),
-    search: scene("問幼稚園教師如何把日常觀察用在下次的遊戲設計。", "聽到孩子的說法後，你想分析他怎樣理解故事嗎？", "Ask a kindergarten teacher how observations shape the next play activity.", "After listening to a child, would you want to explore how they understood the story?"),
-    work: scene("小朋友不願意參與角色扮演，試讓他先替角色配音，觀察他會否加入。", "你想再了解他在意的是說話還是被人看見嗎？", "Invite a reluctant child to voice a character offstage and watch how they join in.", "Would you want to explore whether speaking or being seen matters more to them?"),
-  },
-  SAE: {
-    role: 355,
-    study: scene("帶同學用小短劇練習外語，先讓每人選一個自在的角色。", "若要再招募兩位同學加入，這部分也有趣嗎？", "Help classmates practise a language through a skit and let each pick a comfortable role.", "Would recruiting two more classmates also be enjoyable?"),
-    hobby: scene("陪朋友試跳一段舞，把較難的動作改成兩個版本。", "你想把這個做法介紹給舞社，帶更多人試跳嗎？", "Help a friend learn a dance by inventing two versions of a hard move.", "Would you pitch the idea to a dance club and lead a group session?"),
-    search: scene("找一個興趣班導師職位，查看除了教學，是否要設計體驗堂和招收新生。", "你會想負責哪一段體驗堂？", "Read a tutor vacancy for duties such as teaching, creating trial lessons and attracting new learners.", "Which part of a trial lesson would you want to lead?"),
-    work: scene("帶初學者合畫一幅壁畫，聽取每人的構思，再向中心爭取展出空間。", "學員已經很滿意作品，你還想爭取公開展出嗎？", "Guide beginners through a mural, listen to their ideas and ask the centre for exhibition space.", "If the group is already happy with the work, would you still want to pitch a public display?"),
-  },
-  SAC: {
-    role: 345,
-    study: scene("為請假同學整理一份圖像筆記，請他說出仍未掌握的地方。", "你想按章節加上索引，讓他下次更快找到答案嗎？", "Make illustrated notes for an absent classmate and ask what is still unclear.", "Would you enjoy adding a chapter index to help them find answers later?"),
-    hobby: scene("教朋友畫漫畫，用幾張小圖記下他已掌握的畫法。", "你想按他的進度編排下一次練習嗎？", "Teach a friend to draw comics and sketch the techniques they have mastered.", "Would you like planning the next exercise around their progress?"),
-    search: scene("看初中教師的示範課，再問教師如何跟進每位學生的習作。", "除了設計活動，你對整理學習紀錄有多大興趣？", "Watch a sample secondary lesson and ask how the teacher follows up on each student’s work.", "Alongside lesson design, how interested are you in keeping progress records?"),
-    work: scene("學生經常混淆兩個歷史時期，試讓他畫時間線，再按同一套準則跟進錯處。", "你願意每週對照新舊習作，看看他改善了甚麼嗎？", "Help a pupil draw a timeline for two periods they confuse, then review it with consistent criteria.", "Would comparing old and new work each week interest you?"),
-  },
-  SER: {
-    role: 380,
-    study: scene("幫同學學習傳球，先問他怕接不到還是傳不準，再帶小組練一次。", "你想親身示範手勢，還是負責帶大家練習？", "Ask a classmate what makes passing a ball difficult and lead a group drill.", "Would you most enjoy demonstrating the movement or directing the group?"),
-    hobby: scene("約朋友行山，按新手的步速帶隊，示範怎樣調校背囊。", "你享受照顧隊友的步速，還是幫他把裝備調好？", "Lead a hike at a beginner’s pace and demonstrate how to adjust a backpack.", "Do you prefer supporting their pace or helping them fit the gear?"),
-    search: scene("觀察教練如何個別指導、帶隊和示範動作，再詢問每項工作所佔時間。", "如果要減少自己落場的時間，你仍然想帶隊嗎？", "Watch a coach give individual feedback, lead a team and demonstrate techniques.", "If it meant spending less time playing, would you still want to coach?"),
-    work: scene("有隊員一直投不中，問他哪個動作最吃力，再安排兩人一組近距離練習。", "你想自己落場跟他一同試動作嗎？", "Ask a player who keeps missing shots what feels difficult and organise short-range practice in pairs.", "Would you also want to get on court and try the movement together?"),
-  },
-  SEI: {
-    role: 55,
-    study: scene("問同學哪部分最難溫習，帶大家試一次互相出題，再看哪種題型錯得最多。", "你會想按結果改下次的溫習安排嗎？", "Ask classmates what is hardest to revise, lead a peer quiz and check which questions cause trouble.", "Would you enjoy using those results to change the next session?"),
-    hobby: scene("帶讀書會的新成員一起選書，試用兩種討論方式，留意誰較願意發言。", "你想了解哪個安排令新人較願意參與嗎？", "Help newcomers choose a book, lead two discussion formats and notice who speaks up.", "Would you investigate which format helped new members join in?"),
-    search: scene("問課程發展主任如何聽取學生需要、推動教師試教和分析學習成效。", "你想繼續跟進試教後的數據嗎？", "Ask a curriculum officer about hearing student needs, getting teachers on board and evaluating a pilot.", "Would reviewing the evidence after the pilot interest you?"),
-    work: scene("學生說一個課題難懂，邀請教師試用一節新課，再比較前後的作業。", "你較期待說服同事試教，還是找出學生在哪一步進步？", "Hear pupils’ concerns, recruit teachers to try a lesson and compare work before and after.", "Would you prefer getting colleagues involved or tracing where pupils improved?"),
-  },
-  SEA: {
-    role: 566,
-    study: scene("帶新同學參觀校園，按他最想了解的地方選路線，加一個校園小故事。", "你最享受解答問題，還是把普通地點說得有趣？", "Show a new pupil around, adapt the route to their interests and tell a school story.", "Do you enjoy answering questions or bringing an everyday place to life?"),
-    hobby: scene("為外地朋友帶一次街市導賞，邀請大家用一種味道說一段回憶。", "你會想把大家的故事串成下一次導賞的開場嗎？", "Show visitors around a market and invite each to share a memory linked to a smell.", "Would you weave their stories into an opening for the next walk?"),
-    search: scene("了解本地導遊如何照顧團友、控制行程和編寫講解。", "固定路線可以自由講故事，這樣的安排吸引你嗎？", "Ask a guide about attending to visitors, managing a schedule and writing commentary.", "Would a fixed itinerary with freedom to tell your own stories appeal?"),
-    work: scene("有團友跟不上講解，先聽他的疑問，再停一站，用舊相片帶大家想像當年的街道。", "你較喜歡即場照顧需要，還是想出新的講法？", "Listen to a visitor’s question, pause the tour and use an old photo to help the group picture the street.", "Which appeals more, responding on the spot or inventing another way to tell the story?"),
-  },
-  SEC: {
-    role: 533,
-    study: scene("協助遲到的同學加入分組活動，先聽他想做甚麼，再協調空缺和更新名單。", "你會樂意一直跟進到每人都有位置嗎？", "Help a late classmate join an activity, negotiate a place and update the group list.", "Would you enjoy following up until everyone has a place?"),
-    hobby: scene("約朋友聚餐，問清楚各人的需要，聯絡餐廳，再核對訂位。", "你享受協調不同意見，還是把訂位細節逐項落實？", "Check friends’ needs, contact a restaurant and confirm the booking.", "Do you enjoy reconciling preferences or getting every booking detail right?"),
-    search: scene("問餐廳接待員如何處理客人要求、協調座位及維護輪候名單。", "忙碌時要一邊接待一邊核對資料，這會吸引你嗎？", "Ask a restaurant host how they handle requests, arrange seating and maintain the waiting list.", "Would you enjoy greeting guests while checking records in a rush?"),
-    work: scene("一家人希望坐在一起，先了解需要，再跟同事商量拼桌和輪候次序。", "找到座位後，你還願意核對其餘訂位會否受影響嗎？", "Hear a family’s seating request and work with the team to combine tables fairly.", "Once they are seated, would you enjoy checking the impact on other reservations?"),
-  },
-  SCR: {
-    role: 572,
-    study: scene("幫新同學弄清楚怎樣借用實驗器材，列出步驟，再陪他到儲物櫃找一次。", "你想順手把常用器材放到更易拿的位置嗎？", "Help a new pupil borrow equipment, list the steps and show them where it is stored.", "Would you also enjoy moving common items within easier reach?"),
-    hobby: scene("帶第一次露營的朋友按清單準備用品，再一起試搭帳篷。", "你最期待解答疑問、核對裝備，還是合力把帳篷搭好？", "Help a first-time camper pack from a checklist and pitch a tent together.", "Would you look forward most to answering questions, checking gear or putting up the tent?"),
-    search: scene("詢問宿舍輔導員怎樣照顧新生、安排入住和巡查設施。", "面談結束後，你對跟進房間設備問題也有興趣嗎？", "Ask a residence adviser about welcoming students, organising check-in and inspecting facilities.", "Would you also enjoy following up on room problems after meeting residents?"),
-    work: scene("新宿生找不到洗衣房，陪他走一遍，按樓層記下指示欠清楚的位置。", "你想親手試放新路牌，看他能否自己找到嗎？", "Walk a resident to the laundry room and note unclear directions on each floor.", "Would you try placing new signs to see if they can find it alone?"),
-  },
-  SCI: {
-    role: 59,
-    study: scene("陪同學選科，按他的疑問列出課程要求，再查清兩科的評核方式。", "找到答案後，你還想核對不同年份有沒有變動嗎？", "Help a friend choose subjects, list their questions and check how two courses are assessed.", "After finding answers, would you check what changed across years?"),
-    hobby: scene("替想學攝影的朋友整理三個課程的時間和費用，再一起看學員作品。", "你想追問作品的差別來自教法還是練習時間嗎？", "Help a friend compare three photography courses by time and cost, then look at student work.", "Would you investigate whether differences reflect teaching or practice time?"),
-    search: scene("問升學輔導員如何跟進學生、整理申請期限和查證收生資料。", "你會想親自追查兩份簡介為何寫得不同嗎？", "Ask a careers counsellor about student follow-up, deadlines and verifying entry requirements.", "Would you enjoy tracing why two prospectuses disagree?"),
-    work: scene("學生對兩個學徒計劃感到困惑，先聽他的考慮，再列出訓練內容和出路。", "哪項資料值得你向主辦單位再核實？", "Listen to a student comparing apprenticeships and list the training and progression routes.", "What information would you want to verify with the providers?"),
-  },
-  SCA: {
-    role: 364,
-    study: scene("陪同學把未交的功課分成小步驟，再用圖示畫出本週次序。", "你會想按他最易看懂的方式重新設計時間表嗎？", "Help a classmate break down overdue work and draw a weekly plan with symbols.", "Would you redesign the timetable around what they find easiest to read?"),
-    hobby: scene("教朋友織圍巾，先把每一行的針數記下，再畫一張配色圖。", "你特別享受解答疑問、記下步驟，還是改畫圖案？", "Help a friend knit a scarf, record stitch counts and sketch a colour chart.", "Do you enjoy answering questions, noting the steps or inventing patterns most?"),
-    search: scene("向教學助理了解個別支援、整理教材和製作圖卡各佔多少時間。", "如果教材全部現成，這份工作還有多吸引你？", "Ask a teaching assistant how much time goes into individual support, organising materials and making visual aids.", "How appealing would the job be with all materials supplied?"),
-    work: scene("小朋友記不住放學程序，陪他列出三個步驟，畫成書包上的提示卡。", "卡片有用之後，你還想跟他一起改圖嗎？", "Help a pupil list three end-of-day tasks and draw a reminder card for their bag.", "Once it works, would you still enjoy refining the drawings together?"),
-  },
-  SCE: {
-    role: 300,
-    study: scene("了解同學借書遇到的困難，整理常見問題，向班主任提議延長借閱時間。", "你想代表同學親自提出這個改動嗎？", "Listen to classmates’ borrowing problems, list common concerns and propose longer library hours.", "Would you want to speak on the class’s behalf?"),
-    hobby: scene("協助長者參加社區旅行，核對上車地點和名單，再向主辦人爭取多一個集合點。", "你對商議新安排有多少興趣？", "Help older neighbours join a trip, check pick-up details and request another meeting point.", "How much would you enjoy negotiating the change?"),
-    search: scene("問社會服務助理除了接待和處理登記，會否主動聯絡其他機構爭取名額。", "你較期待哪一種跟進工作？", "Ask a social services assistant about welcoming clients, handling registration and seeking places from other agencies.", "Which kind of follow-up would you look forward to?"),
-    work: scene("有家庭錯過活動報名，先聽原因，核對輪候紀錄，再跟同事商議加開一節。", "你願意負責說明為何值得加開嗎？", "Hear why a family missed registration, check the waiting list and discuss an extra session.", "Would you like making the case for running it?"),
-  },
-  ERI: {
-    role: 80,
-    study: scene("帶組員把紙模型的製作分成三站，記下哪一站最常要等待。", "你想親自試做來找出等待原因嗎？", "Lead a three-stage paper model assembly line and track where people wait.", "Would you want to try the task yourself to investigate the delay?"),
-    hobby: scene("召集朋友製作義賣小禮物，試兩種分工，比較完成時間。", "你會想讓大家再試一輪來確定原因嗎？", "Organise a gift-making session for a charity sale and time two ways of sharing jobs.", "Would you like to run a second trial to explain the difference?"),
-    search: scene("向生產經理查問，生產延誤時誰到現場觀察，誰分析和作決定。", "你想參與由現場試做到作決定的哪一部分？", "Ask a production manager who observes a delay, analyses it and decides what to change.", "Which part of that process would you want to own?"),
-    work: scene("用積木模擬生產線，安排一個人改變工序，記下對其餘各站的影響。", "你會喜歡一邊帶隊一邊研究流程嗎？", "Model a production line with blocks, assign one change and observe how it affects other stations.", "Would you enjoy investigating a process while leading the team?"),
-  },
-  ERA: {
-    role: 62,
-    study: scene("帶小組為校園活動設計餐單，試做一款小食，選定擺盤方式。", "你願意親自試做到可以教全組嗎？", "Lead a school menu project, make a snack and choose a presentation.", "Would you enjoy practising the preparation until you could show the team?"),
-    hobby: scene("主理一次朋友聚餐，分好工作，再用相同材料做兩款甜品。", "你會想留多少時間自己試做和創作？", "Coordinate a meal with friends and try two desserts with the same ingredients.", "How much time would you want for your own experiments in the kitchen?"),
-    search: scene("詢問總廚一星期內管理人手、落手烹調和研發菜式各佔多少時間。", "若帶隊後少了下廚機會，你還想接手嗎？", "Ask a head chef about managing the team, cooking and developing dishes.", "Would you enjoy taking charge if it left you less time to cook?"),
-    work: scene("模擬設計當日特餐，向團隊示範一道菜，再讓每人提議一款擺盤。", "你更期待定方向，還是親手試最後的版本？", "Plan a daily special, demonstrate it and invite plating ideas from the team.", "Would you look forward to directing the group or making the final version?"),
-  },
-  ERS: {
-    role: 519,
-    study: scene("統籌班會茶點，示範擺放方法，再陪第一次幫忙的同學做一輪。", "你願意把哪些工作交給新人練習？", "Organise refreshments, demonstrate the setup and practise with a first-time helper.", "Which tasks would you enjoy teaching a newcomer?"),
-    hobby: scene("帶朋友準備一次聚餐，安排座位後向每位新朋友介紹身旁的人。", "照顧新來的人是你想親自做的部分嗎？", "Organise a shared meal, arrange places and introduce new guests to others at the table.", "Would welcoming newcomers be a part you would like to handle?"),
-    search: scene("了解餐飲服務主管職位時，問清繁忙時段由誰補位和指導新人。", "你希望主要帶隊，還是也想經常參與前線服務？", "Ask a food service supervisor who covers busy stations and coaches new staff.", "Would you enjoy regular hands-on service alongside supervising?"),
-    work: scene("試排一次宴會服務流程，自己示範擺位，再請新同事接手。", "你想繼續現場指揮，還是停下來陪他再試？", "Rehearse a banquet setup, demonstrate a place setting and let a new colleague try.", "Would you prefer directing the room or helping that person practise?"),
-  },
-  ERC: {
-    role: 535,
-    study: scene("帶小組照顧校內花槽，一起試做一次，再排好輪值和工具清單。", "你願意每星期跟進完成情況嗎？", "Lead a class planting project, try the tasks and set up a rota and tool list.", "Would you enjoy following up on the work each week?"),
-    hobby: scene("跟鄰居整理天台盆栽，分配工作後逐盆標籤。", "你會想把澆水和更換位置的紀錄繼續更新嗎？", "Organise neighbours to sort potted plants and label each pot.", "Would you enjoy keeping the watering and location records up to date?"),
-    search: scene("向園地保養主管了解，帶隊巡查、親自護理和編更各需多少時間。", "你會想同時負責人手和保養紀錄嗎？", "Ask a grounds supervisor about site rounds, hands-on care and scheduling.", "Would you enjoy looking after staffing and maintenance records together?"),
-    work: scene("用一張公園平面圖劃分當值範圍，巡查一區後更新工作表。", "分好工後，你會喜歡逐區核對進度嗎？", "Allocate areas on a park plan, inspect one section and update the work log.", "Would checking each section’s progress be an enjoyable part of leading the team?"),
-  },
-  EIR: {
-    role: 66,
-    study: scene("推動班房回收計劃，先記錄一週回收量，再試移動回收箱。", "你會想親自量度改動後的效果嗎？", "Launch a classroom recycling trial, record a week of use and move the bin.", "Would you like to measure the effect of the change yourself?"),
-    hobby: scene("帶朋友辦無即棄餐具的野餐，比較前後垃圾量，再一起收拾。", "你享受帶頭改變，也享受現場執行嗎？", "Lead a picnic without disposable cutlery, compare the waste and help clear up.", "Would the hands-on work appeal as much as organising the change?"),
-    search: scene("詢問可持續發展主管，設定目標後會否到不同場地了解執行情況。", "只有會議和數據分析的工作會適合你的興趣嗎？", "Ask a sustainability lead how often they visit sites after setting targets.", "Would a week of meetings and analysis alone hold your interest?"),
-    work: scene("爭取團隊試用可重用物料，跟同事一起點算實際用量。", "你希望自己參與測試，還是由其他人交回數據？", "Secure a trial of reusable materials and count actual usage with the team.", "Would you like to join the field test or have someone report the numbers?"),
-  },
-  EIA: {
-    role: 42,
-    study: scene("帶小組推介一個新社團，分析報名意向，再改海報上的主圖。", "你會想試兩個版本看哪款反應更好嗎？", "Lead a club launch, examine sign-up interest and change the main poster image.", "Would you enjoy testing which version attracts more responses?"),
-    hobby: scene("召集朋友為一個旅行頻道選封面，問清楚投票原因再試改圖。", "哪一步最讓你想繼續，召集、分析還是創作？", "Ask friends to select a travel channel cover, collect their reasons and revise the image.", "Which would keep you interested, organising, analysing or creating?"),
-    search: scene("查看市場研究職位，查問研究員能否參與設計推廣方案。", "你想在分析顧客意見後親自修改宣傳內容嗎？", "Find out whether market researchers also help design campaigns.", "After analysing customer feedback, would you enjoy creating revised adverts yourself?"),
-    work: scene("先向團隊建議測試兩款標語，再按讀者反應設計下一版。", "你喜歡用調查結果推動創作決定嗎？", "Persuade a team to test two slogans and use readers’ reactions to design a revision.", "Would you enjoy steering a creative decision with research?"),
-  },
-  EIS: {
-    role: 91,
-    study: scene("統籌一次同學互教活動，分析問卷，陪一組有困難的同學重試。", "你最想帶領全班，還是集中支援一組？", "Organise a peer learning session, study feedback and help one group try again.", "Would you most enjoy leading the class or supporting one group?"),
-    hobby: scene("召集朋友學用剪片工具，觀察哪個步驟最多人停下，再個別示範。", "你會想跟進每位朋友的進度嗎？", "Organise a video editing session, notice where people pause and offer a demonstration.", "Would you enjoy following up with each participant?"),
-    search: scene("向員工培訓經理了解課程決策、成效分析和個別指導怎樣分工。", "你想留多少時間直接接觸學員？", "Ask a training manager who chooses courses, evaluates outcomes and coaches staff.", "How much of your time would you want to spend with learners?"),
-    work: scene("試帶一節入職介紹，分析新人最常問的問題，再示範其中一項工作。", "你喜歡管理課程，還是逐一教新人？", "Lead a mock induction, examine common questions and demonstrate a task.", "Would you prefer running the programme or coaching new colleagues individually?"),
-  },
-  EIC: {
-    role: 42,
-    study: scene("帶小組決定校園調查的問題，分析答案，訂好往後記錄方式。", "整理一致的數據格式是你想負責的嗎？", "Lead a school survey, analyse responses and set a recording format.", "Would maintaining consistent data be a responsibility you would enjoy?"),
-    hobby: scene("替讀書會策劃選書投票，分析上次參與情況，更新名單。", "你想繼續管理每個月的票數紀錄嗎？", "Coordinate a book club vote, compare past participation and update the list.", "Would you enjoy keeping monthly voting records?"),
-    search: scene("問市場研究團隊由誰決定研究方向、檢查數據和跟進調查進度。", "你希望職位有多少定期匯報工作？", "Ask who directs a market study, checks the data and follows up on progress.", "How much routine reporting would you want in the role?"),
-    work: scene("帶領一項模擬顧客調查，列出未回覆的組別，再調整收集時間。", "你會享受每星期追蹤資料是否齊全嗎？", "Lead a mock customer survey, identify missing groups and adjust collection times.", "Would you enjoy tracking the completeness of those returns each week?"),
-  },
-  EAR: {
-    role: 69,
-    study: scene("帶領小組拍一段宣傳片，先定觀眾，再試兩種現場佈置。", "你想親自移動燈光和道具來試效果嗎？", "Lead a promotional video project, choose an audience and try two sets.", "Would you like to move the lights and props yourself to test the effect?"),
-    hobby: scene("策劃一次朋友間的舊物交換，設計宣傳圖，親手佈置陳列枱。", "若只可留下一項工作，你會選哪一項？", "Organise a swap with friends, design the invitation and set up a display table.", "If you kept one of those jobs, which would it be?"),
-    search: scene("比較兩份廣告經理招聘資料，圈出客戶提案、創作和現場製作的分工。", "哪份工作會讓你更接近想做的製作部分？", "Compare two advertising manager vacancies for pitching, creative decisions and on-site production.", "Which role would keep you closer to the part of production you enjoy?"),
-    work: scene("帶團隊向客戶展示一款櫥窗廣告，親手移動模型試出觀看角度。", "你更想負責爭取客戶支持，還是試搭實物？", "Lead a client presentation and move a model window display to test different views.", "Would you rather handle the pitch or build the mock-up?"),
-  },
-  EAI: {
-    role: 42,
-    study: scene("帶小組提出一個校園活動構思，設計兩張宣傳圖並收集投票原因。", "你最想知道同學為何選其中一款嗎？", "Lead a school activity pitch, create two adverts and collect reasons for the votes.", "Would you enjoy finding out why students picked one design?"),
-    hobby: scene("召集朋友為讀書會改名，收集三個提議和第一次聽見時的聯想。", "你願意分析哪些聯想符合讀書會的方向嗎？", "Organise a book club naming session and gather first impressions of three names.", "Would you enjoy analysing which associations fit the club?"),
-    search: scene("申請市場研究職位前，問團隊通常由誰設計概念測試和向客戶提案。", "你希望自己的時間多放在研究還是推介建議？", "Ask a market research team who designs concept tests and who presents recommendations.", "Would you want more time on the research or on convincing a client?"),
-    work: scene("向同事推介新包裝時，把顧客的原話和購買選擇放在一起看。", "顧客說喜歡卻沒有選購，你想追問原因嗎？", "Pitch new packaging and compare shoppers’ comments with what they chose.", "If they liked it but did not buy it, would you want to investigate why?"),
-  },
-  EAS: {
-    role: 377,
-    study: scene("主持分組短劇試演，給每位同學一次選擇角色的機會。", "你會想協助害羞的同學試另一個演法嗎？", "Lead a class play reading and let everyone choose a part.", "Would you enjoy helping a hesitant classmate try a different interpretation?"),
-    hobby: scene("召集朋友拍一段短片，先問第一次演出的人想怎樣介紹自己。", "最讓你期待的是組班、構思劇情還是陪人練習？", "Bring friends together to make a video and help a first-time performer plan an introduction.", "What appeals most, casting the group, imagining the story or coaching a newcomer?"),
-    search: scene("向選角導演了解試鏡流程，問他如何為緊張的演員預備第二次機會。", "你會想負責帶演員進入狀態嗎？", "Ask a casting director how they handle a second reading with a nervous actor.", "Would you enjoy helping the actor settle into the scene?"),
-    work: scene("模擬選角會議，向團隊解釋人選，再給落選者一項具體建議。", "做出決定後，你也願意逐一回應提問嗎？", "Present a casting decision and give a constructive note to someone who missed out.", "After the decision, would you like to make time for individual questions?"),
-  },
-  EAC: {
-    role: 63,
-    study: scene("主持匯報分工，和組員想一個吸引人的開場，寫下每人的上台時間。", "逐項確認時間會令你安心還是乏味？", "Lead a group presentation, plan a creative opening and assign speaking times.", "Would checking every time slot be satisfying or tedious?"),
-    hobby: scene("替朋友策劃生日會，選一個主題，列出場地和用品的預訂期限。", "你希望一直跟進到最後一項預訂嗎？", "Plan a themed birthday party and list deadlines for the venue and supplies.", "Would you like to follow through on every booking?"),
-    search: scene("看活動策劃職位時，問清楚創作提案、跟供應商商議和文件各佔多少時間。", "哪項工作即使每星期重複也願意做？", "Ask event planners how their week divides between pitches, supplier discussions and paperwork.", "Which of those tasks would you happily repeat every week?"),
-    work: scene("場地臨時更改時，決定哪些佈置要保留，更新流程表再分派工作。", "你想親自核對各隊用的是同一版本嗎？", "When a venue changes, decide what to keep, update the running order and brief each team.", "Would you enjoy checking that everyone has the current version?"),
-  },
-  ESR: {
-    role: 108,
-    study: scene("發起班際接力，說服同學參加，再陪新隊員練習交棒。", "你較想負責召集隊伍，還是下場陪人練？", "Start a class relay, recruit runners and practise baton passes with a new teammate.", "Would you rather rally the team or get on the track to help?"),
-    hobby: scene("組織一次海灘清潔，讓初次參加的朋友跟有經驗的人一組。", "帶好隊後，你還想親手分揀回收物嗎？", "Organise a beach clean-up and pair newcomers with experienced volunteers.", "Once the team is ready, would you also enjoy sorting recyclables?"),
-    search: scene("問社區服務經理如何爭取資源、培訓義工和安排活動場地。", "若大部分時間用來洽談合作，你會掛念現場工作嗎？", "Ask a community manager about securing resources, training volunteers and setting up events.", "Would you miss hands-on work if most time went into partnerships?"),
-    work: scene("向中心爭取開辦維修日，邀請街坊做義工，再一起試擺工具枱。", "當義工懂得運作後，你想繼續在場動手還是籌備下一次？", "Win support for a repair day, recruit local volunteers and set up a tool bench together.", "Once volunteers take over, would you stay to help or organise the next one?"),
-  },
-  ESI: {
-    role: 91,
-    study: scene("向老師提議由同學互教一課，找人帶組，再收集大家仍然不明白的問題。", "你想分析哪種解釋最有用嗎？", "Propose a peer teaching session, recruit group leaders and collect unanswered questions.", "Would you like to examine which explanations helped most?"),
-    hobby: scene("接手一次球會新手日，邀請舊會員做拍檔，再問新手哪個環節最難。", "你想追查為甚麼有些人下次沒有回來嗎？", "Run a club induction, match newcomers with regulars and ask which part was hardest.", "Would you be curious why some newcomers did not return?"),
-    search: scene("比較培訓經理的工作內容，留意爭取預算、指導講師和評估培訓成效的比例。", "你想親自驗證課堂所學有否用在工作上嗎？", "Compare time spent securing training budgets, coaching trainers and evaluating results.", "Would you want to check whether new skills transfer to the job?"),
-    work: scene("推動一項新人培訓，請師傅陪新人試做，再查看一個月後的常見錯誤。", "哪一項最吸引你，落實計劃、培育同事還是找出錯因？", "Launch an induction, enlist mentors and review common errors a month later.", "Which interests you most, leading the rollout, helping colleagues or investigating errors?"),
-  },
-  ESA: {
-    role: 63,
-    study: scene("帶領同學籌辦迎新會，聽取新生的擔心，再設計一個破冰遊戲。", "你會想自己構思玩法，還是邀請同學帶領？", "Lead a welcome event, listen to new students’ concerns and design an icebreaker.", "Would you want to invent the game yourself or recruit a host?"),
-    hobby: scene("發起一次朋友聚會，邀請每人教大家一個小興趣，為每個環節起個名字。", "有了參加者之後，你還想花時間設計主題嗎？", "Host a gathering where each friend teaches a hobby and give every session a playful name.", "Once everyone has agreed, would you enjoy developing a theme?"),
-    search: scene("了解活動策劃員是否要向客戶提案、協調參加者和設計節目。", "若創意由另一組負責，你對這份工作的興趣會改變嗎？", "Find out who pitches to clients, coordinates guests and designs the programme.", "If a separate team owned the creative work, would your interest change?"),
-    work: scene("向主辦人提議舉行社區同樂日，聽聽家庭的需要，再設計親子闖關活動。", "你最期待爭取支持、接觸家庭，還是構思關卡？", "Pitch a community day, listen to families and design a parent-child challenge.", "What excites you most, winning support, meeting families or inventing the challenges?"),
-  },
-  ESC: {
-    role: 108,
-    study: scene("帶領班會選出旅行地點，讓未發言的同學表達意見，再列明分工和期限。", "決定地點後，你還想管理後續進度嗎？", "Lead a class trip vote, invite quieter pupils to speak and record tasks and deadlines.", "Once the destination is chosen, would you enjoy tracking progress?"),
-    hobby: scene("召集朋友辦義賣，按各人意願分配崗位，再排出完整更表。", "你想親自處理之後的調更要求嗎？", "Organise a charity sale, match friends to roles and prepare a rota.", "Would you enjoy handling the follow-up requests to swap shifts?"),
-    search: scene("問社區服務經理如何決定服務名額、回應居民和跟進資助紀錄。", "項目獲批後，你對定期整理服務數據有多大興趣？", "Ask how a community manager allocates places, responds to residents and reports to funders.", "Once a project is approved, how much would you enjoy regular reporting?"),
-    work: scene("分配有限的活動名額，跟輪候家庭解釋安排，記錄每次補位。", "你較想作分配決定、跟家庭商量，還是確保沒有人被漏掉？", "Allocate limited places, explain the plan to families and log every vacancy filled.", "Would you prefer making decisions, talking to families or checking nobody was missed?"),
-  },
-  ECR: {
-    role: 519,
-    study: scene("帶領班級小食攤，按預計人數列出份量，再試擺一次攤位。", "哪一步最有趣，作決定、計算材料還是親手佈置？", "Lead a class snack stall, estimate portions for the crowd and try setting up the counter.", "Which pulls you in most, making decisions, counting supplies or setting up?"),
-    hobby: scene("安排一次野餐，決定分工，列出用具，再試把物資裝進兩個袋。", "人手安排好之後，你還想自己動手收拾嗎？", "Organise a picnic, assign duties, list equipment and try packing everything into two bags.", "Once duties are assigned, would you still enjoy doing the packing yourself?"),
-    search: scene("問餐飲主管如何調動人手、檢查存貨和支援出餐。", "需要在繁忙時親自補位，會令你更想做這份工作嗎？", "Ask a food service supervisor about directing staff, checking stock and helping serve.", "Does stepping in during a rush make the role more attractive?"),
-    work: scene("午市前安排人手，核對外賣訂單，再試調整取餐枱的位置。", "你想親手試走一次出餐路線，找出哪裏會塞住嗎？", "Assign the lunch shift, check takeaway orders and move the pick-up counter.", "Would you enjoy walking the route yourself to find where orders might pile up?"),
-  },
-  ECI: {
-    role: 42,
-    study: scene("說服同學採用一個義賣價錢，按成本列出選項，再查問大家願意付多少。", "若結果跟預期相反，你想查清背後原因嗎？", "Recommend a sale price to the class, list options by cost and check what people would pay.", "If the replies surprise you, would you investigate why?"),
-    hobby: scene("替球會提議下季收費，整理過往出席人數，再找出哪些日子特別少人。", "你想查證出席率跟收費有多大關係嗎？", "Propose next season’s club fees, organise attendance figures and flag quieter days.", "Would you like to investigate how much price affects attendance?"),
-    search: scene("看市場研究職位的工作樣本，找出建議客戶行動、整理數據和分析消費行為的部分。", "你較想親自分析，還是拿着結果向客戶提案？", "Look for recommendations, data preparation and buyer analysis in a market research sample.", "Would you rather do the analysis or pitch the findings to a client?"),
-    work: scene("向店主建議延長營業時間，整理每小時客流，再比較平日和假日的差異。", "你會想找出哪些數據可能推翻自己的建議嗎？", "Propose longer shop hours, organise hourly visitor counts and compare weekdays with holidays.", "Would you enjoy looking for evidence that could change your recommendation?"),
-  },
-  ECA: {
-    role: 63,
-    study: scene("爭取主辦畢業禮，排好流程和預算，再構思一段開場畫面。", "你會想親自設計開場，還是交給同學發揮？", "Bid to run graduation, draw up a schedule and budget and imagine an opening scene.", "Would you design the opening or give a classmate creative control?"),
-    hobby: scene("發起一次主題聚餐，訂好日期和物資清單，再設計邀請卡。", "哪項最讓你期待，召集朋友、落實細節還是畫邀請卡？", "Launch a themed dinner, set a date and supply list and design an invitation.", "Do you prefer bringing people together, settling details or drawing the invitation?"),
-    search: scene("問活動策劃員從爭取合約到排期、設計會場各負責多少。", "若只負責爭取和執行項目，少了設計部分會怎樣？", "Ask an event planner about winning contracts, scheduling and venue design.", "How would you feel if the role covered sales and delivery but left out design?"),
-    work: scene("跟客戶敲定展覽方向，按預算排好佈置時間，再畫一個入口構思。", "你想參與修改設計到最後一刻嗎？", "Agree on an exhibition brief, schedule the setup within budget and sketch an entrance concept.", "Would you enjoy staying involved through the final design revisions?"),
-  },
-  ECS: {
-    role: 63,
-    study: scene("帶領學會招募新會員，訂好報名流程，再陪一位新生選組別。", "名額快滿時，你想留時間跟他了解需要嗎？", "Lead club recruitment, set up registration and help one new student choose a group.", "As places fill up, would you want to make time to hear their needs?"),
-    hobby: scene("籌辦球會聚會，分配人手和時間，再安排一位會員陪新朋友參加。", "你想自己做這位拍檔嗎？", "Run a club social, allocate shifts and find a buddy to welcome a newcomer.", "Would you want to be that person yourself?"),
-    search: scene("看看活動策劃職位中統籌供應商、管理名單和接待嘉賓的安排。", "你想留多少時間親自照顧來賓？", "Check an event planner’s duties for supplier coordination, guest lists and welcoming attendees.", "How much of the day would you want to spend helping guests directly?"),
-    work: scene("帶隊處理會議報到，核對更改名單，協助一位沒有收到確認信的參加者。", "你會享受停下來跟他一起解決問題嗎？", "Lead conference check-in, review list changes and help a guest without a confirmation email.", "Would you enjoy pausing to work through the issue with them?"),
-  },
-  CRI: {
-    role: 27,
-    study: scene("整理一張校園量度表，動手量兩次距離，找出兩個結果為何不同。", "你會想逐項翻查量度紀錄嗎？", "Set up a survey sheet, measure a distance twice and investigate the difference.", "Would you enjoy checking the measurements line by line?"),
-    hobby: scene("把遠足路線分段，沿路記下距離，回家跟地圖數據比較。", "你會想找出哪一段差距最大嗎？", "Divide a hike into sections, note the distances and compare them with a map.", "Would you enjoy tracing the largest discrepancy to one section?"),
-    search: scene("問土地測量師如何分配核對圖則、實地量度和處理誤差的時間。", "你希望每天有多少戶外工作？", "Ask a surveyor about checking plans, measuring on site and resolving discrepancies.", "How much outdoor work would you like in a typical day?"),
-    work: scene("對照兩次模擬測量的座標，標記需要重測的地方。", "你想親身回去核實，還是繼續分析紀錄？", "Compare two sets of sample coordinates and mark points to measure again.", "Would you rather go back to check in person or continue analysing the records?"),
-  },
-  CRA: {
-    role: 807,
-    study: scene("為班刊準備印刷檔案，核對尺寸，再試印一頁調整圖文位置。", "看着畫面變成印刷品會增加你的投入嗎？", "Prepare a class magazine file, check the dimensions and adjust the layout on a proof.", "Would seeing the design on paper add to your interest?"),
-    hobby: scene("整理一套旅行相片，統一尺寸，試印兩款明信片。", "你更想逐張檢查印刷效果，還是嘗試不同版面？", "Size a set of travel photographs and print two postcard layouts.", "Would you rather check each proof or explore another design?"),
-    search: scene("查看印前技術員職位時，問清楚檔案檢查和設計修改各佔多少。", "你想有多少空間調整原來的設計？", "Ask a prepress technician about file checks and design changes.", "How much freedom to alter the original design would you enjoy?"),
-    work: scene("用校樣對照原稿，列出漏字和色差，再試調整一個版面。", "核對細節和改善畫面，哪樣令你更有滿足感？", "Compare a proof with the original, list omissions and colour differences, then revise one layout.", "Which feels more rewarding, checking details or improving the design?"),
-  },
-  CRS: {
-    role: 631,
-    study: scene("接手班房物資櫃，先登記用品，再帶新同學找出常用物件。", "你會想主動教他怎樣借還物品嗎？", "Log classroom supplies and show a newcomer where common items are kept.", "Would you enjoy teaching them the lending routine?"),
-    hobby: scene("替球隊整理器材，按名單派發，再協助新隊員找合適尺碼。", "你喜歡管理物資，也喜歡接觸每位隊員嗎？", "Organise sports kit, issue it from a list and help new players find a size.", "Would you enjoy meeting each player as much as organising the kit?"),
-    search: scene("詢問存貨文員有多少時間核單、執貨和回覆查詢。", "若主要工作變成處理同事求助，你還會想試嗎？", "Ask an inventory clerk about checking orders, picking goods and responding to queries.", "Would the job still appeal if much of it involved helping colleagues?"),
-    work: scene("用模擬送貨單核對兩箱貨物，向收貨人解釋尚欠的項目。", "你會想跟進到對方收到全部物品嗎？", "Match two boxes to a sample delivery note and explain the shortfall to a recipient.", "Would you enjoy following up until everything arrived?"),
-  },
-  CRE: {
-    role: 631,
-    study: scene("按清單執齊活動物資，搬到各站，再安排組員補回缺件。", "你喜歡自己核對，還是帶領一隊人完成？", "Check event supplies, distribute them and assign helpers to replace missing items.", "Would you rather check the list yourself or coordinate a team?"),
-    hobby: scene("安排義賣書箱，分類封箱後，邀請朋友分區看管。", "你會想負責全場物資調配嗎？", "Sort books for a charity sale, pack them and recruit friends to cover sections.", "Would you enjoy being responsible for the whole stock allocation?"),
-    search: scene("比較倉務和存貨管理職位，留意誰跟進出貨優先次序。", "你會想參與跟其他部門協調交貨時間嗎？", "Compare stockroom vacancies for responsibility over dispatch priorities.", "Would you enjoy coordinating delivery times with other departments?"),
-    work: scene("兩張模擬訂單需要同一件貨品，先核實庫存，再跟同事議定出貨次序。", "作出分配決定對你有吸引力嗎？", "Check stock for two competing orders and negotiate dispatch priority with colleagues.", "Would you want to make the allocation decision?"),
-  },
-  CIR: {
-    role: 288,
-    study: scene("按樣本編號記錄測量結果，找出異常的一件，再親手量一次。", "你喜歡從表格找問題，還是實際重測？", "Log measurements by sample number, find an outlier and measure it again.", "Would you prefer spotting a problem in the table or repeating the measurement?"),
-    hobby: scene("記錄沖泡茶葉的時間和水量，找出味道差異最大的兩次再試泡。", "你會想保留固定格式長期試驗嗎？", "Record tea brewing times and quantities, then reproduce the two most different results.", "Would you enjoy using a standard log for repeated trials?"),
-    search: scene("問品質檢測分析員怎樣分配樣本登記、數據分析和實際量度。", "哪一種重複步驟你願意每天做？", "Ask a quality analyst about logging samples, analysing data and taking measurements.", "Which repeated step would you happily do each day?"),
-    work: scene("核對一批模擬檢測結果，找出編號不符的一行，回到樣本架逐一查找。", "你希望自己跟進到找到實物為止嗎？", "Check sample results, spot a mismatched ID and trace it to a specimen shelf.", "Would you enjoy following the discrepancy back to the physical item?"),
-  },
-  CIA: {
-    role: 184,
-    study: scene("把校內活動報名資料分類，找出最受歡迎的時段，再畫成圖表。", "你會期待設計讓人一眼看懂的畫面嗎？", "Sort school activity bookings, identify the busiest times and create a chart.", "Would you enjoy designing a view that makes the pattern easy to spot?"),
-    hobby: scene("整理自己的電影清單，分析常看的類型，再設計年度回顧圖。", "你想重做哪部分，分類、分析還是畫圖？", "Organise your film list, analyse favourite genres and design a year-in-review graphic.", "Which would you repeat, cataloguing, analysing or illustrating?"),
-    search: scene("查看商業智能分析員職位時，問清資料清理、分析和設計報表的比重。", "你希望工作包括決定圖表的樣式嗎？", "Ask a business intelligence team about data cleaning, analysis and dashboard design.", "Would you enjoy choosing how the figures are displayed?"),
-    work: scene("把每月銷售數字按地區整理，找出一個趨勢，試兩種圖表向同事解說。", "你會因同事的反應再改版面嗎？", "Organise monthly sales by region, find a pattern and show colleagues two charts.", "Would you enjoy adapting the layout after hearing their reactions?"),
-  },
-  CIS: {
-    role: 645,
-    study: scene("把小組調查逐行核對，分析最多人漏答的題目，向組員講解。", "你想教大家下次怎樣記錄得更清楚嗎？", "Check survey entries row by row, identify the most skipped question and explain it to the group.", "Would you enjoy teaching a clearer recording method?"),
-    hobby: scene("替興趣班整理出席表，找出多人請假的日子，再幫導師安排補課。", "幫人找到合適時間會增加你的動力嗎？", "Organise an attendance sheet, spot common absences and help a tutor plan catch-up sessions.", "Would helping people find a suitable time motivate you?"),
-    search: scene("申請統計助理前，問清工作中是否需要向其他部門解釋數字。", "你希望多一些解答查詢的機會嗎？", "Check whether a statistical assistant explains figures to other departments.", "Would you welcome more time answering colleagues’ questions?"),
-    work: scene("核對兩個部門的總數，找出計法不同的地方，用一個例子講解。", "你會想讓同事試算一次再一起核對嗎？", "Reconcile two departmental totals and use an example to explain why they differ.", "Would you enjoy checking a colleague’s first calculation with them?"),
-  },
-  CIE: {
-    role: 41,
-    study: scene("把社團開支按項目整理，分析超支原因，向幹事提議新的分配。", "你願意主持下一次預算討論嗎？", "Organise club costs, investigate an overrun and propose a new allocation.", "Would you enjoy chairing the next budget discussion?"),
-    hobby: scene("整理旅行開支，找出最貴的一段行程，再說服朋友試另一個安排。", "你想負責把計算變成大家的決定嗎？", "Organise trip costs, find the most expensive leg and propose another plan to friends.", "Would you enjoy turning the calculations into a group decision?"),
-    search: scene("問管理分析員怎樣從流程紀錄找問題，再爭取部門試新做法。", "你希望自己負責跟進部門的承諾嗎？", "Ask a management analyst how process records turn into a proposed trial.", "Would you enjoy getting departments to commit to the change?"),
-    work: scene("按次序列出申請手續，找出重複審批，向主管提議合併一步。", "你喜歡整理流程，也享受說服別人改動嗎？", "List application steps, identify duplicate reviews and propose combining them.", "Would you enjoy persuading others to change as much as mapping the process?"),
-  },
-  CAR: {
-    role: 809,
-    study: scene("整理班刊的頁次和裝訂次序，再設計書脊，用線裝一本試樣。", "你最想把哪一步做得更精細？", "Put the class magazine pages in binding order, design the spine and stitch a sample.", "Which step would you most enjoy perfecting?"),
-    hobby: scene("按日期排好旅行相片，配上不同顏色的分隔頁，親手裝成相簿。", "若相片已經排好，剩下的手作部分還吸引你嗎？", "Sort travel photos by date, add coloured dividers and bind them into an album.", "If the photos were already sorted, would you enjoy the hands-on work left?"),
-    search: scene("問印刷裝訂員如何核對工單、選擇加工效果和調校機器。", "三項工作之中，你最想跟師傅學哪一項？", "Ask a print finisher about job sheets, decorative finishes and machine settings.", "Which of the three would you most like to learn from them?"),
-    work: scene("按訂單列出成品尺寸和頁次，試配兩款封面紙，再檢查摺位。", "選好紙後，你還想逐本檢查摺線是否對齊嗎？", "List the dimensions and page order, try two cover stocks and check the folds.", "After choosing paper, would you want to inspect the alignment on each copy?"),
-  },
-  CAI: {
-    role: 644,
-    study: scene("統一小組文章的標點和用詞，再查清兩段引文出自哪個版本。", "你喜歡逐項核對，還是更想追查兩個版本為何不同？", "Standardise punctuation and wording in a group essay and trace two quotes to their editions.", "Do you prefer checking each item or investigating why the editions differ?"),
-    hobby: scene("替讀書會整理書摘，保留作者語氣，核對一句網上流傳的名言。", "要翻回原文查出處，你會覺得有趣嗎？", "Organise book club extracts, keep the author’s voice and verify a quote shared online.", "Would you enjoy tracking it down in the original text?"),
-    search: scene("找一份校對職位的試稿，分辨格式錯誤、語意不清和資料矛盾。", "你最想花時間解決哪一類？", "Look at a proofreading sample for formatting errors, unclear phrasing and conflicting facts.", "Which kind of problem would you most like to work on?"),
-    work: scene("核對展覽場刊時，兩段文字把同一幅畫寫成不同年份。", "你會享受翻查圖錄、找出年份差異的原因嗎？", "While checking an exhibition booklet, notice that two captions date a painting differently.", "Would you enjoy tracing the discrepancy through catalogues?"),
-  },
-  CAS: {
-    role: 389,
-    study: scene("把實驗紀錄按步驟排好，配上小圖，請沒有上過這一課的人跟着讀。", "他停下來時，你想怎樣重寫那一步？", "Put lab notes in order, add sketches and ask someone who missed the lesson to read them.", "If they pause, how would you like to rewrite that step?"),
-    hobby: scene("整理一份桌上遊戲規則，畫一個回合的例子，陪新玩家試玩。", "看到對方自己完成一回合，會令你想再寫一份嗎？", "Organise the rules of a board game, illustrate a turn and help a new player try it.", "Would seeing them play independently make you want to write another guide?"),
-    search: scene("問技術撰稿員除了管理文件版本、繪圖和寫作，還有多少時間聆聽用戶意見。", "直接了解讀者的困難對你有多重要？", "Ask a technical writer how often they hear from users alongside managing versions, diagrams and text.", "How much would direct contact with readers matter to you?"),
-    work: scene("把安裝指南的步驟逐項編號，加一幅接線圖，再陪首次使用的人走一遍。", "你想先聽他說哪裏難懂，還是自行再校對一次？", "Number the steps in a setup guide, add a wiring diagram and walk a new user through it.", "Would you rather hear where they struggled or do another solo check?"),
-  },
-  CAE: {
-    role: 639,
-    study: scene("按比賽規格整理校刊頁面，試排兩個封面，向編輯推薦一款。", "你想親自解釋哪個版面最能吸引讀者嗎？", "Format a school publication to contest rules, try two covers and recommend one.", "Would you enjoy explaining which layout could attract readers?"),
-    hobby: scene("替朋友把餐牌分好類別，重新排版，再建議他把招牌菜放在當眼處。", "你喜歡把資訊排整齊，還是爭取採用你的建議？", "Group the dishes on a friend’s menu, redesign it and propose featuring a signature dish.", "Do you enjoy organising the details or winning support for your idea?"),
-    search: scene("查看排版員職位會否要求核對印刷規格、設計版面和向客戶建議印製方案。", "你想參與客戶作決定的過程嗎？", "Check whether a publishing role covers print specifications, layout and advising clients on options.", "Would you want to take part in client decisions?"),
-    work: scene("按印刷尺寸排好宣傳單張，另做一個較省紙的版面，向客戶說明兩者的差別。", "哪一步最令你投入，核對尺寸、改版還是提案？", "Fit a leaflet to print dimensions, draft a paper-saving layout and explain both to a client.", "What draws you in most, checking sizes, redesigning or pitching?"),
-  },
-  CSR: {
-    role: 362,
-    study: scene("整理班房書架的分類和借閱表，再帶同學找書。", "有人找不到書時，你想陪他找，還是親手重排書架？", "Organise a classroom library and its loan sheet, then show classmates how to find books.", "When someone gets lost, would you help them search or rearrange the shelf?"),
-    hobby: scene("替球會的借用器材編號，教新會員登記，再試放回器材架。", "把每件用品放得易找易還，對你有吸引力嗎？", "Number club equipment, show new members how to sign it out and test the storage rack.", "Would making each item easy to find and return appeal to you?"),
-    search: scene("看看圖書館助理的輪班安排，分清辦理借還、解答讀者問題和上架工作。", "你希望哪一項佔最多時間？", "Check a library assistant’s rota for circulation, reader enquiries and shelving.", "Which duty would you want to spend the most time on?"),
-    work: scene("按索書號整理還書，陪讀者找同系列的書，再把放錯層的書歸位。", "你想把一整排書檢查一次嗎？", "Sort returns by call number, help a reader find a series and reshelve misplaced books.", "Would you enjoy going through the entire shelf afterwards?"),
-  },
-  CSI: {
-    role: 361,
-    study: scene("整理專題報告的參考資料，教組員用關鍵詞找文章，再核對兩份資料的出處。", "你想追查兩篇文章是否引用了同一項研究嗎？", "Organise project sources, show a teammate how to search and check where two articles came from.", "Would you trace whether both articles cite the same study?"),
-    hobby: scene("替影迷會整理片目，幫會員找一部只記得某個場景的電影。", "你喜歡逐項編目，還是沿着零碎線索繼續查找？", "Catalogue films for a club and help a member identify one from a single scene.", "Do you enjoy indexing each title or following partial clues to find a match?"),
-    search: scene("問圖書館主任如何管理館藏、協助讀者和處理查考問題。", "遇到目錄找不到的資料，你有興趣改用其他來源追查嗎？", "Ask a librarian about collections, reader support and reference enquiries.", "If the catalogue has no answer, would you enjoy trying other sources?"),
-    work: scene("按主題整理舊報紙，協助讀者查找某條街的舊名，再對照歷年的地圖。", "你會想查出由哪一年開始轉用新街名嗎？", "Index old papers by topic, help a reader trace a former street name and compare maps over time.", "Would you want to pinpoint when the new name first appeared?"),
-  },
-  CSA: {
-    role: 550,
-    study: scene("為校內演出編排座位，帶同學試走入場路線，再畫一張分區圖。", "你會想用圖案幫人認出自己的座位區嗎？", "Assign seats for a school show, walk classmates through the entrance and draw a map.", "Would you enjoy designing symbols to help people recognise their section?"),
-    hobby: scene("按座位編好家庭聚餐的名單，帶長輩入座，親手畫幾款名牌。", "哪一步你會願意多花十五分鐘？", "List seats for a family meal, guide relatives to the table and illustrate place cards.", "Which step would you gladly give another fifteen minutes?"),
-    search: scene("了解帶位員怎樣核對門票和協助觀眾，再問有沒有機會設計指示牌。", "假如主要跟固定流程帶位，仍有哪一部分吸引你？", "Ask an usher about checking tickets, helping visitors and opportunities to design signs.", "If most duties follow a fixed routine, what would still appeal to you?"),
-    work: scene("核對座位分區後，向第一次來的觀眾指路，再試畫一個更清楚的入口標記。", "你想繼續改標記，還是親身帶下一位觀眾入場？", "Check seating zones, guide a first-time visitor and sketch a clearer entrance marker.", "Would you rather refine the marker or guide the next guest yourself?"),
-  },
-  CSE: {
-    role: 550,
-    study: scene("逐項核對開放日的參觀時段，協助遲到的家庭，再向負責人提議調動一組。", "你想負責協調改動，還是專心做好登記？", "Check open day slots, assist late families and propose moving one group.", "Would you rather coordinate the change or focus on registration?"),
-    hobby: scene("為球賽觀眾分配座位，替同行朋友找相鄰位置，再協調兩組人對調座位。", "你會享受說服各方接受新安排嗎？", "Allocate seats at a match, find places for friends and arrange a swap between groups.", "Would you enjoy getting everyone to agree to the change?"),
-    search: scene("詢問場地帶位員除了驗票和指路，遇到人潮時可否調動其他同事支援。", "你希望在哪些情況下自己作決定？", "Ask an usher about ticket checks, directions and calling for staff support in a crowd.", "In which situations would you like to make decisions yourself?"),
-    work: scene("核對已開放的入口，協助排隊觀眾，跟主管提議分流到另一個入口。", "你想負責指揮分流，還是在入口逐張驗票？", "Check open entrances, help waiting visitors and suggest redirecting a queue to the supervisor.", "Would you prefer leading the change or checking individual tickets?"),
-  },
-  CER: {
-    role: 622,
-    study: scene("按班際比賽的器材清單核對件數，決定運送次序，再試把器材放上手推車。", "你想指揮分工，還是自己試出最穩妥的擺法？", "Check a sports equipment list, decide the delivery order and try loading a trolley.", "Do you prefer directing the team or testing how to arrange the load?"),
-    hobby: scene("為二手市集列好物品尺寸和箱數，跟朋友商量運費，再試裝一箱。", "你享受核對資料、議價，還是親手打包？", "List sizes and box counts for a flea market, negotiate transport costs and pack a trial box.", "Do you enjoy checking details, negotiating or packing?"),
-    search: scene("向貨運承攬人了解核對貨單、商議船期和現場查貨如何分工。", "若主要在辦公室安排運輸，你會想多去貨倉嗎？", "Ask a freight forwarder who checks documents, negotiates sailings and inspects cargo.", "If most coordination took place at a desk, would you want more warehouse visits?"),
-    work: scene("核對一批貨的尺寸和交付期，聯絡承運商爭取艙位，再到貨倉核實包裝。", "確認訂艙後，你對實地檢查還有多少興趣？", "Check shipment dimensions and deadlines, negotiate space with a carrier and inspect packaging.", "Once the booking is secure, how appealing is the site visit?"),
-  },
-  CEI: {
-    role: 146,
-    study: scene("整理班費收支，向同學建議下學期的預算，再找出哪項開支升得最多。", "你想把升幅拆開，看看是價錢還是用量改變嗎？", "Organise class accounts, recommend a budget and flag the largest increase.", "Would you like to work out whether prices or quantities changed?"),
-    hobby: scene("記下幾次旅行的開支，向朋友建議下一次的上限，再比較不同日期的房價。", "你會享受研究哪個因素令預算超支嗎？", "Log past travel costs, propose a cap for the next trip and compare room rates by date.", "Would you enjoy investigating what drove the overspend?"),
-    search: scene("問預算分析員如何核對報表、向部門提出建議和查找開支差異。", "你希望花多少時間追查數字背後的原因？", "Ask a budget analyst about checking reports, advising teams and investigating variances.", "How much time would you like to spend uncovering what caused a change?"),
-    work: scene("按月核對部門開支，建議調動餘款，再查清節省的款項是否來自延遲入帳。", "如果要翻查每張單據，你仍想解開這個疑問嗎？", "Reconcile monthly spending, suggest reallocating funds and check whether delays explain the savings.", "Would you still want to solve it if it meant reviewing every invoice?"),
-  },
-  CEA: {
-    role: 142,
-    study: scene("為班級義賣整理貨品編號和價目，決定主打商品，再設計一張宣傳圖。", "你最想花心思在哪個環節？", "Catalogue goods and prices for a class sale, choose a featured item and design an advert.", "Which part would you give the most attention to?"),
-    hobby: scene("把想放售的舊物按狀況分類，定好價錢，試拍兩款封面照。", "若有人代你拍照，你會覺得輕鬆還是少了樂趣？", "Sort second-hand items by condition, price them and try two cover photos.", "If someone else handled the photos, would that be a relief or take away some fun?"),
-    search: scene("了解網店經營者如何管理存貨、決定促銷和製作商品圖片。", "若每天只得半小時處理圖片，你覺得夠嗎？", "Ask a shop owner about stock records, promotions and making product images.", "Would half an hour a day on the images feel like enough?"),
-    work: scene("核對網店各尺碼的存量，選出要推廣的款式，再重拍商品主圖。", "銷量已達標後，你還想改進照片的構圖嗎？", "Check stock by size, select a style to promote and reshoot the main image.", "After meeting the sales target, would you still want to improve the composition?"),
-  },
-  CES: {
-    role: 618,
-    study: scene("按時間表整理班長選舉的提名，協調演說次序，再陪首次參選的同學練習。", "你享受訂好安排，還是幫同學減少緊張？", "Organise class nominations, negotiate speaking order and rehearse with a first-time candidate.", "Do you enjoy arranging the event or helping a nervous speaker?"),
-    hobby: scene("為義工隊核對可出席的時段，安排值班，再跟首次參加的人介紹工作。", "更表完成後，你還想逐一了解新人的疑問嗎？", "Check volunteer availability, assign shifts and introduce first-timers to their duties.", "Once the rota is ready, would you still want to hear each newcomer’s questions?"),
-    search: scene("詢問人力資源助理怎樣管理應徵資料、協調面試和解答求職者疑問。", "若主要負責排期，你會希望有更多直接接觸嗎？", "Ask an HR assistant about managing applications, scheduling interviews and answering candidates.", "If the role centred on scheduling, would you want more direct contact?"),
-    work: scene("核對新員工入職文件，協調主管的迎新時間，再陪新人認識部門。", "你會想主動約他一週後再談適應情況嗎？", "Check onboarding forms, arrange a welcome with the manager and show a new colleague around.", "Would you enjoy checking in a week later to hear how they are settling in?"),
+const advice:Record<string,Areas> = {
+  AC: {
+    tc: [
+      "比較課程留給構思和修改作品的時間。清晰的階段要求也可以兼顧個人風格。",
+      "若靈感很多卻難以完成作品，固定的創作時間和自己訂的限制有時反而有助發揮。",
+      "比較創作職位時，問清楚風格規範有多細緻，哪些表達方式仍可自行決定。",
+      "作品需要維持一貫風格時，先分清哪些特色值得保留，哪些習慣已經限制了新意。",
+    ],
+    en: [
+      "Look at how a course allows time for ideas to develop and for revision. Clear stages can still leave room for individual style.",
+      "If ideas come more easily than finished work, regular creative time and a few limits you choose can help.",
+      "Ask how detailed the style guidelines are and which aspects of the creative work remain yours to decide.",
+      "When consistency matters, distinguish the features that give your work its identity from habits that limit fresh ideas.",
+    ],
+  },
+  AE: {
+    tc: [
+      "若你想讓自己的創作受到更多人關注，可選兼顧個人風格和向外推介作品的課程。",
+      "公開分享可能令你更投入創作，也可能令你太在意別人喜歡甚麼。留意哪種回應會令你期待下一次創作。",
+      "有意主導創作方向，可先了解誰有權提出原創構思，又由誰決定哪些構思會獲採用。",
+      "爭取支持時，想清楚作品最獨特的地方在哪裏。商議條件時，便知道哪些部分值得堅持。",
+    ],
+    en: [
+      "If you want your work to reach more people, look for courses that help you develop a style and present it to an audience.",
+      "An audience can motivate you or steer your choices too much. Notice which feedback makes you keen to create again.",
+      "If you want a say in creative direction, ask who can propose original ideas and who decides which ones go ahead.",
+      "Knowing what gives your work its distinctive character can help you decide where to stand firm when negotiating support.",
+    ],
+  },
+  AI: {
+    tc: [
+      "有些創作課重視最後的作品，有些也看重你怎樣研究題材和形成個人觀點。評分準則可反映這個差別。",
+      "選一個愈了解愈有話想說的題材，讓深入探索成為創作的動力。",
+      "若你重視作品的深度，可了解工作安排有沒有為資料搜集和獨立構思留出時間。",
+      "研究可以豐富作品，也可能令主題失焦。先決定希望觀眾理解甚麼，再取捨資料。",
+    ],
+    en: [
+      "Check whether a creative course gives credit for research and an original point of view as well as the finished work.",
+      "Choose a subject that gives you more to express the deeper you go. Curiosity can sustain the urge to create.",
+      "If depth matters in your creative work, find out how much time is allowed for research and independent thought.",
+      "Research can enrich a piece of work or distract from the idea. Decide what you want people to take away before choosing details.",
+    ],
+  },
+  AR: {
+    tc: [
+      "若你在意作品能否呈現原意，可比較各門課程留給你探索媒介和磨練技巧的時間。",
+      "如果你習慣邊做邊想，能夠親手試驗不同材料或手法的興趣，可能比只構思意念更能留住你的興趣。",
+      "有些創作職位只參與早期構思。若你在意作品最後的效果，了解自己能參與到哪個階段。",
+      "技巧上的限制有時會帶來新風格。取捨時，可回到作品最想傳達的感受。",
+    ],
+    en: [
+      "If you care about how faithfully a piece expresses an idea, compare the time each course gives to exploring media and technique.",
+      "If ideas come as you work, look for a creative interest that lets you experiment with materials or techniques yourself.",
+      "Some creative roles end at the concept stage. If the final effect matters to you, ask how far your involvement extends.",
+      "Technical limits can give rise to a new style. Let the feeling you want to convey guide your compromises.",
+    ],
+  },
+  AS: {
+    tc: [
+      "如果別人的回應會令你有更多創作靈感，可留意課程怎樣安排同儕交流和觀眾回饋。",
+      "獨自創作後與人分享，跟由最初就一起構思，給你的創作自由和人際交流很不一樣。",
+      "想透過創作與人建立聯繫，可留意有多少機會了解作品在觀眾心中留下的感受。",
+      "別人的回應能讓你看見作品的新意義。若意見分歧，可先分清對方的感受和修改建議。",
+    ],
+    en: [
+      "If other people's responses inspire new ideas, find out how often a course includes feedback from peers and audiences.",
+      "Sharing work after creating it alone and collaborating from the outset offer different amounts of freedom and contact.",
+      "If connection draws you to creative work, ask how often you get to hear what stays with your audience.",
+      "Feedback can reveal new meanings in your work. It helps to separate how people felt from the changes they suggest.",
+    ],
+  },
+  CA: {
+    tc: [
+      "若你喜歡把複雜資料整理得清楚易明，可選兼顧資訊結構和視覺傳達的課程。",
+      "如果編排本身已經很有樂趣，可以選容許你按自己的分類和美感整理內容的興趣。",
+      "了解工作對資料格式的一致性有何要求，以及你能否改善內容的編排和呈現方式。",
+      "清晰的編排能突出資料之間的關係。當形式愈來愈豐富，也要留意重要差異是否仍然易見。",
+    ],
+    en: [
+      "If you like making complex information easy to follow, consider courses that combine organisation with visual communication.",
+      "If arranging things is part of the pleasure, look for a hobby where you can shape both the structure and its appearance.",
+      "Ask which aspects of the format have to stay consistent and where you can improve the way information is presented.",
+      "Good organisation reveals relationships. As the design grows richer, check that the important distinctions are still clear.",
+    ],
+  },
+  CE: {
+    tc: [
+      "若你想把規劃工作做得更周全，可選讓你在資源有限、各方要求不同時協調優次的課程。",
+      "長遠規劃能令共同興趣持續發展，但也要協調大家對時間和開支的不同期望。",
+      "統籌職位的權限差別很大。了解各方要求有衝突時，誰可以重新安排優次。",
+      "周詳的計劃也會遇上各方爭取同一批資源。事先議定取捨準則，較容易維持公平和秩序。",
+    ],
+    en: [
+      "Develop your planning skills on a course that asks you to negotiate priorities when resources are limited and needs differ.",
+      "Keeping a shared interest going over time can involve negotiating different expectations about time and cost.",
+      "Coordination roles vary in authority. Find out who can change priorities when different groups make competing demands.",
+      "Even careful plans can face competing demands. Agreeing how to weigh them in advance can keep decisions fair and orderly.",
+    ],
+  },
+  CI: {
+    tc: [
+      "比較重視準確度的課程時，可留意評核是否也要求你解釋誤差從何而來。",
+      "如果整理資料的樂趣在於發現前後不一的地方，可選有不同資料來源供你考證的題材。",
+      "有些職位偏重例行核對，有些容許深入追查異常情況。了解兩者各佔多少時間，較容易判斷是否合適。",
+      "若同類錯誤反覆出現，值得從資料來源和分類準則找原因，減少日後重複核對的需要。",
+    ],
+    en: [
+      "Among courses that value accuracy, look at whether assessments also ask you to explain where errors come from.",
+      "If you enjoy spotting inconsistencies as you organise information, choose a subject with several sources you can compare.",
+      "Find out how much time goes into routine checks and how much into finding the cause of unexpected results.",
+      "If the same error keeps appearing, the cause may lie in the sources or the rules used to classify the information.",
+    ],
+  },
+  CR: {
+    tc: [
+      "想學好流程管理，可留意實習是否讓你看見一項規定對前線運作的實際影響。",
+      "若你享受按部就班的過程，可選有清晰進階次序，成效又能親身感受到的興趣。",
+      "負責規劃流程的人若能經常接觸前線同事，便較容易及早察覺執行上的困難。",
+      "若同一程序經常需要變通，值得了解前線的實際限制，讓規定更易執行。",
+    ],
+    en: [
+      "If you enjoy organising how work gets done, look for placements that reveal how procedures affect day-to-day operations.",
+      "If you enjoy a clear sequence, consider a pursuit with distinct stages and progress you can experience first-hand.",
+      "Regular contact with the people using a procedure makes practical difficulties easier to spot. Ask how the two groups work together.",
+      "When a routine often needs exceptions, finding out what gets in the way can help you make the procedure easier to follow.",
+    ],
+  },
+  CS: {
+    tc: [
+      "想了解有條理的安排如何改善服務，可留意課程是否從使用者的角度評估流程。",
+      "讓大家都清楚參與辦法，享有公平的機會，也可以是一項興趣值得投入的原因。",
+      "若你重視有秩序的服務，可了解職位在處理資料和直接回應查詢之間的時間分配。",
+      "熟悉程序的人容易低估初次接觸的難度。從別人經常疑惑的地方，可看出哪些安排值得簡化。",
+    ],
+    en: [
+      "To explore how good organisation improves a service, look for courses that assess procedures from the user’s perspective.",
+      "Making a shared interest easier to join and fairer for everyone can be rewarding in its own right.",
+      "Find out how the role divides time between keeping information in order and responding directly to people’s questions.",
+      "A familiar process can be daunting to a newcomer. Recurring questions can reveal where simpler arrangements would help.",
+    ],
+  },
+  EA: {
+    tc: [
+      "想透過創意贏得支持，可比較課程如何兼顧受眾需要、說服力和原創構思。",
+      "如果你享受讓更多人認識自己喜愛的事物，可找容許成員自行構思推廣方式的社群。",
+      "推廣工作中，決定接觸哪些人和構思怎樣打動他們，未必由同一個人負責。",
+      "創新的推廣方式容易引起注意。衡量成效時，也要看希望接觸的人是否願意進一步參與。",
+    ],
+    en: [
+      "If you enjoy winning support for an idea, look at how courses balance persuasion, originality and understanding an audience.",
+      "If you enjoy winning others over to a favourite pursuit, seek a group that gives members creative freedom to promote it.",
+      "The person who chooses an audience may have little say in the creative approach. Find out who makes each decision.",
+      "A fresh approach can attract attention. Judge its effect by whether the people you hoped to reach want to get involved.",
+    ],
+  },
+  EC: {
+    tc: [
+      "若你希望主導計劃，可留意課程如何把決策、預算和進度管理連在一起。",
+      "主理團體事務既能參與決策，也要長期分配有限的時間和資源。兩者能帶來不同的滿足感。",
+      "訂立目標和掌管預算未必是同一人的職責。了解兩者的關係，有助判斷職位的實際決策空間。",
+      "清晰的指標有助團隊掌握方向。若大家只顧達標，值得重新審視指標與原來目標是否一致。",
+    ],
+    en: [
+      "If you want to lead projects, compare how courses bring decision-making, budgeting and oversight together.",
+      "Choosing a direction and making the best use of limited time or resources can be rewarding in different ways.",
+      "Whoever sets the targets may have little control over the budget. Check how much authority comes with each responsibility.",
+      "Clear measures can guide a team. If hitting the numbers takes over, reconsider how well they reflect your original aim.",
+    ],
+  },
+  EI: {
+    tc: [
+      "比較課程時，留意評核如何衡量說服力、證據質素，以及你對決策風險的判斷。",
+      "若你喜歡以理服人，可選歡迎不同立場、也重視論據是否充分的討論圈子。",
+      "了解你能否取得影響決策的資料，以及新證據出現時有多少權力調整方向。",
+      "爭取大家認同時，主動說明建議的局限，讓團隊知道在甚麼情況下值得重新考慮。",
+    ],
+    en: [
+      "Look at how courses assess your ability to persuade, weigh evidence and judge the risks involved in a decision.",
+      "If you enjoy winning people over through reason, seek a group that welcomes disagreement and values sound evidence.",
+      "Find out what evidence you can access and whether you can change direction if new information alters the picture.",
+      "When seeking agreement, explain the limits of your proposal so the team knows when to reconsider its direction.",
+    ],
+  },
+  ER: {
+    tc: [
+      "想帶領團隊把計劃付諸實行，可留意課程有沒有讓學生親自決策，並看見決定帶來的實際影響。",
+      "掌握方向和親手參與都可能吸引你。留意承擔統籌責任後，還有沒有時間享受活動本身。",
+      "比較管理職位時，可了解你對日常運作有多少決定權，以及與前線的接觸有多密切。",
+      "向外作出承諾前，可借助團隊的實務經驗，共同訂出有挑戰又可行的目標。",
+    ],
+    en: [
+      "To lead a team from planning to delivery, look for courses where students see the practical consequences of their decisions.",
+      "Leading a project and doing the practical work may both appeal. Protect time for the parts you actually enjoy doing.",
+      "Compare how much say you would have over daily operations and how closely you would work with frontline staff.",
+      "Before making a commitment, draw on the team’s practical experience to agree on a challenging but realistic target.",
+    ],
+  },
+  ES: {
+    tc: [
+      "比較管理課程的評核方式時，留意導師會否就你如何帶動其他成員參與提供意見。",
+      "若你喜歡帶領同好，可留意團體是否容許成員逐漸分擔決策，讓更多人有機會成長。",
+      "帶領成熟的團隊和培育剛起步的成員，日常工作很不同。求職時可先了解團隊的經驗和需要。",
+      "帶領團隊爭取共識時，留意還有哪些人沒有表達意見。沉默可以有很多原因。",
+    ],
+    en: [
+      "Look for courses where tutors assess your contribution as a leader, including how you encourage others to take part.",
+      "If you enjoy leading a group, look for one where members can grow into sharing decisions with you.",
+      "Leading an experienced team and developing new members call for different work. Ask about the team's experience and needs.",
+      "When building support for a shared goal, notice whose views are still missing. Silence can mean many things.",
+    ],
+  },
+  IA: {
+    tc: [
+      "若你喜歡從新角度理解問題，課程是否讓你自訂研究題目和提出不同解釋，便很值得考慮。",
+      "值得長期探索的題材，往往容許你隨着認識加深，提出更多自己的解讀。",
+      "留意團隊遇到新發現時，是否願意重新考慮原來的解釋，讓你提出不同的研究方向。",
+      "新見解若能解答以往懸而未決的疑問，便特別值得深入研究。",
+    ],
+    en: [
+      "If fresh angles appeal, look for freedom to frame your own research questions and explore competing interpretations.",
+      "A subject with room for more than one interpretation can keep you curious as your knowledge grows.",
+      "Look for a team where unexpected findings can change the direction of an enquiry and new interpretations get a hearing.",
+      "An original theory is especially worth pursuing when it explains something the existing account leaves unresolved.",
+    ],
+  },
+  IC: {
+    tc: [
+      "比較研究課程時，可留意導師會怎樣評價資料來源、研究方法和推論之間的關係。",
+      "若你享受從累積的資料中發現規律，可選能長期追蹤變化的題材。",
+      "想深入分析問題，先了解資料從何而來，以及你有多少空間質疑現有的分類方式。",
+      "資料愈整齊，愈容易忽略分類以外的現象。那些難以歸類的發現，可能值得再研究。",
+    ],
+    en: [
+      "Compare how tutors assess the links between your sources, your research methods and the conclusions you draw.",
+      "If you like discovering patterns in a growing body of information, consider a subject you can follow over time.",
+      "Ask where the data comes from and how much freedom analysts have to question the categories they inherit.",
+      "Tidy data can hide what the categories leave out. Findings that are hard to classify may deserve a closer look.",
+    ],
+  },
+  IE: {
+    tc: [
+      "想知道研究如何影響決策，可留意課程會否要求你權衡證據，並解釋提出建議的原因。",
+      "若你享受觀點受到挑戰，可選重視深入查證、也歡迎理性辯論的社群。",
+      "留意分析人員何時參與決策。提早參與通常有更多機會比較不同方案和影響方向。",
+      "當別人急於作決定，清楚交代證據有多可靠，也說明哪些新資料會令你改變看法。",
+    ],
+    en: [
+      "If you want research to influence decisions, look for courses that ask you to weigh evidence and defend a recommendation.",
+      "If you enjoy having your views challenged, seek a group that values thorough research and thoughtful debate.",
+      "Find out when analysts join a decision. Early involvement can give you more scope to compare options and influence the outcome.",
+      "When a decision is urgent, explain the strength of the evidence and what new information could change your view.",
+    ],
+  },
+  IR: {
+    tc: [
+      "選科時可比較實驗和實地研究的比重，留意你有多少機會親自驗證推論。",
+      "若親眼觀察令你更想追根究柢，可選一個能長期觀察其變化的題材。",
+      "有些研究職位經常到現場了解問題，有些主要依靠別人提供的資料。工作地點和時間分配能反映這個差別。",
+      "當研究結果和前線經驗有出入，值得深入探討兩者背後的條件有何不同。",
+    ],
+    en: [
+      "Compare courses by how often you can test your own explanations through experiments or observation in the field.",
+      "If seeing something first-hand sparks questions, choose a subject whose changes you can observe over time.",
+      "Some researchers gather evidence first-hand and others work mainly with existing data. Ask how a typical week is divided.",
+      "When findings differ from first-hand experience, look into the conditions that might explain the gap.",
+    ],
+  },
+  IS: {
+    tc: [
+      "想深入了解人的經歷，可選讓你學習研究方法，也有機會聽取當事人觀點的課程。",
+      "跟經歷不同的人交流，有時比獨自閱讀更容易令你從新角度看熟悉的問題。",
+      "留意研究人員能否直接聽到當事人的經驗，以及這些經驗怎樣影響研究方向。",
+      "解讀別人的需要時，替不同經歷留點空間。整體趨勢未必足以解釋個別處境。",
+    ],
+    en: [
+      "If you want to understand people’s experiences, look for research training that lets you hear their perspectives directly.",
+      "Learning how other people make sense of their experiences can give you a fresh question about a familiar topic.",
+      "Find out how often researchers hear directly from the people concerned and how those views shape the research.",
+      "Allow for different experiences when interpreting people’s needs. A general trend can miss an individual’s circumstances.",
+    ],
+  },
+  RA: {
+    tc: [
+      "從評分準則可以看出，課程對技術的準確程度和個人風格各有多重視。",
+      "選一門可以慢慢練出自己風格的技藝，熟習基本功後還有發揮的餘地。",
+      "了解僱主對成品質素的要求，尤其是哪些細節可以由你憑經驗和美感決定。",
+      "知道成品要發揮甚麼作用，便較容易判斷哪些地方可以加入自己的風格。",
+    ],
+    en: [
+      "Read the marking criteria to see how much credit goes to technical precision and how much to personal style.",
+      "Look for a craft with room for a style of your own to emerge as your technique develops.",
+      "Find out which aspects of the finished work are open to your technical and aesthetic judgement.",
+      "Once you know what the finished work needs to do, you can see where there is scope for your own touch.",
+    ],
+  },
+  RC: {
+    tc: [
+      "想把技術練得穩定，可留意課程是否有清晰的質素要求，並容許你反覆練習。",
+      "進步未必每次都很明顯。若你也享受愈做愈穩定的感覺，可選有分級標準的技藝。",
+      "求職時可了解團隊如何衡量實務表現，尤其是趕進度時仍需維持的質素。",
+      "若做法一變，質素也跟着波動，先找出哪些工序需要一致，哪些可以靈活處理。",
+    ],
+    en: [
+      "For consistent technique, look for a course with clear quality standards and plenty of time for repeated practice.",
+      "If getting more consistent feels rewarding even when progress is slow, a pursuit with graded levels may suit you.",
+      "Ask how a team judges practical work, especially which standards it expects people to maintain under time pressure.",
+      "If quality varies with the method, distinguish the stages that need consistency from those that allow discretion.",
+    ],
+  },
+  RE: {
+    tc: [
+      "比較實習內容時，留意你有多少機會為實際成果負責，並自行決定怎樣運用資源。",
+      "有些興趣愈深入，愈能由你決定怎樣做、值得投入多少時間，以及何時跟別人合作。",
+      "技術職位晉升後，管理責任可能增加，親自動手的機會卻減少。比較兩種發展路線的日常工作。",
+      "為成果負責，也需要相應的決定權。若兩者有落差，宜及早商議可調動的資源。",
+    ],
+    en: [
+      "Compare how much responsibility you take for practical results on placements, including how resources are used.",
+      "Some pursuits offer more say over methods, time and collaboration as your practical skills grow.",
+      "Promotion can mean managing more people and doing less hands-on work. Compare a technical route with a move into management.",
+      "Responsibility for delivery calls for authority over resources. If the two fall out of step, raise it early.",
+    ],
+  },
+  RI: {
+    tc: [
+      "比較課程時，除了實習時數，也可留意導師會否講解不同做法為何有不同成效。",
+      "有些技藝能讓你一面看見進步，一面找出進步的原因。遇上瓶頸時，這份好奇心尤其有用。",
+      "同樣是技術職位，有些只處理眼前故障，有些還容許前線人員調查反覆出錯的原因。",
+      "找到有效的方法後，弄清楚它在哪些條件下才有效，可以減少日後重複出錯。",
+    ],
+    en: [
+      "Compare the time set aside for practice and how much help you get in understanding why some methods work better.",
+      "A skill can hold your interest when you can see improvement and work out what made the difference, even after progress slows.",
+      "Some technical roles focus on fixing immediate faults. Others give the people doing the work time to investigate recurring problems.",
+      "Once you find a method that works, knowing when it stops working can help you prevent recurring problems.",
+    ],
+  },
+  RS: {
+    tc: [
+      "如果想知道所學是否實用，可留意實習期間有多少機會聽到使用者的意見。",
+      "學習一門技藝時，跟別人分享實用心得，也可能和自己進步一樣有滿足感。",
+      "有些技術職位讓你直接了解使用者的難處。求職時可問雙方平日怎樣交流。",
+      "技術上行得通的做法，別人用起來未必順手。留意對方不再需要你協助的時候，往往更能看出成效。",
+    ],
+    en: [
+      "If usefulness matters to you, ask how often people who use your work will give you feedback during placements.",
+      "Sharing the practical knowledge you pick up can be as rewarding as seeing your own skills improve.",
+      "Some technical roles bring you close to the people who rely on your work. Ask how often you hear from them directly.",
+      "A solution can work well in theory and still be awkward to use. Notice when the person you helped stops needing support.",
+    ],
+  },
+  SA: {
+    tc: [
+      "若你喜歡因人而異的教學方式，可留意課程有多少空間讓你發展自己的表達手法。",
+      "選一種能讓不同程度的人都參與創作的興趣，看看你是否享受幫助別人找到自己的表達方式。",
+      "教育或服務工作既可能有固定教材，也可能鼓勵因應個別需要自行設計內容。先了解你能作哪些調整。",
+      "新的表達方式能吸引注意，也要顧及對方是否更容易明白，並願意說出自己的想法。",
+    ],
+    en: [
+      "If adapting to different learners appeals, look at how much scope a course gives you to develop your own teaching style.",
+      "A creative group open to all levels can be rewarding if you enjoy helping other people find their own voice.",
+      "Some teaching and support roles prescribe materials. Others give you scope to design your own approach for different needs.",
+      "A fresh approach can catch attention. Consider whether it also helps people understand and express their own views.",
+    ],
+  },
+  SC: {
+    tc: [
+      "如果你想了解長期支援的成效，可留意實習能否讓你持續跟進同一批人的需要。",
+      "有些團體有賴熟悉的成員長期陪伴。參與前，不妨想想自己能穩定投入多少時間。",
+      "求職時可了解每人負責的個案量，以及同事之間如何分工，讓服務對象得到持續支援。",
+      "清晰的安排能讓人安心。當個別需要超出常規，讓對方知道還有哪些途徑可以求助。",
+    ],
+    en: [
+      "If you want to see how support works over time, check whether a placement lets you follow the same people’s progress.",
+      "Some groups depend on regular support from familiar faces. Choose a commitment you can comfortably sustain.",
+      "Ask about caseloads and how colleagues share responsibility for keeping support consistent.",
+      "Clear arrangements can reassure people. When the usual provision falls short, explain what other help is available.",
+    ],
+  },
+  SE: {
+    tc: [
+      "希望為別人爭取更好的支援，可留意課程是否兼顧直接服務、協商和倡議。",
+      "關心別人和召集大家行動都能帶來滿足感。留意你希望保留多少時間與人直接相處。",
+      "若你重視服務對象的權益，值得了解前線人員對資源分配和服務方向有多少影響力。",
+      "替別人發聲前，先確認對方希望爭取甚麼，以及希望自己參與多少決定。",
+    ],
+    en: [
+      "If you want to secure better support for others, look for training in direct service, negotiation and advocacy.",
+      "Supporting someone directly and rallying others can both feel rewarding. Consider how much personal contact you want to keep.",
+      "If people’s access to support matters to you, ask how much influence frontline staff have over priorities and funding.",
+      "Before speaking on someone’s behalf, find out what they want to achieve and how much say they want in each decision.",
+    ],
+  },
+  SI: {
+    tc: [
+      "想了解哪種幫助最切合需要，可選讓你接觸服務對象，並學習評估支援成效的課程。",
+      "若你喜歡聆聽和了解別人，能定期跟同一群人交流的興趣，或許更能讓你看見他們的轉變。",
+      "留意團隊怎樣評估個別需要，以及前線人員能否按後續觀察調整支援方式。",
+      "即使情況相似，當事人的需要也可能不同。讓對方有機會修正你對問題的理解。",
+    ],
+    en: [
+      "Look for courses that put you in contact with the people you hope to support and teach you to assess what helps.",
+      "If you enjoy listening and learning about others, a regular group gives you a chance to see how people change over time.",
+      "Look at how a team assesses individual needs and whether staff can adapt support as they learn more about each person.",
+      "Similar circumstances can hide different needs. Give people room to correct your understanding of what matters to them.",
+    ],
+  },
+  SR: {
+    tc: [
+      "若你想幫助別人獨立生活，可留意實習期間有多少機會協助他們掌握實用技能。",
+      "若別人的進步也令你有滿足感，可留意一項興趣有多少機會讓你邊練習邊幫人。",
+      "即時替人解決實際困難，和長期陪人掌握技能，對耐性和時間的要求很不同。可先了解兩者的比重。",
+      "有時直接代勞會快一點。若對方想學會自己處理，留出嘗試的空間也是一種支持。",
+    ],
+    en: [
+      "To help people gain independence, look for placements where you can support them as they develop practical skills.",
+      "If someone else's progress matters to you, consider whether a hobby gives you time to help others as you practise.",
+      "Find out how much of the role involves immediate practical help and how much involves coaching people over time.",
+      "Taking over can be quicker. When someone wants to learn, giving them room to try is a form of support too.",
+    ],
   },
 };
+
+const questions:Record<string,Areas> = {
+  ACE: {
+    tc: [
+      "整理和編排作品時，你也想學會怎樣讓別人看出你的獨特之處嗎？",
+      "把作品整理好之後，你多想主動爭取讓更多人看到它們的機會？",
+      "你想在既有風格下發揮創意，還是有機會影響整個團隊的設計取向？",
+      "提出新的設計準則時，你如何讓同事看出哪些細節值得統一，哪些可以各自發揮？",
+    ],
+    en: [
+      "When learning to present your work, do you also want to learn how to make a case for what sets it apart?",
+      "Once your work is ready, how keen are you to take the lead in finding an audience for it?",
+      "Would you prefer to create within an established style or have a say in the design direction of a whole team?",
+      "When proposing design standards, how clear are you about what must match and what each person can decide?",
+    ],
+  },
+  ACI: {
+    tc: [
+      "學習設計原則時，知道它在甚麼情況下有效，比記熟規則更能吸引你嗎？",
+      "留意自己作品的變化時，弄清風格為何轉變也是一種樂趣嗎？",
+      "除了負責設計和整理資料，你希望有時間研究哪種呈現方式最有效嗎？",
+      "你覺得最清楚的編排，有甚麼證據顯示別人理解起來也同樣容易？",
+    ],
+    en: [
+      "When learning design principles, are you drawn more to studying when they work or to mastering the rules?",
+      "Is understanding how your style has changed as interesting to you as looking back at your work?",
+      "Beyond design and organisation, would you like time to find out which way of presenting information works best?",
+      "What would tell you whether the arrangement you find clearest is also easy for someone else to understand?",
+    ],
+  },
+  ACR: {
+    tc: [
+      "學習安排作品的結構和細節時，你還想親自掌握製作技巧嗎？",
+      "精心構思和安排好細節後，親手完成作品對你還有多少吸引力？",
+      "如果大部分時間用來編排和修訂作品，還有多少親自製作的機會才足夠？",
+      "哪些設計細節值得親手試過，才決定是否在整套作品中沿用？",
+    ],
+    en: [
+      "When studying how to organise creative work, how important is learning the practical skills to make it yourself?",
+      "Once the design and details are settled, how much do you look forward to making the work yourself?",
+      "If most of a job involved arranging and refining work, how much hands-on making time would you still want?",
+      "Which design details would you want to test yourself before using them across a body of work?",
+    ],
+  },
+  ACS: {
+    tc: [
+      "如果評核包括別人能否容易理解你的作品，會令你更願意琢磨細節嗎？",
+      "如果你的整理和編排能讓別人更容易入門，會令你更願意花時間嗎？",
+      "你會因為工作可以令別人更容易理解複雜資訊，而接受較少的創作自由嗎？",
+      "作品符合設計要求後，哪些人仍然可能覺得難以理解或使用？",
+    ],
+    en: [
+      "Would feedback on how easily others understand your work make you more interested in refining the details?",
+      "Would you enjoy refining how you present creative work if it made the subject more accessible to others?",
+      "Would you accept less creative freedom for the chance to make difficult information easier for others to use?",
+      "Even if the work meets every design requirement, who might still find it hard to understand or use?",
+    ],
+  },
+  AEC: {
+    tc: [
+      "你希望創作課也教你怎樣把有吸引力的想法變成可以如期完成的計劃嗎？",
+      "把個人創作變成有固定進度的計劃，會令你更有動力，還是多了壓力？",
+      "你希望一份創作工作也包括管理進度和預算，還是想交由別人統籌？",
+      "為了爭取支持，你有沒有答應一些超出時間或資源所容許的創作要求？",
+    ],
+    en: [
+      "How much would you value learning to turn a promising idea into a plan you can deliver on time?",
+      "Would turning a creative interest into a regular commitment give you momentum or add pressure?",
+      "Would you welcome responsibility for delivery dates and budgets or prefer support with that side of creative work?",
+      "Have you promised more creative work than the available time or resources allow in order to win support?",
+    ],
+  },
+  AEI: {
+    tc: [
+      "如果課程也探討創意為何打動某些人，你會更想深入學習嗎？",
+      "知道甚麼原因令別人認同作品，會增加你的創作樂趣，還是令人分心？",
+      "你希望用多少時間了解別人接受或拒絕創意的原因，才決定下一個方向？",
+      "當受眾反應不似預期，你憑甚麼判斷應改動作品，還是重新考慮接觸哪些人？",
+    ],
+    en: [
+      "Would you be more interested in a course that also explores why a creative idea appeals to some people?",
+      "Does learning why your work appeals to people add to the pleasure of creating it or distract you?",
+      "How much time would you want to study why people respond to creative work before choosing a new direction?",
+      "If the response is unexpected, what would help you decide whether to change the work or rethink its audience?",
+    ],
+  },
+  AER: {
+    tc: [
+      "學習推動原創構思時，你希望有多少時間親自製作和試驗？",
+      "自己的構思獲得支持後，你還想親手完成多少實際製作？",
+      "如果你提出的意念獲得支持，但由其他人負責製作，你會覺得少了甚麼？",
+      "哪些細節必須由你親手掌握才能保留原意，哪些可以放心交給合作伙伴？",
+    ],
+    en: [
+      "When learning how to get an idea accepted, how much time do you want for making and testing it yourself?",
+      "After others back your idea, how much of the hands-on making would you still want to do yourself?",
+      "If your ideas won support but others handled all the making, what would you miss?",
+      "Which practical details need your personal touch to preserve the idea, and which can collaborators decide?",
+    ],
+  },
+  AES: {
+    tc: [
+      "你較想學習為自己的作品爭取支持，還是協助別人發展他們的創意？",
+      "別人因你的創作而開始表達自己，會比作品獲得讚賞更令你滿足嗎？",
+      "你想在職位中保留多少個人創作時間，又願意花多少心力支持其他人發揮？",
+      "邀請別人參與時，哪些決定真的可以跟他們一起作出，哪些創作取捨要由你負責？",
+    ],
+    en: [
+      "Would you rather learn how to win support for your own work or how to help others develop their ideas?",
+      "Would inspiring someone to express themselves mean more to you than praise for your own work?",
+      "How much time for your own ideas would you want to protect alongside encouraging other people's creativity?",
+      "When inviting people to contribute, which creative choices can they genuinely influence and which are yours?",
+    ],
+  },
+  AIC: {
+    tc: [
+      "整理創作過程和研究資料，會令你更清楚自己的風格如何形成嗎？",
+      "研究題材時，整理靈感的過程會帶來新構思，還是佔去創作的時間？",
+      "有固定的研究和審閱要求，會令你更安心創作，還是少了探索的空間？",
+      "當你已經掌握足夠資料，甚麼會提醒你可以暫停整理，開始發展自己的觀點？",
+    ],
+    en: [
+      "Would keeping track of your creative process and research help you understand how your style develops?",
+      "Does organising research spark new ideas or take time away from the creative work you enjoy?",
+      "Would regular research and review requirements support your creative work or limit your room to explore?",
+      "What tells you that you can pause organising your research and start developing an interpretation of your own?",
+    ],
+  },
+  AIE: {
+    tc: [
+      "你希望課程除了重視創意和研究，也讓你學習怎樣為構思爭取支持嗎？",
+      "創作除了表達你的觀點，你也希望藉此改變別人的想法嗎？",
+      "除了自由研究和創作，你還想親自游說別人支持自己的方向嗎？",
+      "別人對你的創意有保留時，問題在於理據、表達方式，還是大家重視的目標不同？",
+    ],
+    en: [
+      "Alongside creativity and research, how much do you want to learn about gaining support for an idea?",
+      "Beyond expressing what you have discovered, how much would you like your work to change people's minds?",
+      "Beyond freedom to research and create, how much would you enjoy making the case for your own direction?",
+      "When people hesitate to back your idea, do they question the evidence, the message or the goal itself?",
+    ],
+  },
+  AIR: {
+    tc: [
+      "研究一個創作題材後，能夠親手試驗表達方式，對你有多重要？",
+      "深入了解一種創作手法後，還要親手試過才覺得滿足嗎？",
+      "如果職位容許你研究題材和提出構思，最後交由其他人製作，你會滿足嗎？",
+      "有些創作疑問繼續搜集資料就能解答，哪些要親手試過才知道？",
+    ],
+    en: [
+      "After researching a creative subject, how much do you want to experiment with the medium yourself?",
+      "Once you understand a creative technique, how important is it to use it yourself?",
+      "Would you enjoy researching and developing concepts if someone else always made the finished work?",
+      "Which creative questions can more research answer, and which depend on trying something yourself?",
+    ],
+  },
+  AIS: {
+    tc: [
+      "如果你的創作可以幫人理解陌生的觀點，你會更願意深入研究題材嗎？",
+      "如果創作能幫助別人理解你鑽研的題材，會否改變你選擇的主題？",
+      "選擇創作工作時，有機會幫助別人理解複雜的事情，會影響你的決定嗎？",
+      "你了解題材愈深，哪些熟悉的概念反而愈容易令初次接觸的人困惑？",
+    ],
+    en: [
+      "Would you study a subject more closely if your creative work could help someone understand an unfamiliar view?",
+      "Would the chance to help someone understand a subject change what you choose to create?",
+      "How much would a chance to make difficult subjects accessible to others influence your choice of creative work?",
+      "As your knowledge deepens, which ideas now seem obvious to you but may be difficult for a newcomer?",
+    ],
+  },
+  ARC: {
+    tc: [
+      "學習把意念做成實物時，詳細的評分準則能讓你安心創作嗎？",
+      "把靈感變成實物時，預先訂好進度會讓你更自在，還是更受限制？",
+      "一份有固定製作流程的工作，能為你騰出創作心力，還是容易令你感到受限？",
+      "哪些規律有助你按時完成作品，哪些已經開始妨礙你試新方向？",
+    ],
+    en: [
+      "When turning an idea into something tangible, how much do detailed assessment criteria help you create freely?",
+      "When making something you imagined, does having a plan feel freeing or restrictive?",
+      "Would a regular production routine leave you more energy to create or make you feel constrained?",
+      "Which routines help you finish creative work on time and which get in the way of experimentation?",
+    ],
+  },
+  ARE: {
+    tc: [
+      "如果課程也評核你如何向人推介親手製作的作品，你會更有動力嗎？",
+      "親手完成作品已經令你滿足，還是得到別人支持才令你想繼續？",
+      "你想專心創作和製作，還是願意把部分時間用來推介作品和爭取合作？",
+      "當最容易得到支持的構思跟你想做的作品有差距，哪部分值得保留？",
+    ],
+    en: [
+      "Would a course feel more motivating if you were also assessed on winning support for what you make?",
+      "Is finishing work you made yourself enough, or does winning support make you want to keep creating?",
+      "How much making time would you trade for the opportunity to promote your work and find collaborators?",
+      "If the easiest idea to sell differs from what you want to make, which elements would you hold on to?",
+    ],
+  },
+  ARI: {
+    tc: [
+      "學習創作技巧時，了解效果背後的原理會讓你更敢實驗嗎？",
+      "即使已經做到想要的效果，你仍然想知道背後的原理嗎？",
+      "你較想全心構思和製作，還是希望有時間鑽研每種手法背後的原理？",
+      "當你不斷試新手法，甚麼會讓你知道作品已表達到原來的意念？",
+    ],
+    en: [
+      "Would understanding the principles behind a creative technique give you more reason to experiment?",
+      "Once you get the creative effect you want, are you still interested in why it works?",
+      "Do you want most of your time for making or protected time to investigate how techniques work too?",
+      "As you experiment with techniques, how will you know when the work expresses what you set out to say?",
+    ],
+  },
+  ARS: {
+    tc: [
+      "學習一門創作技巧時，你較想發展自己的作品，還是學會怎樣帶別人入門？",
+      "作品能給別人帶來實際幫助，會比純粹表達自己更有滿足感嗎？",
+      "創作能直接回應別人的需要，對你有多重要，值得為此減少多少創作自由？",
+      "哪種回饋能讓你看出，別人真正用得着你創作的東西？",
+    ],
+    en: [
+      "When learning a craft, would you rather develop your own work or learn to introduce someone else to it?",
+      "Does making something useful to someone else add to the satisfaction of expressing yourself?",
+      "How much creative freedom would you trade for the chance to make something that directly helps someone?",
+      "What feedback would tell you that someone genuinely benefits from what you make?",
+    ],
+  },
+  ASC: {
+    tc: [
+      "有清楚的學習進度和回饋安排，會令你更放心跟別人交流創作嗎？",
+      "有穩定的合作方式，會令你更敢跟別人分享未成熟的創意嗎？",
+      "如果有清晰的合作規則，但可自由選擇創作形式，這種安排適合你嗎？",
+      "哪些安排能令每個人安心表達，哪些規則反而讓人只敢交出預期的答案？",
+    ],
+    en: [
+      "Would clear milestones and regular feedback make you more comfortable sharing creative work as you learn?",
+      "Would a dependable way of working together make you more comfortable sharing unfinished ideas?",
+      "Would clear rules for collaboration and freedom over the creative form suit the way you want to work?",
+      "Which routines make it easier for people to express themselves and which discourage original contributions?",
+    ],
+  },
+  ASE: {
+    tc: [
+      "共同創作時，你最想學習如何表達自己的觀點，還是引導大家找到共同方向？",
+      "大家一起創作時，你想帶領大家決定方向，還是集中表達自己的想法？",
+      "你希望有多少時間親自創作，又有多少時間帶領別人表達想法？",
+      "當你想帶領大家走向一個創作方向，哪些意見可能因為你太早定調而被忽略？",
+    ],
+    en: [
+      "Would you rather learn to express your own creative view or help a group find a shared direction?",
+      "When creating with others, would you like to shape the group's direction or focus on your own contribution?",
+      "How would you like to divide your time between creating your own work and leading others to express their ideas?",
+      "Whose ideas might you miss if you set the creative direction before others have had a chance to contribute?",
+    ],
+  },
+  ASI: {
+    tc: [
+      "別人的反應跟你預期不同時，你會想學習怎樣了解背後的原因嗎？",
+      "別人對你的作品有不同理解時，你會想深入了解背後的原因嗎？",
+      "可以長期了解自己的作品怎樣影響別人，對你選擇工作有多重要？",
+      "當你覺得作品引起共鳴，有甚麼回應可以幫你分辨對方的感受和自己的推測？",
+    ],
+    en: [
+      "When people respond to your work in unexpected ways, would you enjoy learning how to investigate why?",
+      "How curious are you about why two people might have very different responses to your work?",
+      "How much would the chance to understand the long-term effect of your work on people matter to you?",
+      "What feedback helps you distinguish how others actually felt from what you hoped your work would make them feel?",
+    ],
+  },
+  ASR: {
+    tc: [
+      "學習用創作跟人溝通時，你有多需要親自動手、即時看見對方的反應？",
+      "你最喜歡跟人分享作品的感受，還是跟對方一起動手創作？",
+      "一份創作工作如果能跟人直接交流，你還希望親自參與多少製作？",
+      "跟別人一起創作時，你親手代勞的部分，有哪些其實是對方想自己嘗試的？",
+    ],
+    en: [
+      "When studying creative communication, how much do you want to make things and see people's responses first-hand?",
+      "Which draws you closer to others, sharing what a piece means to you or making something together?",
+      "In creative work with direct personal contact, how much of the hands-on production would you want to keep?",
+      "When creating with someone, which parts you normally do for them might they prefer to try themselves?",
+    ],
+  },
+  CAE: {
+    tc: [
+      "學好編排和設計後，你有多想學習如何讓更多人欣賞成果？",
+      "作品的細節都安排妥當後，你會享受主動向人推介它的過程嗎？",
+      "你想按要求整理和呈現資訊，還是有權決定甚麼內容應該優先讓人看到？",
+      "當你突出某個選項的好處，其他選項的重要差異是否仍然容易看見？",
+    ],
+    en: [
+      "Once you can organise and present material clearly, how much do you want to learn about attracting an audience?",
+      "Once the creative details are in place, how much would you enjoy taking the lead in promoting the work?",
+      "Would you rather present information to a brief or help decide what the audience needs to see first?",
+      "When you highlight one option's benefits, how easy is it to see what sets the alternatives apart?",
+    ],
+  },
+  CAI: {
+    tc: [
+      "比較不同編排方式時，你會想研究它們怎樣影響別人的理解嗎？",
+      "你喜歡按美感編排作品，也想了解甚麼令一種安排比另一種更吸引人嗎？",
+      "你較想按現有分類整理內容，還是研究內容之間的關係再設計分類？",
+      "哪些分類對熟悉內容的人清楚，卻令初次接觸的人難以找到答案？",
+    ],
+    en: [
+      "When comparing ways of presenting information, would you enjoy studying their effects on understanding?",
+      "Beyond arranging things to please the eye, do you enjoy finding out what makes one arrangement more appealing?",
+      "Would you rather organise material within existing categories or study the connections and design your own?",
+      "Which categories make sense to experts but make it hard for newcomers to find an answer?",
+    ],
+  },
+  CAR: {
+    tc: [
+      "學習安排設計細節時，有機會親手製作，會加深你對內容的興趣嗎？",
+      "精心安排好作品的形式後，親自處理製作細節還有多大樂趣？",
+      "你希望集中處理版面和細節，還是也想親自測試成品是否方便使用？",
+      "哪些一致的設計方便人實際操作，哪些地方需要因應使用方式而破例？",
+    ],
+    en: [
+      "When learning to organise design details, would a chance to make the result yourself deepen your interest?",
+      "Once the layout and style are clear, how enjoyable is the hands-on work of making the details fit?",
+      "Do you want to concentrate on layout and detail or also test how easy the finished result is to use?",
+      "Where does consistent design make things easier to use and where does practical use justify an exception?",
+    ],
+  },
+  CAS: {
+    tc: [
+      "學習整理和設計資訊時，你想從使用者得到哪種回饋，才知道自己有進步？",
+      "如果你的編排能令初學者更易欣賞一項創作，會增加你的滿足感嗎？",
+      "你想主要負責編排資訊，還是希望經常聽取使用者意見再修改內容？",
+      "哪些看似清楚的字眼，可能只有熟悉程序的人才明白？",
+    ],
+    en: [
+      "When learning to present information, what feedback from the people using it would make your progress meaningful?",
+      "Would making creative work easier for beginners to appreciate add to the pleasure you get from arranging it?",
+      "Would you prefer to organise information independently or revise it through regular contact with readers?",
+      "Which apparently clear terms might only make sense to people who already know the process?",
+    ],
+  },
+  CEA: {
+    tc: [
+      "學習分配有限資源時，你最想掌握預算管理，還是構思新的推廣方式？",
+      "有了穩定的安排後，你想保留多少空間去嘗試有創意的新方向？",
+      "你想專注統籌進度，還是希望由你決定如何向各方呈現複雜的計劃？",
+      "哪些人只需知道重要決定，哪些人必須看見各項工作之間的關係？",
+    ],
+    en: [
+      "When learning to allocate limited resources, do you prefer budget planning or inventing new ways to gain support?",
+      "Once a plan works reliably, how much freedom would you like to explore new creative directions?",
+      "Do you want to focus on coordination or also decide how a complex plan is presented to different groups?",
+      "Who needs only the main decisions and who needs to see how the different parts of the work depend on each other?",
+    ],
+  },
+  CEI: {
+    tc: [
+      "學習把計劃安排得有條理時，你也享受分析哪些決定影響成效嗎？",
+      "統籌一項長期興趣時，了解不同安排的成效，會令你更願意繼續負責嗎？",
+      "你希望以執行已定計劃為主，還是有時間分析風險再向主管提出調整？",
+      "哪些未知因素真的會影響優先次序，哪些可以一邊推進一邊了解？",
+    ],
+    en: [
+      "When studying how to coordinate plans, would you enjoy analysing which decisions influence the results?",
+      "Would being able to compare the effects of different decisions make you more willing to keep coordinating a group?",
+      "Do you prefer to carry out an agreed plan or also have time to assess risks and recommend changes?",
+      "Which uncertainties could change your priorities and which can you investigate as work continues?",
+    ],
+  },
+  CER: {
+    tc: [
+      "學習協調人手和資源時，能親身了解執行過程，會令你更想深入學習嗎？",
+      "計劃順利進行時，親手完成部分工作能帶來統籌以外的滿足感嗎？",
+      "你較想集中安排時間和資源，還是也有權根據現場情況調整優先次序？",
+      "哪些原本合理的安排，現在因為人手或設備限制而需要改動？",
+    ],
+    en: [
+      "When studying coordination, would seeing how a plan works in practice make you want to learn more?",
+      "Once a plan is running smoothly, does doing some of the practical work bring a different kind of satisfaction?",
+      "Would you prefer to plan time and resources or also have authority to change priorities on the ground?",
+      "Which plans made sense initially but now need adjusting because of staffing or equipment limits?",
+    ],
+  },
+  CES: {
+    tc: [
+      "安排大家各司其職時，你也想學習怎樣讓經驗較淺的人有成長機會嗎？",
+      "當你安排好共同計劃後，看見同伴各有所得，對你有多大意義？",
+      "你想主要負責分配時間和資源，還是也想與同事商量怎樣安排才可行？",
+      "當進度表看似人人工作量相若，哪些額外的協調或支援工作可能未計算在內？",
+    ],
+    en: [
+      "When studying how to organise responsibilities, would you also like to help people gain experience?",
+      "When you have organised a shared project, how much does seeing each person benefit matter to you?",
+      "Would you prefer to allocate time and resources yourself or work out feasible arrangements with colleagues?",
+      "When the schedule looks evenly shared, whose extra coordination or support work might be missing?",
+    ],
+  },
+  CIA: {
+    tc: [
+      "學習核實資料時，你也想研究怎樣重新編排內容，讓關係更清楚嗎？",
+      "整理資料時，找到新穎的表達方式和發現隱藏的規律，哪樣更吸引你？",
+      "你希望專注整理和分析資料，還是也想設計讓人看懂資料的方法？",
+      "為了讓讀者一眼看出規律，哪些細節可以簡化，哪些差異一定要保留？",
+    ],
+    en: [
+      "When learning to verify information, would you also like to explore how presentation can clarify connections?",
+      "When organising information, are you drawn more to finding patterns or inventing ways to show them?",
+      "Would you like to focus on organising and analysing information or also design how people see the findings?",
+      "Which details can you simplify to reveal a pattern and which differences must stay visible?",
+    ],
+  },
+  CIE: {
+    tc: [
+      "除了解釋資料差異，你還想練習根據發現說服別人改變做法嗎？",
+      "整理出可靠的發現後，你有多想用它們影響大家的選擇？",
+      "你滿足於交出可靠的分析，還是希望有機會說服決策者改善制度？",
+      "哪些異常情況已有足夠證據提出改善建議，哪些仍需要繼續觀察？",
+    ],
+    en: [
+      "As well as explaining discrepancies, how much would you enjoy learning to persuade people to act on your findings?",
+      "Once you have checked your findings, how much would you enjoy using them to influence a group's choices?",
+      "Is providing reliable analysis enough for you or do you want to persuade decision makers to change the system?",
+      "Which unusual findings justify recommending a change and which need more observation?",
+    ],
+  },
+  CIR: {
+    tc: [
+      "如果資料有出入，你最想學習追查紀錄，還是親身驗證實際情況？",
+      "能夠親自驗證資料是否準確，會比整理現成資料更有樂趣嗎？",
+      "你想專心核對資料，還是希望有機會到現場確認紀錄與實際情況是否相符？",
+      "紀錄與實際情況不符時，哪些差異值得追溯至資料最初收集的環節？",
+    ],
+    en: [
+      "When information conflicts, would you rather learn to trace the records or check the situation first-hand?",
+      "Would you enjoy checking something first-hand more than organising information gathered by others?",
+      "Would you prefer to verify records at a desk or also check them against what happens in practice?",
+      "When records differ from reality, which gaps are worth tracing back to how the data was collected?",
+    ],
+  },
+  CIS: {
+    tc: [
+      "如果學到的查證技巧能幫助別人作知情選擇，你會更願意鑽研嗎？",
+      "你會因為別人可以放心依賴你查證過的資料，而更享受鑽研的過程嗎？",
+      "你想負責資料的準確性，還是希望同時解答使用者對資料的疑問？",
+      "當資料正確但對方仍然不明白，你怎樣找出他真正要作的決定？",
+    ],
+    en: [
+      "Would you be more motivated to learn how to check information if it helped others make informed choices?",
+      "Does knowing someone can rely on what you have checked add to the pleasure of investigating a subject?",
+      "Would you rather look after the accuracy of information or also answer questions from the people using it?",
+      "When accurate information still leaves someone unsure, how can you find out what decision they face?",
+    ],
+  },
+  CRA: {
+    tc: [
+      "學習按規格完成製作時，能夠自己設計部分細節，會增加你的學習興趣嗎？",
+      "有清晰規格可以依循時，你有多想在細節中保留自己的風格？",
+      "你想按清楚的規格整理物品和空間，還是希望有權調整擺放和標示方式？",
+      "哪些安排看起來整齊，實際使用時仍令人花時間尋找或辨認？",
+    ],
+    en: [
+      "When learning to work to a specification, would choosing some of the design details add to your motivation?",
+      "When a craft has clear standards, how much freedom do you want to give the details your own style?",
+      "Would you prefer to follow clear specifications or have a say in how spaces and materials are arranged?",
+      "Which arrangements look tidy but still take people time to navigate in practice?",
+    ],
+  },
+  CRE: {
+    tc: [
+      "學習安排實務工作時，你有多想進一步負責協調資源和決定優次？",
+      "建立了有效的練習方式後，你會想帶領其他人一同採用嗎？",
+      "你較想管理自己負責的工作流程，還是協調不同崗位之間的交接？",
+      "哪些交接問題可以用更清晰的安排解決，哪些需要有人重新分配責任？",
+    ],
+    en: [
+      "When studying practical procedures, how interested are you in directing resources and setting priorities too?",
+      "Once you have found a reliable way to practise, would you enjoy taking the lead in introducing it to others?",
+      "Would you rather manage your own workflow or coordinate handovers between teams?",
+      "Which handover problems need clearer arrangements and which require a decision about who is responsible?",
+    ],
+  },
+  CRI: {
+    tc: [
+      "除了學懂準確執行程序，你還想知道怎樣找出反覆出錯的原因嗎？",
+      "跟着清晰的進度練習時，了解每種方法為何有效，會令你更享受過程嗎？",
+      "你較想維持日常運作準確，還是也希望有時間追查反覆出現的差錯？",
+      "哪些偏差只要即時修正，哪些可能反映整個流程需要改善？",
+    ],
+    en: [
+      "Beyond learning to follow a procedure accurately, would you like to investigate why errors keep recurring?",
+      "When following a structured practice routine, does knowing why each method works add to the pleasure?",
+      "Would you prefer to keep daily operations accurate or also have time to trace the causes of recurring errors?",
+      "Which discrepancies need a quick correction and which could point to a wider problem in the process?",
+    ],
+  },
+  CRS: {
+    tc: [
+      "掌握一套有系統的做法後，學習怎樣教人運用，對你有多大吸引力？",
+      "自己掌握了可靠的技巧後，幫助別人也做到同樣效果，會令你更想繼續嗎？",
+      "你希望專心維持後勤運作，還是想直接接觸使用服務的人，了解他們遇到的困難？",
+      "哪些整理和準備工作最能減輕同事負擔，哪些其實很少有人用得着？",
+    ],
+    en: [
+      "Once you understand a reliable procedure, how keen are you to learn to teach it to others?",
+      "Once you can rely on your skill, would helping someone else achieve the same result renew your interest?",
+      "Would you rather concentrate on operations behind the scenes or also hear directly from the people using them?",
+      "Which parts of your preparation save colleagues the most effort and which rarely get used?",
+    ],
+  },
+  CSA: {
+    tc: [
+      "學習協助不熟悉程序的人時，你會想自己設計更易明白的說明嗎？",
+      "為別人整理實用資訊時，能用自己的風格表達，對你有多重要？",
+      "你希望按既定方式回覆查詢，還是有空間重新編寫較難理解的指引？",
+      "哪些反覆出現的查詢提醒你，現有指引未能讓人清楚知道下一步？",
+    ],
+    en: [
+      "When learning to help people with unfamiliar procedures, would you enjoy designing clearer explanations?",
+      "When organising useful information for other people, how much do you value presenting it in your own style?",
+      "Would you prefer to handle enquiries using established guidance or have room to rewrite unclear instructions?",
+      "Which recurring questions suggest that the guidance leaves people unsure of what to do next?",
+    ],
+  },
+  CSE: {
+    tc: [
+      "安排好日常支援後，學習怎樣帶領別人改善服務，會令你更投入嗎？",
+      "你較享受讓大家都清楚怎樣參與，還是進一步負責決定共同方向？",
+      "你想做好每次服務交接，還是有權協調多個部門直至需要得到回應？",
+      "當幾個部門都有跟進，誰最清楚整件事是否已經解決？",
+    ],
+    en: [
+      "Beyond organising day-to-day support, how keen are you to learn to lead improvements in the service?",
+      "Would you rather make it easy for everyone to take part or take responsibility for deciding where the group goes?",
+      "Would you rather manage individual handovers or coordinate several teams until a need is met?",
+      "When several departments are involved, who can tell whether the whole issue has been resolved?",
+    ],
+  },
+  CSI: {
+    tc: [
+      "除了把別人的意見整理清楚，你有多想學習辨認當中未說明的需要？",
+      "有了穩定的互助方式後，了解它對不同人的幫助有多大，對你有吸引力嗎？",
+      "你想維持準確的服務紀錄，還是有機會研究哪些人經常得不到所需支援？",
+      "對方沒有再聯絡，你怎樣分辨是問題已解決，還是他遇到障礙而放棄？",
+    ],
+    en: [
+      "After organising feedback, how interested are you in learning to identify needs that people have left unstated?",
+      "Once a support routine is in place, how curious are you about how well it works for different people?",
+      "Would you prefer to keep service records accurate or also investigate whose needs often go unmet?",
+      "When someone stops getting in touch, what could distinguish a resolved need from a barrier to access?",
+    ],
+  },
+  CSR: {
+    tc: [
+      "學習安排服務時，有機會親自試用流程，會否幫助你理解使用者的處境？",
+      "除了承擔支援和統籌，你多想親自跟同伴一起實踐所學？",
+      "你想以安排服務和跟進紀錄為主，還是也想親自協助對方完成較困難的部分？",
+      "哪些已經辦妥手續的安排，對方在實際使用時仍可能需要協助？",
+    ],
+    en: [
+      "When learning to organise services, would trying a process yourself help you understand what users experience?",
+      "As well as organising support, how much would you like to practise alongside the people you help?",
+      "Do you prefer arranging and tracking support or also helping people with the parts they find hardest?",
+      "Even after the arrangements are complete, where might someone still need practical help?",
+    ],
+  },
+  EAC: {
+    tc: [
+      "如果學習推動創意也包括估算所需資源和時間，這樣的課程更吸引你嗎？",
+      "你較享受提出有號召力的構思，還是把它發展成能一直維持的計劃？",
+      "你希望有權定出創意方向，也願意負責安排進度和資源嗎？",
+      "哪些創意決定需要早點定下來，哪些值得預留修改空間？",
+    ],
+    en: [
+      "Would learning to champion creative ideas appeal more if it included planning time and resources?",
+      "What gives you more pleasure, winning people over to an idea or building a plan that keeps it going?",
+      "If you can choose the creative direction, how much responsibility do you want for schedules and resources?",
+      "Which creative decisions need an early commitment and which deserve room for revision?",
+    ],
+  },
+  EAI: {
+    tc: [
+      "你較想學習提出有吸引力的構思，還是研究哪些因素令構思得到支持？",
+      "成功令別人欣賞一個新構思後，你會想知道究竟哪一點打動了他們嗎？",
+      "你較想以自己的創意判斷帶領團隊，還是先研究受眾的反應再決定方向？",
+      "哪些受眾反應值得令你修正方向，哪些只反映少數人的個人喜好？",
+    ],
+    en: [
+      "Are you more drawn to learning to pitch an idea or finding out why people choose to back it?",
+      "Once people take an interest in your idea, how much do you want to understand what won them over?",
+      "Would you prefer to lead from creative judgement or research audience responses before choosing a direction?",
+      "Which audience reactions warrant changing direction and which reflect individual taste?",
+    ],
+  },
+  EAR: {
+    tc: [
+      "學習帶領創作時，你希望自己也掌握多少實際製作技巧？",
+      "有能力推動創意計劃後，還需要親手製作，才覺得這項興趣屬於自己嗎？",
+      "你想主導創意方向後交由別人製作，還是希望有時間親自參與試做？",
+      "甚麼時候親自參與製作能幫團隊解決問題，甚麼時候會限制別人的發揮？",
+    ],
+    en: [
+      "When learning to direct creative work, how much of the hands-on craft would you want to master yourself?",
+      "When you lead a creative project, how much hands-on involvement keeps it enjoyable for you personally?",
+      "Would you rather set the creative direction and hand over production or stay involved in making early versions?",
+      "When does working alongside your team help solve a problem and when might it limit others' ideas?",
+    ],
+  },
+  EAS: {
+    tc: [
+      "你較想學習怎樣帶領創作團隊，還是指導個別成員發展自己的風格？",
+      "向更多人推介一種創作方式，和陪少數人找到自己的風格，哪樣更吸引你？",
+      "你最想影響最後的創意方向，還是讓更多不同背景的人參與決定？",
+      "當大家都願意參與，怎樣令較少發言的成員也能影響最後的決定？",
+    ],
+    en: [
+      "Would you rather learn to lead a creative team or help individual members develop a style of their own?",
+      "Would you rather introduce a creative pursuit to many people or help a few develop a style of their own?",
+      "Is it more important to shape the final creative direction or to bring more voices into that decision?",
+      "When enthusiasm is high, how can quieter members still influence the final decision?",
+    ],
+  },
+  ECA: {
+    tc: [
+      "如果資源和期限都已訂好，你會更享受學習怎樣構思新的做法嗎？",
+      "有明確目標和資源限制時，你享受另想新方法，還是更想按計劃完成？",
+      "你想在成熟制度中帶領團隊，還是希望有空間重新設計大家合作的方式？",
+      "哪些新安排令同事更容易掌握重點，哪些只令工作多了一層程序？",
+    ],
+    en: [
+      "Would having a fixed budget and deadline make learning to find creative alternatives more appealing?",
+      "With a clear goal and limited resources, would you rather find an original approach or follow the plan?",
+      "Would you prefer to lead within an established system or have scope to redesign how people work together?",
+      "Which changes make priorities clearer to colleagues and which simply add another layer of procedure?",
+    ],
+  },
+  ECI: {
+    tc: [
+      "學習規劃和管理時，你有多想追查實際結果和預期有差距的原因？",
+      "達到原來的目標後，找出哪些安排最有效，還能令你保持興趣嗎？",
+      "你希望有多大權力決定營運方向，又願意花多少時間檢視背後的數據？",
+      "你最常用來判斷成效的數字，有沒有漏掉團隊真正要改善的部分？",
+    ],
+    en: [
+      "When studying planning and management, how curious are you about why results depart from forecasts?",
+      "Once a target has been met, does finding out which decisions made the difference still interest you?",
+      "How much say do you want in operating decisions and how much time to examine the figures behind them?",
+      "What might your usual performance measures miss about the result the team is trying to improve?",
+    ],
+  },
+  ECR: {
+    tc: [
+      "學習管理資源時，你希望有多少機會親自了解前線的限制？",
+      "負責統籌一項興趣活動時，保留多少親自動手的時間才會令你滿足？",
+      "你想掌握整體資源分配，還是希望定期到現場了解人手和設備是否足夠？",
+      "哪些工作表面上已有足夠資源，實際上仍因人手、時間或設備不配合而受阻？",
+    ],
+    en: [
+      "When learning to manage resources, how much first-hand experience of practical constraints would you like?",
+      "If you took charge of a shared pursuit, how much time would you want to keep for hands-on involvement?",
+      "Do you prefer to oversee resource allocation or also check first-hand whether teams have what they need?",
+      "Where do staffing, timing or equipment still hold work up despite an adequate budget?",
+    ],
+  },
+  ECS: {
+    tc: [
+      "學習分配工作時，你也想掌握怎樣兼顧每個人的發展需要嗎？",
+      "除了如期達成目標，讓每位同伴都有成長機會，對你有多重要？",
+      "除了分配工作和追蹤進度，你還想花多少時間協助同事克服困難？",
+      "遇到工作分配不平均時，哪些責任可以調整，哪些同事更需要支援？",
+    ],
+    en: [
+      "When studying how to allocate work, how interested are you in matching responsibilities to development needs?",
+      "Beyond reaching a goal on time, how much does it matter that everyone gets a chance to grow?",
+      "Beyond assigning work and tracking progress, how much time do you want to help colleagues overcome difficulties?",
+      "When workloads are uneven, which duties could move and who would benefit more from support?",
+    ],
+  },
+  EIA: {
+    tc: [
+      "學習以理服人時，你有多喜歡嘗試不同的表達方式，看看哪一種最有說服力？",
+      "你更享受用證據贏得認同，還是用新角度令大家重新思考？",
+      "你較想參與研究和決策，還是也想主導團隊如何向外界解釋方向？",
+      "當一個說法特別有說服力，哪些仍未確定的地方最容易被忽略？",
+    ],
+    en: [
+      "When learning to persuade with evidence, how much do you enjoy experimenting with ways to present your argument?",
+      "Do you prefer winning agreement with evidence or getting people to rethink an issue by taking a fresh angle?",
+      "Do you want to focus on research and decisions or also shape how the team communicates its direction?",
+      "When an argument sounds especially convincing, which uncertainties are easy to overlook?",
+    ],
+  },
+  EIC: {
+    tc: [
+      "如果課程要求清楚記錄每次決策的依據，會令你更享受分析的過程嗎？",
+      "當大家要作決定時，收集和整理足夠證據本身也是你享受的部分嗎？",
+      "你想在資訊有限時迅速定方向，還是更重視有明確的審批和覆核機制？",
+      "還欠哪些資料會影響你是否作決定，哪些可以在決定後繼續跟進？",
+    ],
+    en: [
+      "Would keeping a clear record of the evidence for each decision add to your enjoyment of analysis?",
+      "When a group needs a decision, is organising evidence part of what makes leading it enjoyable for you?",
+      "Would you prefer to set direction with limited information or work within a formal review process?",
+      "Which gaps in the evidence could change your decision and which can you follow up afterwards?",
+    ],
+  },
+  EIR: {
+    tc: [
+      "學習作決策時，如果能親自檢驗分析結果，你會更投入嗎？",
+      "帶動別人試新方法之前，你會因為有機會親身驗證而加倍投入嗎？",
+      "你希望工作以提出策略為主，還是有權在實際運作中試行和修正決定？",
+      "前線經驗和分析結果有出入時，甚麼資料會令你改變原來的決定？",
+    ],
+    en: [
+      "Would making decisions feel more interesting to study if you could test the evidence first-hand?",
+      "Would a chance to test a new method yourself make you more eager to persuade others to try it?",
+      "Would you prefer to recommend a strategy or also have authority to test and revise it in practice?",
+      "When practical experience and analysis disagree, what evidence would change your decision?",
+    ],
+  },
+  EIS: {
+    tc: [
+      "你希望學習怎樣選出最有利的方案，也希望懂得回應受影響的人的顧慮嗎？",
+      "如果大家最終仍有不同意見，幫助彼此理解理由已能讓你滿足嗎？",
+      "用分析結果決定優先次序時，你想有多少機會親身聽取受影響人士的意見？",
+      "一個決定令整體表現改善時，你怎樣留意哪些人可能反而承受更大壓力？",
+    ],
+    en: [
+      "As well as learning to select a proposal, how much do you want to understand the concerns of those affected?",
+      "If a group still disagrees, would helping people understand each other's reasoning feel satisfying in itself?",
+      "When setting priorities from evidence, how much direct contact do you want with the people affected?",
+      "When a decision improves overall results, how can you tell who might be carrying more of the burden?",
+    ],
+  },
+  ERA: {
+    tc: [
+      "如果你要對團隊的實際成果負責，能否自行構思設計，會影響學習動力嗎？",
+      "決定大家一起做甚麼和決定成品的風格，哪一項對你更有吸引力？",
+      "你較想帶隊實現既定設計，還是連成果的外觀和使用方式也由你參與決定？",
+      "為了保留令成果與眾不同的特色，你願意讓團隊多花多少時間試做？",
+    ],
+    en: [
+      "If you led a practical team, would the freedom to design the result make you more eager to learn?",
+      "Which role appeals more, choosing what everyone will make or shaping its style?",
+      "Do you want to lead delivery of an existing design or also shape how the result looks and works?",
+      "How much extra time for experimentation is a distinctive feature worth to your team?",
+    ],
+  },
+  ERC: {
+    tc: [
+      "比較不同實習機會時，有權安排資源和進度會比單純參與操作更吸引你嗎？",
+      "領導一項實用活動時，有一套穩定的做法會令你更自在，還是限制臨場發揮？",
+      "你想多處理現場的突發變化，還是有權建立一套長期運作的制度？",
+      "哪些決定經常要等你批准，其實已有足夠清晰的準則讓同事自行處理？",
+    ],
+    en: [
+      "Would a placement with responsibility for resources and timing interest you more than practical work alone?",
+      "When leading a practical activity, would a routine help you relax or restrict your freedom to adapt?",
+      "Would you prefer to make decisions as conditions change or set up systems for dependable operations?",
+      "Which decisions still wait for your approval even though colleagues have clear criteria to act on their own?",
+    ],
+  },
+  ERI: {
+    tc: [
+      "學習帶領實務工作時，你有多想先比較各種方法的成效才作決定？",
+      "帶人一起動手時，你會享受找出成效差異，還是只要大家做到目標便滿足？",
+      "你希望有多大決策權，又想花多少時間親自了解現場問題的成因？",
+      "哪些決定可以憑現場經驗立即作出，哪些值得多花時間查證？",
+    ],
+    en: [
+      "When learning to lead practical work, how interested are you in comparing results before you choose a method?",
+      "When leading practical work, do you enjoy investigating differences in results as much as reaching the goal?",
+      "How much authority do you want to make decisions and how much time to investigate problems first-hand?",
+      "Which decisions can you make from experience on the ground and which need more investigation?",
+    ],
+  },
+  ERS: {
+    tc: [
+      "學習管理前線工作時，你也想學懂怎樣協助經驗較淺的人逐步獨立嗎？",
+      "有機會讓初學者逐漸獨立，會比帶領熟手追求更高水平更吸引你嗎？",
+      "你希望負責現場成果之餘，還有多少時間親自指導經驗較少的同事？",
+      "哪些工作即使自己做得較快，也值得留給同事累積獨立處理的經驗？",
+    ],
+    en: [
+      "When learning to manage practical work, how keen are you to help less experienced people become independent?",
+      "Would you enjoy helping beginners grow independent more than leading experienced people towards a higher standard?",
+      "Alongside responsibility for results, how much time do you want to coach less experienced colleagues?",
+      "Which tasks are worth letting colleagues handle independently even if you could finish them faster?",
+    ],
+  },
+  ESA: {
+    tc: [
+      "學習鼓勵別人參與時，有自由嘗試新講法或新形式，對你有多重要？",
+      "你會否特別享受以自己的創意，讓意見不同的人都找到參與的方式？",
+      "你想帶領已有共識的團隊，還是發掘新方式讓持不同意見的人合作？",
+      "哪些溝通方式能讓同事提出不同意見，而不只回應你已經提出的方向？",
+    ],
+    en: [
+      "When learning to involve others, how much do you value the freedom to experiment with new forms of communication?",
+      "Would you enjoy inventing ways for people with different views to feel they have a part to play?",
+      "Would you prefer to lead a like-minded team or find ways for people with different views to work together?",
+      "Which ways of communicating invite colleagues to propose alternatives as well as respond to your ideas?",
+    ],
+  },
+  ESC: {
+    tc: [
+      "除了學習激勵同伴，你也想掌握怎樣公平分工和定期跟進嗎？",
+      "讓同伴各展所長之餘，你也願意長期維持清晰公平的分工嗎？",
+      "你想以推動團隊投入為主，還是也喜歡長期跟進每個人的職責和進度？",
+      "跟進團隊進度時，哪些安排有助同事主動承擔，哪些令他們事事等你批准？",
+    ],
+    en: [
+      "Alongside learning to motivate people, would you enjoy studying how to assign work fairly and follow up?",
+      "Would you enjoy keeping responsibilities clear and fair as much as encouraging others to use their strengths?",
+      "Would you prefer to focus on motivating people or also follow up on individual commitments over time?",
+      "Which progress checks encourage ownership and which make colleagues wait for your approval?",
+    ],
+  },
+  ESI: {
+    tc: [
+      "了解不同帶領方式對成員的影響，會令你比單純學習管理技巧更投入嗎？",
+      "帶領同伴成長時，探究每個人的動力有何不同，對你有多大吸引力？",
+      "你希望職位讓你集中培育團隊，還是能同時研究影響團隊表現的原因？",
+      "同事未達目標時，怎樣分辨他需要指導，還是工作條件妨礙了發揮？",
+    ],
+    en: [
+      "Would studying how leadership affects people interest you as much as learning leadership techniques?",
+      "When helping others develop, how interested are you in understanding what motivates each person?",
+      "Would you prefer a focus on team development or also a chance to investigate what affects performance?",
+      "When a colleague falls short of a goal, what points to a need for coaching or a change in working conditions?",
+    ],
+  },
+  ESR: {
+    tc: [
+      "學習帶領別人提供支援時，你多想保留親自處理實際困難的機會？",
+      "推動大家互相支援時，能親身參與實際工作，會否增加你投入的意願？",
+      "你想以訂立團隊目標為主，還是希望有固定時間與同事一起做前線工作？",
+      "哪些困難需要你親自落手幫忙，哪些只要讓同事有足夠資源便能解決？",
+    ],
+    en: [
+      "When learning to lead others, how important is a chance to work directly on people's practical difficulties?",
+      "When encouraging others to help one another, would doing some of the practical work keep you more involved?",
+      "Do you prefer to focus on team goals or reserve regular time to work alongside colleagues on the front line?",
+      "Which problems need your hands-on help and which could colleagues solve with the right resources?",
+    ],
+  },
+  IAC: {
+    tc: [
+      "整理資料來源會幫你發展新觀點，還是令你覺得探索受限制？",
+      "按自己喜歡的方式整理所見所想，會幫助你發現新觀點嗎？",
+      "除了自由探索，你需要多少有系統的資料和時間安排才能專心研究？",
+      "你現有的分類方法能容納新的解釋，還是會令你忽略不合預期的發現？",
+    ],
+    en: [
+      "Does organising your sources help you develop a fresh interpretation or make enquiry feel restrictive?",
+      "Does organising ideas in your own way help you discover interpretations you would otherwise miss?",
+      "Alongside freedom to explore, how much structure in your information and schedule helps you concentrate?",
+      "Do your categories leave room for new interpretations or make it harder to notice surprising findings?",
+    ],
+  },
+  IAE: {
+    tc: [
+      "你希望功課着重提出新見解，還是同時要求你說服別人認真考慮它？",
+      "有了自己的解讀後，你較想繼續發掘其他可能，還是爭取別人認同？",
+      "你希望職位容許你提出新見解，也讓你負責說服別人採用嗎？",
+      "推介自己最看好的解釋時，你是否同樣願意說明它解答不了的問題？",
+    ],
+    en: [
+      "Would you prefer to be assessed on originality alone or also on making a persuasive case for your idea?",
+      "Once you have an original interpretation, would you rather explore alternatives or win support for it?",
+      "Would you like responsibility for persuading others to use an idea as well as developing it?",
+      "When advocating an interpretation you favour, how willing are you to explain what it leaves unanswered?",
+    ],
+  },
+  IAR: {
+    tc: [
+      "有機會親手把自己的解讀變成作品，會令你更願意鑽研理論嗎？",
+      "了解一個題材後，親手創作能否讓你發現閱讀時想不到的新問題？",
+      "如果工作主要要求你研究和構思，很少親手做出成果，你會感到滿足嗎？",
+      "把想法做成實物時，你最想驗證甚麼，哪些細節可以稍後才處理？",
+    ],
+    en: [
+      "Would a chance to make something that expresses your own interpretation draw you further into the theory?",
+      "Does making something inspired by your research raise questions you would miss through reading alone?",
+      "How satisfying would an ideas and research role be if you rarely got to make anything yourself?",
+      "What do you most need to learn from making an idea tangible, and which refinements can wait?",
+    ],
+  },
+  IAS: {
+    tc: [
+      "學到複雜的新概念後，你有多想找到能讓初學者也明白的講法？",
+      "深入了解一個題材後，你有多想找到能讓別人也感興趣的表達方式？",
+      "你希望研究成果供同行深入探討，還是有機會親自向初學者解釋？",
+      "你覺得精彩的解釋，有沒有回應對方真正不明白的地方？",
+    ],
+    en: [
+      "Once you grasp a difficult idea, how interested are you in finding a way to make it clear to a beginner?",
+      "How much do you enjoy finding a way to make a subject you study fascinating to someone else?",
+      "Would you rather explore findings with specialists or have time to explain the ideas to newcomers?",
+      "How well does the explanation you find most interesting address what the other person actually finds confusing?",
+    ],
+  },
+  ICA: {
+    tc: [
+      "學習分析資料時，能按自己的想法呈現發現，會增加你對題材的興趣嗎？",
+      "探索規律時，有空間用自己喜歡的方式呈現發現，會增加多少樂趣？",
+      "你希望工作止於準確分析，還是有空間自行設計怎樣呈現重要發現？",
+      "你最希望別人注意的規律，會否令同樣重要的差異變得不明顯？",
+    ],
+    en: [
+      "When learning to analyse information, does freedom to present your findings in your own way add to the appeal?",
+      "How much do you enjoy choosing how to present a pattern once you have uncovered it?",
+      "Do you want to focus on accurate analysis or also have creative control over how the findings are presented?",
+      "Could highlighting the pattern you find most interesting make important differences less visible?",
+    ],
+  },
+  ICE: {
+    tc: [
+      "你想學會有條理地分析問題，也想練習根據分析帶領大家作決定嗎？",
+      "察覺新規律後，你多想推動同好一起繼續追查？",
+      "有機會運用分析影響工作優次，對你選擇研究職位有多重要？",
+      "哪些發現值得立即建議團隊跟進，哪些暫時只需要繼續觀察？",
+    ],
+    en: [
+      "Beyond organising evidence, would you enjoy learning to lead a group towards a decision based on it?",
+      "After spotting a pattern, how keen would you be to persuade others to investigate it with you?",
+      "How much would a chance to influence priorities through your analysis affect your choice of research role?",
+      "Which findings justify asking the team to act now, and which deserve further observation?",
+    ],
+  },
+  ICR: {
+    tc: [
+      "學習分析有規律的資料時，你多想親自觀察或量度，了解資料怎樣得來？",
+      "親自觀察得來的資料，會比現成資料更能維持你的好奇心嗎？",
+      "你能接受多少時間分析現成資料，才不會覺得少了親自觀察的機會？",
+      "從數據看到的規律，跟前線實際情況有多吻合？",
+    ],
+    en: [
+      "When learning to analyse patterns, how much do you want to make the observations or measurements yourself?",
+      "Does working with observations you made yourself hold your interest longer than using existing data?",
+      "How much analysis of existing data would you enjoy before missing the chance to observe things first-hand?",
+      "How closely do the patterns in your data match what people experience in practice?",
+    ],
+  },
+  ICS: {
+    tc: [
+      "想到別人會依靠你整理的研究作選擇，你會更想學好查證方法嗎？",
+      "知道別人會用到你查證和整理的資料，會令你更有動力鑽研嗎？",
+      "如果分析結果主要供別人使用，你多想直接了解它如何幫助對方？",
+      "除了準確可靠，資料還欠甚麼，才能讓需要的人有信心作出選擇？",
+    ],
+    en: [
+      "Would knowing that others might rely on your findings make you more interested in learning to check evidence?",
+      "Does knowing someone will use what you have checked and organised make research more rewarding?",
+      "If others use your analysis, how much direct feedback do you want about the difference it makes to them?",
+      "Beyond accuracy, what would help someone feel confident using your findings to make a choice?",
+    ],
+  },
+  IEA: {
+    tc: [
+      "解釋一項有根據的判斷時，找出有創意又能說服人的講法，對你有多吸引？",
+      "你較享受找出有力的證據，還是構思令人重新思考的表達方式？",
+      "你最希望職位給你自由選擇分析方向，還是自由構思如何說服別人？",
+      "當表達方式很有感染力，你怎樣確保聽眾也看得清楚證據的局限？",
+    ],
+    en: [
+      "When defending a conclusion, how much do you enjoy finding an original way to persuade others?",
+      "Which interests you more, finding convincing evidence or finding an original way to make people reconsider?",
+      "Where would you value more freedom, choosing the direction of analysis or shaping how to persuade others?",
+      "When a presentation is persuasive, how can you make the limits of the evidence equally clear?",
+    ],
+  },
+  IEC: {
+    tc: [
+      "比較不同方案時，有明確的準則讓你交代判斷過程，會令你學得更投入嗎？",
+      "有系統地累積證據，會令你更享受討論和說服別人的過程嗎？",
+      "你希望有清晰的決策準則，還是有更多空間自行判斷哪種證據最重要？",
+      "有人質疑你提出的方案時，哪些假設值得重新查證，哪些判斷已經有足夠根據？",
+    ],
+    en: [
+      "Would you enjoy comparing options more if clear criteria helped you explain the reasoning behind your choice?",
+      "Would building up evidence over time add to the pleasure of debating an idea and persuading others?",
+      "Would you prefer explicit decision criteria or more freedom to judge which evidence matters most?",
+      "If someone challenges your proposal, which assumptions need review and which conclusions have enough support?",
+    ],
+  },
+  IER: {
+    tc: [
+      "判斷哪項建議最有理據後，還要親自試過才覺得真正學懂嗎？",
+      "要影響別人的看法，親自驗證過的發現對你有多重要？",
+      "工作讓你提出有根據的建議後，你還希望親自測試實行效果嗎？",
+      "甚麼實際結果會令你重新考慮一項原本很有把握的建議？",
+    ],
+    en: [
+      "Once you know which proposal has the strongest evidence, do you want to test it yourself before moving on?",
+      "How important is it to have first-hand evidence before you try to change someone’s mind?",
+      "After recommending a course of action, how keen would you be to test its practical effects yourself?",
+      "What practical outcome would make you reconsider a recommendation you had confidently defended?",
+    ],
+  },
+  IES: {
+    tc: [
+      "在需要分析和決策的課程中，你也想學習怎樣幫助別人理解取捨嗎？",
+      "帶領大家探索問題時，見到別人逐漸明白，會令你更想投入嗎？",
+      "分析工作如果也要經常協助別人權衡選擇，會令你更期待上班嗎？",
+      "你給對方的建議有多少來自分析結果，又有多少來自你自己重視的條件？",
+    ],
+    en: [
+      "When learning to analyse decisions, would you also like to help other people understand the trade-offs?",
+      "When you lead an enquiry, does seeing someone else understand the issue make you want to continue?",
+      "Would you enjoy an analytical job more if you often helped other people weigh decisions themselves?",
+      "How much of your advice comes from the evidence and how much reflects what you personally value?",
+    ],
+  },
+  IRA: {
+    tc: [
+      "學習驗證一個解釋時，你希望跟隨成熟的方法，還是構思新的驗證方式？",
+      "親身驗證一個想法之後，還有多少樂趣來自構思自己的做法？",
+      "你想親自設計研究方法，還是希望有成熟的方法讓你專心探索新問題？",
+      "甚麼時候改用新方法能令結果更可信，甚麼時候沿用原來的方法更方便比較？",
+    ],
+    en: [
+      "When testing an explanation, would you rather learn an established method or invent a new test?",
+      "After testing an idea for yourself, how much enjoyment comes from inventing a method of your own?",
+      "Would you prefer to design your own tests or use established methods to explore new questions?",
+      "When would a new method improve the evidence and when would a familiar one make comparisons more useful?",
+    ],
+  },
+  IRC: {
+    tc: [
+      "親自驗證想法時，嚴謹的紀錄要求會幫助你思考，還是令探索失去樂趣？",
+      "你喜歡長期觀察和累積證據，還是解開一個疑問後就想轉換題材？",
+      "嚴格的研究程序會讓你更有信心，還是令你擔心沒有時間追查意外發現？",
+      "哪些紀錄真正幫助你驗證推論，哪些花了時間卻很少派上用場？",
+    ],
+    en: [
+      "When testing an idea yourself, does careful record keeping help you think or take the fun out of discovery?",
+      "Do you enjoy gathering evidence over time or does solving one question make you ready for a new subject?",
+      "Would rigorous procedures reassure you or leave too little room to pursue unexpected findings?",
+      "Which records help you test an explanation, and which take time but rarely help you draw a conclusion?",
+    ],
+  },
+  IRE: {
+    tc: [
+      "在探究過程中，有權決定要驗證哪個問題，對你的學習動力有多重要？",
+      "哪種滿足感較持久，親自驗證想法，還是令別人願意採用你的發現？",
+      "你希望有權決定研究方向，還是寧願專心親自查證，讓別人決定優次？",
+      "有了初步結果後，還要排除哪些可能，才值得建議團隊採取行動？",
+    ],
+    en: [
+      "How important is having a say in which question gets tested to your motivation to learn?",
+      "Which stays with you longer, testing an idea yourself or getting others to act on your findings?",
+      "Do you want to set research priorities or would you prefer more time to test ideas yourself?",
+      "What other explanations would you want to rule out before recommending action on an early result?",
+    ],
+  },
+  IRS: {
+    tc: [
+      "了解一個原理能怎樣解決別人的實際困難，會否令你對理論更感興趣？",
+      "弄懂一個現象後，跟別人分享發現會令你有更多好奇心嗎？",
+      "研究工作如果很少接觸受影響的人，你會覺得少了哪一份滿足感？",
+      "跟人解釋研究發現之前，你知道對方正面對甚麼實際選擇嗎？",
+    ],
+    en: [
+      "Does seeing how a principle could solve someone's practical difficulty make the theory more interesting?",
+      "Does helping someone make sense of a discovery leave you with new questions of your own?",
+      "What would you miss if a research role gave you little contact with the people your findings could help?",
+      "Before explaining your findings, how clear are you about the decision the other person needs to make?",
+    ],
+  },
+  ISA: {
+    tc: [
+      "學習理解不同人的經驗時，能自行選擇表達所學的方式，對你重要嗎？",
+      "跟人分享知識時，你會特別享受找出自己獨有的表達方式嗎？",
+      "工作中可以自行選擇如何向不同的人解釋研究結果，對你有多重要？",
+      "為了讓人更容易明白，你願意簡化到甚麼程度，同時保留重要的例外？",
+    ],
+    en: [
+      "When exploring different people's experiences, how important is choosing how to express what you learn?",
+      "When sharing what you know, how much of the pleasure comes from finding your own way of explaining it?",
+      "How much freedom do you want to adapt the way you explain research to people with different needs?",
+      "How much can you simplify an explanation without losing exceptions that matter to the person listening?",
+    ],
+  },
+  ISC: {
+    tc: [
+      "比較個人經驗時，你想學會怎樣有系統地找出共同需要嗎？",
+      "把大家的經驗整理成日後可以參考的知識，對你有多大吸引力？",
+      "你喜歡有充分時間了解個別經歷，也願意花多少時間整理和追蹤資料？",
+      "當個別經驗跟大部分紀錄不同時，還需要了解甚麼才可以解釋這個差異？",
+    ],
+    en: [
+      "When comparing people's experiences, would you enjoy learning a systematic way to identify shared needs?",
+      "How rewarding would it be to organise what people learn together so they can use it again?",
+      "How much time would you want for individual conversations alongside organising and following up information?",
+      "If one person's experience differs from the pattern in your records, what else would you want to understand?",
+    ],
+  },
+  ISE: {
+    tc: [
+      "如果研究結果可以用來爭取改善支援，你會更想投入學習嗎？",
+      "你較喜歡加入有深度的討論，還是主動帶領大家探索一個問題？",
+      "你想專注了解人的處境，還是也希望有權推動團隊改變服務方式？",
+      "爭取改善服務時，你怎樣確定自己的主張跟當事人最重視的需要一致？",
+    ],
+    en: [
+      "Would you be more motivated to study a problem if the findings could strengthen a case for better support?",
+      "Would you rather join a thoughtful discussion or take the lead in deciding what the group explores?",
+      "Would a role studying people's circumstances be enough or would you also want a say in how services change?",
+      "When you argue for change, how do you know it reflects the priorities of those most affected?",
+    ],
+  },
+  ISR: {
+    tc: [
+      "研究人的需要時，親自接觸和嘗試提供支援，對你有多大學習價值？",
+      "討論一個問題時，能夠跟對方一起親身驗證，會增加多少樂趣？",
+      "了解別人的需要後，你想親自試行支援方法，還是集中評估甚麼方法有效？",
+      "哪些推論值得親自向當事人核實，才決定應該提供甚麼協助？",
+    ],
+    en: [
+      "When studying people's needs, how much would you value direct experience of providing support?",
+      "How much more satisfying is a discussion when you can test an explanation together?",
+      "After studying a need, would you rather provide practical support yourself or evaluate different approaches?",
+      "Which assumptions about a person's needs should you check with them before offering practical help?",
+    ],
+  },
+  RAC: {
+    tc: [
+      "清晰的技術要求會帶給你創作的信心，還是令你太着意符合標準？",
+      "固定的練習方式能讓你更專心創作，還是容易令你失去新鮮感？",
+      "你希望工作既有穩定的質素要求，又有多少空間讓你決定造型和做法？",
+      "哪些細節值得每次保持一致，哪些變化反而能令作品更有特色？",
+    ],
+    en: [
+      "Do clear technical requirements give you creative confidence or make you focus too much on meeting the standard?",
+      "Does a regular way of practising free you to create or make the craft feel too predictable?",
+      "Alongside reliable quality standards, how much control do you want over style and technique?",
+      "Which details need consistency, and where would variation give the work more character?",
+    ],
+  },
+  RAE: {
+    tc: [
+      "你希望學習成果主要按手藝評價，還是也想練習說明設計的價值？",
+      "自己選擇創作方向和讓人認同作品，哪方面更能令你堅持下去？",
+      "如果職位也要推廣自己的作品，你會覺得多了發揮空間，還是少了創作時間？",
+      "當容易得到認同的做法跟個人風格有距離，你願意調整到甚麼程度？",
+    ],
+    en: [
+      "Would you prefer feedback on craft alone or also on how well you explain the value of your design?",
+      "What keeps you going longer, choosing your own style or seeing others get behind your work?",
+      "Would promoting what you make add welcome influence or take time from the craft you enjoy?",
+      "How far would you adapt your own style to make your work easier for others to accept?",
+    ],
+  },
+  RAI: {
+    tc: [
+      "創作遇到瓶頸時，了解材料和手法的原理，能否令你重拾興趣？",
+      "除了享受親手創作，你有多想弄懂不同手法為何會產生不同效果？",
+      "如果工作只容許按樣製作，很少有機會試驗新手法，你會失去多少興趣？",
+      "進一步試驗可以改善成品的哪一點，還是主要滿足你對手法的好奇心？",
+    ],
+    en: [
+      "When a creative skill gets difficult, would studying how materials or techniques work revive your interest?",
+      "How much do you enjoy working out why different techniques produce different creative effects?",
+      "How much appeal would a creative job lose if it offered little time to experiment with techniques?",
+      "What could further experimentation improve for the person using the work, beyond satisfying your own curiosity?",
+    ],
+  },
+  RAS: {
+    tc: [
+      "學習製作時，知道誰會使用成品、他們有甚麼需要，會改變你的投入程度嗎？",
+      "為某個人而創作，會讓你更投入，還是減少自由發揮的樂趣？",
+      "你較想親自聽取用家的需要，還是依照別人整理好的要求專心製作？",
+      "按對方的喜好調整作品時，哪些技術或設計原則值得你堅持？",
+    ],
+    en: [
+      "When learning to make something, how much does knowing who will use it and what they need matter to you?",
+      "Does making something for another person add meaning or take away some of the creative freedom?",
+      "Would you prefer direct contact with users or more time to make something from a brief prepared by others?",
+      "When adapting work to someone's preferences, which standards of craft or design would you protect?",
+    ],
+  },
+  RCA: {
+    tc: [
+      "練習準確地完成一項工作時，你希望哪些細節仍可以自行設計？",
+      "有明確標準的技藝，還要容許你自由發揮到甚麼程度才有趣？",
+      "在標準嚴謹的工作中，可以自行設計哪些細節，才令你覺得仍有創作空間？",
+      "如何分辨值得保留的個人特色和會令質素不穩定的變化？",
+    ],
+    en: [
+      "When learning to work accurately, how much freedom would you like to design the details yourself?",
+      "How much room for personal style would you want in a skill with clear standards?",
+      "In a highly standardised job, which details would you still want to design yourself?",
+      "How do you distinguish a personal touch worth keeping from variation that makes quality less reliable?",
+    ],
+  },
+  RCE: {
+    tc: [
+      "學習按規格完成實務工作時，你也想負責協調大家的進度嗎？",
+      "除了自己穩定進步，你也享受決定大家共同追求甚麼目標嗎？",
+      "你較想負責自己作品的質素，還是也想決定團隊怎樣達到共同標準？",
+      "哪些質素要求需要你親自把關，哪些可由團隊自行檢查和改善？",
+    ],
+    en: [
+      "When learning to meet practical standards, would you enjoy taking responsibility for the group's progress?",
+      "Beyond steady personal progress, would you enjoy setting a practical goal for other people too?",
+      "Would you prefer responsibility for your own quality or a say in how the team meets a shared standard?",
+      "Which standards call for your personal oversight and which can the team maintain on its own?",
+    ],
+  },
+  RCI: {
+    tc: [
+      "有了清晰的標準後，你還想學懂標準背後的原因，才覺得掌握了技術嗎？",
+      "進步慢下來時，找出原因本身還能令你享受練習嗎？",
+      "你希望工作着重準確執行，還是也給你時間探究偶爾出現的偏差？",
+      "一次偏差值得深入追查，還是要等它形成規律才投入更多時間？",
+    ],
+    en: [
+      "Do you need to understand why a standard exists before you feel you have mastered the practical skill?",
+      "When progress slows, is working out why rewarding enough to keep you practising?",
+      "Do you want a role focused on precision alone or time to investigate occasional variations too?",
+      "Is one variation worth investigating or would a recurring pattern justify the extra time?",
+    ],
+  },
+  RCS: {
+    tc: [
+      "跟同學分享一套可靠的做法，會令你更願意反覆練好基本功嗎？",
+      "自己掌握了穩定的做法後，分享心得會令你更享受這項興趣嗎？",
+      "除了按規格完成工作，你想花多少時間指導別人掌握同樣的技巧？",
+      "如果同事用另一種方法也能穩定達標，你會願意讓他保留自己的做法嗎？",
+    ],
+    en: [
+      "Would sharing a reliable method with other learners make repeated practice feel more worthwhile?",
+      "Once you have a reliable method, would passing it on make the activity more enjoyable?",
+      "Beyond meeting a standard yourself, how much time would you like for teaching others the same skill?",
+      "If a colleague meets the standard reliably in another way, how comfortable are you letting them keep that method?",
+    ],
+  },
+  REA: {
+    tc: [
+      "學習主導實務工作時，你希望有多少空間發展自己的設計風格？",
+      "如果實際成果由你負責，你也希望由自己決定作品的風格嗎？",
+      "你較想主導製作方式，還是同時對創意方向有決定權？",
+      "當你有明確的設計想法，還會在哪些地方讓同事試用自己的做法？",
+    ],
+    en: [
+      "When learning to take charge of practical work, how much freedom do you want to develop a design style?",
+      "If you take charge of the practical result, how much say do you also want over the style?",
+      "Would you be satisfied directing production or do you also want a say in the creative direction?",
+      "When your design vision is clear, where can others still experiment with their own methods?",
+    ],
+  },
+  REC: {
+    tc: [
+      "如果實習還要你管理時間和資源，會令你更投入還是分散學習技術的注意力？",
+      "親手完成一件事和掌握整個過程的進度，哪種感覺最令你回味？",
+      "管理預算、進度和風險會令你更享受實務工作，還是令你離技術愈來愈遠？",
+      "哪些要求是確保成果所必需，哪些只是令你覺得一切在掌握之中？",
+    ],
+    en: [
+      "Would managing time and resources on a placement add to your interest or distract from learning the craft?",
+      "Do you most enjoy the hands-on result or the sense of keeping the whole effort on track?",
+      "Would managing costs, timing and risk add to the appeal of practical work or pull you away from it?",
+      "Which controls protect the result and which mainly make you feel that everything is under control?",
+    ],
+  },
+  REI: {
+    tc: [
+      "在實務學習中，評估不同做法的成效，和決定大家用哪一種，哪樣更吸引你？",
+      "有權決定做法時，你較享受即時嘗試，還是先了解哪種做法最有效？",
+      "比較實務主管職位時，你願意為了有更多決定權而減少親自查證的時間嗎？",
+      "哪項新資料足以令你改變原定做法，即使團隊已經投入不少時間？",
+    ],
+    en: [
+      "In practical training, would you prefer comparing approaches or taking responsibility for choosing one?",
+      "When the method is up to you, do you prefer getting started or finding out what is likely to work best?",
+      "In a supervisory role, would you trade time to investigate problems yourself for more authority over decisions?",
+      "What new evidence would make you change a practical decision after the team has invested time in it?",
+    ],
+  },
+  RES: {
+    tc: [
+      "實習若要兼顧工作進度和初學者的需要，你最想學好哪一方面？",
+      "帶領大家一起動手時，同伴愈來愈有信心，會給你多少滿足感？",
+      "如果晉升後較少機會親手示範和培育新人，你還會想走管理路線嗎？",
+      "趕進度時，哪些工作值得留給初學者練習，即使自己做會快一點？",
+    ],
+    en: [
+      "What would you most want to learn on placement, keeping work on track or supporting less experienced people?",
+      "When you lead a practical activity, how much does seeing others gain confidence matter to you?",
+      "Would promotion still appeal if it meant fewer opportunities to demonstrate skills and coach newcomers?",
+      "Which responsibilities are worth letting beginners practise even when doing the work yourself would be quicker?",
+    ],
+  },
+  RIA: {
+    tc: [
+      "學懂一個實用原理後，你想跟着示範練習，還是試出自己的一套做法？",
+      "如果技巧已經純熟，還有多少創作空間才值得你繼續鑽研？",
+      "兩份工作都能發揮技術時，你會為了有更多設計自由而放棄甚麼？",
+      "遇到功能和外觀難以兼顧時，哪些要求必須達到，哪些可以留給個人品味決定？",
+    ],
+    en: [
+      "Once you understand a practical principle, would you rather follow a demonstration or develop your own method?",
+      "Once you master a technique, how much creative freedom would keep you interested?",
+      "If two roles use your technical skills, what would you trade for more design freedom?",
+      "Where function and style compete, which requirements are essential and where is there room for taste?",
+    ],
+  },
+  RIC: {
+    tc: [
+      "你較喜歡憑手感判斷進步，還是有清楚的紀錄讓你比較不同做法？",
+      "同樣練習一門技藝，能夠穩定地重現好表現，對你有多重要？",
+      "你較想處理每次都不同的難題，還是找出令工作質素穩定的方法？",
+      "甚麼情況值得統一做法，甚麼情況要容許同事按現場需要自行判斷？",
+    ],
+    en: [
+      "Would you rather judge your progress by feel or use consistent records to compare different methods?",
+      "How much of the pleasure of practice comes from being able to get a good result consistently?",
+      "Would you prefer a different practical problem each time or a chance to make results more consistent?",
+      "Which decisions need a common standard and where should colleagues use their own practical judgement?",
+    ],
+  },
+  RIE: {
+    tc: [
+      "如果可以親自驗證做法，也要說服別人採用，你會更期待哪部分？",
+      "找出更有效的做法後，你有多想說服其他人也試用？",
+      "如果只能提出改善建議，最後由別人決定是否採用，你會感到滿足嗎？",
+      "你已經知道改動有效，但要讓同事願意跟隨，還需要回應他們哪些顧慮？",
+    ],
+    en: [
+      "Would you look forward more to testing an approach yourself or to convincing others to adopt it?",
+      "After discovering a better method, how much pleasure would you get from persuading others to try it?",
+      "Would you enjoy developing improvements if someone else always decided whether to adopt them?",
+      "Even when a change works, what concerns might stop colleagues from adopting it?",
+    ],
+  },
+  RIS: {
+    tc: [
+      "學習實用技巧時，有機會向別人解釋原理，會令你想學得更深入嗎？",
+      "有人因為你的講解而掌握一門技巧，會令你更想繼續鑽研嗎？",
+      "你希望工作時間有多少用來查明原因，又有多少用來幫人掌握解決方法？",
+      "對方現在最需要你盡快解決問題，還是有時間陪他學懂處理方法？",
+    ],
+    en: [
+      "Would a chance to explain why a practical skill works make you want to study it in more depth?",
+      "Would helping someone understand a skill make you more curious about it yourself?",
+      "How much time would you like for investigating causes and how much for helping people solve problems themselves?",
+      "Does the person need a quick solution now or time with you to learn how to handle it independently?",
+    ],
+  },
+  RSA: {
+    tc: [
+      "學習一門手藝時，能構思自己的示範方式，會否令你更樂於教人？",
+      "同別人一起動手做時，可以各自發揮創意，對你有多重要？",
+      "讓你按個別需要自行設計指導方法，會令一份實務工作吸引多少？",
+      "你最喜歡的示範方式，跟對方覺得最容易掌握的方式有甚麼差別？",
+    ],
+    en: [
+      "Would freedom to invent your own way of demonstrating a skill make you more interested in teaching it?",
+      "How much does it matter that everyone can add a personal touch to a shared hands-on interest?",
+      "How much would the freedom to design your own ways of teaching people add to a practical role?",
+      "Where might your favourite way of demonstrating a skill differ from the way someone finds easiest to learn?",
+    ],
+  },
+  RSC: {
+    tc: [
+      "有機會持續了解別人學得怎樣，會比只示範一次更吸引你嗎？",
+      "一項實用興趣如果有固定伙伴和穩定進度，會更容易讓你長久投入嗎？",
+      "持續跟進同一批人的進展，和即時回應不同人的需要，哪樣更吸引你？",
+      "哪些支援需要你親自跟進，哪些只要交代清楚就可以放心交給同事？",
+    ],
+    en: [
+      "Would seeing how someone's skills develop over time interest you more than giving a single demonstration?",
+      "Would a regular partner and steady progress help you stay interested in a practical skill?",
+      "Would you prefer following the same people's progress or responding to a wider variety of immediate needs?",
+      "Which commitments need your personal follow-up and which could a colleague handle with a clear handover?",
+    ],
+  },
+  RSE: {
+    tc: [
+      "比較實習機會時，你多想由親自助人逐步學會帶領其他人提供支援？",
+      "帶領別人練習的責任會增加你的投入感，還是擠走自己練習的樂趣？",
+      "你想長期親自助人，還是逐漸負責帶領和培訓提供實際支援的人？",
+      "哪些困難需要你帶頭處理，哪些可以留給同事嘗試，讓他們建立信心？",
+    ],
+    en: [
+      "How important is a chance to move from helping people directly to leading others during practical training?",
+      "Would responsibility for leading others add to your enjoyment or crowd out your own practice?",
+      "Would you prefer to keep helping people directly or gradually take charge of training others to do it?",
+      "Which difficulties need your lead, and which could colleagues tackle themselves to build confidence?",
+    ],
+  },
+  RSI: {
+    tc: [
+      "你會想深入了解為甚麼同一種示範對某些人有用，對其他人卻沒有嗎？",
+      "陪別人練習時，了解對方為何遇到困難，對你本身有吸引力嗎？",
+      "你希望有時間了解別人為何遇到困難，還是喜歡快速處理更多實際需要？",
+      "甚麼跡象會提醒你，對方需要另一種支援，而非再聽一次相同的解釋？",
+    ],
+    en: [
+      "How curious are you about why the same practical demonstration helps some learners more than others?",
+      "When practising with someone else, how interested are you in finding out why they get stuck?",
+      "Would you prefer time to understand why someone struggles or more chances to give immediate practical help?",
+      "What signs tell you a different kind of support would help more than another explanation?",
+    ],
+  },
+  SAC: {
+    tc: [
+      "學習用創意回應個別需要時，清晰的進度和跟進方法對你有多重要？",
+      "共同創作時，清楚的分工會令人更自在，還是減少互相啟發的機會？",
+      "你希望有固定時間陪同一批人發展創意，還是較喜歡短期而多變的接觸？",
+      "哪些固定安排令人更願意表達，哪些反而令他們覺得要有標準答案？",
+    ],
+    en: [
+      "When learning creative ways of helping others, how important are a clear sequence and regular follow-up?",
+      "When creating together, would clear roles put you at ease or leave less room to inspire one another?",
+      "Would you prefer regular time with the same people to develop their ideas or varied, shorter engagements?",
+      "Which routines make people feel safe to speak and which suggest there is only one right answer?",
+    ],
+  },
+  SAE: {
+    tc: [
+      "你最想學會陪伴一個人發展創意，還是帶領一群人互相啟發？",
+      "你喜歡陪人發掘自己的創意，也想負責吸引更多人一起參與嗎？",
+      "你更想協助個人發展自己的聲音，還是代表一群人向外界表達訴求？",
+      "幫人把意見說得更有說服力時，怎樣保留他們真正重視的部分？",
+    ],
+    en: [
+      "Would you prefer learning to encourage one person's creativity or leading a group to inspire one another?",
+      "If you enjoy helping others discover their creativity, would you also enjoy encouraging more people to join?",
+      "Would you rather help individuals find their voice or speak up for a group's interests in public?",
+      "When making a message more persuasive, how do you preserve what matters most to the people behind it?",
+    ],
+  },
+  SAI: {
+    tc: [
+      "學習用創意支援別人時，你也想研究為何同一做法對不同人有不同影響嗎？",
+      "跟別人一起創作時，了解甚麼令對方願意表達自己也會吸引你嗎？",
+      "你想直接帶領創作，還是希望職位也讓你研究不同人如何學會表達？",
+      "甚麼反應能幫你判斷，對方是未掌握表達方法，還是未找到想說的內容？",
+    ],
+    en: [
+      "When learning to support people creatively, how much do you want to explore why responses vary?",
+      "When creating with others, are you also curious about what makes someone feel comfortable speaking up?",
+      "Would you like to lead creative activities or also investigate how different people learn to express ideas?",
+      "What tells you whether someone needs a better way to express an idea or more time to decide what to say?",
+    ],
+  },
+  SAR: {
+    tc: [
+      "學習幫助別人表達自己時，你希望有多少機會親身示範創作技巧？",
+      "陪人表達感受時，親手一起創作會令你比單純傾談更投入嗎？",
+      "你想幫人找出表達意念的方式，還是更喜歡陪他們親手完成作品？",
+      "你會在哪一刻停止示範，讓對方按自己的想法完成餘下部分？",
+    ],
+    en: [
+      "When learning to help others express themselves, how much do you want to demonstrate creative skills yourself?",
+      "When helping someone express a feeling, would you enjoy making something together as much as talking?",
+      "Do you prefer helping people find a way to express an idea or working alongside them to make something?",
+      "At what point do you stop demonstrating so the other person can finish in their own way?",
+    ],
+  },
+  SCA: {
+    tc: [
+      "你會否想學習怎樣把複雜程序說得容易理解，讓人更有信心自行處理？",
+      "整理經驗供其他人參考時，你有多想自行設計更易明白的表達方式？",
+      "你希望按統一程序提供穩定服務，還是有空間因應不同人的感受調整溝通方式？",
+      "哪些說法雖然符合程序，卻可能令人不好意思再問下去？",
+    ],
+    en: [
+      "How interested are you in learning to explain complex processes in a way that builds people's confidence?",
+      "When helping others learn from shared experience, how much do you enjoy designing a clearer way to explain it?",
+      "How much freedom would you like to adapt the way you communicate within a consistent service?",
+      "Which parts of your usual explanation might make someone reluctant to ask another question?",
+    ],
+  },
+  SCE: {
+    tc: [
+      "學習提供可靠支援時，你也想練習帶領團隊協調不同需要嗎？",
+      "已經可以穩定地支援同伴後，你想進一步決定大家共同的發展方向嗎？",
+      "你想負責個別跟進，還是也希望有權協調不同部門解決延誤？",
+      "遇到跨部門的需要，怎樣令對方清楚知道誰會跟進，毋須重複交代？",
+    ],
+    en: [
+      "As well as learning to provide reliable support, would you like to lead a team in balancing different needs?",
+      "Once everyone can rely on your support, would you also enjoy setting the group's future direction?",
+      "Would you like to handle individual follow-up or also have authority to resolve delays across teams?",
+      "When several teams are involved, how will the person know who can help without repeating their story?",
+    ],
+  },
+  SCI: {
+    tc: [
+      "持續跟進別人的需要時，你也享受從紀錄中學習辨認細微變化嗎？",
+      "關心同伴能否長期參與之餘，你也享受找出令他們難以堅持的原因嗎？",
+      "你想跟進既定的服務安排，還是也想從長期紀錄判斷何時需要調整？",
+      "甚麼變化值得及早向對方了解，毋須等到下一次例行跟進？",
+    ],
+    en: [
+      "When learning to follow people's needs over time, would you enjoy spotting subtle changes in their records?",
+      "Beyond helping others stay involved, would you enjoy working out why some find it difficult to continue?",
+      "Would you like to coordinate ongoing care or also use records over time to spot when needs change?",
+      "Which changes are worth asking about now instead of waiting for the next scheduled review?",
+    ],
+  },
+  SCR: {
+    tc: [
+      "學習怎樣安排支援時，能親自提供實際協助，會否令課程更有意義？",
+      "讓人得到穩定支援和親自幫忙，哪一種滿足感更令你想繼續參與？",
+      "你想以定期聯絡和安排服務為主，還是希望經常親自協助處理日常需要？",
+      "哪些日常協助仍然必要，哪些已經可以按對方的意願逐步減少？",
+    ],
+    en: [
+      "Would offering direct practical help make a course on organising support feel more meaningful?",
+      "What keeps you involved longer, ensuring people can count on support or helping them directly yourself?",
+      "Would you prefer arranging regular support or often being there to help with everyday needs yourself?",
+      "Which kinds of regular help are still useful and which could you reduce if the person wishes?",
+    ],
+  },
+  SEA: {
+    tc: [
+      "如果學習為別人爭取支持時可以自由構思表達方式，會令你更有動力嗎？",
+      "讓較少參與的人也能發揮創意，會令你更享受帶領大家嗎？",
+      "你較想接觸已有興趣的人，還是設計新方法吸引一直未能參與的人？",
+      "哪些參與方式只吸引本來就活躍的人，哪些讓較少發言的人也有選擇？",
+    ],
+    en: [
+      "Would freedom to experiment with how you communicate make learning to advocate for others more appealing?",
+      "Would finding creative ways for quieter members to contribute make leading others more rewarding?",
+      "Would you rather engage people already interested or devise ways to reach those left out so far?",
+      "Which ways of taking part mainly attract regular contributors and which give quieter people a choice?",
+    ],
+  },
+  SEC: {
+    tc: [
+      "學習帶領團隊幫人時，分配有限的人手和時間是否也是你想掌握的部分？",
+      "如果推動互助也要長期負責協調和跟進，你會更投入還是覺得有壓力？",
+      "你希望工作以聯絡和爭取支援為主，還是一路跟進到承諾兌現為止？",
+      "答應提供額外支援前，哪些承諾已佔用了團隊可以調動的時間？",
+    ],
+    en: [
+      "When learning to lead a team that helps others, how keen are you to study how staff time is allocated?",
+      "Would ongoing responsibility for coordinating support make a shared interest more meaningful or more demanding?",
+      "Do you want to focus on securing support or stay involved until people receive what they were promised?",
+      "Before promising extra support, which commitments already take up the team's available time?",
+    ],
+  },
+  SEI: {
+    tc: [
+      "除了學習推動改變，你也想學會判斷改變是否真的對人有幫助嗎？",
+      "同伴愈來愈投入時，你多想了解究竟是甚麼令他們願意一直參與？",
+      "你希望有多大空間研究服務成效，再決定為哪些需要爭取資源？",
+      "聲音最大的意見和最迫切的需要有出入時，你會聽取哪些人的經驗？",
+    ],
+    en: [
+      "As well as learning to lead change, would you like to study how to tell whether people actually benefit?",
+      "When a group grows more engaged, how curious are you about what keeps people coming back?",
+      "How much time would you like to assess what works before deciding where to seek support?",
+      "When the loudest requests differ from the most pressing needs, whose experience could inform your decision?",
+    ],
+  },
+  SER: {
+    tc: [
+      "學習帶領別人改善服務時，你希望有多少時間親身接觸前線工作？",
+      "帶動大家互相幫忙時，自己也能親手出一分力，對你有多重要？",
+      "你想以動員別人為主，還是希望自己也經常參與前線服務？",
+      "當更多人願意幫手，甚麼工作仍需要你留在前線才能了解真正的需要？",
+    ],
+    en: [
+      "When learning to lead service improvements, how much time would you want to spend doing front-line work?",
+      "When you bring people together to help one another, how much of the practical work do you want to share?",
+      "Would you prefer to focus on recruiting support or to spend part of each week helping people directly?",
+      "As more people get involved, where does staying on the front line help you understand what people need?",
+    ],
+  },
+  SIA: {
+    tc: [
+      "除了探究別人怎樣學習，你也想構思自己的講解方式嗎？",
+      "幫別人理解難題時，你特別享受的是找新講法，還是看見對方明白？",
+      "你想按既定方式提供指導，還是可以按對方的理解方式重新組織內容？",
+      "當你提出另一個看法，對方是否有空間說出與你理解不同的地方？",
+    ],
+    en: [
+      "Beyond studying how people learn, would you enjoy developing your own way of explaining things?",
+      "When helping someone understand, what gives you more pleasure, a fresh explanation or their moment of insight?",
+      "Do you prefer a set approach to guidance or freedom to explain things in ways that suit each person?",
+      "When you offer a new perspective, how much room does the other person have to disagree?",
+    ],
+  },
+  SIC: {
+    tc: [
+      "有系統地比較不同人的經驗，會令你更想了解個別需要嗎？",
+      "交流過後，把有用的知識整理好留給其他人，會令你的興趣更持久嗎？",
+      "你較想深入了解少數人的長期變化，還是接觸較多人的不同需要？",
+      "跟進紀錄還能反映對方目前的需要嗎，哪些判斷值得重新確認？",
+    ],
+    en: [
+      "Would a structured way of comparing people's experiences help sustain your curiosity about individual needs?",
+      "Would keeping useful knowledge available for other learners make a shared interest more rewarding over time?",
+      "Would you rather follow changes in a few people's needs over time or meet a wider range of people?",
+      "How well do your records reflect the person's current needs, and which assumptions are worth revisiting?",
+    ],
+  },
+  SIE: {
+    tc: [
+      "學會了解別人的處境後，你有多想練習運用證據爭取改善服務？",
+      "別人的問題令你好奇時，你多想主動帶領大家一起深入探討？",
+      "除了理解個別需要，你有多想參與決定資源優先用在哪些服務上？",
+      "哪些反覆出現的需要值得向主管反映，哪些仍需先聽取更多人的意見？",
+    ],
+    en: [
+      "After studying people's circumstances, how interested are you in using evidence to argue for better services?",
+      "When another person's question intrigues you, how keen are you to lead a wider discussion?",
+      "Alongside understanding individual needs, how much say do you want in deciding which services get resources?",
+      "Which recurring needs are worth raising with management and which call for more input first?",
+    ],
+  },
+  SIR: {
+    tc: [
+      "要深入了解別人的需要，親身參與實務和研讀分析，哪樣令你更投入？",
+      "聽完別人的疑問後，跟對方一起親手嘗試，會比單純討論更有樂趣嗎？",
+      "你希望專注了解一個人的需要，還是也想陪他試試不同的解決方法？",
+      "了解對方的困難後，怎樣判斷建議是否配合他實際擁有的時間和資源？",
+    ],
+    en: [
+      "When learning about people's needs, do you prefer first-hand practical experience or studying the analysis?",
+      "When someone has a question, do you enjoy trying things together more than discussing possible answers?",
+      "Would you prefer to focus on understanding a person's needs or also help them try out possible solutions?",
+      "Once you understand the difficulty, how do you check whether your advice fits the person's time and resources?",
+    ],
+  },
+  SRA: {
+    tc: [
+      "掌握幫助別人的基本技巧後，你有多想學習按個別需要設計新做法？",
+      "如果能按同伴的需要想出新玩法，你會更期待和他一起練習嗎？",
+      "你重視有一套成熟的教法，還是有空間按每個人的需要設計不同的練習？",
+      "怎樣分辨對方需要另一種示範方式，還是需要更多時間自己試？",
+    ],
+    en: [
+      "After learning the basics of helping others, how much would you like to design new approaches for different needs?",
+      "Would being free to invent ways of practising that suit a partner make a shared hobby more appealing?",
+      "Would you prefer an established teaching method or room to design practice around individual needs?",
+      "How can you tell whether someone needs a different demonstration or more time to try things independently?",
+    ],
+  },
+  SRC: {
+    tc: [
+      "你較想學習如何即時幫人，還是如何安排穩定的跟進，讓對方逐步獨立？",
+      "跟同伴約定固定的練習進度，會令互相幫助變得更有意義，還是更有負擔？",
+      "你想集中解決眼前的困難，還是長期跟進同一批人，直至他們能獨立處理？",
+      "對方已經掌握哪些部分，可以由你定期跟進改為有需要才協助？",
+    ],
+    en: [
+      "Would you prefer learning to help immediately or arranging steady support as someone becomes more independent?",
+      "Would a shared routine make helping each other more satisfying or start to feel like an obligation?",
+      "Do you prefer meeting immediate needs or following the same people over time as they gain independence?",
+      "Where has someone gained enough independence to ask for help as needed instead of relying on regular support?",
+    ],
+  },
+  SRE: {
+    tc: [
+      "在實習中，學習為人爭取資源和直接協助對方，哪一樣更有吸引力？",
+      "你較享受親自陪人學習，還是帶領更多人互相交流實用經驗？",
+      "你希望保留多少親身協助別人的時間，才願意接手統籌更多人的工作？",
+      "哪些支援需要你親自提供，哪些交給同事反而能讓更多人受惠？",
+    ],
+    en: [
+      "On placement, would you rather learn to secure resources for people or provide practical help directly?",
+      "Would you prefer to help one person learn or bring more people together to share practical skills?",
+      "How much direct contact would you want to keep if a role involved coordinating other people's work?",
+      "Which needs call for your direct help and where could involving colleagues help you reach more people?",
+    ],
+  },
+  SRI: {
+    tc: [
+      "學習提供實際支援時，你最想掌握操作技巧，還是判斷需要的方法？",
+      "幫別人掌握實用技巧時，你有多想弄清不同學習方法的成效？",
+      "你想有多少時間直接協助別人，又想有多少時間研究甚麼方法對他們有效？",
+      "一個方法對大部分人都有用時，甚麼跡象會令你為個別人士改變做法？",
+    ],
+    en: [
+      "When learning to give practical support, are you more drawn to the technique or to assessing what someone needs?",
+      "When helping someone learn a practical skill, how much do you enjoy finding out which methods help most?",
+      "How much time do you want for direct support and how much for finding out which methods work best for people?",
+      "When an approach works for most people, what tells you to adapt it for one person?",
+    ],
+  },
+};
+
+export const lifeCases:Record<string,LifeCases> = Object.fromEntries(
+  Object.entries(questions).map(([code,prompts])=>[code,combine(advice[code.slice(0,2)],prompts)]),
+);

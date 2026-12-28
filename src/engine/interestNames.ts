@@ -1,4 +1,4 @@
-import { directions } from "./interestSituations.copy.ts";
+import { characterQuestions } from "./characterQuestions.copy.ts";
 import { series, combinations } from "./interestNames.copy.ts";
 import { categories } from "./characterCategories.ts";
 import { closeInterests } from "./choiceScoring.ts";
@@ -13,13 +13,9 @@ export const profiles = categories.flatMap(category => {
   const series = surnames.get(category.key)!;
   return combinations.filter(p=>p.code.startsWith(category.key)).map(p=>{
     const {code, adjective, summary, third, character, motif} = p;
-    const first=directions.get(code.slice(0,2))!, second=directions.get(code[1]+code[0])!;
-    const example={
-      tc:first.tc.start+"，"+second.tc.start+"，"+third.tc+"。",
-      en:first.en.start+". "+second.en.start+". "+third.en+".",
-    };
+    const question=characterQuestions[code];
     const title = { en: adjective.en + " " + series.noun.en, tc: adjective.tc + series.noun.tc };
-    return {code, category, series, title, summary, third, example, character, motif};
+    return {code, category, series, title, summary, third, question, character, motif};
   });
 });
 
@@ -105,11 +101,11 @@ export function describeInterests(ranked: Score[], open: boolean, context?: Char
   } else if (sharedSeries) {
     // A first-place tie cannot supply one leading category or its catchphrase.
     title = sharedSeries.noun;
-    summary = { en: "Your two leading interests are tied. Compare both orders and see where you would start.", tc: "首兩項興趣得分相同。比較兩種次序，想想自己想先試哪一種活動。" };
+    summary = { en: "Your two leading interests are tied. Compare the two orders and consider what you value most.", tc: "首兩項興趣得分相同。比較兩種次序，想想哪一點對你更重要。" };
   } else if (!open) {
     title = topCode.length === 1 ? { en: "One interest stands out", tc: "一個方向特別突出" }
-      : { en: "More than one way to start", tc: "試試不同組合" };
-    summary = { en: "Some interests are tied. Compare the examples and see what you would try first.", tc: "有幾項興趣得分相同。比較各個例子，想想自己最想先試哪一項。" };
+      : { en: "More than one possible match", tc: "試試不同組合" };
+    summary = { en: "Some interests are tied. Compare what each combination might mean to you.", tc: "有幾項興趣得分相同。比較各種組合，想想哪一種最貼近你的經驗。" };
   }
   return {
     topCode, primary:(unique?.code[0] ?? first.key) as Score["key"],

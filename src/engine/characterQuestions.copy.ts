@@ -1,486 +1,125 @@
 import type { Lang } from "../types/career.ts";
 
-// Invite a reader to test the third interest in the character's own scene.
-// An answer is optional. It never assigns a role or changes a ranking.
-export const characterQuestions:Readonly<Record<string, Record<Lang,string>>> = {
-  ACE: {
-    tc:"準備好展覽方案後，親自向場地負責人推介也吸引你嗎？",
-    en:"After preparing the plan, would you look forward to pitching it to the venue?",
-  },
-  ACI: {
-    tc:"照片已經能帶出故事，你還想查出拍攝的確實地點嗎？",
-    en:"If the photo already told the story, would you still want to find the exact location?",
-  },
-  ACR: {
-    tc:"照片次序已定，你也想接手裝裱和掛畫嗎？",
-    en:"Once the order is set, would you like to frame and hang the prints yourself?",
-  },
-  ACS: {
-    tc:"佈展完成後，你也想親自帶年輕觀眾看照片嗎？",
-    en:"After arranging the exhibition, would you like to guide young visitors through the photographs?",
-  },
-  AEC: {
-    tc:"構思獲採納後，編排放映時間也是你想接手的部分嗎？",
-    en:"Once the idea is approved, would you enjoy putting together the screening schedule?",
-  },
-  AEI: {
-    tc:"哪款海報多人喜歡已經知道了，你還想查清楚原因嗎？",
-    en:"Once you know which poster was more popular, would you want to find out why?",
-  },
-  AER: {
-    tc:"有人可以代勞，你還想親手把銀幕架起來嗎？",
-    en:"If someone else offered to set up the screen, would you still want a hand in building it?",
-  },
-  AES: {
-    tc:"如果活動已經籌備好，你還想花時間帶新義工熟習工作嗎？",
-    en:"Once the event is ready, would you enjoy showing a new volunteer what to do?",
-  },
-  AIC: {
-    tc:"剪輯完成後，為街聲分門別類也會帶來滿足感嗎？",
-    en:"Once the edit is done, would you find it satisfying to catalogue the street sounds?",
-  },
-  AIE: {
-    tc:"如果要向人推介這段錄音才能繼續製作，你會期待這一步嗎？",
-    en:"Would pitching the sample to secure a series be a part you would look forward to?",
-  },
-  AIR: {
-    tc:"除了構思聲音效果，調校咪高峰和現場收音也吸引你嗎？",
-    en:"Besides imagining the sound, would you enjoy setting up the microphone and recording on site?",
-  },
-  AIS: {
-    tc:"你更想繼續寫故事，還是留時間回答小朋友聽完後的問題？",
-    en:"Would you rather write another scene or spend time answering the children’s questions about it?",
-  },
-  ARC: {
-    tc:"畫好圖案後，把不同配色整理成一套色辦也有趣嗎？",
-    en:"After drawing the patterns, would you enjoy arranging the colours into a swatch book?",
-  },
-  ARE: {
-    tc:"做出樣辦後，你會想親自向店主提案嗎？",
-    en:"After making the sample, would you like to pitch it to the shop yourself?",
-  },
-  ARI: {
-    tc:"除了袋的外形，你也想研究手挽長短會帶來甚麼分別嗎？",
-    en:"Besides the look of the bag, would you want to investigate the effect of handle length?",
-  },
-  ARS: {
-    tc:"如果朋友喜歡另一款圖案，你還會想陪他試縫嗎？",
-    en:"Would you enjoy helping a friend sew a pattern even if they chose a different design?",
-  },
-  ASC: {
-    tc:"完成漫畫後，你還想按常見問題逐篇分類嗎？",
-    en:"After drawing the comic, would you like to organise the strips by the questions they answer?",
-  },
-  ASE: {
-    tc:"除了親自畫漫畫，你也想說服其他人一起投稿嗎？",
-    en:"Alongside drawing the comic, would you enjoy persuading others to contribute?",
-  },
-  ASI: {
-    tc:"新成員喜歡這篇漫畫，你還想知道它解答了甚麼問題嗎？",
-    en:"If newcomers liked the comic, would you still want to investigate which questions it answered?",
-  },
-  ASR: {
-    tc:"漫畫畫好後，你會期待親手把展板佈置好嗎？",
-    en:"When the comic is drawn, would you look forward to putting the welcome board together?",
-  },
-  CAE: {
-    tc:"展品和標籤都齊備了，你會想接手統籌佈展義工嗎？",
-    en:"Once the prints and labels are ready, would you want to coordinate the volunteers?",
-  },
-  CAI: {
-    tc:"如果年份不詳也可以展出，你還想翻查舊報紙嗎？",
-    en:"If the photo could go on display undated, would you still want to search the archives?",
-  },
-  CAR: {
-    tc:"相片編好號碼後，你會想親手把每個相架掛到合適的位置嗎？",
-    en:"Once the photos are numbered, would you enjoy mounting every frame in its place?",
-  },
-  CAS: {
-    tc:"展覽已有索引，你還會享受陪街坊逐張找舊照片嗎？",
-    en:"Even with an index available, would you enjoy looking through photos with a visitor?",
-  },
-  CEA: {
-    tc:"控制印刷費用時，你會想親自構思另一種佈展方法嗎？",
-    en:"To keep printing costs down, would you enjoy sketching a different exhibition layout?",
-  },
-  CEI: {
-    tc:"即使總開支仍在預算內，你還想查清印刷費相差在哪裏嗎？",
-    en:"Even if the total were within budget, would you want to investigate the printing difference?",
-  },
-  CER: {
-    tc:"完成報價和採購後，你還想在現場跟大家一起裝展板嗎？",
-    en:"After pricing and ordering the materials, would you enjoy installing the panels with the team?",
-  },
-  CES: {
-    tc:"表格和分工安排好後，你想留下來帶新組員做一次嗎？",
-    en:"When the forms and roles are ready, would you enjoy walking a new team member through the process?",
-  },
-  CIA: {
-    tc:"資料已核對好，你會想自己設計月曆上的鳥類圖案嗎？",
-    en:"When the records are checked, would you like to design the bird symbols on the calendar?",
-  },
-  CIE: {
-    tc:"找出記錄方式的差異後，你會想召集各隊商議統一格式嗎？",
-    en:"After identifying inconsistencies, would you want to get all the teams to agree on one form?",
-  },
-  CIR: {
-    tc:"整理紀錄和親身到步道點算，你想把多少時間放在戶外？",
-    en:"How much of the survey would you want to spend counting birds outdoors?",
-  },
-  CIS: {
-    tc:"除了核對紀錄，你也想陪新組員練習填表嗎？",
-    en:"In addition to checking the records, would you like to help a new observer fill one in?",
-  },
-  CRA: {
-    tc:"除了列清單，你也會想把工具的位置畫出來嗎？",
-    en:"As well as making a list, would you enjoy drawing a visual layout for the case?",
-  },
-  CRE: {
-    tc:"流程定好後，你還想負責分派工作和跟進各組嗎？",
-    en:"After planning the setup, would you enjoy assigning jobs and following up with the teams?",
-  },
-  CRI: {
-    tc:"清單核對好後，你會想從以往紀錄找出最常出事的批次嗎？",
-    en:"After checking the inventory, would you want to investigate which batch fails most often?",
-  },
-  CRS: {
-    tc:"看着對方學會自己錄音，會令整理器材這件事更有意思嗎？",
-    en:"Would helping the borrower record independently make preparing the kit more rewarding?",
-  },
-  CSA: {
-    tc:"資料核對無誤後，你也想設計一封更易看懂的確認信嗎？",
-    en:"After checking the details, would you enjoy redesigning the confirmation message?",
-  },
-  CSE: {
-    tc:"除了處理當天預約，你會期待向同事提議新的候補辦法嗎？",
-    en:"Beyond handling the day’s bookings, would you look forward to proposing a new system?",
-  },
-  CSI: {
-    tc:"把空缺補上後，你還想研究哪些時段最容易有人取消嗎？",
-    en:"After filling the open places, would you like to investigate the pattern of cancellations?",
-  },
-  CSR: {
-    tc:"確認預約和解答問題後，你還想接手調校設備嗎？",
-    en:"After confirming the booking and answering questions, would you enjoy adjusting the equipment?",
-  },
-  EAC: {
-    tc:"大家定好宣傳方向後，逐一跟進交稿日期對你有吸引力嗎？",
-    en:"Once everyone agrees on the campaign, would you enjoy keeping track of deadlines?",
-  },
-  EAI: {
-    tc:"如果入場人數達標，你還想知道哪種宣傳最有效嗎？",
-    en:"If all the seats were filled, would you still want to know which campaign worked best?",
-  },
-  EAR: {
-    tc:"分好工作後，你會想留在入口一起動手佈置嗎？",
-    en:"After assigning roles, would you join the crew building the entrance display?",
-  },
-  EAS: {
-    tc:"你會享受一對一陪新主持練習，還是較想統籌整晚活動？",
-    en:"Would you enjoy coaching a new host one to one as much as leading the whole evening?",
-  },
-  ECA: {
-    tc:"落實經費後，你會想參與入口設計，還是交給設計組發揮？",
-    en:"Once funds are agreed, would you enjoy designing the entrance or leave it to the design team?",
-  },
-  ECI: {
-    tc:"展覽沒有超支，你還會想研究哪種宣傳最划算嗎？",
-    en:"If the exhibition stayed in budget, would you still want to investigate which campaign worked best?",
-  },
-  ECR: {
-    tc:"如果預算足夠請人搭架，你還想自己動手做嗎？",
-    en:"If the budget covered hiring a builder, would you still want to assemble the stand yourself?",
-  },
-  ECS: {
-    tc:"除了分配經費，你也有興趣陪第一次管數的義工練習嗎？",
-    en:"Besides allocating funds, would you enjoy showing a new volunteer how to check receipts?",
-  },
-  EIA: {
-    tc:"匯報試行結果時，構思一幅路線圖會令你更期待嗎？",
-    en:"When reporting the trial, would you look forward to illustrating how the route changed?",
-  },
-  EIC: {
-    tc:"比起提出分流建議，你有多想負責往後的記錄安排？",
-    en:"How much would you enjoy setting up the daily record system compared with proposing the change?",
-  },
-  EIR: {
-    tc:"團隊同意分流後，你會想和他們一起在地上貼出路線嗎？",
-    en:"When the team agrees on two queues, would you enjoy marking the routes on the floor?",
-  },
-  EIS: {
-    tc:"試行順利後，你還想逐一教新助手怎樣帶人排隊嗎？",
-    en:"Once the trial runs smoothly, would you enjoy coaching new helpers one at a time?",
-  },
-  ERA: {
-    tc:"分配好人手後，你想決定整排攤位看起來是怎樣的嗎？",
-    en:"After organising the crew, would you also like to decide how the stalls should look together?",
-  },
-  ERC: {
-    tc:"帶隊搭建和逐一記錄進度，哪一部分你更願意長期負責？",
-    en:"Which would you enjoy taking responsibility for regularly, leading the build or keeping the progress log?",
-  },
-  ERI: {
-    tc:"開市後，你想繼續指揮現場，還是停下來研究人流？",
-    en:"Once the market opens, would you enjoy stepping aside to investigate the queue?",
-  },
-  ERS: {
-    tc:"進度順利時，你還會想留時間讓新組員多練一次嗎？",
-    en:"If the build were on schedule, would you set aside time to coach a new member through another try?",
-  },
-  ESA: {
-    tc:"比起主持第一節，你有多想自己構思角色扮演的內容？",
-    en:"How much would you enjoy writing the role-play compared with leading the first session?",
-  },
-  ESC: {
-    tc:"開班後，定期更新義工更表是你願意留下來做的事嗎？",
-    en:"Once the club opens, would you like to keep the weekly rota up to date?",
-  },
-  ESI: {
-    tc:"統籌輔導組之外，你也想翻看練習找出大家共同的難處嗎？",
-    en:"As well as running the club, would you enjoy analysing the learners’ work for recurring problems?",
-  },
-  ESR: {
-    tc:"義工已經到齊，你還想留時間親手做教具嗎？",
-    en:"With the tutors in place, would you like to spend time building a teaching aid?",
-  },
-  IAC: {
-    tc:"完成導賞後，你還想為每段旁白整理出處嗎？",
-    en:"After finishing the walk, would you enjoy cataloguing the source for each part of the narration?",
-  },
-  IAE: {
-    tc:"故事錄好了，爭取讓社區中心採用也會令你興奮嗎？",
-    en:"When the recording is ready, would you enjoy persuading a centre to feature the walk?",
-  },
-  IAR: {
-    tc:"如果已有現成錄音，你還想拿着器材到舊街親自錄一遍嗎？",
-    en:"If recordings were already available, would you still want to take the equipment out on the street?",
-  },
-  IAS: {
-    tc:"完成導賞錄音後，你還想陪一位聽眾邊走邊解答問題嗎？",
-    en:"Once the audio is ready, would you like to walk with a listener and answer their questions?",
-  },
-  ICA: {
-    tc:"找出季節規律後，你還想設計一幅圖把鳥蹤畫出來嗎？",
-    en:"After finding a seasonal pattern, would you enjoy illustrating it for others?",
-  },
-  ICE: {
-    tc:"整理好缺漏後，你想接手召集下一季的調查隊嗎？",
-    en:"Once the gaps are clear, would you want to recruit a survey team for next season?",
-  },
-  ICR: {
-    tc:"如果有足夠的觀鳥紀錄可供分析，你還會想親自到現場點算嗎？",
-    en:"With enough survey data to analyse, would you still want to go out and count the birds?",
-  },
-  ICS: {
-    tc:"除了自己查核，你也想教新手分辨紀錄中的空白和零嗎？",
-    en:"As well as checking the data, would you enjoy explaining the difference between a blank and a zero?",
-  },
-  IEA: {
-    tc:"分流方案已經通過，你想親自設計指示牌嗎？",
-    en:"Once the extra queue is agreed, would you like to design the signs for it?",
-  },
-  IEC: {
-    tc:"第一天的輪候時間縮短了，你願意之後每天都記錄嗎？",
-    en:"If the queue moved faster on day one, would you enjoy keeping daily records for the rest of the trial?",
-  },
-  IER: {
-    tc:"方案獲同意後，親手重新佈置排隊路線也吸引你嗎？",
-    en:"Once the trial is approved, would you want to rearrange the barriers yourself?",
-  },
-  IES: {
-    tc:"除了觀察輪候時間，你想跟第一次來的人走一次新路線嗎？",
-    en:"Besides measuring wait times, would you like to guide a newcomer through the new queue?",
-  },
-  IRA: {
-    tc:"原因弄清楚了，你會想設計一幅讓人一眼看懂的圖嗎？",
-    en:"Once the cause is clear, would you enjoy illustrating how the car turns?",
-  },
-  IRC: {
-    tc:"在幾次試車之間，用同一套方法整理結果會令你更投入嗎？",
-    en:"Would you enjoy recording each run in the same format so you can compare them?",
-  },
-  IRE: {
-    tc:"驗證原因後，你想把結果交給組員，還是主持下一步的決定？",
-    en:"After the test, would you prefer to share the findings or lead the decision on the next part?",
-  },
-  IRS: {
-    tc:"知道答案後，你也享受陪同學慢慢推理的過程嗎？",
-    en:"Once you know the answer, would you enjoy helping a classmate reason it through?",
-  },
-  ISA: {
-    tc:"解釋過數字後，你會想設計另一種圖讓人容易看出差異嗎？",
-    en:"After explaining the figures, would you enjoy designing another way to show the difference?",
-  },
-  ISC: {
-    tc:"除了教人看懂水費單，你想每月更新同一張紀錄表嗎？",
-    en:"Alongside explaining the bill, would you enjoy updating the same log each month?",
-  },
-  ISE: {
-    tc:"弄清楚用水量增加的原因後，你也想動員街坊試一個改善方案嗎？",
-    en:"Once the rise is explained, would you enjoy persuading neighbours to try a change together?",
-  },
-  ISR: {
-    tc:"聽完解釋，對方已明白圖表，你自己還想去讀一次水錶嗎？",
-    en:"When the chart makes sense to the reader, would you still want to take a meter reading yourself?",
-  },
-  RAC: {
-    tc:"如果只做一個袋就夠，你還會享受整理紙樣的過程嗎？",
-    en:"If one bag were enough, would you still enjoy keeping an accurate pattern?",
-  },
-  RAE: {
-    tc:"成品做好後，向別人介紹賣點也令你期待嗎？",
-    en:"Once the bag is finished, would you look forward to making the case for selling it?",
-  },
-  RAI: {
-    tc:"做出喜歡的袋形後，你還想找出哪種布料最能保持原形嗎？",
-    en:"Once you like the shape, would you want to test which fabric holds it best?",
-  },
-  RAS: {
-    tc:"親手縫一個袋和陪別人學縫，哪一部分你更想再做？",
-    en:"Which would you repeat, sewing your own bag or helping someone learn to sew theirs?",
-  },
-  RCA: {
-    tc:"器材已經分類好，你還想為每件設計圖示嗎？",
-    en:"With the equipment sorted, would you want to design a set of icons for it?",
-  },
-  RCE: {
-    tc:"兩隊同時想借機，你會想親自跟他們商量安排嗎？",
-    en:"If two teams wanted the projector at once, would you want to negotiate an arrangement?",
-  },
-  RCI: {
-    tc:"找到一條能用的接線後，你還想查清楚之前為何斷聲嗎？",
-    en:"After finding a working cable, would you still want to know why the sound cut out?",
-  },
-  RCS: {
-    tc:"檢查完器材，留下來陪借用者試接一次也吸引你嗎？",
-    en:"After checking the kit, would you like to stay and help the borrower connect it?",
-  },
-  REA: {
-    tc:"攤位已經穩固實用，你會想再花時間設計招牌嗎？",
-    en:"With a sturdy stall in place, would you want to spend time designing its sign?",
-  },
-  REC: {
-    tc:"市集結束後，你願意負責把零件點算清楚嗎？",
-    en:"Would you enjoy checking every part back in when the market closes?",
-  },
-  REI: {
-    tc:"如果兩款支架都能用，你還會想量度哪款搭得快一點嗎？",
-    en:"If both frames worked, would you want to time which one goes up faster?",
-  },
-  RES: {
-    tc:"除了搭好攤架，你也會享受教下一位檔主收架嗎？",
-    en:"Besides building the stall, would you enjoy teaching the next person to fold it away?",
-  },
-  RIA: {
-    tc:"車子走直後，你會想花時間設計車身圖案嗎？",
-    en:"When the car runs straight again, would you enjoy designing the graphics on it?",
-  },
-  RIC: {
-    tc:"如果下次要再修車，你會樂意保留每次調校的數據嗎？",
-    en:"Would keeping a log of each adjustment make this repair more satisfying for you?",
-  },
-  RIE: {
-    tc:"修好一架車已經足夠，還是你也想爭取全隊採用這個做法？",
-    en:"Would fixing one car be enough, or would you also want to pitch the fix to the team?",
-  },
-  RIS: {
-    tc:"如果伙伴也想學，你會想讓他動手，自己在旁指導嗎？",
-    en:"Would you enjoy guiding a teammate through the repair while they handle the tools?",
-  },
-  RSA: {
-    tc:"示範過一次後，你會想再畫一張讓新手帶走的圖解嗎？",
-    en:"After the demonstration, would you like to draw a guide the learner can take home?",
-  },
-  RSC: {
-    tc:"新手已經學會了，你還想留下一份下次可以照着做的清單嗎？",
-    en:"Once the learner can make the box, would you enjoy leaving a checklist for next time?",
-  },
-  RSE: {
-    tc:"一對一示範後，你還想把這次練習辦成小組活動嗎？",
-    en:"After a one-to-one demonstration, would you enjoy turning it into a group workshop?",
-  },
-  RSI: {
-    tc:"如果新手已經摺到另一個紙盒，你還想檢查上一個為何歪了嗎？",
-    en:"If the learner made a second box successfully, would you still want to find out why the first tilted?",
-  },
-  SAC: {
-    tc:"大家熟悉了環境，你還想整理這些小地圖給下一批新人嗎？",
-    en:"Once the group knows its way around, would you like to sort the maps for the next newcomers?",
-  },
-  SAE: {
-    tc:"你會較享受陪一個人畫畫，還是主持全組的作品分享？",
-    en:"Would you prefer helping one person draw or leading the whole group in sharing their work?",
-  },
-  SAI: {
-    tc:"聽過每個人的介紹後，你還想看看這些圖有甚麼共通點嗎？",
-    en:"After hearing each person’s story, would you enjoy looking for patterns across the drawings?",
-  },
-  SAR: {
-    tc:"大家畫好喜歡的地方後，你會想一起剪貼成一幅地圖嗎？",
-    en:"Once the group has drawn their favourite places, would you enjoy making a map from the drawings?",
-  },
-  SCA: {
-    tc:"除了口頭講解，你會想設計一張讓人帶走的流程圖嗎？",
-    en:"Alongside explaining the booking, would you like to design a guide people can take home?",
-  },
-  SCE: {
-    tc:"當現有時段都不合適，你想代表參加者爭取加開一節嗎？",
-    en:"If no slot worked, would you enjoy making the case for an extra session?",
-  },
-  SCI: {
-    tc:"替這位參加者解決問題後，你還想知道其他人有沒有同樣困難嗎？",
-    en:"Once this person has a booking, would you still want to investigate where others get stuck?",
-  },
-  SCR: {
-    tc:"替人預約好活動室後，你也想親自把場地佈置妥當嗎？",
-    en:"After helping someone book the room, would you like to set it up yourself?",
-  },
-  SEA: {
-    tc:"義工和學生已經配對好，你會期待親自設計一個遊戲嗎？",
-    en:"Once tutors and learners are paired, would you look forward to inventing a game?",
-  },
-  SEC: {
-    tc:"除了跟學生溫習，你也會享受整理每個人的進度表嗎？",
-    en:"Besides tutoring, would you enjoy maintaining an individual record for each learner?",
-  },
-  SEI: {
-    tc:"輔導班運作順利後，你還會想比較不同教法的效果嗎？",
-    en:"Once the club is running, would you enjoy investigating which teaching method works better?",
-  },
-  SER: {
-    tc:"有人可以提供現成教具，你還會想親手剪一套分數紙條嗎？",
-    en:"If teaching aids were available, would you still want to make your own fraction strips?",
-  },
-  SIA: {
-    tc:"對方明白刻度後，你還想重新設計圖例，方便下一位讀者嗎？",
-    en:"Once this reader understands the scale, would you want to redesign the key for the next reader?",
-  },
-  SIC: {
-    tc:"解答今次疑問後，你想為對方整理一份下次可用的清單嗎？",
-    en:"After answering today’s question, would you like to make a checklist for the next bill?",
-  },
-  SIE: {
-    tc:"除了逐一解答問題，你想代表住戶向管理處提出建議嗎？",
-    en:"As well as answering questions, would you enjoy making a proposal on the residents’ behalf?",
-  },
-  SIR: {
-    tc:"如果可以用相片講解，你還會想陪住戶到水錶前實習嗎？",
-    en:"If a photo were available, would you still enjoy practising at the meter with the resident?",
-  },
-  SRA: {
-    tc:"對方掌握基本摺法後，你還想跟他一起設計盒蓋嗎？",
-    en:"Once the learner knows the folds, would you want to design a lid together?",
-  },
-  SRC: {
-    tc:"陪人練習之外，記下每次學習進度也會讓你覺得有滿足感嗎？",
-    en:"Would you find it satisfying to keep a record of the learner’s progress between sessions?",
-  },
-  SRE: {
-    tc:"如果參加者增加，你會想帶領助手，還是繼續專心教一位新手？",
-    en:"If more learners joined, would you want to lead the helpers or keep teaching one person?",
-  },
-  SRI: {
-    tc:"除了幫忙摺好盒角，你還想試出它為何會鬆開嗎？",
-    en:"After helping with the corner, would you want to test why it came loose?",
-  },
+// Each question invites the reader to check how the third interest changes the fit.
+export const characterQuestions:Record<string,Record<Lang,string>> = {
+  AER: {tc:"若構思由你提出，成品卻完全交由別人製作，你會有多滿足？", en:"Would having your idea accepted be enough if someone else made all of it?"},
+  EAR: {tc:"當團隊可以獨立完成作品，你更想投入下一個方向，還是繼續親身製作？", en:"When the team can deliver without you, would you rather set the next direction or keep making?"},
+  AEI: {tc:"你想知道哪些作品受歡迎，還是更想理解人們為何被打動？", en:"Would you rather know which work was popular or understand why it moved people?"},
+  EAI: {tc:"當數據推翻自己最喜歡的構思，你會對找出原因有多大興趣？", en:"When evidence challenges your favourite idea, how interested are you in finding out why?"},
+  AES: {tc:"你希望別人欣賞你的想法，還是也想花時間幫他們發展自己的想法？", en:"Do you want others to appreciate your ideas, or would you also enjoy helping them develop their own?"},
+  EAS: {tc:"你最享受號召大家開始，還是願意花同樣心力陪成員慢慢成長？", en:"Would you enjoy helping people grow over time as much as getting them excited at the start?"},
+  AEC: {tc:"你希望親自掌握創作進度，還是有人統籌反而令你更自在？", en:"Would you enjoy managing the schedule or feel freer to create if someone else handled it?"},
+  EAC: {tc:"如果創意方向已定，單是帶領團隊準時交付仍吸引你嗎？", en:"If the creative direction were fixed, would leading the team to deliver on time still appeal?"},
+  SIR: {tc:"單是聽懂對方已令你滿足，還是要看見實際改善才覺得幫上忙？", en:"Is it enough for someone to feel heard or do you also need to see a practical change?"},
+  ISR: {tc:"你希望自己花更多時間了解問題，還是親身陪人克服困難？", en:"Would you rather spend more of your time understanding the problem or helping someone through it?"},
+  SIA: {tc:"當對方找到跟你完全不同的解釋，你會感到好奇，還是想說服他？", en:"If someone reaches a very different interpretation, would you be curious or want to persuade them?"},
+  ISA: {tc:"一種說法很有啟發性，卻未能完全解釋證據，你會怎樣取捨？", en:"How would you weigh a powerful interpretation if it explained only part of the evidence?"},
+  SIE: {tc:"你更希望陪一個人渡過困難，還是改變令很多人受阻的安排？", en:"Would you rather stay with one person through a difficulty or change what holds many people back?"},
+  ISE: {tc:"若只能二選一，你更想找出問題成因，還是爭取資源改善它？", en:"Which would you miss more, investigating a problem or campaigning for resources to address it?"},
+  SIC: {tc:"整理和覆核資料對你是理解人的一部分，還是令你少了時間聆聽？", en:"Does reviewing records deepen your understanding of someone or take time away from listening?"},
+  ISC: {tc:"除了理解當下的需要，你有多想長期跟進同一批人的轉變？", en:"How much would you enjoy following the same people over time after understanding their initial needs?"},
+  RIA: {tc:"如果做法已有定案，單靠改善性能還能滿足你嗎？", en:"If the design were fixed, would improving performance alone hold your interest?"},
+  IRA: {tc:"如果沿用成熟的方法已能解答疑問，你還想另創方法嗎？", en:"If an existing method answered the question, would inventing a new one still appeal?"},
+  RIS: {tc:"你較享受親手解決問題，還是幫對方學會自己解決？", en:"Which gives you more satisfaction, solving the problem or seeing someone solve it without you?"},
+  IRS: {tc:"如果研究結果只能交給其他專家，你會掛念直接幫人理解的機會嗎？", en:"If only specialists saw your findings, would you miss explaining them to the people affected?"},
+  RIE: {tc:"一旦證明方法有效，你還想花多少時間爭取別人採用？", en:"Once a method works, how much would you enjoy persuading others to adopt it?"},
+  IRE: {tc:"當建議不獲採納，解開原來的疑問本身仍值得嗎？", en:"If your recommendation went unused, would answering the question still feel worthwhile?"},
+  RIC: {tc:"做到一次之後，找出怎樣每次都做得到，對你有多大吸引力？", en:"After one success, how interested would you be in making the result repeatable?"},
+  IRC: {tc:"你有多享受把研究過程整理到別人也能重新驗證的程度？", en:"How satisfying is it to make your findings easy for another person to verify?"},
+  SER: {tc:"若協調人手比親自幫忙更有效，你願意退到幕後嗎？", en:"If coordinating others helped more people, would you be happy to work behind the scenes?"},
+  ESR: {tc:"你享受在關鍵時刻親自上陣，還是更希望見到同事有能力接手？", en:"In a difficult moment, would you enjoy stepping in or prefer to see a colleague ready to take over?"},
+  SEI: {tc:"你更想推動有需要的服務，還是研究哪種支援能帶來長期改變？", en:"Would you rather build support for a service or study what makes its effects last?"},
+  ESI: {tc:"當同事未能發揮，你更想了解背後原因，還是集中力量推動下一個目標？", en:"When someone struggles, do you want to understand why or focus your energy on the team’s next goal?"},
+  SEA: {tc:"讓更多人加入和讓少數人感到真正被接納，哪一種成果令你更投入？", en:"Which matters more to you, attracting a bigger group or helping a smaller one feel genuinely included?"},
+  ESA: {tc:"你享受想出令人振奮的方向，還是更想讓成員各自找到投入的理由？", en:"Would you rather inspire people with a direction or help each person find a reason to join in?"},
+  SEC: {tc:"你願意花多少時間協商和跟進，換取更可靠的支援？", en:"How much negotiation and follow-up would you enjoy if it made support more reliable?"},
+  ESC: {tc:"一個可靠的團隊需要多少規則，又要留多少空間給個別成員決定？", en:"How much structure helps a team deliver and how much discretion would you leave to individuals?"},
+  AIR: {tc:"當實際限制迫使你改變構思，你感到受束縛，還是更想創作？", en:"Do practical constraints take the pleasure out of creating or give your imagination a challenge?"},
+  IAR: {tc:"如果一個想法很有啟發性，卻無法親自驗證，你還想深入研究嗎？", en:"How far would you pursue an inspiring idea if you could never test it first-hand?"},
+  AIS: {tc:"你想透過作品陪人思考，還是希望親身參與他們的轉變？", en:"Would you rather help people reflect through your work or be directly involved in their growth?"},
+  IAS: {tc:"當別人終於明白，你最高興的是解釋奏效，還是自己也想通了更多？", en:"When a difficult idea clicks, what matters more to you, their understanding or your own fresh insight?"},
+  AIE: {tc:"如果作品引起很多討論，卻沒有人改變立場，這對你算成功嗎？", en:"If a piece sparked lively debate but changed no minds, would you consider it a success?"},
+  IAE: {tc:"如果別人認同你的分析，卻不打算採取行動，你會滿足嗎？", en:"Would you feel satisfied if people accepted your analysis but had no plans to act on it?"},
+  AIC: {tc:"當取材已經足夠，你享受整理結構的過程，還是更想繼續探索？", en:"Once you have enough material, do you enjoy giving it structure or long to keep exploring?"},
+  IAC: {tc:"你會更享受提出新解釋，還是把支持它的資料整理得一目了然？", en:"Which appeals more, finding a fresh explanation or organising the evidence so others can see it?"},
+  REI: {tc:"推動自己相信的做法時，甚麼證據會令你改變主意？", en:"What evidence would make you reconsider an approach you had persuaded others to try?"},
+  ERI: {tc:"當時間緊迫，你最想先弄清哪項資料，才願意承擔決定的後果？", en:"Under time pressure, which facts would you still need before taking responsibility for a decision?"},
+  REA: {tc:"若作品獲得採用，卻要完全放棄自己的風格，你還會興奮嗎？", en:"Would getting your work adopted still appeal if someone else controlled every design choice?"},
+  ERA: {tc:"若有完整的帶隊權力，卻不能改變成品設計，你還想接手嗎？", en:"How appealing is full responsibility for a team if the design is outside your control?"},
+  RES: {tc:"你想帶隊是為了決定事情怎樣做，還是為了培養可以接棒的人？", en:"What attracts you more to leading, choosing the method or developing others to take over?"},
+  ERS: {tc:"見到團隊在沒有你指揮時仍能做得好，會帶給你甚麼感受？", en:"How would it feel to see the team handle difficult work well without your direction?"},
+  REC: {tc:"如果升職後大部分時間都用來管理進度，你會掛念親身參與製作嗎？", en:"Would you miss the practical work if a promotion meant spending most of your time tracking progress?"},
+  ERC: {tc:"若要在短期成果和長期穩定之間取捨，你會怎樣決定？", en:"How would you weigh a quick improvement against the value of a dependable process over time?"},
+  ICR: {tc:"哪些問題你會想親身查證，哪些只靠可靠的紀錄便能滿足好奇心？", en:"When do you feel a need to see conditions for yourself, even if the records are reliable?"},
+  CIR: {tc:"完成核對後，了解現場怎樣運作本身也令你感興趣嗎？", en:"Once the records are correct, how curious are you about the work that produced them?"},
+  ICA: {tc:"找出規律之後，你會享受花同樣的心力讓別人也看得出來嗎？", en:"Would you enjoy spending as much effort making a pattern clear to others as you did finding it?"},
+  CIA: {tc:"你最想確保資料準確無誤，還是也享受研究怎樣呈現才更易理解？", en:"Is accuracy the main reward for you, or do you enjoy exploring how to make the information easier to read?"},
+  ICS: {tc:"知道整體成效後，哪些個別差異仍會令你想繼續追問？", en:"Once the overall trend is clear, which individual differences still make you curious?"},
+  CIS: {tc:"整理出正確答案後，你還想陪對方理解答案對他的意義嗎？", en:"After establishing the facts, would you enjoy helping someone understand what they mean for them?"},
+  ICE: {tc:"如果資料整理得很完整，卻沒有人參考它作決定，你會介意嗎？", en:"How would you feel about producing reliable information that nobody used to make a decision?"},
+  CIE: {tc:"你想專注把資料查清，還是也願意承擔說服別人改變做法的責任？", en:"Would you prefer to establish the facts or also take responsibility for persuading people to change?"},
+  ASR: {tc:"如果對方的作品和你原先想像很不同，你還享受陪他完成的過程嗎？", en:"Would you enjoy making something together if the result looked nothing like your original idea?"},
+  SAR: {tc:"如果對方很享受過程，成品卻很普通，你會怎樣看這次成果？", en:"If someone loved the process but made an ordinary piece, what would success mean to you?"},
+  ASI: {tc:"你比較想知道別人看見了甚麼，還是他的經歷為何令他這樣理解？", en:"Do you want to know what people saw or what in their lives led them to see it that way?"},
+  SAI: {tc:"發現對方願意表達後，你還想了解是甚麼令他改變嗎？", en:"Once someone feels comfortable speaking up, how curious are you about what changed?"},
+  ASE: {tc:"你想把創作帶給更多人，還是寧願和較少的人建立更深的連繫？", en:"Would you rather reach a wider audience or build a deeper connection with fewer people?"},
+  SAE: {tc:"當別人已有信心為自己發聲，你想繼續帶領，還是把主導權交給他？", en:"When people feel ready to speak for themselves, do you want to stay in charge or hand over the lead?"},
+  ASC: {tc:"對你來說，清楚的安排在哪個時候開始妨礙自由表達？", en:"At what point does a clear structure start to get in the way of free expression?"},
+  SAC: {tc:"你享受長期陪伴同一群人，還是偏愛每次用不同方式接觸新人？", en:"Do you prefer sustained contact with the same group or finding new ways to engage different people?"},
+  RSI: {tc:"即時幫人解困後，你還會想追查困難為何再出現嗎？", en:"Once someone has the help they need today, do you still want to know why the difficulty recurs?"},
+  SRI: {tc:"如果對方已能獨立應付，你還想了解哪一種支援最有幫助嗎？", en:"Once someone is independent, would you still want to find out which support made the difference?"},
+  RSA: {tc:"你更喜歡自己示範得流暢，還是想出對方一聽就明白的講法？", en:"Which is more rewarding, a smooth demonstration or finding words that make the skill click?"},
+  SRA: {tc:"你享受構思新教法本身，還是要看見對方有進步才覺得值得？", en:"Is devising a new way to teach enjoyable in itself, or does it depend on seeing someone improve?"},
+  RSE: {tc:"若帶領更多人代表少了親身指導的時間，你還想擴大規模嗎？", en:"Would you still want to reach more learners if it meant less time working with each one?"},
+  SRE: {tc:"親身陪伴一個人和建立能幫助更多人的團隊，你較想把時間用在哪裏？", en:"Would you prefer to help someone directly or build a team that can help more people?"},
+  RSC: {tc:"把支援安排妥當，能帶給你和親手幫人一樣的滿足感嗎？", en:"Is arranging reliable follow-up as rewarding to you as giving help in person?"},
+  SRC: {tc:"你喜歡有固定計劃的長期跟進，還是較想隨時回應不同的實際需要？", en:"Do you prefer a steady follow-up plan or responding to a wider variety of immediate needs?"},
+  IER: {tc:"如果分析工作到提出建議便告一段落，你會想繼續參與實施嗎？", en:"Would you want to stay involved beyond presenting the evidence and making a recommendation?"},
+  EIR: {tc:"作決定和親身跟進實施，你希望兩者各佔多少時間？", en:"How would you divide your time between making decisions and following the work through in person?"},
+  IEA: {tc:"你更想改變別人的決定，還是讓他們看見一個從未想過的角度？", en:"Would you rather change a decision or help people see an angle they had never considered?"},
+  EIA: {tc:"當一個方案已有充分理據，替它找到有感染力的說法還有多吸引你？", en:"Once the evidence is convincing, how much would you enjoy finding a fresh way to communicate it?"},
+  IES: {tc:"當理據已經充分，你還想花多少時間聆聽別人的顧慮？", en:"Once the evidence looks convincing, how much time would you want to spend hearing people’s concerns?"},
+  EIS: {tc:"如果決定取得好結果，但有人在適應上很吃力，你會怎樣評價成效？", en:"How would you judge a successful decision if some people found the change very hard to manage?"},
+  IEC: {tc:"作出決定後，你會想長期追蹤原有假設是否仍然成立嗎？", en:"Once a decision is made, would you want to keep tracking whether the assumptions still hold?"},
+  EIC: {tc:"你較想負責在資料不足時拍板，還是建立讓決定更穩妥的準則？", en:"Would you rather make the call with incomplete information or develop standards that make the call easier?"},
+  RAI: {tc:"找到喜歡的效果後，你還會好奇它為何出現嗎？", en:"Once you get the effect you want, how curious are you about why it worked?"},
+  ARI: {tc:"你更享受尋找新技法，還是用已熟悉的技法把感受表達得更準確？", en:"Do you prefer discovering techniques or expressing more with those you already know?"},
+  RAS: {tc:"風格和使用者的舒適感有衝突時，你樂意調整多少？", en:"How much would you enjoy adapting a favourite design for someone else’s comfort?"},
+  ARS: {tc:"哪種回應對你更珍貴，別人看懂你的感受，還是認出他自己的經歷？", en:"Would you rather someone understood what you felt or recognised something of their own life?"},
+  RAE: {tc:"推介自己的作品會令你更投入，還是減少了你最珍惜的創作時間？", en:"Does promoting your own work energise you or take time from what you most enjoy?"},
+  ARE: {tc:"若一種風格很受歡迎，你會樂意長期延續，還是想保留改變的自由？", en:"If one style sold well, would you enjoy keeping it or want freedom to move on?"},
+  RAC: {tc:"反覆製作令你享受愈做愈精準，還是想轉換風格？", en:"Does repetition let you enjoy greater precision or leave you wanting a change of style?"},
+  ARC: {tc:"同一種風格逐漸成熟時，你會想繼續深化，還是想重新摸索？", en:"As a style matures, would you prefer to refine it further or explore a new direction?"},
+  SCR: {tc:"若安排好支援後不用親自到場，你會覺得少了甚麼嗎？", en:"Would arranging reliable support be as satisfying if you were rarely there to provide it?"},
+  CSR: {tc:"你希望維持一套可靠的服務，還是也享受隨時回應現場求助？", en:"Would you enjoy responding to requests in person as well as keeping a service running reliably?"},
+  SCI: {tc:"你更享受維持穩定的照顧，還是查明為何原來的安排開始失效？", en:"Which interests you more, providing continuity or finding out why familiar support has stopped working?"},
+  CSI: {tc:"你想把每一項求助妥善處理，還是更想找出求助反覆出現的原因？", en:"Is it more satisfying to resolve each request or work out why similar ones keep coming back?"},
+  SCA: {tc:"令一項服務更易明和親身陪人使用服務，哪一樣更吸引你？", en:"Would you rather make a service clearer to everyone or guide someone through it in person?"},
+  CSA: {tc:"讓人容易找到答案的過程中，你更享受理清程序，還是構思表達方式？", en:"What do you enjoy more about making answers easy to find, organising the process or designing the message?"},
+  SCE: {tc:"你想集中照顧眼前的人，還是更願意協商改變整個服務流程？", en:"Would you prefer to support the person in front of you or negotiate changes to the wider service?"},
+  CSE: {tc:"遇到責任不清時，你願意花多少時間去協商，讓支援繼續下去？", en:"How much time would you like to spend negotiating responsibility when a request has no clear owner?"},
+  RCI: {tc:"偏差仍在合格範圍內，你會想找出原因，還是繼續完成其餘工作？", en:"Would you want to understand a small variation that still fell within the accepted range?"},
+  CRI: {tc:"當流程已經穩定，你會享受維持水準，還是想繼續找出例外？", en:"Once a process is stable, do you prefer maintaining it or continuing to look for exceptions?"},
+  RCA: {tc:"當功能和規格都達標，改善觀感對你還有多重要？", en:"Once the work meets every requirement, how much do you still care about the finish?"},
+  CRA: {tc:"當流程已經可靠，改善佈局和觀感本身仍令你感到興奮嗎？", en:"If everything already ran reliably, how rewarding would improving the layout and appearance be?"},
+  RCS: {tc:"當新人跟你用不同方法也達到標準，你願意讓他保留自己的做法嗎？", en:"If a learner meets the standard a different way, how comfortable would you be with that?"},
+  CRS: {tc:"你最想見到一切安排妥當，還是希望親眼看見別人因此方便了多少？", en:"Is a well-run system enough in itself, or do you want to see how it makes someone’s day easier?"},
+  RCE: {tc:"你希望專心把關品質，還是同時參與決定投入多少資源？", en:"Would you prefer to concentrate on quality or also negotiate the resources needed to achieve it?"},
+  CRE: {tc:"如果不能調配人手，單靠整理和維持流程仍會令你投入嗎？", en:"Would you enjoy keeping operations in order if you had no say in allocating people?"},
+  ACR: {tc:"若設計已完整傳達，你仍希望花多少時間親身參與製作？", en:"Once the design is clear, how much of the making would you still want to do?"},
+  CAR: {tc:"你想負責資料和分類的設計，還是也想動手把環境改得更易用？", en:"Would you enjoy shaping how the space works as much as organising the information in it?"},
+  ACI: {tc:"若讀者的理解和你的設計原意不同，你會想研究當中的原因嗎？", en:"If people read a design differently from what you intended, would you want to investigate why?"},
+  CAI: {tc:"你更想知道內容是否排列清楚，還是人們為何以不同方式理解它？", en:"Do you care most about clear organisation or about why different people understand it differently?"},
+  ACS: {tc:"假如作品已經清楚美觀，協助個別讀者理解還會吸引你嗎？", en:"Once the material looks clear and inviting, would you still enjoy helping individual readers?"},
+  CAS: {tc:"如果整理好的資訊令別人毋須再求助，你會很滿足，還是掛念直接交流？", en:"If people no longer needed to ask for help, would you feel satisfied or miss the direct contact?"},
+  ACE: {tc:"你更享受建立一套風格，還是說服其他人一起採用？", en:"Would you rather develop a consistent style or persuade other people to adopt it?"},
+  CAE: {tc:"你享受讓選擇一目了然，還是也希望推動大家採納你認同的方向？", en:"Would you rather make the choices clear or also persuade the group to adopt your preferred direction?"},
+  ECR: {tc:"你想透過調動資源改善結果，還是親身解決最難的實務問題？", en:"Would you rather improve results by directing resources or solve the hardest practical problem yourself?"},
+  CER: {tc:"若現場經常改變原有計劃，你會享受重新協調，還是更想建立穩定的秩序？", en:"Would frequent changes appeal as a chance to coordinate again or make you long for a stable routine?"},
+  ECI: {tc:"若成效回復正常，你還會想投入時間查明之前失準的原因嗎？", en:"If results returned to normal, would you still want to find out what had gone wrong?"},
+  CEI: {tc:"哪些不確定因素令你想深入研究，哪些可以留待情況有變才處理？", en:"Which uncertainties do you want to investigate and which would you be happy to revisit later?"},
+  ECA: {tc:"改變團隊做事的方法，和達到既定目標，哪一樣更令你期待？", en:"Which would you look forward to more, changing the way a team works or reaching the agreed target?"},
+  CEA: {tc:"你更享受協調各方的時間和資源，還是設計出令人一看就明白的計劃？", en:"Would you enjoy negotiating time and resources more than designing a plan everyone can understand?"},
+  ECS: {tc:"分配工作時，你有多願意犧牲短期效率，換取同事長遠的成長？", en:"How much short-term efficiency would you trade for the longer-term growth of a colleague?"},
+  CES: {tc:"若照顧個別情況令安排更複雜，你願意保留多少彈性？", en:"How much flexibility would you keep if supporting individual needs made planning more complex?"},
 };

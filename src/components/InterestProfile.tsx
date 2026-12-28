@@ -54,11 +54,13 @@ function Insight({code,lang}: {code:string;lang:Lang}) {
   const text=characterReading(code,lang);
   const application=playbooks[code][lang];
   return <div className="profile-insight" data-insights={code}>
-    <div><strong>{application.title}</strong> {text.scene}</div>
+    <div><strong>{application.title}</strong></div>
     <Topics code={code} lang={lang}/>
     <details className="insight-research">
-      <summary>{code.slice(0,2)} · {text.title}</summary>
-      <p>{text.strength} {text.friction} {text.adjust}</p>
+      <summary>{tc?"如果首兩項調轉呢？":"What if the first two interests were reversed?"}</summary>
+      <p><strong>{code.slice(0,2)}</strong> · {text.driver}</p>
+      <p><strong>{flip(code).slice(0,2)}</strong> · {text.reverse}</p>
+      <p>{text.follow}</p>
     </details>
     <details className="insight-research">
       <summary>{tc?"這些描述有甚麼依據？":"What informs these descriptions?"}</summary>
@@ -101,7 +103,7 @@ function CharacterDevelopment({code,lang,preview}: {code:string;lang:Lang;previe
   const labels=developmentCopy(lang);
   return <section className="character-development" data-development={code} aria-label={code+" "+labels.heading}>
     <div className="practice-heading">
-      <span>{code} · {lang==="tc"?"延伸練習":"Practice project"}</span>
+      <span>{code} · {lang==="tc"?"發展方向":"Development"}</span>
       <h2>{interestName(code)!.title[lang]}</h2>
       <p>{labels.context}</p>
     </div>
@@ -117,7 +119,7 @@ function CharacterNotes({item, lang}: {item:Variant; lang:Lang}) {
   const headings = [
     ["overview", tc ? "三項興趣" : "The letters"],
     ["insight", tc ? "優勢與挑戰" : "Strengths & challenges"],
-    ["ksao", tc ? "KSAO 練習" : "KSAO practice"],
+    ["ksao", tc ? "KSAO 發展" : "Build skills"],
   ];
   return <section className="character-development character-notes" data-development={code}
     aria-label={code+" "+developmentCopy(lang).heading}>
@@ -131,7 +133,7 @@ function CharacterNotes({item, lang}: {item:Variant; lang:Lang}) {
         aria-pressed={panel===id} aria-controls={"reading-"+id} onClick={()=>setPanel(id)}>{label}</button>)}
     </div>
     <div id="reading-overview" hidden={panel!=="overview"}>
-      <p className="connection">{characterReading(code,lang).connection}</p>
+      <h3 className="connection">{characterReading(code,lang).headline}</h3>
       <CodeGuide reading={characterReading(code,lang)} lang={lang}/>
     </div>
     <div id="reading-insight" hidden={panel!=="insight"}>
@@ -267,7 +269,7 @@ export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide
         </button>
       </div>}
     </div>
-    {cards && <LifeSituations code={item.code} lang={lang} cards={cards}/>}
+    {cards && <LifeSituations code={item.code} lang={lang}/>}
     <CategoryShelf item={item} lang={lang} select={pick}/>
     {jobs && <CharacterCareers key={item.code} item={item} links={jobs} lang={lang} onReturn={()=>reveal(stage.current)}/>}
     <p className="name-note">{developmentCopy(lang).context}</p>
@@ -338,11 +340,11 @@ export function ProfileNotes({ profile, lang, cards }: { profile: ArchetypeProfi
   const tied = options.length > 1 && !profile.chosen;
   const selected = preview && compare.includes(preview) ? preview : undefined;
   const active = interestName(selected ?? profile.chosen ?? options[0])!;
-  return <section className="name-notes report-section" aria-label={tc ? "興趣組合例子" : "Interest examples"}>
+  return <section className="name-notes report-section" aria-label={tc ? "興趣組合" : "Interest combinations"}>
     {(tied || nearby) && <>
       <h2>{nearby ? (tc ? "分數接近的其他組合" : "Other close combinations") : (tc ? "同分的組合" : "Equally ranked combinations")}</h2>
-      <p>{nearby ? (tc ? "有些興趣相差不足 3 分。看看調換次序後的例子，哪一個更像你？" :
-        "Some interests are less than three points apart. Compare the examples. Which sounds more like you?") :
+      <p>{nearby ? (tc ? "有些興趣相差不足 3 分。調換次序後，哪種解讀較符合你的經驗？" :
+        "Some interests are less than three points apart. Which order better reflects what you enjoy?") :
         (tc ? "先看看各個角色，預覽不會改變報告。" : "Preview each character without changing your report.")}</p>
       <div className="name-ties">
         {compare.length <= 6 ? compare.map(code => <button type="button" key={code} className="report-btn"
@@ -361,7 +363,7 @@ export function ProfileNotes({ profile, lang, cards }: { profile: ArchetypeProfi
         <CodeGuide reading={characterReading(active.code,lang)} lang={lang}/>
       </>}
       <details className="practice-fold">
-        <summary>{tc?"想試這份分工？看看 KSAO 練習":"Practise this role with four KSAO exercises"}</summary>
+        <summary>{tc?"KSAO · 有哪些知識、技能和習慣值得培養？":"KSAO · Which skills and habits could you develop?"}</summary>
         <CharacterDevelopment code={active.code} lang={lang} preview={tied || (!!selected && selected!==options[0])}/>
       </details>
       <details className="colour-fold">
@@ -369,7 +371,7 @@ export function ProfileNotes({ profile, lang, cards }: { profile: ArchetypeProfi
         <PaperColours code={active.code} lang={lang}/>
       </details>
     </div>}
-    {selected && (tied || selected!==options[0]) && <LifeSituations code={selected} lang={lang} cards={cards}/>}
+    {selected && (tied || selected!==options[0]) && <LifeSituations code={selected} lang={lang}/>}
     <details onToggle={event=>setOpen(event.currentTarget.open)}>
       <summary>{tc ? "試試其他興趣組合" : "Try different combinations"}</summary>
       {open && <ProfileGallery key={active.code} lang={lang} initialCode={active.code} cards={cards}/>}

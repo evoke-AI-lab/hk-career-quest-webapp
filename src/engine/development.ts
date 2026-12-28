@@ -6,22 +6,22 @@ export const developmentSources = [
 ];
 
 export const ksao = [
-  {letter:"K",tc:"知識",en:"Knowledge",question:{tc:"要先了解甚麼原理？",en:"What would help you understand this task?"}},
-  {letter:"S",tc:"技能",en:"Skills",question:{tc:"哪個步驟可以反覆練習？",en:"Which technique can you practise?"}},
-  {letter:"A",tc:"能力",en:"Abilities",question:{tc:"過程中需要怎樣觀察、推理或想像？",en:"What will you need to notice, reason through or imagine?"}},
+  {letter:"K",tc:"知識",en:"Knowledge",question:{tc:"哪些知識有助你作判斷？",en:"What knowledge would help you make better judgements?"}},
+  {letter:"S",tc:"技能",en:"Skills",question:{tc:"哪種技巧值得練習？",en:"Which technique can you practise?"}},
+  {letter:"A",tc:"能力",en:"Abilities",question:{tc:"哪些能力有助你應付新要求？",en:"Which abilities would help you adapt to new demands?"}},
   {letter:"O",tc:"其他特質",en:"Other characteristics",question:{tc:"哪個工作習慣有助你完成任務？",en:"Which work habit could help you follow through?"}},
 ];
 
 export function developmentCopy(lang:Lang) {
   return lang==="tc"?{
-    topics:["可能發揮的優勢","容易忽略的地方","選工作時問一問"],
-    heading:"角色解讀",practice:"KSAO 成長練習",
-    context:"把這些情境當作反思起點。興趣測驗沒有評定你的性格、能力或工作表現。",
-    next:"選一項試做，記下哪一步做得順利、哪一步還想再練。",
+    topics:["可以發展的優勢","可能遇到的困難與對策","求職時可以這樣問"],
+    heading:"角色解讀",practice:"KSAO 發展方向",
+    context:"這些是可以發展的方向。興趣測驗沒有評定你的性格、能力或工作表現。",
+    next:"哪一項是你已具備的優勢？哪一項會讓你有更多工作選擇？",
   }:{
-    topics:["Possible strength","What to watch for","A question for your job search"],
-    heading:"Character notes",practice:"KSAO practice",
-    context:"Use these situations for reflection. The quiz does not assess personality, ability or job performance.",
-    next:"Try one exercise. Note what went well and what you would like to practise again.",
+    topics:["A strength to develop","A potential pitfall and how to handle it","A question to ask an employer"],
+    heading:"Character notes",practice:"KSAO development",
+    context:"Use these ideas to decide what to develop. The quiz does not assess personality, ability or job performance.",
+    next:"Which of these is already a strength? Which could open up more options for you?",
   };
 }

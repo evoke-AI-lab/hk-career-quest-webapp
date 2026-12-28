@@ -15,8 +15,8 @@ const swap = code => code[1]+code[0]+code.slice(2);
 test("the print font covers category and character text in both languages",()=>{
   const font=fontkit.create(readFileSync(new URL("../assets/fonts/report-hk.ttf",import.meta.url)));
   const covered=new Set(font.characterSet);
-  for (const {code,category,title,summary,example,motif} of names.profiles) {
-    const copy=JSON.stringify([category,title,summary,example,motif]);
+  for (const {code,category,title,summary,third,question,motif} of names.profiles) {
+    const copy=JSON.stringify([category,title,summary,third,question,motif]);
     const missing=[...new Set([...copy].filter(k=>!covered.has(k.codePointAt(0))))];
     assert.deepEqual(missing,[],code+" missing "+missing.join(""));
   }

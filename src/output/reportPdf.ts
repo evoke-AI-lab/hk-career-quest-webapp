@@ -7,6 +7,7 @@ import { charactersFor, interestName } from "../engine/interestNames.ts";
 import { colours, costume } from "../engine/characterDesign.ts";
 import { reading, basis } from "../engine/characterInsights.ts";
 import { reflectOnInterests, researchLinks } from "../engine/interestReflection.ts";
+import { focusLine } from "../engine/characterInsights.ts";
 import { lifeCases, openCases } from "../engine/lifeCases.copy.ts";
 import { references } from "../engine/references.copy.ts";
 import { subjects, situations } from "../utils/references.ts";
@@ -156,8 +157,8 @@ export async function reportPdf(report:ReportProps) {
       next+=length;
     }
     text(parts.map(p=>p.letter+" "+interestLabels[p.letter][lang]).join("    /    "),left,329,9.5,muted,316);
-    text(copy("同一件事，三種興趣","Three interests in one activity"),pad,366,13.8,teal);
-    text(insight.scene,pad,387,11.5,navy);
+    text(copy("三項興趣的側重點","What each interest adds"),pad,366,13.8,teal);
+    text(insight.headline,pad,387,11.5,navy);
     insight.parts.forEach(({key,meaning,action},i)=>{
       const y=398+46*i;
       box(pad,y,inside,42,pale);
@@ -165,7 +166,7 @@ export async function reportPdf(report:ReportProps) {
       text(key+"   "+interestLabels[key][lang],pad+14,y+17,11.4,navy,110);
       text(String(result.studentRiasec[key])+" / 100",pad+14,y+33,10.4,teal,95);
       text(meaning,pad+134,y+16,10.1,muted,inside-145);
-      text(action,pad+134,y+33,11.3,navy,inside-145);
+      text(focusLine(action,result.studentRiasec[key],lang),pad+134,y+33,11.3,navy,inside-145);
     });
   } else {
     text(guidance?copy("探索嚮導","Your guide"):copy(profile.options.length+" 個可能角色",profile.options.length+" possible characters"),left,169,21);
@@ -196,13 +197,14 @@ export async function reportPdf(report:ReportProps) {
   // Use the same clues as the interactive report. The optional discussion
   // choices are local to the page and are deliberately absent from the file.
   sheet("02    /    "+copy("自我探索","Self-discovery"),insight?(tc?"怎樣理解 "+reflection.code+"？":"What does "+reflection.code+" mean?"):exercise.title);
-  paragraph(insight?insight.connection:reflection.context,pad,92,inside,insight?37:48,11.4,muted);
+  paragraph(insight?insight.environment:reflection.context,pad,92,inside,insight?37:48,11.4,muted);
   if(insight) {
-    text(insight.title+"    /    "+insight.scene,pad,142,12.4);
+    const pair=reflection.code.slice(0,2);
+    text(promptsCopy.compare,pad,140,12.4);
     const prompts=[
-      [promptsCopy.strength,insight.strength,teal],
-      [promptsCopy.friction,insight.friction,"#984409"],
-      [promptsCopy.adjust,insight.adjust,"#225997"],
+      [pair+"   /   "+copy("按這次的次序","In this order"),insight.driver,teal],
+      [pair[1]+pair[0]+"   /   "+copy("假如首兩項對調","Reversing the first two"),insight.reverse,"#984409"],
+      [copy("想想自己的取捨","A question to consider"),insight.follow,"#225997"],
     ];
     prompts.forEach(([label,body,ink],i)=>{
       const y=150+i*55;
@@ -248,8 +250,8 @@ export async function reportPdf(report:ReportProps) {
     panel(pad,top,inside,86,copy("分開想一想","Interest and skill"),exercise.question,mint);
     paragraph(exercise.adjust,pad,top+101,inside,47,11.6);
     const prompts=[
-      copy("我想再做的是","A step I would choose again"),
-      copy("我做得順利的一步是","A step that went well"),
+      copy("我願意長期做的是","Something I could keep enjoying"),
+      copy("我擅長的是","Something I do well"),
     ];
     prompts.forEach((prompt,i)=>{
       const space=(661-top-171)/2;
@@ -258,7 +260,7 @@ export async function reportPdf(report:ReportProps) {
       for(let line=27;line<=space-12;line+=27) box(pad,y+line,inside,1,"#bdcedd");
     });
   }
-  text(copy("試一次，聽聽別人的看法","Try it and ask for feedback"),pad,684,13,teal);
+  text(copy("喜歡做和擅長做，哪裏有重疊？","Where do your interests and skills overlap?"),pad,684,13,teal);
   paragraph(reflection.trial,pad,695,inside,39,11.5,navy,balancedLines);
   paragraph(promptsCopy.boundary,pad,739,inside,27,10,teal);
   [researchLinks[0],researchLinks[2]].forEach((link,i)=>{
@@ -300,7 +302,7 @@ export async function reportPdf(report:ReportProps) {
     panel(pad,619,inside,88,copy("比較兩種工作","Compare two roles"),
       copy("想像你要跟隨其中一位從業員工作半天。你想親手試哪個步驟？哪個步驟會令你猶豫？","Imagine spending half a day alongside someone doing each job. Which task would you try? Which might make you hesitate?"));
   }
-  paragraph(copy("第 6 至 8 頁有 KSAO 練習、四個生活情境和研究資料庫。第 9 頁起列出全部 "+jobs.length+" 個職業和各自的 O*NET 六項興趣評分。","See pages 6–8 for KSAO practice, four situations and sources. All "+jobs.length+" careers with six O*NET interest ratings start on page 9."),pad,753,inside,36,10.5,teal);
+  paragraph(copy("第 6 至 8 頁有 KSAO 發展方向、學習和工作建議和研究資料庫。第 9 頁起列出全部 "+jobs.length+" 個職業和各自的 O*NET 六項興趣評分。","See pages 6–8 for KSAO development, study and career guidance and sources. All "+jobs.length+" careers with six O*NET interest ratings start on page 9."),pad,753,inside,36,10.5,teal);
 
   sheet("04    /    "+method,copy("我的活動紀錄","My activity record"));
   if(direct) {
@@ -349,7 +351,7 @@ export async function reportPdf(report:ReportProps) {
   sheet("05    /    "+copy("解讀及來源","Method and sources"),copy("如何解讀這份報告","Reading your report"));
   const others=profile.chosen?profile.options.filter(c=>c!==profile.chosen):profile.alternatives;
   panel(pad,105,inside,111,copy("想一想","A question to take away"),
-    [insight?.scene,insight ? insight.question : guidance?.tip??copy("你會先選哪個同分方向？","Which of the tied activities would you choose first?"),
+    [insight ? playbooks[reflection.code][lang].planning : guidance?.tip??copy("你會先選哪個同分方向？","Which of the tied activities would you choose first?"),
       others.length?(profile.chosen?copy("其他同分組合","Also tied"):copy("相近組合","Close alternatives"))+"   "+others.join("  "):""].filter(Boolean).join("  "),cream);
   const extras:string[]=[];
   function record(label:string,list:string[]) {
@@ -390,7 +392,7 @@ export async function reportPdf(report:ReportProps) {
 
   const labelsForGrowth=developmentCopy(lang);
   const notes=item?playbooks[item.code][lang]:undefined;
-  sheet("06    /    "+labelsForGrowth.practice,item?item.code+"   "+item.title[lang]:copy("從一次小嘗試開始","Plan a small experiment"));
+  sheet("06    /    "+labelsForGrowth.practice,item?item.code+"   "+item.title[lang]:copy("找出值得培養的能力","What would you like to develop?"));
   if(item) {
     let start=pad;
     for (const p of costume(item.code)) {
@@ -400,16 +402,16 @@ export async function reportPdf(report:ReportProps) {
     }
   } else box(pad,100,inside,6,teal);
   text(notes?.title??copy("找出一項你想再做的活動","Look for an activity you want to repeat"),pad,139,17,teal);
-  paragraph(insight?insight.scene:labelsForGrowth.context,pad,151,inside,38,10.8,muted);
+  paragraph(labelsForGrowth.context,pad,151,inside,38,10.8,muted);
   const focus=notes ? [notes.strength,notes.caution,notes.planning] : [
-    copy("由職業卡選一項想試的任務。例如為學校展覽畫一張導賞圖，再請同伴試用。",
-      "Pick a task from a career card. For example, draw a guide map for a school exhibition and invite a friend to use it."),
-    copy("想想你喜歡的是畫圖、安排路線，還是陪人找到展品。一次經驗未必能代表長期興趣。",
-      "Was it drawing, planning the route or helping a visitor that you enjoyed? A single experience may leave the answer open."),
-    copy("再試一個不同的角色，記下想重複的一步。你可以帶着兩份紀錄和老師或同伴討論。",
-      "Try a different role. Note one step you would repeat and compare your two experiences with a teacher or friend."),
+    copy("哪些事情既能讓你投入，又經常得到別人肯定？可以從這些地方找出值得繼續發展的優勢。",
+      "Which activities hold your interest and regularly attract positive feedback? The overlap can point to strengths worth developing."),
+    copy("有些工作初學時很難，熟習後才有樂趣。回想練習和支援如何影響你的感受。",
+      "Some activities become enjoyable only after you gain experience. Consider how practice and support have affected your interest."),
+    copy("這個職位最常用到哪些技能？新入職的同事通常怎樣學習和得到回饋？",
+      "Which skills do you use most often in this role? How do new colleagues learn and receive feedback?"),
   ];
-  const topics=notes?labelsForGrowth.topics:[copy("先試一次","First trial"),copy("回想過程","What stood out"),copy("下一步","Next step")];
+  const topics=labelsForGrowth.topics;
   focus.forEach((s,i)=>{
     const y=199+i*71;
     box(pad,y,4,56,["#198276","#ed9b36","#2967ae"][i]);
@@ -419,12 +421,7 @@ export async function reportPdf(report:ReportProps) {
   box(pad,419,inside,266,pale);
   text(labelsForGrowth.practice,pad+15,447,15.5,teal);
   paragraph(labelsForGrowth.next,pad+15,455,inside-30,31,10.2,muted);
-  const practice=notes?.practice??[
-    copy("了解地圖比例和常用圖例的意思。","Learn what a map scale and common symbols mean."),
-    copy("試畫三個展品的位置，加上方向提示。","Draw three exhibits on your map and add directions."),
-    copy("預想首次到訪的人最容易在哪個路口迷路。","Predict the junction that could confuse a first-time visitor."),
-    copy("先聽同伴試用後的意見，再修改導賞圖。","Listen to your friend's experience before revising the guide."),
-  ];
+  const practice=notes?.practice??ksao.map(k=>k.question[lang]);
   ksao.forEach((k,i)=>{
     const y=490+i*47;
     box(pad+14,y,inside-28,.65,"#c3d6df");
@@ -437,47 +434,41 @@ export async function reportPdf(report:ReportProps) {
     text(r.href,pad,748+i*33,8.8,muted);
   });
 
-  const scenarios=insight?lifeCases[reflection.code]:openCases;
-  const role=insight?report.data.cards.find(c=>c.id===lifeCases[reflection.code].role):undefined;
-  sheet("07    /    "+copy("生活情境","Everyday situations"),
-    (insight?reflection.code+"    ":"")+copy("哪一步想親自試試？","Which part would you try?"));
-  text(copy("選一個情境，試完再比較想重做和想交給別人的部分。右上角的編號對應下頁的研究資料。",
-    "Try one task. Which part would you repeat or hand over? Source numbers refer to page 8."),pad,108,11.4,muted);
-  if(role) {
-    text(copy("求職和在職例子選用的職業","Job search and work example")+"    /    "+title(role)+"    ·    O*NET "+role.soc,pad,129,10.6,teal);
-    sourceLink(role.urls.onet,pad,114,inside,19);
-  } else {
-    text(copy("毋須先選定角色。可以試兩種做法，觀察甚麼令自己想繼續。",
-      "No character is required. Try both approaches and notice what draws you back."),pad,129,10.6,teal);
-  }
+  const guidanceByTopic=insight?lifeCases[reflection.code]:openCases;
+  sheet("07    /    "+copy("選擇與取捨","Making choices"),
+    (insight?reflection.code+"    ":"")+copy("學習、興趣與工作選擇","Study, hobbies and working life"));
+  text(insight ? copy("從 "+reflection.code.slice(0,2)+" 看哪些條件值得留意，再想想 "+reflection.code[2]+" 會怎樣影響你的取捨。",
+    "Consider what "+reflection.code.slice(0,2)+" could mean for your choices. How much does "+reflection.code[2]+" matter to you?") :
+    copy("不需要先選定角色，也可以了解自己的喜好。","You can explore your preferences without choosing a character."),pad,108,11.4,muted);
+  text(copy("右上角的編號對應下頁的研究資料。","Source numbers refer to the research library on the next page."),pad,129,10.6,teal);
   const tones=["#154f85","#804609","#654193",teal];
   situations.forEach((topic,i)=>{
     const y=144+i*131;
-    const [experiment,reflectionPrompt]=scenarios[topic][lang];
+    const [advice,reflectionPrompt]=guidanceByTopic[topic][lang];
     const ids=references.filter(r=>r.topic===topic).map(r=>r.id).join(" · ");
     box(pad,y,inside,122,["#eff5fc",cream,"#f5f1fb","#e9f7f0"][i]);
     box(pad,y,3.5,122,tones[i]);
     text(subjects[topic][lang],pad+15,y+21,12.4,tones[i]);
     text(copy("參考 ","Sources ")+ids,w-pad-13,y+21,10.2,tones[i],152,"right");
-    paragraph(copy("試一試    ","Try this    ")+experiment,pad+15,y+31,inside-30,40,11.9,navy,balancedLines);
+    paragraph(advice,pad+15,y+31,inside-30,40,11.9,navy,balancedLines);
     paragraph(copy("想一想    ","Reflect    ")+reflectionPrompt,pad+15,y+75,inside-30,40,11.6,tones[i],balancedLines);
   });
-  text(copy("回想剛才的選擇","Think back to your choice"),pad,690,13.3,teal);
-  paragraph(copy("哪一步即使沒有人評分，你仍然想再做？如果換了題材或拍檔，答案會有甚麼不同？",
-    "Which step would you repeat with no one grading you? Would changing the subject or your partner change your answer?"),pad,699,inside,39,12.1);
+  text(copy("訂出你的選擇準則","Your priorities"),pad,690,13.3,teal);
+  paragraph(copy("甚麼條件是你一定要有的？哪一項即使暫時欠缺，也可以從其他興趣或學習機會中得到滿足？",
+    "Which conditions are essential to you? Which needs could you meet through interests or learning outside work?"),pad,699,inside,39,12.1);
   for (const y of [754,784]) box(pad,y,inside,.8,"#becdd6");
 
   sheet("08    /    "+copy("參考資料","References"),copy("研究資料庫","Research library"));
-  paragraph(copy("按每項資料可開啟原文。研究有助理解興趣和設計練習。角色及情境由本網站編寫，不能用來判斷性格、能力或求職成功率。",
-    "Select a source to open it. Research informs the exercises. These original scenarios cannot establish personality, ability or the chance of getting hired."),pad,96,inside,37,11.6,muted);
+  paragraph(copy("按每項資料可開啟原文。研究有助理解職業興趣。本站編寫的角色和問題供反思，未經研究驗證，不能用來判斷性格、能力或求職成功率。",
+    "Select a source to open it. Research informs the guidance. The 120 original profiles are prompts for reflection. They do not assess personality, ability or hiring prospects."),pad,96,inside,37,11.6,muted);
   references.forEach((r,i)=>{
     const step=650/references.length, y=140+i*step;
     if(i%2===0) box(pad,y,inside,step,pale);
     text(r.id,pad+8,y+15,11.3,teal);
     text(subjects[r.topic][lang],pad+8,y+30,9.2,muted,62);
-    text(r.title,pad+80,y+11.5,10.2,navy,inside-87);
-    text(r.venue,pad+80,y+22.5,8.7,muted,inside-87);
-    text(r.url,pad+80,y+33.4,8.6,"#155599",inside-87);
+    text(r.title,pad+80,y+10.2,9.9,navy,inside-87);
+    text(r.venue,pad+80,y+20.3,8.5,muted,inside-87);
+    text(r.url,pad+80,y+30.4,8.5,"#155599",inside-87);
     sourceLink(r.url,pad,y,inside,step);
   });
 

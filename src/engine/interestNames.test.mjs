@@ -16,7 +16,7 @@ test("15 shared surnames preserve all 120 original names and illustrations acros
   for (const lang of ["en","tc"]) {
     assert.equal(new Set(series.map(f => f.noun[lang])).size, 15);
     assert.equal(new Set(profiles.map(p => p.title[lang])).size, 120);
-    assert.equal(new Set(profiles.map(p => p.example[lang])).size, 120);
+    assert.equal(new Set(profiles.map(p => p.question[lang])).size, 120);
     for (const f of series) {
       const members = profiles.filter(p => p.series === f);
       assert.equal(members.length, 8);
@@ -25,10 +25,10 @@ test("15 shared surnames preserve all 120 original names and illustrations acros
         assert.ok(p.title[lang] !== f.noun[lang]);
         assert.match(p.title.tc, /^[\p{Script=Han}]{4}[家者]$/u, p.code);
         assert.ok(p.title.en.length <= 26, p.code);
-        assert.ok(p.category.tagline[lang].length && p.summary[lang].length && p.example[lang].length);
+        assert.ok(p.category.tagline[lang].length && p.summary[lang].length && p.question[lang].length);
         assert.equal(interestName(p.code), p);
         assert.deepEqual([...p.code.slice(0,2)].sort(), [...f.key].sort());
-        assert.doesNotMatch(p.summary.tc+p.example.tc, /嘅|冇|唔|畀|咗|睇|啲|喺|諗|咁|佢/);
+        assert.doesNotMatch(p.summary.tc+p.question.tc, /嘅|冇|唔|畀|咗|睇|啲|喺|諗|咁|佢/);
       }
     }
   }

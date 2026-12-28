@@ -40,7 +40,7 @@ async function run() {
           const pdf=await PDFDocument.load(bytes);
           assert.equal(pdf.getPageCount(),36,"Expected eight report pages plus all 923 occupations");
           const annotations=pdf.getPage(7).node.Annots();
-          assert.equal(annotations?.size(),17,"Each entry links to its publication");
+          assert.equal(annotations?.size(),19,"Each entry links to its publication");
           for(let i=0;i<annotations.size();i++) {
             const action=annotations.lookup(i).lookup(PDFName.of("A"));
             assert.equal(action.get(PDFName.of("S")).toString(),"/URI");
@@ -93,7 +93,7 @@ async function run() {
       const self=p.locator("#self-discovery");
       assert.equal(await self.locator("[data-clue]").count(),3);
       assert.match(await self.locator(".reflection-contrast").innerText(),/7\/7/);
-      assert.match(await self.locator(".reflection-next").innerText(),lang==="tc"?/義工/:/volunteering/);
+      assert.match(await self.locator(".reflection-next").innerText(),lang==="tc"?/目前的職責/:/responsibilities/);
       await download("report","AES");
       await go("sample=tech&format=ratings&chapter=report");
       await p.locator("#index-mode").tap();

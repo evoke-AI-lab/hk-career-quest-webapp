@@ -39,10 +39,10 @@ export default function ResearchLibrary({initialLang}:{initialLang:Lang}) {
     <main className="research-main">
       <header>
         <div className="research-heading"><LibraryBig size={31} aria-hidden="true"/><h1>{title}</h1></div>
-        <p>{tc?"哪些結論有研究支持？哪些是給你試做的例子？每項資料都列明來源、用法和限制。":
-          "What did the research find? What could you try? Each source includes a practical example and a limit on what it can tell you."}</p>
-        <p>{tc?"120 個角色及練習由本站編寫，供探索興趣。研究未有驗證這些角色，也不能據此判斷性格或能力。":
-          "The app’s 120 characters and practice scenes are original prompts. The sources do not validate these characters or establish a reader’s personality or ability."}</p>
+        <p>{tc?"哪些資料支持興趣解讀？每項都列明來源、用法和限制。":
+          "Explore the sources, how they inform the report and what each can tell you."}</p>
+        <p>{tc?"120 個角色和反思問題由本站編寫，供探索興趣。研究未有驗證這些角色，也不能據此判斷性格或能力。":
+          "The app’s 120 characters and reflection questions are original prompts. The sources do not validate these characters or establish a reader’s personality or ability."}</p>
       </header>
       <div className="research-tools">
         <div role="group" aria-label={tc?"按主題篩選":"Filter by topic"}>

@@ -9,7 +9,7 @@
 | `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=report#self-discovery` | Jump to the adult AES reflection and the ratings behind it | 直接查看成人逐項評分的 AES 例子與依據 |
 | `?lang=tc&view=references` | Search the research library | 搜尋研究資料庫 |
 | `?lang=en&view=references&topic=search` | Research on job search and work samples | 求職及作品示例的參考資料 |
-| `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=reflection` | Compare the AES film night with the adult sample answers | 成人 AES 放映會例子與作答對照 |
+| `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=reflection` | Compare the AES reading with the adult sample answers | 成人 AES 解讀與作答對照 |
 | `?lang=tc&sample=varied&chapter=reflection` | Try the RSC reflection in chapter six | 第六頁的 RSC 自我探索示範 |
 | `?lang=tc&sample=varied&chapter=report` | Full sample report and downloads | 完整示範報告及下載 |
 | `?lang=tc&view=characters` | All 120 characters in 30 categories | 30 個類別，共 120 個角色 |
@@ -25,19 +25,19 @@ Use `lang=en` or `lang=tc` on any example. Keep a real report open in its origin
 
 ## From answers to a report · 從作答到報告
 
-The first chapter shows counts and examples from actual responses. Each of the next three chapters explains one position in the interest order. A shared position keeps the tied letters together. Chapter five presents the character or the guide. Chapter six shows how each letter contributes to one event. Switch between the example and actual answers, when available. An open or tied result offers a choice of tasks. Chapter seven uses the first three entries in the full similarity ranking. Tied percentages share their global rank. Unranked results show exploration examples with no invented percentage. Use Full report at any step.
+The first chapter shows counts and activities from actual answers. The next three explain the order of the letters, keeping tied interests together. Chapter five reveals the character or guide. Chapter six connects a potential strength, a trade-off and a reflection question. Switch to Quiz answers to check which activities contributed. The last chapter shows three careers from the full ranking. Equal percentages share a rank. When the evidence cannot support a ranking, examples carry no percentage. Full report is available throughout.
 
-故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁用同一個活動說明三項興趣，可以切換至測驗答案，對照自己的選擇。同分或未有配對時，讀者可以先比較分工。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+故事先回顧作答，再按次序解釋三個字母。同分的興趣會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁介紹可以發展的優勢、可能遇到的困難，並提出一條反思問題。切換至「測驗答案」可對照自己的選擇。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
 
-### Four situations for each character · 每個角色的四個情境
+### Study, hobbies and work · 學習、興趣與工作選擇
 
-Each of the 120 ordered codes has a study, hobby, job search and workplace example. In the full report, open the extra examples under the character reading. The directory and PDF also include these exercises. Each contains one practical action and one question. For the two work examples, the occupation is one of the ten cards for that character. The activities are original exercises.
+The directory, full report and page 7 of the PDF offer criteria for choosing a course, a hobby, a position and an approach to work. Each ordered pair supplies four criteria. The third interest changes the question attached to each criterion, giving 480 distinct questions in each language. Readers can apply them to their own choices. Viewing the guidance requires no particular job or experience.
 
-For AES, design an opening for a presentation and practise it with a classmate who has never presented. Which felt more rewarding, inventing the opening or hearing your partner deliver it confidently? To explore the work of a music director, compare choosing a programme, leading a rehearsal and coaching new members. Which would you want to repeat every week?
+For instance, the RI pair values practical work with time to investigate how things work. RIS asks how much time you want to spend helping people learn to solve problems independently. RIC explores how much you care about repeatable results. The four questions for each character are separate from the task used to collect a quiz response.
 
-120 個角色各有學習、興趣活動、求職及在職四個情境。可在完整報告的角色解讀下展開「延伸練習」，亦可在角色圖鑑和 PDF 查看。每個例子包含一個行動和一條問題。兩個工作情境選用該角色的十大相關職業之一作背景，練習由本團隊編寫。
+圖鑑、完整報告和 PDF 第 7 頁均列出選擇課程、興趣活動、求職和在職發展的考慮因素。30 個有次序的類別各有四項建議，第三項興趣會改變每項建議的反思問題。中英文各有 480 條問題，讀者可按自己的選擇思考。
 
-以 AES 為例，設計一段匯報開場，再陪第一次匯報的同學試講。想出開場和聽見同學講得順暢，哪一刻更有滿足感？了解音樂總監的工作時，選曲、帶排練和指導新人，哪一項最想每週都做？
+以 RI 為例，重點是既能動手做，也有時間查明原因。RIS 會進一步考慮是否想教人獨立處理問題，RIC 則會考慮能否穩定地取得同樣的成果。這些問題由本團隊編寫，不參與計分。
 
 The book link opens a separate tab with the language and topic only. Neither the selected character nor the learner's answers travel with it. Library searches run on the device. Each entry links to the original publication and distinguishes its finding, an application written for this app and a limit on interpretation. The local library remains available offline. Opening the original publications requires a connection.
 
@@ -45,13 +45,13 @@ The book link opens a separate tab with the language and topic only. Neither the
 
 ### How the reflection works · 自我探索的設計
 
-An ordered pair sets the starting point in one of 15 shared situations. The 30 directions each illustrate a potential contribution, a difficulty it can introduce and a change to try. In the same film project, AE can start by sketching an idea to attract collaborators. EA can start by bringing together people with different talents. The third letter adds a distinct task and question in that same setting. In AES, would helping a new volunteer practise greeting guests appeal after the event is ready? A role comparison in the full report invites readers to test an alternative. It can also accommodate both roles or a different setting.
+Read the first two letters as possible priorities. AE begins with developing original work and seeks support for it. EA begins with influencing direction and values the freedom to shape ideas. The third letter highlights another choice. For AES, how much do you want to help others develop their ideas? A reader can favour either priority, value both or choose according to working conditions. Interests at or below the midpoint are phrased as questions when interpreting personal scores.
 
 The reader’s evidence comes from the quiz. For each area, compare one of its highest ratings with its average. Subtract one from the average on the seven-point scale, divide by six and multiply by 100. Skipped items are excluded. An interest can rank third even when its highest rating was neutral. For example, the AES demo has a highest Social rating of 4/7 and a mean of 3.6/7, yielding 43/100. The report also compares a higher and lower response within the same area when ratings differ. Picture pairs show an actual selection or a labelled warm-up. The fraction counts choices of that interest across all its answered pairs. A change of preference compares actual choices between the same two interests in two settings. The two suggested sources of enjoyment per activity are editorial. They add no scores.
 
 A provisional match keeps its qualification. An unresolved tie prompts a comparison of roles for the letters still in question. A guide result explores all six roles without assigning strengths. The optional follow-up stays in component memory. It never changes a result, gets sent to the coach or appears in a download.
 
-首兩個字母決定從哪個角度切入。以社區電影活動為例，AE 可以先畫出構思再找人合作，EA 可以先召集有不同專長的人。第三個字母在同一情境加入特定任務和問題。以 AES 為例，活動已經籌備好，還想陪新義工練習接待觀眾嗎？兩個切入點各有值得試的地方，沒有優劣之分。
+首兩項興趣的次序提示讀者思考工作的吸引力。AE 可能先重視原創，繼而爭取別人支持。EA 可能先重視影響方向，並希望有創作空間。第三項興趣引出另一個選擇。以 AES 為例，協助別人發展自己的想法有多吸引？讀者可以選擇其中一項、兩者同樣重要，或視乎工作條件而定。個人解讀對得分在中點或以下的項目會以問題引導思考。
 
 逐項評分會列出首三類各一項評分最高的活動及整類平均分。平均分減一，除以六再乘一百，略過的題目不計。AES 示範中，社會型排第三，最高一題是「一般」（4/7），平均為 3.6/7，換算得 43/100。報告亦會比較同類別內有差異的評分。圖像配對只引用實際選過的項目，或有標示的暖身答案。分數旁的次數涵蓋該類所有已答配對。每項活動另列兩個可能吸引讀者的地方，並無量度讀者的動機。暫定配對會保留提示。同分時比較相關分工，沒有明確配對時可嘗試六種分工。反思選擇只在畫面中使用，並不影響計分、顧問訊息或下載內容。
 
@@ -61,9 +61,9 @@ The directory groups characters by their first two letters in order. Six first i
 
 角色圖鑑先按首項興趣分為 6 組，每組有 5 種第二項興趣，共 30 個類別。每類再按第三項興趣分為 4 個角色。例如 AE「創意推動者」包括 AER、AEI、AES 和 AEC。將 AER 的首兩項對調，即可認識 EA「創意領軍者」的 EAR。舊有 15 組配對只用來保留角色名稱中的共用部分。首兩項同分時會保留兩種次序。類別名稱由本圖鑑創作。
 
-Select a portrait in the directory. Flip the card to see a short scene and a question to try. The three sections cover the letters, strengths and challenges, and KSAO practice. The same scenario connects the three tasks to the character’s own potential contribution, pitfall, career question and four exercises. The first two letters have an additional shared interpretation. Choose another illustrated card in the same category to compare third interests. On a phone, swipe the row or use its paging buttons.
+Flip the portrait to read about working conditions and a question to consider. The three sections cover the interests in order, strengths and challenges, and KSAO development. Each character has a question to ask an employer and four possible development priorities. The related cards let you compare different third interests. On a phone, swipe the row or use the paging buttons.
 
-在圖鑑點選角色，翻到背面閱讀情境和思考題。卡旁或下方分為「三項興趣」、「優勢與挑戰」及「KSAO 練習」。每個角色沿用同一情境，配以可能的優勢、容易忽略的地方、選工作時可問的問題和四項練習。亦可展開首兩項興趣的解讀。要比較不同的興趣組合，可點選同類別的角色卡。手機上可以橫掃卡列或按鍵翻頁。
+在圖鑑點選角色，翻到背面閱讀工作環境和反思問題。卡旁或下方分為「三項興趣」、「優勢與挑戰」及「KSAO 發展方向」。每個角色都有求職時可問的問題和四項發展建議。同類別的角色卡可用來比較第三項興趣。手機上可以橫掃卡列或按鍵翻頁。
 
 Choose **10 career cards**. Tap a card to turn it over, or select its number to jump to another occupation by name. Saved cards and comparison choices carry over to the library in this session. When you have a report with percentages, the cards show those same personal values in the character’s order.
 
@@ -98,9 +98,9 @@ For ARE, compare placements for a team shirt print and ask what happens when som
 
 ## Save a copy · 保存副本
 
-The PDF has six opening pages covering the profile, reflection, six job examples, response record, method and sources, and a career exercise. Page 7 has four practical exercises. Page 8 links to the sources by number. Pages 9–36 list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four exercises on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
+The PDF has six opening pages covering the profile, reflection, six job examples, response record, method and sources, and KSAO development. Page 7 has four decision criteria and questions. Page 8 links to the sources by number. Pages 9–36 list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four development ideas on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
 
-PDF 首六頁包括興趣組合、自我探索、六個職業例子、作答紀錄、方法與來源和練習。第 7 頁列出四個情境及追問，第 8 頁按編號列出可點選的參考資料。第 9 至 36 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
+PDF 首六頁包括興趣組合、自我探索、六個職業例子、作答紀錄、方法與來源和 KSAO 發展方向。第 7 頁列出四項選擇準則及反思問題，第 8 頁按編號列出可點選的參考資料。第 9 至 36 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
 
 Files are generated locally on request. Save them before reloading. A saved copy can disclose interests and answers to anyone with access to the file.
 
@@ -112,13 +112,15 @@ The six areas and job data follow [O*NET interest types](https://www.onetonline.
 
 [O*NET’s review of more specific interests](https://www.onetcenter.org/dl_files/Voc_Interests.pdf) motivates looking inside each broad area. A [review of 60 studies](https://pubmed.ncbi.nlm.nih.gov/26168474/) found a stronger association of performance with interest–environment fit than with interest scores alone. The [Education Bureau’s personal interests unit](https://elesson.lifeplanning.edb.gov.hk/zh-hk/topic1.html) provides a local context for reflection. These sources support exploring tasks and settings. They do not validate any of the fictional characters, suggested strengths, challenges or similarity percentages.
 
+A [review of 105 studies](https://doi.org/10.1016/j.jvb.2020.103503) reported a modest relationship between interest fit and overall job satisfaction. The [MBTI Career Report sample](https://www.themyersbriggs.com/en-US/Products-and-Services/-/media/myers-briggs/files/sample-reports/smp262153.pdf#page=4) illustrates how to organise reading around career choices. These portraits use the app's RIASEC scores only. No MBTI type, trait score or comparison across assessments is inferred.
+
 For measurement context see the [Interest Profiler manual](https://www.onetcenter.org/reports/IP_Manual.html), [Chinese SDS study](https://hub.hku.hk/handle/10722/53589), [questionnaire checks](hybrid-checks.md) and [licences](../DATA_LICENSE.md). The activities and percentage transformation belong to this educational app. They do not reproduce a published assessment.
 
 ## Maintainer checks
 
 Use `npm test`, `npm run lint`, `npm run build`, `npm run build:365` and `npm run build:singlefile`. Optional browser tests in `scripts/education/` use a local Playwright installation and `CARD_APP_URL` ending with a slash. Set `BROWSER=webkit` to exercise the second engine.
 
-- `check_life_cases.cjs` covers lesson and work defaults, context switches, independent source tabs, the report and changes of character. `check_reference_library.cjs` exercises the filters, search, language and size of the navigation.
+- `check_life_cases.cjs` covers both story views, guidance for four areas, independent source tabs, the report and changes of character. `check_reference_library.cjs` exercises the filters, search, language and size of the navigation.
 - `check_result_story.cjs` and `check_character_cases.cjs` exercise the reveal, ties, guide and ranking.
 - `check_holland.cjs` and `check_profile_catalogue.cjs` check filters, all characters, practice text, illustrated careers and report percentages.
 - `check_character_cards.cjs` checks card faces, touch and keyboard controls, category paging, career selection, shared saves, comparisons, AI coach selection and navigation. Set `CHARACTER_SHOTS` to save screenshots.

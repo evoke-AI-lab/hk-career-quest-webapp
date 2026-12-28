@@ -28,9 +28,9 @@ async function audit(browser,lang,width) {
         return {
           code:q("[data-development]").dataset.development,
           title:q("[data-development] h2").textContent,
-          actions:all("#reading-overview [data-part]").map(li=>[li.dataset.part,li.querySelector(".code-action").textContent]),
+          actions:all("#reading-overview [data-part]").map(li=>[li.dataset.part,li.querySelector(".code-action").lastChild.textContent.trim()]),
           question:q("#reading-overview .reflection-question p").textContent,
-          example:q("#reading-overview .code-caption p").textContent,
+          environment:q("#reading-overview .code-caption p").textContent,
           project:q("#reading-ksao h3").textContent,
           tips:all("#reading-insight .practice-topics p").map(x=>x.textContent),
           practice:all("[data-practice] dd").map(x=>x.textContent),
@@ -39,7 +39,7 @@ async function audit(browser,lang,width) {
             x.querySelector(".case-action").lastChild.textContent.trim(),x.querySelector(".case-follow").textContent,
             new URL(x.querySelector(".research-link").href).searchParams.get("topic"),
           ]),
-          source:q(".case-role a")?.getAttribute("href"),
+          focus:q("#reading-overview .connection").textContent,
           jobsFor:q("[data-jobs-for]").dataset.jobsFor,
           jobs:all("[data-related-job]").map(x=>[Number(x.dataset.relatedJob),x.dataset.highPoint]),
           // The studio subset uses separate portrait and prop canvases.
@@ -66,10 +66,10 @@ async function audit(browser,lang,width) {
       assert.equal(info.jobsFor,code);
       assert.deepEqual(info.scenes,["study","hobby","search","work"].map(topic=>
         [topic,...lifeCases[code][topic][lang],topic]),code);
-      assert.equal(info.source,cards.find(c=>c.id===lifeCases[code].role).urls.onet,code);
+      assert.equal(info.focus,notes.title,code);
       const reading=characterReading(code,lang);
       assert.equal(info.title,code+" · "+title[lang]);
-      assert.equal(info.example,reading.scene);
+      assert.equal(info.environment,reading.environment);
       assert.deepEqual(info.actions,reading.parts.map(({key,action})=>[key,action]));
       assert.equal(info.question,reading.question);
       assert.ok(info.project.includes(notes.title));
@@ -105,7 +105,7 @@ async function audit(browser,lang,width) {
     assert.equal(visited.size,120);
     assert.equal(await p.locator("[data-profile]").getAttribute("data-profile"),profiles[0].code);
     assert.deepEqual(errors,[]);
-    console.log("PASS",lang,width,"120 portraits + playbooks, 480 exercises, 1200 illustrated career cards, PNG controls and wraparound");
+    console.log("PASS",lang,width,"120 portraits + playbooks, 480 choices and questions, 1200 illustrated career cards, PNG controls and wraparound");
   } finally {await p.close();}
 }
 (async()=>{

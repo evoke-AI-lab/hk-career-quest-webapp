@@ -226,7 +226,7 @@ export function CareerStory(props:ReportProps) {
   }
   const full=tc?"完整報告":"Full report";
   const next=last?(tc?"查看完整報告":"See full report"):
-    reveal?(open || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"讀懂 "+result.archetype.topCode:"Understand "+result.archetype.topCode)):
+    reveal?(open || pending ? (tc?"比較興趣":"Compare interests") : (tc?"讀懂 "+result.archetype.topCode:"Understand "+result.archetype.topCode)):
     reflection?(props.comparisons.all.length?(tc?"揭曉三個職業":"See top 3 careers"):(tc?"探索職業":"Explore careers")):
     page===3?(open?(tc?"查看配對提示":"Why no match?"):pending?(tc?"揭曉同分組合":"See tied characters"):(tc?"揭曉角色":"Reveal character")):
     open?(tc?"認識興趣方向":"Explore interests"):

@@ -129,10 +129,10 @@ export function CharacterCard({item,lang,embedded}:Props & {embedded:boolean}) {
         <div className="portrait-reverse" inert={!back}>
           <div className="reverse-id"><b>{code}</b> {item.title[lang]}</div>
           <div className="reverse-story">
-            <strong>{tc ? "生活例子" : "Example"}</strong>
-            <p>{characterReading(code,lang).scene}</p>
-            <strong>{tc ? "三項興趣" : "Three interests"}</strong>
-            <p>{item.example[lang]}</p>
+            <strong>{tc ? "興趣焦點" : "What draws you in"}</strong>
+            <p>{item.summary[lang]}</p>
+            <strong>{tc ? "適合發揮的環境" : "Working conditions"}</strong>
+            <p>{characterReading(code,lang).environment}</p>
             <strong>{tc ? "想一想" : "Your turn"}</strong>
             <p>{characterReading(code,lang).question}</p>
           </div>

@@ -1,29 +1,34 @@
 import type { Lang, RiasecKey } from "../types/career.ts";
 import { interestName } from "./interestNames.ts";
-import { directions } from "./interestSituations.copy.ts";
-import { activityMeanings, connections } from "./characterActivities.copy.ts";
-import { characterQuestions } from "./characterQuestions.copy.ts";
+import { orderedInterests } from "./orderedInterests.copy.ts";
+import { activityMeanings } from "./characterActivities.copy.ts";
+import { playbooks } from "./characterPlaybooks.copy.ts";
 
 const pair = (tc: string, en: string) => ({tc,en});
 
-export function characterInsights(code:string, lang:Lang) {
-  const profile=interestName(code)!;
-  return {interest:profile.summary[lang],style:profile.example[lang],question:characterQuestions[code][lang]};
-}
-
-// Keep the same scene and the same order on paper, on screen and in the
-// directory. All three activities are examples, never additional answers.
+// One source for the directory, story, report, and both exports. The letter
+// order describes priority, never steps in a task or an ability ranking.
 export function characterReading(code:string, lang:Lang) {
-  const one=directions.get(code.slice(0,2))!;
-  const two=directions.get(code[1]+code[0])!;
-  const {title,strength,friction,adjust,start:first,follow}=one[lang];
   const profile=interestName(code)!;
-  const second=two[lang].start,third=profile.third[lang];
+  const {first,second,driver,environment,follow}=orderedInterests[code.slice(0,2)][lang];
+  const reversePair=orderedInterests[code[1]+code[0]][lang];
+  const third=profile.third[lang], headline=playbooks[code][lang].title;
   const actions=[first,second,third];
   const parts=([...code] as RiasecKey[]).map((key,i)=>({key,meaning:activityMeanings[key][lang],action:actions[i]}));
-  return {title,strength,friction,adjust,scene:one.scene[lang],summary:profile.summary[lang],parts,
-    connection:connections[code.slice(0,2)][lang],
-    first,second,third,follow,otherFollow:two[lang].follow,question:characterQuestions[code][lang]};
+  return {headline,summary:profile.summary[lang],driver,environment,follow,parts,
+    reverse:reversePair.driver,otherFollow:reversePair.follow,first,second,third,question:profile.question[lang]};
+}
+
+// A high rank among six scores does not by itself mean that a person likes
+// the activities. Keep the letter, ask about its relevance, and never rescore.
+export function focusLine(action:string,score:number|undefined,lang:Lang) {
+  if (score===undefined || score>50) return action;
+  return lang==="tc" ? "你喜歡"+action+"嗎？" : "Would you enjoy "+action[0].toLowerCase()+action.slice(1)+"?";
+}
+
+export function characterInsights(code:string, lang:Lang) {
+  const {summary,parts,question}=characterReading(code,lang);
+  return {interest:summary,focus:parts.map(({key,action})=>key+" · "+action),question};
 }
 
 export const reading = [
@@ -33,6 +38,6 @@ export const reading = [
   { ...pair("中文 SDS 量表研究（香港及內地）","Chinese SDS study in Hong Kong and mainland China"), href:"https://hub.hku.hk/handle/10722/53589" },
 ];
 export const basis = pair(
-  "O*NET 把興趣和工作風格分開描述。第一項興趣有六個方向，配上第二項組成 30 個有次序的類別。每類有四個角色，分別代表四個可能的第三項興趣。這 120 個角色和示範情境由 Starling Mind 原創，供你探索喜好。測驗沒有量度性格或能力，配色比例也不參與計分。",
-  "O*NET describes interests and work styles separately. Six leading interests and five possible second interests make 30 ordered categories. Each has four possible third interests. Starling Mind created these 120 characters and scenarios for reflection. The quiz measures no personality traits or abilities. Colour shares play no part in scoring."
+  "O*NET 把興趣和工作風格分開描述。第一項興趣有六個方向，配上第二項組成 30 個有次序的類別。每類有四個角色，分別代表四個可能的第三項興趣。這 120 個角色和解讀由 Starling Mind 原創，供你探索喜好。測驗沒有量度性格或能力，配色比例也不參與計分。",
+  "O*NET describes interests and work styles separately. Six leading interests and five possible second interests make 30 ordered categories. Each has four possible third interests. Starling Mind created these 120 characters and prompts for reflection. The quiz measures no personality traits or abilities. Colour shares play no part in scoring."
 );
