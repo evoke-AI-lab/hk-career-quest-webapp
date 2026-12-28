@@ -24,6 +24,15 @@ async function run() {
         await p.locator(".report-intro,[data-profile]").first().waitFor();
         assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       };
+      const coverCode = async (code, chosen=false)=>{
+        const label=p.locator(".report-intro [data-holland-code]");
+        assert.equal(await label.count(),code ? 1 : 0);
+        if (!code) return;
+        assert.equal(await label.getAttribute("data-holland-code"),code);
+        assert.equal(await label.locator("span").textContent(),lang==="tc"?"角色的霍蘭德代碼":"Character’s Holland code");
+        assert.equal(await label.locator("strong").innerText(),code);
+        assert.equal(await label.locator("small").count(),chosen ? 1 : 0);
+      };
       const download = async (kind,key)=>{
         const selector="[data-export="+kind+"]";
         assert.equal(await p.locator(selector).count(),1,key);
@@ -38,9 +47,10 @@ async function run() {
         const bytes=readFileSync(await d.path());
         if (kind==="report") {
           const pdf=await PDFDocument.load(bytes);
-          assert.equal(pdf.getPageCount(),36,"Expected eight report pages plus all 923 occupations");
-          const annotations=pdf.getPage(7).node.Annots();
-          assert.equal(annotations?.size(),19,"Each entry links to its publication");
+          const hasPortrait=["RSC","AES","chosen"].includes(key);
+          assert.equal(pdf.getPageCount(),hasPortrait?37:36,"Include a portrait only with a selected code, followed by all 923 occupations");
+          const annotations=pdf.getPage(hasPortrait?8:7).node.Annots();
+          assert.equal(annotations?.size(),20,"Each entry links to its publication");
           for(let i=0;i<annotations.size();i++) {
             const action=annotations.lookup(i).lookup(PDFName.of("A"));
             assert.equal(action.get(PDFName.of("S")).toString(),"/URI");
@@ -79,6 +89,7 @@ async function run() {
       if(out) writeFileSync(join(out,"web-"+lang+".json"),JSON.stringify(ranking));
       await p.locator("#report-career-search").fill("546");
       await p.waitForFunction(()=>document.querySelectorAll(".ranked-entry").length===1);
+      await coverCode("RSC");
       await download("report","RSC");
       await download("card","RSC");
       assert.equal(await p.locator('[data-development="RSC"] [data-practice]').count(),4);
@@ -94,6 +105,7 @@ async function run() {
       assert.equal(await self.locator("[data-clue]").count(),3);
       assert.match(await self.locator(".reflection-contrast").innerText(),/7\/7/);
       assert.match(await self.locator(".reflection-next").innerText(),lang==="tc"?/目前的職責/:/responsibilities/);
+      await coverCode("AES");
       await download("report","AES");
       await go("sample=tech&format=ratings&chapter=report");
       await p.locator("#index-mode").tap();
@@ -102,16 +114,24 @@ async function run() {
       await go("sample=tech&chapter=report");
       assert.equal(await p.locator("[data-export=back]").count(),0);
       assert.equal(await p.locator("[data-export=card]").count(),0);
+      await coverCode(null);
+      const possible=p.locator(".report-intro .possible-codes");
+      assert.match(await possible.innerText(),lang==="tc"?/可能的霍蘭德代碼/:/Possible Holland codes/);
+      assert.match(await possible.innerText(),/IRC/);
       await download("report","tie");
       await p.locator('[data-tie="R"]').tap();
       await p.locator("[data-export=card]").waitFor();
       assert.equal(await p.locator(".file-feedback a").count(),0);
       await download("card","chosen");
       await download("back","chosen-back");
+      await coverCode("IRC",true);
+      assert.equal(await possible.count(),0);
       await download("report","chosen");
       await go("sample=insufficient&chapter=report");
       assert.equal(await p.locator("[data-development],[data-export=back]").count(),0);
       assert.equal(await p.locator("[data-export=card]").count(),0);
+      await coverCode(null);
+      assert.equal(await possible.count(),0);
       await download("report","insufficient");
       await go("profile=IAS");
       await download("card","IAS");

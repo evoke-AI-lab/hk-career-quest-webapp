@@ -123,6 +123,14 @@
   text-wrap:balance;overflow-wrap:anywhere
 }
 .character-tile .directory-name strong {font-weight:740}
+.character-tile[data-library-code] .directory-name {align-content:start;gap:7px;padding:12px 9px 14px}
+.library-voice {display:block;font-size:clamp(.8rem,6.85cqw,.98rem);font-weight:520;color:#ffe7aa;line-height:1.49;text-wrap:pretty}
+.name-options .directory-name {align-content:start;gap:10px;padding:12px 8px}
+.third-choice {display:block;border-top:1px solid #ffffff47;padding-block-start:9px;
+  font-size:clamp(.88rem,7.4cqw,1rem);line-height:1.5;font-weight:510;color:#f1f6ff}
+.third-choice b {display:inline-grid;place-items:center;width:1.45em;aspect-ratio:1;border-radius:50%;
+  color:#071628;font:800 .97em/1 var(--font-display);margin-inline-end:.36em;vertical-align:baseline}
+.third-choice[data-third=C] b {color:#fff}
 .character-tile .paper-colours.strip {height:4px;flex:none}
 .selected-mark {display:grid;place-items:center;background:#0c624e;color:white;width:24px;height:24px;
   border-radius:50%;border:2px solid white;position:absolute;z-index:5;right:7px;top:7px}

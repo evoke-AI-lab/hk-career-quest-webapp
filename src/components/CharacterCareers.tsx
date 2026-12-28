@@ -64,6 +64,12 @@ export function CharacterCareers(props:Props) {
   const order = list.map(entry=>entry.card.slug);
   const pair=code.slice(0,2);
   const pairCount=list.filter(entry=>entry.tier>=3).length;
+  const exactCount=links.cards.filter(card=>onetCode(card)===code).length;
+  const coverage=exactCount
+    ? (tc?"職業庫中有 "+exactCount+" 個職業的 O*NET 代碼與 "+code+" 完全相同。":
+      exactCount+(exactCount===1?" occupation has":" occupations have")+" the exact O*NET code "+code+".")
+    : (tc?"職業庫中未有 O*NET 代碼完全符合 "+code+" 的職業。以下列出相近的興趣組合。":
+      "No occupation in this library has the exact O*NET code "+code+". These careers have related interests.");
   const reasons=tc ? ["共同興趣","首項相同","首項相同","首兩項相同","代碼相同"]
     : ["Shared interest","Same first","Same first","Same first two","Exact code"];
   const personal = Boolean(useComparisons()?.bySlug.size);
@@ -107,9 +113,8 @@ export function CharacterCareers(props:Props) {
       </button>
     </header>
     <p className={personal?"jobs-order personal-note":"jobs-order"}>
-      {personal
-        ? (tc?"依 "+code+" 排序，百分比是你的興趣相似度。":"Ordered by "+code+" · % is your match")
-        : <>{code.split("").join(" → ")} · {matchCount}</>}
+      <span data-exact-count={exactCount}>{coverage}</span>
+      {personal && (tc?" 百分比是你的個人興趣相似度。":" Percentages use your own quiz answers.")}
     </p>
     <div className="jobs-intro">
       <p>{tc ? "點卡面翻卡，按編號換卡。" : "Tap to flip. Jump by number."}</p>

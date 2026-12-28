@@ -1,3 +1,5 @@
+import { portraitQuote } from "../engine/characterInsights.ts";
+import { HollandCode, PossibleCodes } from "./HollandCode.tsx";
 import { interestScale } from "../data/onetCode.ts";
 import { useComparisons } from "./careerContext.ts";
 import { ArrowDown, ChevronRight, RotateCcw } from "lucide-react";
@@ -243,9 +245,11 @@ function FullReport(props: ReportProps) {
           <h1 tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
             : pending ? (tc ? `有 ${result.archetype.options.length} 個可能角色` : `${result.archetype.options.length} possible characters`)
             : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
-          {characters.length===1 && <span className="report-small" data-report-category={characters[0].category.key}>
-            {characters[0].code} · {tc?"興趣組合":"Interest code"}
-          </span>}
+          {characters.length===1 && <div data-report-category={characters[0].category.key}>
+            <HollandCode code={characters[0].code} lang={lang} chosen={!!result.archetype.chosen}/>
+            <blockquote className="heart-quote">{portraitQuote(characters[0].code,lang)}</blockquote>
+          </div>}
+          {pending && <PossibleCodes codes={result.archetype.options} lang={lang}/>}
           <p className="profile-sentence">{guidance ? guidance.explanation
             : pending ? <>{tc ? "有幾項興趣同分。" : "Some interests are tied. "}
               <button type="button" className="tie-jump" onClick={() => {
@@ -261,7 +265,7 @@ function FullReport(props: ReportProps) {
               const title=document.getElementById("reflection-heading");
               title?.closest("section")?.scrollIntoView({block:"start"});
               title?.focus({preventScroll:true});
-            }}>{flat || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"了解我的興趣組合":"Understand my code")}</button>
+            }}>{flat || pending ? (tc?"比較興趣方向":"Explore interests") : (tc?"了解我的興趣組合":"Understand my code")}</button>
             <button type="button" className="report-btn" id="report-jump" onClick={() => {
               const destination = hasComparisons ? "ranked-heading" : pending ? "tie-title" : "interest-heading";
               const title = document.getElementById(destination);

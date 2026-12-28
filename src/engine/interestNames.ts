@@ -12,10 +12,11 @@ const surnames = new Map(series.flatMap(f => [[f.key,f], [f.key[1]+f.key[0],f]] 
 export const profiles = categories.flatMap(category => {
   const series = surnames.get(category.key)!;
   return combinations.filter(p=>p.code.startsWith(category.key)).map(p=>{
-    const {code, adjective, summary, third, character, motif} = p;
+    const {code, adjective, summary, interests, character, motif} = p;
+    const third={tc:interests.tc[2],en:interests.en[2]};
     const question=characterQuestions[code];
     const title = { en: adjective.en + " " + series.noun.en, tc: adjective.tc + series.noun.tc };
-    return {code, category, series, title, summary, third, question, character, motif};
+    return {code, category, series, title, summary, interests, third, question, character, motif};
   });
 });
 

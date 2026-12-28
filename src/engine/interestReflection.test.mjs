@@ -37,7 +37,7 @@ test("the same three preferences explain the code on the card, in the story and 
       thirds.add(r.third);
     }
     assert.equal(thirds.size,120);
-    assert.equal(pairs.size,30);
+    assert.equal(pairs.size,120);
     const aes=characterReading("AES",lang);
     assert.match(aes.first,/構思|創|表達|idea|creat|original/i);
     assert.match(aes.second,/支持|認同|人|support|others|backing/i);
@@ -125,7 +125,7 @@ test("a real seven-point rating profile can reach each reading in both languages
 });
 
 for(const lang of ["tc","en"]) {
-  test(lang+" · all 120 readings have a distinct question and 30 ordered interpretations",()=>{
+  test(lang+" · all 120 readings have a distinct question and 120 ordered interpretations",()=>{
     const questions=new Set(), drivers=new Set(), settings=new Set(), comparisons=new Set();
     for(const {code} of profiles) {
       const reading=characterReading(code,lang);
@@ -147,7 +147,7 @@ for(const lang of ["tc","en"]) {
       settings.add(reading.environment);
       comparisons.add(reading.follow);
     }
-    assert.deepEqual([questions.size,drivers.size,settings.size,comparisons.size],[120,30,30,30]);
+    assert.deepEqual([questions.size,drivers.size,settings.size,comparisons.size],[120,120,120,120]);
   });
 
   test(lang+" · the evidence preserves actual ratings, skips, and differences inside a letter",()=>{

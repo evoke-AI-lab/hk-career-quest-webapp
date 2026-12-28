@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties, type RefObject } from "react";
-import { MessagesSquare, ClipboardList, Lightbulb, MessageCircleQuestion, TriangleAlert, Compass } from "lucide-react";
+import { CharacterPortrait } from "./CharacterPortrait.tsx";
+import { Heart, MessagesSquare, ClipboardList, Lightbulb, MessageCircleQuestion, TriangleAlert, Compass } from "lucide-react";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
 import { colours } from "../engine/characterDesign.ts";
 import { characterReading, focusLine } from "../engine/characterInsights.ts";
@@ -59,31 +60,35 @@ export function CodeGuide({reading,lang,scores,answers,short=false}:Props & {
 export function StoryGuide({label,heading,model,scores,individual,reading,lang}:Props & {
   label:string; heading:RefObject<HTMLHeadingElement|null>;model:Reflection;scores:Scores;individual:boolean;
 }) {
-  const tc=lang==="tc", [requestedAnswers,setShowAnswers]=useState(false);
-  const hasAnswers=model.evidence.length>0, showAnswers=hasAnswers && requestedAnswers;
+  const tc=lang==="tc", [requested,setTopic]=useState("voice");
+  const hasAnswers=model.evidence.length>0;
+  const topic=requested==="answers" && !hasAnswers ? "voice" : requested;
+  const showAnswers=topic==="answers";
   const id=useId();
   const book=playbooks[model.code!][lang];
   const third=reading.parts[2].key;
 
   const tabs=[
-    {id:"portrait",label:tc?"角色解讀":"Your interests",Icon:Compass},
-    {id:"answers",label:tc?"測驗答案":"Quiz answers",Icon:ClipboardList},
+    {id:"voice",label:tc?"心聲":"Portrait",Icon:Heart},
+    {id:"portrait",label:tc?"興趣":"Interests",Icon:Compass},
+    {id:"answers",label:tc?"答案":"Answers",Icon:ClipboardList},
   ];
   return <div className="story-case" data-code={model.code}>
     <header><span>{label}</span></header>
-    {hasAnswers && <div role="group" className="story-contexts" aria-label={tc?"怎樣理解這三個字母":"Understand the three letters"}>
-      {tabs.map(({id:topic,label,Icon})=><button type="button" key={topic} data-topic={topic}
-        aria-controls={id} aria-pressed={showAnswers===(topic==="answers")}
-        onClick={()=>setShowAnswers(topic==="answers")}><Icon size={17} aria-hidden="true"/>{topic==="portrait" && <span className="story-short-code">{model.code}</span>}{label}</button>)}
-    </div>}
+    <div role="group" className="story-contexts" aria-label={tc?"怎樣理解這三個字母":"Understand the three letters"}>
+      {tabs.filter(tab=>hasAnswers || tab.id!=="answers").map(tab=><button type="button" key={tab.id} data-topic={tab.id}
+        aria-controls={id} aria-pressed={topic===tab.id}
+        onClick={()=>setTopic(tab.id)}><tab.Icon size={17} aria-hidden="true"/>{tab.label}</button>)}
+    </div>
     <div id={id} aria-live="polite" aria-atomic="true">
-      <h1 ref={heading} tabIndex={-1}>{showAnswers
+      <h1 ref={heading} tabIndex={-1}>{topic==="voice" ? reading.portrait.reward : showAnswers
         ? (individual?(tc?"每類評分最高的活動":"A top rating in each area"):(tc?"回看你選過的活動":"Activities you chose"))
         : reading.headline}</h1>
-      {showAnswers ? <CodeGuide reading={reading} lang={lang} short scores={scores} answers={model.evidence}/> :
+      {topic==="voice" ? <CharacterPortrait portrait={reading.portrait} code={model.code!} storyLang={lang}/> :
+        showAnswers ? <CodeGuide reading={reading} lang={lang} short scores={scores} answers={model.evidence}/> :
         <div className="story-insights">
           <ol className="reading-letter-order" aria-label={tc?"興趣次序":"Interest order"}>
-            {reading.parts.map(({key})=><li key={key}><Mark letter={key}/>{interestLabels[key][lang]}</li>)}
+            {reading.parts.map(({key,action})=><li key={key}><Mark letter={key}/><span>{interestLabels[key][lang]}<small>{focusLine(action,scores[key],lang)}</small></span></li>)}
           </ol>
           <dl className="reflection-lines">
             <div>

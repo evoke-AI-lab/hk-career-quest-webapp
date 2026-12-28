@@ -1,3 +1,5 @@
+import { portraitQuote } from "../engine/characterInsights.ts";
+import { HollandCode } from "./HollandCode.tsx";
 import { use, useEffect, useRef, type CSSProperties, type RefObject } from "react";
 import { preload } from "react-dom";
 import { ArrowLeft, ArrowRight, Bookmark, ChevronRight, Sparkles } from "lucide-react";
@@ -141,7 +143,7 @@ function Reveal({heading,report}:Chapter) {
   const pending=awaitingChoice(profile);
   const provisional=profile.provisional?provisionalCopy(result,lang):null;
   const label=guide?(tc?"為甚麼暫未配對到角色？":"Why no match yet?"):
-    pending?profile.options.length+(tc?" 個同分組合":" tied combinations"):
+    pending?profile.options.length+(tc?" 個可能的霍蘭德代碼":" possible Holland codes"):
     provisional?.label ?? (profile.chosen?(tc?"你選擇的角色":"Your chosen character"):(tc?"你的興趣角色":"Meet your character"));
   const title=guide?(tc?"探索嚮導":"Your guide"):tc?profile.title_tc:profile.title_en;
   const line=guide?.explanation ?? (pending && !items.length ?
@@ -161,8 +163,10 @@ function Reveal({heading,report}:Chapter) {
       </PaperScene>
     </div>
     <div className="story-copy" data-wordy={line.length>(tc?40:96)||undefined}>
-      <span className="story-label">{label}{items.length===1 && " · "+items[0].code}</span>
+      <span className="story-label">{label}</span>
       <h1 ref={heading} tabIndex={-1} className={title.length>(tc?11:23)?"long":""}>{title}</h1>
+      {items.length===1 && <HollandCode code={items[0].code} lang={lang} chosen={!!profile.chosen}/>}
+      {items.length===1 && <blockquote className="heart-quote">{portraitQuote(items[0].code,lang)}</blockquote>}
       <p><ProfileSummary text={line} lang={lang}/></p>
       <InterestTrail result={result} lang={lang} placement="story"/>
     </div>

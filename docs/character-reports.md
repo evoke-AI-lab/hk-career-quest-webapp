@@ -25,19 +25,39 @@ Use `lang=en` or `lang=tc` on any example. Keep a real report open in its origin
 
 ## From answers to a report · 從作答到報告
 
-The first chapter shows counts and activities from actual answers. The next three explain the order of the letters, keeping tied interests together. Chapter five reveals the character or guide. Chapter six connects a potential strength, a trade-off and a reflection question. Switch to Quiz answers to check which activities contributed. The last chapter shows three careers from the full ranking. Equal percentages share a rank. When the evidence cannot support a ranking, examples carry no percentage. Full report is available throughout.
+The first chapter shows counts and activities from actual answers. The next three explain the order of the letters, keeping tied interests together. Chapter five reveals the character or guide. For a single character, chapter six opens with that character’s portrait. Select **Read on** on smaller screens. Switch to **Interests** for a possible strength and a trade-off, then **Answers** to see which activities contributed. The last chapter shows three careers from the full ranking. Equal percentages share a rank. When the evidence cannot support a ranking, examples carry no percentage. Full report is available throughout.
 
-故事先回顧作答，再按次序解釋三個字母。同分的興趣會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁介紹可以發展的優勢、可能遇到的困難，並提出一條反思問題。切換至「測驗答案」可對照自己的選擇。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+故事先回顧作答，再按次序解釋三個字母。同分的興趣會一併說明。第五頁揭曉角色或顯示探索嚮導。選定角色後，第六頁先展示「心聲」，小屏幕可按「繼續讀下去」。切換至「興趣」可查看優勢及盲點，按「答案」可對照自己的選擇。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+
+### Reading a portrait · 讀一讀自己的心聲
+
+Start at `?profile=RIA&lang=en`. What would it feel like to be praised for making an exact copy when you wanted a glimpse of yourself in the finished work? **IRA** keeps the same letters. The moment that matters might be finding an answer through an experiment you invented. **RIS** keeps the same first two interests. What if the best part came later, when the other person could do it without you?
+
+The character page and full report let you open four neighbouring portraits in place. One swaps the first two letters. Three keep the first pair and change the third letter. Reading a different portrait never chooses it for a tied result. Only the quiz and an explicit tie choice determine the displayed character.
+
+試看 `?profile=RIA&lang=tc`。別人讚你「做得跟示範的一模一樣」，為甚麼心裏會有一點失落？如果改為 **IRA**，讓你捨不得停下來的，會不會是自己想出來的試驗，終於解開心裏的疑問？保留首兩項，換成 **RIS**，最值得高興的一刻，可能在對方學會自己動手的那一天。
+
+在角色專頁和完整報告中，按下另一個角色即可展開短文。第一個比較對調首兩項，另外三個只改第三項。翻閱另一篇心聲不會改變分數，也不會代你選擇同分角色。
 
 ### Study, hobbies and work · 學習、興趣與工作選擇
 
-The directory, full report and page 7 of the PDF offer criteria for choosing a course, a hobby, a position and an approach to work. Each ordered pair supplies four criteria. The third interest changes the question attached to each criterion, giving 480 distinct questions in each language. Readers can apply them to their own choices. Viewing the guidance requires no particular job or experience.
+The report cover, chapter five and the downloaded cards name the character’s full Holland code. Page 1 of the PDF pairs each letter with its interest and score. If a tie leaves the order open, the report lists possible codes. An explicit choice carries a tie label. When the answers support no match, the guide has no code.
 
-For instance, the RI pair values practical work with time to investigate how things work. RIS asks how much time you want to spend helping people learn to solve problems independently. RIC explores how much you care about repeatable results. The four questions for each character are separate from the task used to collect a quiz response.
+The directory, full report and page 8 of a character PDF use all three letters for each of four decisions. Each character has its own criteria for study, hobbies, job search and work, with a question to test each interpretation. That gives 480 sets of three points and 480 questions per language. A practical way to read the difference is to compare codes with two letters in common.
 
-圖鑑、完整報告和 PDF 第 7 頁均列出選擇課程、興趣活動、求職和在職發展的考慮因素。30 個有次序的類別各有四項建議，第三項興趣會改變每項建議的反思問題。中英文各有 480 條問題，讀者可按自己的選擇思考。
+| Code | What might matter most? | 可以怎樣理解？ |
+|---|---|---|
+| RIA | Working hands-on, investigating the result and designing an alternative. | 動手實踐，研究成效，進一步構思自己的設計。 |
+| RIS | Solving a practical problem, understanding its cause and helping someone gain independence. | 親自解難，查明原因，幫助別人獨立應付。 |
+| IRA | Investigating a question, testing a theory first-hand and devising a new test. | 先追尋解釋，親自驗證推論，設計新的驗證方法。 |
 
-以 RI 為例，重點是既能動手做，也有時間查明原因。RIS 會進一步考慮是否想教人獨立處理問題，RIC 則會考慮能否穩定地取得同樣的成果。這些問題由本團隊編寫，不參與計分。
+故事第五頁、完整報告首頁及下載的角色卡均標明三個字母的霍蘭德代碼。PDF 第 1 頁列出每個字母代表的興趣和分數。遇上同分時，報告會列出可能的代碼，自選後亦有標示。未有足夠線索配對時，探索嚮導不會獲派代碼。
+
+圖鑑、完整報告及附有角色的 PDF 第 8 頁均按三個字母的次序，列出學習、興趣活動、求職和在職發展的考慮因素。每個角色在四個範疇各有三個重點和一條反思問題。中英文各有 480 組重點及 480 條問題，可用來比較只差一個字母或次序不同的角色。
+
+The [O*NET Interest Profiler score report](https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report.pdf) explains how to identify the three highest interests. The [O*NET Content Model](https://www.onetcenter.org/content.html) distinguishes interests from skills, abilities and other worker characteristics. The 120 portraits, strengths to explore and development suggestions are educational interpretations written for this app. The sources do not establish 120 personality types or validate predictions for individual students.
+
+[O*NET 興趣報告](https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report.pdf)說明怎樣找出分數最高的三項興趣。[O*NET 工作內容模型](https://www.onetcenter.org/content.html)分開描述興趣、技能和能力等項目。本站按這些概念編寫 120 個角色的解讀、潛在優勢和發展建議，讓讀者對照自身經驗。這些資料並未驗證 120 種人格，也不能用來預測個別學生的表現。
 
 The book link opens a separate tab with the language and topic only. Neither the selected character nor the learner's answers travel with it. Library searches run on the device. Each entry links to the original publication and distinguishes its finding, an application written for this app and a limit on interpretation. The local library remains available offline. Opening the original publications requires a connection.
 
@@ -61,9 +81,9 @@ The directory groups characters by their first two letters in order. Six first i
 
 角色圖鑑先按首項興趣分為 6 組，每組有 5 種第二項興趣，共 30 個類別。每類再按第三項興趣分為 4 個角色。例如 AE「創意推動者」包括 AER、AEI、AES 和 AEC。將 AER 的首兩項對調，即可認識 EA「創意領軍者」的 EAR。舊有 15 組配對只用來保留角色名稱中的共用部分。首兩項同分時會保留兩種次序。類別名稱由本圖鑑創作。
 
-Flip the portrait to read about working conditions and a question to consider. The three sections cover the interests in order, strengths and challenges, and KSAO development. Each character has a question to ask an employer and four possible development priorities. The related cards let you compare different third interests. On a phone, swipe the row or use the paging buttons.
+Flip the portrait to read about working conditions and a question to consider. The four tabs are Portrait, My code, Growth and KSAO. Each character has a question to ask an employer and four possible development priorities. The related cards let you compare different third interests. On a phone, swipe the row or use the paging buttons.
 
-在圖鑑點選角色，翻到背面閱讀工作環境和反思問題。卡旁或下方分為「三項興趣」、「優勢與挑戰」及「KSAO 發展方向」。每個角色都有求職時可問的問題和四項發展建議。同類別的角色卡可用來比較第三項興趣。手機上可以橫掃卡列或按鍵翻頁。
+在圖鑑點選角色，翻到背面閱讀工作環境和反思問題。卡旁或下方分為「心聲」、「三項興趣」、「優勢與盲點」及「KSAO」。每個角色都有求職時可問的問題和四項發展建議。同類別的角色卡可用來比較第三項興趣。手機上可以橫掃卡列或按鍵翻頁。
 
 Choose **10 career cards**. Tap a card to turn it over, or select its number to jump to another occupation by name. Saved cards and comparison choices carry over to the library in this session. When you have a report with percentages, the cards show those same personal values in the character’s order.
 
@@ -98,9 +118,9 @@ ARE 和 ARC 都從原創和親手製作出發。對 ARE 來說，一種風格很
 
 ## Save a copy · 保存副本
 
-The PDF has six opening pages covering the profile, reflection, six job examples, response record, method and sources, and KSAO development. Page 7 has four decision criteria and questions. Page 8 links to the sources by number. Pages 9–36 list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four development ideas on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
+The 37-page character report opens with your profile. Page 2 includes the portrait, five voices to compare and space to write a response. Pages 3–7 cover reflection, six job examples, responses, methods and KSAO development. Page 8 has four decisions and questions. Page 9 links to the sources by number. If the result has no single character, the PDF skips the portrait and renumbers all later pages. The last 28 pages list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four development ideas on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
 
-PDF 首六頁包括興趣組合、自我探索、六個職業例子、作答紀錄、方法與來源和 KSAO 發展方向。第 7 頁列出四項選擇準則及反思問題，第 8 頁按編號列出可點選的參考資料。第 9 至 36 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
+附有角色的 PDF 共 37 頁。第 1 頁列出興趣組合，第 2 頁有角色短文、五句心聲和留白，供你寫下感受。第 3 至 7 頁包括自我探索、六個職業例子、作答紀錄、方法與來源和 KSAO 發展方向。第 8 頁列出四項選擇及反思問題，第 9 頁按編號列出可點選的參考資料。未選定角色時會省去角色短文，其餘頁碼依次前移。最後 28 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
 
 Files are generated locally on request. Save them before reloading. A saved copy can disclose interests and answers to anyone with access to the file.
 

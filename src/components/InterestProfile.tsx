@@ -1,3 +1,4 @@
+import { HollandCode, InterestCues } from "./HollandCode.tsx";
 import { useLayoutEffect, useRef, useState } from "react";
 import { LayoutGrid, GalleryHorizontal, ChevronLeft, ChevronRight, ArrowLeftRight,
   Compass, Lightbulb, TriangleAlert, Layers } from "lucide-react";
@@ -5,6 +6,7 @@ import { CategoryPicker, InterestOrder } from "./CategoryPicker.tsx";
 import { profiles, interestName } from "../engine/interestNames.ts";
 import { individualItems } from "../engine/individualRatings.ts";
 import { warmUps } from "../engine/choiceBank.ts";
+import { CharacterPortrait, NearbyPortraits } from "./CharacterPortrait.tsx";
 import { basis, characterReading, reading } from "../engine/characterInsights.ts";
 import { CodeGuide } from "./CodeGuide.tsx";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
@@ -54,12 +56,13 @@ function Insight({code,lang}: {code:string;lang:Lang}) {
   const text=characterReading(code,lang);
   const application=playbooks[code][lang];
   return <div className="profile-insight" data-insights={code}>
-    <div><strong>{application.title}</strong></div>
+    <h3 className="connection">{application.title}</h3>
+    <p className="focus-summary">{text.summary}</p>
     <Topics code={code} lang={lang}/>
     <details className="insight-research">
       <summary>{tc?"如果首兩項調轉呢？":"What if the first two interests were reversed?"}</summary>
-      <p><strong>{code.slice(0,2)}</strong> · {text.driver}</p>
-      <p><strong>{flip(code).slice(0,2)}</strong> · {text.reverse}</p>
+      <p><strong>{code}</strong> · {text.driver}</p>
+      <p><strong>{flip(code)}</strong> · {text.reverse}</p>
       <p>{text.follow}</p>
     </details>
     <details className="insight-research">
@@ -107,6 +110,7 @@ function CharacterDevelopment({code,lang,preview}: {code:string;lang:Lang;previe
       <h2>{interestName(code)!.title[lang]}</h2>
       <p>{labels.context}</p>
     </div>
+    <InterestCues code={code} lang={lang} points={interestName(code)!.interests[lang]}/>
     {preview && <Topics code={code} lang={lang}/>}
     <Practice code={code} lang={lang}/>
   </section>;
@@ -115,26 +119,34 @@ function CharacterDevelopment({code,lang,preview}: {code:string;lang:Lang;previe
 function CharacterNotes({item, lang}: {item:Variant; lang:Lang}) {
   const [panel, setPanel] = useState("overview");
   const {code} = item;
+  const notes=characterReading(code,lang);
   const tc = lang==="tc";
   const headings = [
-    ["overview", tc ? "三項興趣" : "The letters"],
-    ["insight", tc ? "優勢與挑戰" : "Strengths & challenges"],
-    ["ksao", tc ? "KSAO 發展" : "Build skills"],
+    ["overview", tc ? "心聲" : "Portrait"],
+    ["letters", tc ? "三項興趣" : "My code"],
+    ["insight", tc ? "優勢與盲點" : "Growth"],
+    ["ksao", "KSAO"],
   ];
   return <section className="character-development character-notes" data-development={code}
     aria-label={code+" "+developmentCopy(lang).heading}>
     <div className="practice-heading">
-      <p className="profile-eyebrow" data-category-key={item.category.key}>{item.category.key} · {item.category.name[lang]}</p>
-      <h2>{code} · {item.title[lang]}</h2>
-      <p>{item.summary[lang]}</p>
+      <p className="profile-eyebrow" data-category-key={item.category.key}>{tc?"首兩項分類":"Two-letter category"} {item.category.key} · {item.category.name[lang]}</p>
+      <h2>{item.title[lang]}</h2>
+      <HollandCode code={code} lang={lang}/>
+      <blockquote className="heart-quote">{notes.portrait.reward}</blockquote>
     </div>
     <div className="reading-options" role="group" aria-label={tc?"角色資料":"Character information"}>
       {headings.map(([id,label])=><button type="button" key={id} id={"profile-"+id}
         aria-pressed={panel===id} aria-controls={"reading-"+id} onClick={()=>setPanel(id)}>{label}</button>)}
     </div>
+    {panel!=="overview" && panel!=="letters" && <InterestCues code={code} lang={lang} points={item.interests[lang]}/>}
     <div id="reading-overview" hidden={panel!=="overview"}>
-      <h3 className="connection">{characterReading(code,lang).headline}</h3>
-      <CodeGuide reading={characterReading(code,lang)} lang={lang}/>
+      <CharacterPortrait portrait={notes.portrait} code={code}/>
+      <InterestCues code={code} lang={lang} points={item.interests[lang]}/>
+    </div>
+    <div id="reading-letters" hidden={panel!=="letters"}>
+      <h3 className="connection">{notes.headline}</h3>
+      <CodeGuide reading={notes} lang={lang}/>
     </div>
     <div id="reading-insight" hidden={panel!=="insight"}>
       <Insight code={code} lang={lang}/>
@@ -209,7 +221,7 @@ function CategoryShelf({item, lang, select}: {item:Variant; lang:Lang; select:(s
         </button>
       </div>
     </div>
-    <p className="category-order"><InterestOrder pair={item.category.key} lang={lang}/>{tc?"。點選角色，看看職業卡如何改變。":". Choose a character to see how the career cards change."}</p>
+    <p className="category-order"><InterestOrder pair={item.category.key} lang={lang}/>{tc?"。哪一項最吸引你？點選角色，對照解讀和職業卡。":". Which third interest appeals to you? Choose a card to compare the profile and careers."}</p>
     <div className="name-options" ref={row} id="series-cards" role="group" onScroll={checkEdges}
       aria-label={tc ? "選擇興趣組合" : "Choose an interest combination"}>
       {options.map(p=><CharacterTile key={p.code} item={p} lang={lang} selected={p===item} onChoose={select}/>)}
@@ -269,6 +281,7 @@ export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide
         </button>
       </div>}
     </div>
+    <NearbyPortraits code={item.code} lang={lang}/>
     {cards && <LifeSituations code={item.code} lang={lang}/>}
     <CategoryShelf item={item} lang={lang} select={pick}/>
     {jobs && <CharacterCareers key={item.code} item={item} links={jobs} lang={lang} onReturn={()=>reveal(stage.current)}/>}

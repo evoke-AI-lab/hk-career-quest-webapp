@@ -1,9 +1,8 @@
-import { orderedInterests } from "./orderedInterests.copy.ts";
+import { categoryFocus } from "./orderedInterests.copy.ts";
 
 // Ordered interests describe preferences, not the sequence of steps in a task.
 function category(key:string, tc:string, en:string, taglineTc:string, taglineEn:string) {
-  const item=orderedInterests[key];
-  return {key, name:{tc,en}, focus:{tc:item.tc.driver,en:item.en.driver}, tagline:{tc:taglineTc,en:taglineEn}};
+  return {key, name:{tc,en}, focus:categoryFocus[key], tagline:{tc:taglineTc,en:taglineEn}};
 }
 
 export const categories = [

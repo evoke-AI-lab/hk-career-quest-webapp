@@ -26,9 +26,19 @@ async function check(browser,lang,width,height) {
     await go(sample+"reflection");
     const selector=".story-contexts button";
     await page.waitForSelector(selector);
-    assert.equal(await page.locator(selector).count(),2);
-    assert.equal(await page.getAttribute(selector+"[aria-pressed=true]","data-topic"),"portrait");
+    assert.equal(await page.locator(selector).count(),3);
+    assert.equal(await page.getAttribute(selector+"[aria-pressed=true]","data-topic"),"voice");
     const overview=characterReading("AES",lang), book=playbooks.AES[lang];
+    const {drive,fit:conditions,blindSpot,closing,reward}=overview.portrait;
+    const portraitText=[drive,conditions,blindSpot,closing];
+    assert.equal(await page.locator(".story-case h1").textContent(),reward);
+    const more=page.locator(".heart-more");
+    if(await more.isVisible()) await more.click();
+    assert.deepEqual(await page.locator(".story-case .heart-reading p:visible").allTextContents(),portraitText);
+    await fit();
+    await snap("voice");
+    if(await more.isVisible()) await more.click();
+    await page.locator(selector+"[data-topic=portrait]").click();
     const actions=page.locator(".story-insights dd");
     const keyPoints=[book.strength,book.caution];
     assert.equal(await page.locator(".story-case h1").textContent(),overview.headline);
@@ -36,7 +46,7 @@ async function check(browser,lang,width,height) {
     const question=await page.locator(".story-case .reflection-question p").evaluate(e=>e.lastChild.textContent);
     assert.match(await page.innerText(".story-case .question-score"),tc?/S · 43\/100 · 低於中點/:/S · 43\/100 · Below the midpoint/);
     assert.deepEqual(await page.locator(".reading-letter-order b").allTextContents(),["A","E","S"]);
-    if (width <= 360 && height <= 630) assert.ok(await page.locator(".story-short-code").isVisible());
+    if (width <= 360 && height <= 630) assert.match(await page.innerText(".story-case header"),/AES/);
     assert.equal(question,overview.question);
     assert.doesNotMatch(await page.innerText(".story-case"),/海報|放映|義工|poster|film night|volunteer/i);
     await page.evaluate(()=>document.fonts.ready);
@@ -79,6 +89,12 @@ async function check(browser,lang,width,height) {
     });
     assert.ok(visibleHeading,"The direct report link should reveal the whole section heading");
     await snap("report");
+    assert.deepEqual(await page.locator("#self-discovery header .heart-reading p").allTextContents(),portraitText);
+    const first=page.locator("#self-discovery .nearby [data-neighbour=EAS]");
+    await first.locator("summary").click();
+    assert.equal(await first.locator(".heart-ending").innerText(),characterReading("EAS",lang).portrait.closing);
+    assert.equal(await page.locator("#self-discovery [data-portrait=AES]").count(),1);
+    await first.locator("summary").click();
     const application=page.locator(".reflection-report .reflection-lines dd");
     const tips=await application.allTextContents();
     assert.equal(tips.length,3);
@@ -99,7 +115,8 @@ async function check(browser,lang,width,height) {
     for(const topic of ["study","hobby","search","work"]) {
       const row=grid.locator("article[data-topic="+topic+"]");
       assert.match(await row.locator(".case-follow").innerText(),/[?？]$/u);
-      assert.deepEqual(await row.locator(".case-action,.case-follow").allTextContents(),lifeCases.AES[topic][lang]);
+      assert.deepEqual([await row.locator(".case-action li span").allTextContents(),await row.locator(".case-follow").textContent()],lifeCases.AES[topic][lang]);
+      assert.deepEqual(await row.locator(".case-action li b").allTextContents(),[..."AES"]);
       assert.doesNotMatch(await row.locator(".case-action").innerText(),/[?？]/u);
       assert.ok((await row.locator(".case-action").innerText()).length>14);
       const url=new URL(await row.locator(".research-link").getAttribute("href"));
@@ -112,10 +129,13 @@ async function check(browser,lang,width,height) {
     assert.equal(await popup.evaluate(()=>window.opener===null),true);
     await popup.close();
     await go("profile=AES");
-    await page.waitForSelector("#reading-overview .code-action");
-    assert.deepEqual(await page.locator("#reading-overview .code-action").evaluateAll(els=>els.map(e=>e.lastChild.textContent.trim())),overview.parts.map(p=>p.action));
-    assert.equal(await page.locator("#reading-overview .reflection-question p").innerText(),question);
-    assert.equal(await page.locator("#reading-overview .code-score").count(),0);
+    await page.waitForSelector("#reading-overview .heart-reading");
+    assert.deepEqual(await page.locator("#reading-overview .heart-reading p").allTextContents(),portraitText);
+    await page.locator("#profile-letters").click();
+    await page.waitForSelector("#reading-letters .code-action");
+    assert.deepEqual(await page.locator("#reading-letters .code-action").evaluateAll(els=>els.map(e=>e.lastChild.textContent.trim())),overview.parts.map(p=>p.action));
+    assert.equal(await page.locator("#reading-letters .reflection-question p").innerText(),question);
+    assert.equal(await page.locator("#reading-letters .code-score").count(),0);
     const gallery=page.locator(".name-gallery .life-cases");
     await gallery.waitFor();
     await page.locator("#profile-insight").click();
@@ -131,7 +151,7 @@ async function check(browser,lang,width,height) {
     assert.ok(!(await gallery.innerText()).includes(followups[0]));
     await fit();
     await go("sample=creative&format=ratings&stage=university&chapter=reflection");
-    assert.equal(await page.getAttribute(selector+"[aria-pressed=true]","data-topic"),"portrait");
+    assert.equal(await page.getAttribute(selector+"[aria-pressed=true]","data-topic"),"voice");
     assert.deepEqual(errors,[]);
     console.log(lang,width,height,"passed");
   } finally { await page.close(); }

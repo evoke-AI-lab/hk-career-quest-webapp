@@ -86,14 +86,19 @@ async function test(browser, width, height, lang) {
           if(!pixels || ![.5,.3,.2].every((ratio,i)=>Math.abs(shares[i]-pixels*ratio)<1)) {
             throw new Error("Incorrect costume colours for "+el.dataset.libraryCode);
           }
-          rows.push([el.dataset.libraryCode,img.src.split("/").pop(),img.alt,img.naturalWidth]);
+          rows.push([el.dataset.libraryCode,img.src.startsWith("data:") ? img.src : img.src.split("/").pop(),img.alt,img.naturalWidth]);
         }
         window.scrollTo({top:start,behavior:"instant"});
         return rows;
       });
       for (const [code,file,alt,naturalWidth] of decoded) {
         const item=profiles.find(p=>p.code===code);
-        assert.equal(file,item.character+".webp");
+        const filename=item.character+".webp";
+        if (file.startsWith("data:")) {
+          // The offline package embeds the source so a file: URL can be drawn on the card canvas.
+          const bytes=require("node:fs").readFileSync(require("node:path").join(__dirname,"../../public/characters",filename));
+          assert.ok(file==="data:image/webp;base64,"+bytes.toString("base64"),code+" must embed "+filename);
+        } else assert.equal(file,filename);
         assert.ok(alt.startsWith(item.title[lang]) && naturalWidth>100,code);
       }
     }
@@ -116,9 +121,21 @@ async function test(browser, width, height, lang) {
       await picker.selectOption(key);
       assert.equal(await tiles.count(),4);
       assert.equal(await groups.getAttribute("data-character-category"),key);
-      assert.equal(new URL(page.url()).searchParams.get("category"),key);
-      await page.reload();
-      await tiles.first().waitFor();
+      const url=new URL(page.url());
+      if(url.protocol==="file:"){
+        // Switching offline categories leaves the file URL alone. A reload
+        // starts a fresh directory without the in-memory selection.
+        assert.equal(url.hash,"#characters-"+lang);
+        assert.equal(url.searchParams.has("category"),false);
+        await page.reload();
+        await tiles.first().waitFor();
+        assert.equal(await tiles.count(),120);
+        await picker.selectOption(key);
+      } else {
+        assert.equal(url.searchParams.get("category"),key);
+        await page.reload();
+        await tiles.first().waitFor();
+      }
       assert.equal(await tiles.count(),4);
       assert.equal(await picker.inputValue(),key);
       const swapped=key[1]+key[0];

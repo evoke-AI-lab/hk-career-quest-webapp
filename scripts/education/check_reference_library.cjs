@@ -29,14 +29,14 @@ async function check(browser,lang,width) {
     const [library]=await Promise.all([page.waitForEvent("popup"),page.locator("#open-references").click()]);
     library.on("pageerror",e=>errors.push(e.message));
     await library.waitForSelector(".research-grid");
-    assert.equal(await library.locator("article").count(),19);
+    assert.equal(await library.locator("article").count(),20);
     assert.ok((await library.locator("article h2").allTextContents()).every(t=>/[?？]$/.test(t)));
     assert.equal(await library.evaluate(()=>window.opener===null),true);
-    assert.equal(await library.locator("article a[target=_blank][rel~=noreferrer][href^='https://']").count(),19);
+    assert.equal(await library.locator("article a[target=_blank][rel~=noreferrer][href^='https://']").count(),20);
     const overflow=()=>library.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert.ok(await overflow()<=1);
     if(shots) await library.screenshot({path:shots+"/references-"+lang+"-"+width+".png"});
-    for(const [key,count] of Object.entries({method:8,study:2,hobby:2,search:3,work:4})) {
+    for(const [key,count] of Object.entries({method:9,study:2,hobby:2,search:3,work:4})) {
       await library.locator("button[data-topic="+key+"]").click();
       assert.equal(await library.locator("article").count(),count);
       assert.ok(await overflow()<=1);
@@ -45,7 +45,7 @@ async function check(browser,lang,width) {
     assert.equal(await library.locator("article").count(),1);
     await library.locator("input").fill("ZZZ-no-source");
     await library.locator(".research-empty button").click();
-    assert.equal(await library.locator("article").count(),19);
+    assert.equal(await library.locator("article").count(),20);
     await library.locator("input").fill("MBTI");
     assert.ok(await library.locator("article[data-source='19']").isVisible());
     await library.locator("input").fill("SDS");

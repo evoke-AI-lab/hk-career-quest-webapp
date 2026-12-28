@@ -17,11 +17,11 @@ export function developmentCopy(lang:Lang) {
     topics:["可以發展的優勢","可能遇到的困難與對策","求職時可以這樣問"],
     heading:"角色解讀",practice:"KSAO 發展方向",
     context:"這些是可以發展的方向。興趣測驗沒有評定你的性格、能力或工作表現。",
-    next:"哪一項是你已具備的優勢？哪一項會讓你有更多工作選擇？",
+    next:"KSAO 指四個發展方向。想想哪一項最能幫你發揮這三種興趣。",
   }:{
     topics:["A strength to develop","A potential pitfall and how to handle it","A question to ask an employer"],
     heading:"Character notes",practice:"KSAO development",
     context:"Use these ideas to decide what to develop. The quiz does not assess personality, ability or job performance.",
-    next:"Which of these is already a strength? Which could open up more options for you?",
+    next:"KSAO describes four areas for growth. Which would help you pursue these interests?",
   };
 }
