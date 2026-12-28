@@ -8,6 +8,7 @@ import { CoachCards } from './CoachCards'
 import { contextToSend, offlineAnswer } from '../engine/coach.ts'
 import { callByokAdvisor } from '../engine/byokClient.ts'
 import { askPortalCoach } from '../engine/portalCoach.ts'
+import { replyParts } from '../engine/replyParts.ts'
 import type { AIAnalysisResult, CareerCard, ChatMessage, ByokConfig, Lang, QuizInput } from '../types/career.ts'
 
 /**
@@ -180,7 +181,8 @@ function Conversation({ lang, quiz, aiResult, cards, initialCards, compareCards,
     <div className="drawer-messages" ref={log} role="log" aria-live="polite">
       {!messages.length && <span>{label(online && selected.length && !includeCards ? 'needContext' : 'ideas')}</span>}
       {messages.map(msg => <div key={msg.id} className={'chat-msg ' + msg.role}>
-        {msg.sourceLabel && <span className="chat-meta">{msg.sourceLabel}</span>}{msg.content}
+        {msg.sourceLabel && <span className="chat-meta">{msg.sourceLabel}</span>}
+        {msg.role === 'user' ? msg.content : replyParts(msg.content).map((part, at) => at % 2 ? <strong key={at}>{part}</strong> : part)}
       </div>)}
       {busy && <div className="chat-msg assistant">{partial || label('answering')}</div>}
       {refusal && <div className="chat-msg assistant" role="alert">
