@@ -91,7 +91,13 @@ async function check(browser,c,lang) {
     await photo(".career-story","story");
     if (code === "RSC") assert.match(await page.innerText(".story-label"),/暫定|provisional/i);
     await tap("#story-next");
-    await page.locator(baseline ? '[data-chapter="3"]' : '[data-chapter="6"]').waitFor();
+    if(!baseline) {
+      await page.locator('[data-chapter="6"]').waitFor();
+      assert.equal(await page.locator(".reflection-lines dd").count(),code?3:0);
+      assert.equal(await page.locator(".reflection-open li").count(),code?0:6);
+      await tap("#story-next");
+    }
+    await page.locator(baseline ? '[data-chapter="3"]' : '[data-chapter="7"]').waitFor();
     assert.equal(await page.locator(".story-meter").count(),code ? (baseline ? 1 : 3) : 0);
     const trio=await page.locator(".finale-jobs li").evaluateAll(list=>list.map(li=>[li.dataset.job,li.dataset.rank,li.querySelector(".tnum")?.textContent]));
     await tap("#story-skip");

@@ -72,20 +72,52 @@ async function testStory(browser, width, height, lang, motion) {
     }
     await click("#story-back");
     assert.ok(await page.locator(".recap-answers li").count()>=1);
-    for (let i = 1; i <= 6; i++) {
+    for (let i = 1; i <= 7; i++) {
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
       await fit();
-      if (i === 6) await click("#story-save");
+      if (i === 6) {
+        assert.equal(await page.locator(".reflection-story .reflection-lines dd").count(),3);
+        assert.match(await page.innerText(".reflection-story .reflection-question"),tc?/收音機/:/radio/);
+        assert.equal(await page.locator(".story-meter").count(),0);
+        const clearance=await page.evaluate(()=>document.querySelector(".story-navigation").getBoundingClientRect().top
+          -document.querySelector(".reflection-story .reflection-question p").getBoundingClientRect().bottom);
+        assert.ok(clearance>=-1,JSON.stringify({lang,width,height,clearance}));
+      }
+      if (i === 7) await click("#story-save");
       await home.click();
       await page.waitForSelector("#gallery-grid article");
       assert.equal(await page.evaluate(() => scrollY), 0);
       await click(nav);
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
-      if (i === 6) assert.equal(await page.getAttribute("#story-save","aria-pressed"),"true");
+      if (i === 7) assert.equal(await page.getAttribute("#story-save","aria-pressed"),"true");
       await click("#story-next");
     }
     assert.equal(await page.locator(".report-intro h1").textContent(), title);
     assert.equal(await page.locator(".report-bars details").count(),6);
+    await click("#report-reflect");
+    assert.equal(await page.locator("#reflection-heading:focus").count(),1);
+    assert.deepEqual(await page.locator("[data-clue]").evaluateAll(nodes=>nodes.map(n=>n.dataset.clue)),["R","C","I"]);
+    const angles=await page.locator(".reflection-evidence .activity-angles").allTextContents();
+    assert.ok(angles.length===3 && angles.every(s=>s.split(" · ").length===2));
+    assert.match(angles[0],tc?/竹條的彈性/:/bamboo flex/);
+    const prompt=page.locator(".reflection-starts"), roles=prompt.getByRole("button");
+    const ranks=()=>page.locator(".ranked-entry").evaluateAll(nodes=>nodes.map(n=>[n.dataset.career,n.dataset.rank,n.querySelector(".match-value").textContent]));
+    const before=await ranks();
+    assert.equal(before.length,923);
+    const followUps=new Set();
+    for(const button of await roles.all()){
+      await button.click();
+      assert.equal(await button.getAttribute("aria-pressed"),"true");
+      followUps.add(await prompt.getByRole("status").innerText());
+    }
+    assert.equal(followUps.size,4);
+    assert.deepEqual(await ranks(),before);
+    assert.equal(await page.textContent(".report-intro h1"),title);
+    const research=page.locator(".reflection-research");
+    await research.locator("summary").click();
+    assert.equal(await research.locator("a").count(),5);
+    assert.match(await research.innerText(),/60/);
+    await research.locator("summary").click();
     assert.equal(await page.locator(".report-code [data-letter]").count(), 3);
     await click(".report-code button:first-child");
     assert.ok((await page.innerText(".choice-peek")).includes(tc ? "竹條" : "bamboo"));
@@ -116,14 +148,14 @@ async function testStory(browser, width, height, lang, motion) {
     assert.equal(await page.getAttribute("html","lang"), tc ? "en" : "zh-HK");
     assert.equal(await page.locator("#view-quiz").count(), 0);
     assert.deepEqual(errors, []);
-    console.log("PASS", lang, width, height, motion, "Home, six chapters, full report, back, forward and refresh");
+    console.log("PASS", lang, width, height, motion, "Home, seven chapters, evidence, reflection, full report, back, forward and refresh");
   } finally { await page.close(); }
 }
 
 (async () => {
   const browser = await engine.launch({executablePath:process.env.TEST_BROWSER_PATH || undefined});
   try {
-    for (const row of [[320,568,"en","reduce"],[390,844,"tc","no-preference"],[375,667,"en","reduce"],[1112,920,"tc","reduce"],[1280,800,"en","no-preference"]]) {
+    for (const row of [[320,568,"en","reduce"],[390,844,"tc","no-preference"],[390,844,"en","reduce"],[375,667,"en","reduce"],[1112,920,"tc","reduce"],[1280,800,"en","no-preference"]]) {
       await testStory(browser,...row);
     }
   } finally { await browser.close(); }

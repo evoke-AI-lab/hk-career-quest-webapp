@@ -9,17 +9,4 @@ export async function prepareFont() {
   await document.fonts.load('700 36px "Outfit"');
 }
 
-// Preserve English words and keep Chinese closing punctuation with its base.
-export function lines(text:string, max:number, measure:(s:string)=>number) {
-  const result:string[]=[];
-  let line="";
-  for (const word of text.match(/(?:[a-zA-Z0-9®*-]+(?:[’'./][a-zA-Z0-9]+)*|[「（“]?[\s\S])[，。：、！？」）”.,!?%]*/gu) ?? []) {
-    if (line && measure(line+word)>max) {
-      result.push(line.trimEnd());
-      line="";
-    }
-    line+=line?word:word.trimStart();
-  }
-  if (line) result.push(line.trimEnd());
-  return result;
-}
+export { lines } from "./lines.ts";

@@ -185,17 +185,17 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
     await page.waitForSelector("#story-next");
     const scored=kind==="clear";
     await pick("#story-next");await pick("#story-back");
-    for(let i=1;i<=6;i++){
+    for(let i=1;i<=7;i++){
       assert.equal(await page.getAttribute(".career-story","data-chapter"),String(i));
       await fits("#story-next",height>580);
-      assert.equal(await page.locator(".story-meter").count(),scored&&i===6?3:0);
+      assert.equal(await page.locator(".story-meter").count(),scored&&i===7?3:0);
       if(!scored)assert.doesNotMatch(await page.innerText(".career-story"),/\d+%/);
       if(!scored && [1,5].includes(i)) {
         await page.locator(".story-portrait .guide-figure").evaluate(img=>img.decode());
         assert.equal(await page.locator(".story-portrait [data-character-code]").count(),0);
       }
-      if([1,2,3,6].includes(i))await shot("story"+i);
-      if(i===6){await pick("#story-save");await confirm("#story-save");}
+      if([1,2,3,6,7].includes(i))await shot("story"+i);
+      if(i===7){await pick("#story-save");await confirm("#story-save");}
       await pick("#story-next");
     }
     await page.waitForSelector("#report-edit");

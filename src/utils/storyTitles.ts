@@ -1,6 +1,8 @@
 import type { CareerCard, Lang, ScoredCareer } from "../types/career.ts";
 
-export const STORY_LENGTH = 6;
+// Page indexes are zero based. Keep the character deep link stable.
+export const REVEAL_PAGE = 4;
+export const STORY_LENGTH = 7;
 
 export function careerTitle(match: ScoredCareer, lang: Lang) {
   const card = match.card;

@@ -6,6 +6,8 @@
 | --- | --- | --- |
 | `?lang=tc&view=quiz` | New quiz, individual ratings first | 新測驗，預設逐項評分 |
 | `?lang=en&sample=varied` | Synthetic picture-pair example with tentative RSC | 圖像配對示範，暫定角色 RSC |
+| `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=report#self-discovery` | Jump to the adult AES reflection and the ratings behind it | 直接查看成人逐項評分的 AES 例子與依據 |
+| `?lang=tc&sample=varied&chapter=reflection` | Try the RSC reflection in chapter six | 第六頁的 RSC 自我探索示範 |
 | `?lang=tc&sample=varied&chapter=report` | Full sample report and downloads | 完整示範報告及下載 |
 | `?lang=tc&view=characters` | All 120 characters in 30 categories | 30 個類別，共 120 個角色 |
 | `?lang=tc&view=characters&category=AE` | Four Artistic-first characters with Enterprising second | 以藝術型為主、企業型為次的 4 個角色 |
@@ -20,9 +22,21 @@ Use `lang=en` or `lang=tc` on any example. Keep a real report open in its origin
 
 ## From answers to a report · 從作答到報告
 
-The first chapter shows counts and examples from actual responses. Each of the next three chapters explains one position in the interest order. A shared position keeps the tied letters together. Chapter five presents the character or the guide. Chapter six uses the first three entries in the full similarity ranking. Tied percentages share their global rank. Unranked results show exploration examples with no invented percentage. Use Full report at any step.
+The first chapter shows counts and examples from actual responses. Each of the next three chapters explains one position in the interest order. A shared position keeps the tied letters together. Chapter five presents the character or the guide. Chapter six invites a short reflection. Chapter seven uses the first three entries in the full similarity ranking. Tied percentages share their global rank. Unranked results show exploration examples with no invented percentage. Use Full report at any step.
 
-故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+故事先回顧作答，再按次序解釋三個字母。同分的位置會一併說明。第五頁揭曉角色或顯示探索嚮導。第六頁提供一個反思情境。第七頁列出興趣相似度最高的三個職業，同分並列。未有足夠資料時只展示探索例子。任何一頁都可前往完整報告。
+
+### How the reflection works · 自我探索的設計
+
+An ordered pair sets the starting point in one of 15 shared situations. The 30 directions each illustrate a potential contribution, a difficulty it can introduce and a change to try. In the same film project, AE can start by sketching an idea to attract collaborators. EA can start by bringing together people with different talents. The third letter adds one of 120 character questions in a different setting. A role comparison in the full report invites readers to test an alternative. It can also accommodate both roles or a different setting.
+
+The reader’s evidence comes from the quiz. Individual ratings show a highest-rated activity in each leading area and, where available, contrast a higher and lower response within one area. Picture pairs show an actual selection or a labelled warm-up. The fraction counts choices of that interest across all its answered pairs. A change of preference compares actual choices between the same two interests in two settings. The two suggested sources of enjoyment per activity are editorial. They add no scores.
+
+A provisional match keeps its qualification. An unresolved tie prompts a comparison of roles for the letters still in question. A guide result explores all six roles without assigning strengths. The optional follow-up stays in component memory. It never changes a result, gets sent to the coach or appears in a download.
+
+首兩個字母決定從哪個角度切入。以社區電影活動為例，AE 可以先畫出構思再找人合作，EA 可以先召集有不同專長的人。第三個字母會帶出角色專屬的另一個情境。兩個切入點各有值得試的地方，沒有優劣之分。
+
+逐項評分會列出首三類各一項評分最高的活動，並在同一類別內比較有差異的評分。圖像配對只引用實際選過的項目，或有標示的暖身答案。分數旁的次數涵蓋該類所有已答配對。每項活動另列兩個可能吸引讀者的地方，並無量度讀者的動機。暫定配對會保留提示。同分時比較相關分工，沒有明確配對時可嘗試六種分工。反思選擇只在畫面中使用，並不影響計分、顧問訊息或下載內容。
 
 ## Reading a character · 怎樣讀角色卡
 
@@ -67,9 +81,9 @@ For ARE, compare placements for a team shirt print and ask what happens when som
 
 ## Save a copy · 保存副本
 
-The PDF has five opening pages covering the profile, six job examples, response record, method and sources, and a career exercise. Pages 6–33 list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four exercises on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
+The PDF has six opening pages covering the profile, reflection, six job examples, response record, method and sources, and a career exercise. Pages 7–34 list all 923 occupations with their codes and six O*NET interest ratings, even when a filter is active. The appendix carries percentages and ranks only when there is a usable comparison. The two 1200 × 1600 PNGs put illustration and interests on the front, then strengths, cautions, a career decision and four exercises on the back. A tie requires a choice before exporting a personal character. Any character can be saved independently in the directory.
 
-PDF 首五頁包括興趣組合、六個職業例子、作答紀錄、方法與來源和練習。第 6 至 33 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
+PDF 首六頁包括興趣組合、自我探索、六個職業例子、作答紀錄、方法與來源和練習。第 7 至 34 頁列出全部 923 個職業的代碼及六項評分，不受畫面篩選影響。有足夠資料時另列百分比和排名。角色卡可分別儲存正背面 PNG。同分時先選擇組合才下載個人角色卡，亦可直接到圖鑑儲存任何角色。
 
 Files are generated locally on request. Save them before reloading. A saved copy can disclose interests and answers to anyone with access to the file.
 
@@ -78,6 +92,8 @@ Files are generated locally on request. Save them before reloading. A saved copy
 ## Sources · 參考資料
 
 The six areas and job data follow [O*NET interest types](https://www.onetonline.org/find/descriptor/browse/1.B.1) and the [31.1 ratings and codes dictionary](https://www.onetcenter.org/dictionary/31.1/excel/career_interest_types.html). The [O*NET Content Model](https://www.onetcenter.org/content.html), [work styles](https://www.onetonline.org/find/descriptor/browse/1.D) and [OPM job analysis checklist](https://www.opm.gov/policy-data-oversight/assessment-and-selection/job-analysis/job_analysis_checklist.pdf) inform the distinction between interests, attributes and development activities.
+
+[O*NET’s review of more specific interests](https://www.onetcenter.org/dl_files/Voc_Interests.pdf) motivates looking inside each broad area. A [review of 60 studies](https://pubmed.ncbi.nlm.nih.gov/26168474/) found a stronger association of performance with interest–environment fit than with interest scores alone. The [Education Bureau’s personal interests unit](https://elesson.lifeplanning.edb.gov.hk/zh-hk/topic1.html) provides a local context for reflection. These sources support exploring tasks and settings. They do not validate any of the fictional characters, suggested strengths, challenges or similarity percentages.
 
 For measurement context see the [Interest Profiler manual](https://www.onetcenter.org/reports/IP_Manual.html), [Chinese SDS study](https://hub.hku.hk/handle/10722/53589), [questionnaire checks](hybrid-checks.md) and [licences](../DATA_LICENSE.md). The activities and percentage transformation belong to this educational app. They do not reproduce a published assessment.
 

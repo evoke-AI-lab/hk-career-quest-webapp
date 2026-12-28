@@ -1,7 +1,7 @@
 import { changeStage } from "./engine/pathways.ts";
 import { CareerContext } from "./components/careerContext.ts";
 import { entryCategory, entryFormat, entryParams, entryView, guideUrl, homeUrl, type GuideView } from "./utils/entry.ts";
-import { STORY_LENGTH } from "./utils/storyTitles.ts";
+import { REVEAL_PAGE, STORY_LENGTH } from "./utils/storyTitles.ts";
 import type { DirectoryState } from "./components/InterestGuide.tsx";
 import { creator, reprint } from "./utils/education.ts";
 import { CardMotion, useArtBackground } from "./utils/useArtBackground.ts";
@@ -146,7 +146,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const [storyPage, setStoryPage] = useState(() => {
     if (!sample) return 0;
     const chapter = entry.get("chapter");
-    return chapter === "report" ? STORY_LENGTH : chapter === "profile" ? STORY_LENGTH - 2 : 0;
+    return chapter === "report" ? STORY_LENGTH : chapter === "profile" ? REVEAL_PAGE :
+      chapter === "reflection" ? REVEAL_PAGE + 1 : 0;
   });
   const [isSample, setSample] = useState(Boolean(sample));
   useLayoutEffect(() => {

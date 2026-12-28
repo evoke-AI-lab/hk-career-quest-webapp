@@ -204,7 +204,7 @@ async function check(browser, lang, width, sample) {
       await tap(".lookup-state button");
       assert.deepEqual(await scores(),initial);
       await tap("#report-replay");
-      for(let i=0;i<5;i++) await tap("#story-next");
+      for(let i=0;i<6;i++) await tap("#story-next");
       await loc(".story-meter").first().waitFor();
       assert.deepEqual(await loc(".story-meter strong").allTextContents(),initial.slice(0,3));
       await snap("story");

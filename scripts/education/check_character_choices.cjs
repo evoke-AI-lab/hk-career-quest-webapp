@@ -117,6 +117,8 @@ async function check(browser,sample,lang,width,height) {
       await portrait(".career-story",id);
       await fit("replay");
       await click("#story-next");
+      assert.equal(await page.locator('.reflection-story[data-reflection="chosen"],.reflection-story[data-reflection="provisional"]').count(),1);
+      await click("#story-next");
       assert.equal(await page.locator(".story-meter").count(),3);
       await click("#story-skip");
       await click("#tie-reset");

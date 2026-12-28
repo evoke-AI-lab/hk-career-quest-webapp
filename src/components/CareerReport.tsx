@@ -24,6 +24,7 @@ import { RatingMethod, RatingRecord } from "./RatingEvidence.tsx";
 import { ActivityRecord, HybridMethod, OpenIdeas } from "./HybridEvidence.tsx";
 import { journeyFor } from "../engine/quizJourney.ts";
 import { Downloads } from "./Downloads.tsx";
+import { ReflectionReport } from "./Reflection.tsx";
 import "./careerReport.css";
 
 export function CareerReport(props: QuizCompassProps & { aiResult: AIAnalysisResult }) {
@@ -204,6 +205,14 @@ function FullReport(props: ReportProps) {
     : null);
   useEffect(() => {
     // The sample report loads asynchronously, after the browser resolves a fragment.
+    if (isSample && !result.archetype.chosen && window.location.hash === "#self-discovery") {
+      const section = document.getElementById("self-discovery");
+      if (section) {
+        document.getElementById("reflection-heading")?.focus({preventScroll:true});
+        section.scrollIntoView({block:"start",behavior:"instant"});
+        return;
+      }
+    }
     if (isSample && !result.archetype.chosen && window.location.hash === "#similarity-list") {
       const first = document.getElementById("job-position-0");
       if (first) {
@@ -250,7 +259,12 @@ function FullReport(props: ReportProps) {
             : <ProfileSummary text={tc ? result.archetype.summary_tc : result.archetype.summary_en} lang={lang}/>}</p>
           {!flat && <InterestTrail key={result.archetype.topCode} result={result} lang={lang} placement="report"/>}
           <div className="report-tools">
-            <button type="button" className="report-btn filled" id="report-jump" onClick={() => {
+            <button type="button" className="report-btn filled" id="report-reflect" onClick={()=>{
+              const title=document.getElementById("reflection-heading");
+              title?.closest("section")?.scrollIntoView({block:"start"});
+              title?.focus({preventScroll:true});
+            }}>{flat || pending ? (tc?"試想不同分工":"Explore roles") : (tc?"優勢與挑戰":"Strengths & challenges")}</button>
+            <button type="button" className="report-btn" id="report-jump" onClick={() => {
               const destination = hasComparisons ? "ranked-heading" : pending ? "tie-title" : "interest-heading";
               const title = document.getElementById(destination);
               title?.closest("section")?.scrollIntoView({block:"start"});
@@ -321,6 +335,7 @@ function FullReport(props: ReportProps) {
           onClick={()=>props.onEditAnswers(result.evidence?.reason==="lowInterest" ? 1 : journeyFor(quiz).firstChoice)}>
           {result.evidence.reason==="lowInterest" ? (tc?"再試暖身活動":"Revisit warm-ups") : (tc?"重看圖像選擇":"Review picture pairs")}</button>}
       </div>}
+      <ReflectionReport report={props} key={result.archetype.chosen ?? result.archetype.topCode}/>
       {!flat && <ProfileNotes profile={result.archetype} lang={lang} key={"notes-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}/>}
       <Interests report={props}/>
       {hasComparisons && <RankedCareers report={props}/>}

@@ -25,7 +25,7 @@ A clear order gives three letters. The first pair, in either order, selects one 
 - Try `?sample=applied&chapter=profile&lang=en`. RCI (Practical Strategist, 現實策略家) appears with a pocket radio in the fifth chapter and full report. Switch languages, replay the story and confirm the character stays the same. The shortcut is available only for built-in examples.
 - 試用 `?sample=creative&chapter=profile&lang=tc`。AEI 和 AES 並列時可查看兩個角色。超過六個組合同分時，可在完整報告逐一選看。全選「一樣」則不指定角色。
 
-- `?sample=oneSide&chapter=report&lang=tc` 會顯示探索嚮導，解釋為甚麼選擇大多在同一邊時未能配對。按「重溫故事」查看作答回顧、六個興趣方向、角色配對提示和三個不排名的職業例子。
+- `?sample=oneSide&chapter=report&lang=tc` 會顯示探索嚮導，解釋為甚麼選擇大多在同一邊時未能配對。按「重溫故事」查看作答回顧、六個興趣方向、角色配對提示、社區開放日的分工練習和三個不排名的職業例子。
 - `?sample=varied&chapter=report&lang=en` shows the reconstructed RSC example. Look for Dependable Ally, the provisional label, six preference indices and all 923 tentative percentages ordered by similarity. Both languages use the same portrait.
 - In `?sample=mixed&chapter=report&lang=tc`, R and I tie for first and A and S tie for third. Choosing two activities gives a provisional character. The same 923 percentages appear before and after choosing. In `?sample=creative&chapter=report&lang=en`, choosing I or S resolves a third-place tie and reveals the same career ranking either way. Restart the comparison to clear the choice.
 - `?sample=nearby&chapter=report&lang=en` gives ASR and a preview of ASI. A preview never edits the result. The other guide examples are `insufficient`, `similar` and `lowInterest`.
