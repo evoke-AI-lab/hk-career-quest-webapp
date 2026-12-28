@@ -1,7 +1,10 @@
 // Optional Playwright audit. Uses public character pages in an empty context.
 const assert=require("node:assert/strict");
 const {chromium,webkit}=require("playwright");
+const {relatedCareers}=require("../../src/engine/hollandSearch.ts");
 const {profiles}=require("../../src/engine/interestNames.ts");
+const {lifeCases}=require("../../src/engine/lifeCases.copy.ts");
+const {characterReading}=require("../../src/engine/characterInsights.ts");
 const {playbooks}=require("../../src/engine/characterPlaybooks.copy.ts");
 const {cards}=require("../../src/data/careers_oss.json");
 const {onetCode}=require("../../src/data/onetCode.ts");
@@ -17,7 +20,7 @@ async function audit(browser,lang,width) {
     await p.goto(base+"?lang="+lang+"&view=characters");
     await p.locator('[data-library-code="'+profiles[0].code+'"]').tap();
     const visited=new Set();
-    for (const {code} of profiles) {
+    for (const {code,category,summary,title} of profiles) {
       await p.locator('[data-profile="'+code+'"] canvas[data-panels]').waitFor();
       const info=await p.evaluate(()=>{
         const q=sel=>document.querySelector(sel);
@@ -25,18 +28,35 @@ async function audit(browser,lang,width) {
         return {
           code:q("[data-development]").dataset.development,
           title:q("[data-development] h2").textContent,
+          actions:all("#reading-overview [data-part]").map(li=>[li.dataset.part,li.querySelector(".code-action").lastChild.textContent.trim()]),
+          question:q("#reading-overview .reflection-question p").textContent,
+          environment:q("#reading-overview .code-caption p").textContent,
+          project:q("#reading-ksao h3").textContent,
+          tips:all("#reading-insight .practice-topics p").map(x=>x.textContent),
           practice:all("[data-practice] dd").map(x=>x.textContent),
+          scenes:all(".life-cases article").map(x=>[
+            x.dataset.topic,
+            x.querySelector(".case-action").lastChild.textContent.trim(),x.querySelector(".case-follow").textContent,
+            new URL(x.querySelector(".research-link").href).searchParams.get("topic"),
+          ]),
+          focus:q("#reading-overview .connection").textContent,
           jobsFor:q("[data-jobs-for]").dataset.jobsFor,
           jobs:all("[data-related-job]").map(x=>[Number(x.dataset.relatedJob),x.dataset.highPoint]),
           // The studio subset uses separate portrait and prop canvases.
           illustrated:all("[data-related-job] .tcg-card .tcg-art-window")
             .filter(x=>x.querySelector("img[src],.relief-subject[role=img] canvas")).length,
+          pair:q("[data-category-key]").dataset.categoryKey,
+          name:q("[data-category-key]").textContent,
+          summary:q(".practice-heading>p:last-of-type").textContent,
+          category:q(".name-family").value,
+          categories:all(".name-family option").map(x=>x.value),
+          published:all(".career-overlap .shared-code").map(x=>[...x.querySelectorAll("b")].map(b=>b.textContent).join("")),
           family:all("#series-cards [data-code]").map(x=>x.dataset.code),
           face:all(".portrait-inner>div").map(n=>getComputedStyle(n).visibility),
           pickers:all(".career-picker select").filter(n=>n.options.length===10 &&
             n.getBoundingClientRect().width<=n.parentElement.getBoundingClientRect().width+1).length,
           outputs:all("[data-export]").map(x=>x.dataset.export),
-          clipped:all(".character-development *,.character-jobs button,.name-card button,.portrait-inner :is(h1,li,p,small),.character-tile strong")
+          clipped:all(".life-cases *,.character-development *,.character-jobs button,.name-card button,.portrait-inner :is(h1,li,p,small),.character-tile strong")
             .filter(x=>x.clientWidth>0&&x.scrollWidth>x.clientWidth+2).map(x=>x.className),
           overflow:document.documentElement.scrollWidth-innerWidth
         };
@@ -44,8 +64,17 @@ async function audit(browser,lang,width) {
       const notes=playbooks[code][lang];
       assert.equal(info.code,code);
       assert.equal(info.jobsFor,code);
-      assert.equal(info.title,notes.title);
+      assert.deepEqual(info.scenes,["study","hobby","search","work"].map(topic=>
+        [topic,...lifeCases[code][topic][lang],topic]),code);
+      assert.equal(info.focus,notes.title,code);
+      const reading=characterReading(code,lang);
+      assert.equal(info.title,code+" · "+title[lang]);
+      assert.equal(info.environment,reading.environment);
+      assert.deepEqual(info.actions,reading.parts.map(({key,action})=>[key,action]));
+      assert.equal(info.question,reading.question);
+      assert.ok(info.project.includes(notes.title));
       assert.deepEqual(info.practice,notes.practice);
+      assert.deepEqual(info.tips,[notes.strength,notes.caution,notes.planning]);
       assert.deepEqual(info.outputs,["card","back"]);
       assert.deepEqual(info.clipped,[],code);
       assert.ok(info.overflow<=1,code);
@@ -53,14 +82,22 @@ async function audit(browser,lang,width) {
       assert.equal(info.illustrated,10,code);
       assert.equal(info.pickers,10,code);
       assert.deepEqual(info.face,["visible","hidden"],code);
-      assert.equal(info.family.length,8);
+      assert.equal(info.pair,code.slice(0,2));
+      assert.equal(info.category,category.key);
+      assert.ok(info.name.includes(category.name[lang]),code);
+      assert.equal(info.summary,summary[lang]);
+      assert.equal(new Set(info.categories).size,30);
+      assert.equal(info.family.length,4);
+      assert.ok(info.family.every(k=>k.startsWith(category.key)));
+      assert.deepEqual(info.jobs.map(([id])=>id),relatedCareers(cards,code).map(j=>j.card.id));
+      assert.deepEqual(info.published,info.jobs.map(([,hp])=>hp));
       assert.ok(info.family.includes(code));
       assert.equal(new Set(info.jobs.map(([id])=>id)).size,10);
       const exact=cards.filter(c=>onetCode(c)===code).length;
       for (const [idx,[id,hp]] of info.jobs.entries()) {
         assert.equal(hp,byID.get(id));
         assert.equal(hp===code,idx<exact,code);
-        assert.ok([...code].some(k=>hp.includes(k)));
+        assert.equal(hp[0],code[0]);
       }
       visited.add(code);
       await p.locator("#character-next").click();
@@ -68,7 +105,7 @@ async function audit(browser,lang,width) {
     assert.equal(visited.size,120);
     assert.equal(await p.locator("[data-profile]").getAttribute("data-profile"),profiles[0].code);
     assert.deepEqual(errors,[]);
-    console.log("PASS",lang,width,"120 portraits + playbooks, 480 exercises, 1200 illustrated career cards, PNG controls and wraparound");
+    console.log("PASS",lang,width,"120 portraits + playbooks, 480 choices and questions, 1200 illustrated career cards, PNG controls and wraparound");
   } finally {await p.close();}
 }
 (async()=>{

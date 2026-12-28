@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const {mkdirSync, readFileSync, writeFileSync} = require("node:fs");
 const {join} = require("node:path");
-const {PDFDocument} = require("pdf-lib");
+const {PDFDocument, PDFName} = require("pdf-lib");
 const {costume} = require("../../src/engine/characterDesign.ts");
 const {chromium,webkit}=require("playwright");
 const engine=process.env.BROWSER==="webkit"?webkit:chromium;
@@ -38,8 +38,17 @@ async function run() {
         const bytes=readFileSync(await d.path());
         if (kind==="report") {
           const pdf=await PDFDocument.load(bytes);
-          assert.equal(pdf.getPageCount(),33,"Expected five report pages plus all 923 occupations");
+          assert.equal(pdf.getPageCount(),36,"Expected eight report pages plus all 923 occupations");
+          const annotations=pdf.getPage(7).node.Annots();
+          assert.equal(annotations?.size(),19,"Each entry links to its publication");
+          for(let i=0;i<annotations.size();i++) {
+            const action=annotations.lookup(i).lookup(PDFName.of("A"));
+            assert.equal(action.get(PDFName.of("S")).toString(),"/URI");
+            assert.equal(new URL(action.lookup(PDFName.of("URI")).decodeText()).protocol,"https:");
+          }
           assert.ok(pdf.getPages().every(page=>Math.abs(page.getWidth()-595)<1));
+          assert.ok(pdf.getPages().every(page=>page.node.normalizedEntries().Font.keys().length===1),
+            "Reuse one reference to the same embedded font on each page");
         } else {
           assert.equal(bytes.toString("ascii",1,4),"PNG");
           assert.equal(bytes.readUInt32BE(16),1200);
@@ -76,6 +85,16 @@ async function run() {
       await download("back","RSC-back");
       if(out) await p.locator(".report-intro").screenshot({path:join(out,"report-"+lang+".png")});
       assert.equal(await p.locator(".report-intro [data-character-code]").getAttribute("data-character-code"),"RSC");
+      await go("sample=creative&format=ratings&stage=adult&chapter=report#self-discovery");
+      await p.locator("#reflection-heading:focus").waitFor({timeout:3500});
+      const here=await p.locator("#reflection-heading").boundingBox();
+      assert.ok(here.y>=50 && here.y<240,"Direct sample link lands below the header");
+      assert.equal(await p.locator(".report-intro [data-character-code]").getAttribute("data-character-code"),"AES");
+      const self=p.locator("#self-discovery");
+      assert.equal(await self.locator("[data-clue]").count(),3);
+      assert.match(await self.locator(".reflection-contrast").innerText(),/7\/7/);
+      assert.match(await self.locator(".reflection-next").innerText(),lang==="tc"?/目前的職責/:/responsibilities/);
+      await download("report","AES");
       await go("sample=tech&format=ratings&chapter=report");
       await p.locator("#index-mode").tap();
       assert.equal(await p.locator(".ranked-entry").count(),24);

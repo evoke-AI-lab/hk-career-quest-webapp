@@ -113,9 +113,10 @@ export async function characterCard(item:Character,lang:Lang,kind:CardKind="stan
     label(badge,586,107,31,teal,true,"left",547);
     label(item.code,580,245,144,navy,true);
     paragraph(item.title[lang],586,263,540,158,tc?74:58,navy,true);
-    label((tc?"「":"“")+item.family.tagline[lang]+(tc?"」":"”"),586,478,40,teal,true,"left",530);
-    label((tc?"道具  ·  ":"Prop  ·  ")+item.motif[lang],586,554,33,navy,false,"left",533);
-    label(tc?"香港職涯探索卡":"HK Career Quest",586,642,31,muted,true);
+    label((tc?"「":"“")+item.category.tagline[lang]+(tc?"」":"”"),586,478,40,teal,true,"left",530);
+    label(playbooks[item.code][lang].title,586,541,33,navy,false,"left",533);
+    label(item.category.key+"  ·  "+item.category.name[lang],586,602,32,teal,true,"left",533);
+    label(tc?"香港職涯探索卡":"HK Career Quest",586,662,30,muted,true);
     colourBar(705);
     label(tc?"角色配色":"Costume colours",69,796,30,muted,true);
     parts.forEach(({letter,colour,percent},i)=>{
@@ -128,8 +129,8 @@ export async function characterCard(item:Character,lang:Lang,kind:CardKind="stan
     box(70,973,1060,2,"#d1dcda");
     label(tc?"興趣焦點":"Interests",70,1032,33,teal,true);
     paragraph(info.interest,70,1046,1060,143,tc?39:35,navy);
-    label(tc?"做事風格示例":"A way to work",70,1231,33,teal,true);
-    paragraph(info.style,70,1245,1060,141,tc?38:35,navy);
+    label(tc?"每個字母代表甚麼":"What each letter adds",70,1224,33,teal,true);
+    info.focus.forEach((point,i)=>label(point,70,1272+46*i,tc?36:32,navy,false,"left",1060));
     box(56,1402,1088,111,"#e0f3ec",22);
     paragraph(info.question,84,1410,1032,95,tc?38:35,teal,true);
   }

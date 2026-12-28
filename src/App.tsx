@@ -1,12 +1,12 @@
 import { changeStage } from "./engine/pathways.ts";
 import { CareerContext } from "./components/careerContext.ts";
-import { entryFormat, entryParams, entryView, guideUrl, homeUrl, type GuideView } from "./utils/entry.ts";
-import { STORY_LENGTH } from "./utils/storyTitles.ts";
+import { entryCategory, entryFormat, entryParams, entryView, guideUrl, homeUrl, type GuideView } from "./utils/entry.ts";
+import { REVEAL_PAGE, STORY_LENGTH } from "./utils/storyTitles.ts";
 import type { DirectoryState } from "./components/InterestGuide.tsx";
 import { creator, reprint } from "./utils/education.ts";
 import { CardMotion, useArtBackground } from "./utils/useArtBackground.ts";
 import { t } from "../lib/i18n";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Bookmark,
   BookOpen,
@@ -39,11 +39,18 @@ import "./components/hongKong.css";
 import { CardDeckGallery } from "./components/CardDeckGallery.tsx";
 import { codeGallery, type GallerySnapshot } from "./components/galleryState.ts";
 import { PortalBar } from "./components/PortalBar.tsx";
+import { ResearchLink } from "./components/ResearchLink.tsx";
+const ResearchLibrary=lazy(()=>import("./components/ResearchLibrary.tsx").catch(()=>({
+  default:({initialLang}:{initialLang:Lang})=><main className="load-page">
+    <button type="button" className="pill-btn" onClick={()=>location.reload()}>{initialLang==="tc"?"重新載入研究資料庫":"Reload research library"}</button>
+  </main>,
+})));
 type AppView = "quiz" | "cards" | "compare" | "deck" | GuideView;
 
 const entry = entryParams(new URL(window.location.href));
 const format = entryFormat(entry);
 const sampleKey = entry.get("sample") || "";
+const initialCategory = entryCategory(entry);
 const initialView = entryView(entry, Boolean(sampleKey));
 const fullEntry = Boolean(initialView !== "cards" || entry.has("cards") || entry.has("hk"));
 const requestedStage = entry.get("stage");
@@ -57,10 +64,17 @@ function example(preset: Omit<QuizInput, "step">, mode: QuizInput["mode"], form?
 }
 
 export function App() {
-  const { cards, search } = useCareers();
-  const { extra, load, retry } = useFullLibrary(fullEntry);
   const preferred = entry.get("lang");
   const lang = preferred === "en" || preferred === "tc" ? preferred : visitorLang();
+  if(entry.get("view")==="references") return <Suspense fallback={<main className="load-page" role="status">
+    {lang==="tc"?"載入研究資料庫…":"Loading research library…"}
+  </main>}><ResearchLibrary initialLang={lang}/></Suspense>;
+  return <QuestLoader lang={lang}/>;
+}
+
+function QuestLoader({lang}:{lang:Lang}) {
+  const { cards, search } = useCareers();
+  const { extra, load, retry } = useFullLibrary(fullEntry);
   const data = search.value ?? cards.value;
   if (!data || (fullEntry && !extra)) return <main className="load-page">
     <LoadNotice lang={lang} load={fullEntry ? load : cards}
@@ -76,7 +90,9 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const [advisorOpen, setAdvisorOpen] = useState(false);
   const [view, showView] = useState<AppView>(initialView);
   const [profileCode, selectProfile] = useState(() => entry.get("profile")?.toUpperCase() || "");
-  const directory = useRef<DirectoryState>({ query: "", area: "all", scroll: 0 });
+  const directory = useRef<DirectoryState>({
+    query:"", area:(initialCategory[0] as DirectoryState["area"]) || "all", category:initialCategory, scroll:0,
+  });
   const needsModal = Boolean(detailSlug || licenseOpen || advisorOpen);
   const { extra: other, load, retry } = useFullLibrary(view !== "cards" || needsModal);
   const sample = useMemo(() => {
@@ -123,6 +139,9 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       : next === "profiles" || next === "characters" || next === "riasec" ? guideUrl(current, lang, next, code)
       : next === "quiz" && (view === "riasec" || view === "characters" || view === "profiles")
         ? guideUrl(current, lang, "quiz") : current;
+    if (next==="characters" && directory.current.category && url.protocol!=="file:") {
+      url.searchParams.set("category",directory.current.category);
+    }
     try {
       history.pushState({ questView: next }, "", url.href);
     } catch {
@@ -140,7 +159,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const [storyPage, setStoryPage] = useState(() => {
     if (!sample) return 0;
     const chapter = entry.get("chapter");
-    return chapter === "report" ? STORY_LENGTH : chapter === "profile" ? STORY_LENGTH - 2 : 0;
+    return chapter === "report" ? STORY_LENGTH : chapter === "profile" ? REVEAL_PAGE :
+      chapter === "reflection" ? REVEAL_PAGE + 1 : 0;
   });
   const [isSample, setSample] = useState(Boolean(sample));
   useLayoutEffect(() => {
@@ -433,6 +453,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           </nav>
 
           <div className="top-actions">
+            {!focused && <ResearchLink lang={lang} header/>}
             <button
               type="button"
               id="topbar-advisor-btn"

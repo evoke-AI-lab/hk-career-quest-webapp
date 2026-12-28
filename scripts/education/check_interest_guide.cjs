@@ -97,13 +97,44 @@ async function test(browser, width, height, lang) {
         assert.ok(alt.startsWith(item.title[lang]) && naturalWidth>100,code);
       }
     }
+    const groups=page.locator("[data-character-category]");
+    assert.equal(await groups.count(),30);
+    assert.ok(await groups.evaluateAll(rows=>rows.every(row=>{
+      const items=[...row.querySelectorAll("[data-library-code]")];
+      return items.length===4 && items.every(el=>el.dataset.libraryCode.startsWith(row.dataset.characterCategory));
+    })));
     for (const key of "RIASEC") {
       await click("#filter-"+key);
       assert.equal(await tiles.count(),20);
+      assert.equal(await groups.count(),5);
       assert.ok(await tiles.evaluateAll((list,k)=>list.every(el=>el.dataset.libraryCode.startsWith(k)),key));
     }
     await click("#filter-all");
     const find=page.locator("#character-search");
+    const picker=page.locator(".directory-category-picker");
+    for (const key of ["AE","EA"]) {
+      await picker.selectOption(key);
+      assert.equal(await tiles.count(),4);
+      assert.equal(await groups.getAttribute("data-character-category"),key);
+      assert.equal(new URL(page.url()).searchParams.get("category"),key);
+      await page.reload();
+      await tiles.first().waitFor();
+      assert.equal(await tiles.count(),4);
+      assert.equal(await picker.inputValue(),key);
+      const swapped=key[1]+key[0];
+      await click("#category-reverse");
+      assert.equal(await groups.getAttribute("data-character-category"),swapped);
+      assert.equal(await picker.inputValue(),swapped);
+      await find.fill(key);
+      assert.equal(await groups.getAttribute("data-character-category"),key);
+      await find.fill("");
+      assert.equal(await tiles.count(),120);
+      await find.fill(key.toLowerCase());
+      assert.equal(await tiles.count(),4);
+      assert.equal(await groups.getAttribute("data-character-category"),key);
+      assert.equal(new URL(page.url()).searchParams.has("category"),false);
+      await find.fill("");
+    }
     await find.fill("zzzzz");
     assert.equal(await tiles.count(),0);
     await click("#characters-reset");
@@ -160,9 +191,24 @@ async function test(browser, width, height, lang) {
     console.log("PASS",width,height,lang,"start, six areas, 120 individual characters, search, navigation, hidden clues and resume");
   } finally {await page.close();}
 }
+async function interruptedPortrait(browser) {
+  if (!["127.0.0.1","localhost"].includes(new URL(base).hostname)) return;
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:"block"});
+  try {
+    const item=profiles.find(p=>p.code==="SEI");
+    let requests=0;
+    await page.route("**/characters/"+item.character+".webp",route=>
+      ++requests===1 ? route.abort("connectionreset") : route.continue());
+    await page.goto(base+"?view=characters&category=SE&lang=tc");
+    await page.locator('[data-library-code="SEI"] canvas[data-panels]').waitFor({timeout:6500});
+    assert.equal(requests,2);
+    console.log("PASS recovered an interrupted portrait with one retry");
+  } finally {await page.close();}
+}
 (async()=>{
   const browser=await engine.launch({executablePath:process.env.TEST_BROWSER_PATH || undefined});
   try {
+    await interruptedPortrait(browser);
     for(const row of [[390,844,"tc"],[320,568,"en"],[414,749,"en"],[768,950,"tc"],[1280,800,"en"]]) await test(browser,...row);
   } finally {await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

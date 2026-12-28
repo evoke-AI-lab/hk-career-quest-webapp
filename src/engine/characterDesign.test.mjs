@@ -25,11 +25,16 @@ test("each paper costume uses its ordered HK colours, preserving skin, hair, sha
   }
 });
 
-test("all 120 characters have distinct bilingual working approaches and reflection questions", async () => {
+test("all 120 characters have distinct bilingual interest combinations and reflection questions", async () => {
   const { characterInsights } = await import("./characterInsights.ts");
   for (const lang of ["en","tc"]) {
-    for (const field of ["interest","style","question"]) {
-      const values=profiles.map(p=>characterInsights(p.code,lang)[field]);
+    for (const field of ["interest","focus","question"]) {
+      const values=profiles.map(p=>{
+        const value=characterInsights(p.code,lang)[field];
+        if (field!=="focus") return value;
+        assert.equal(value.map(row=>row[0]).join(""),p.code);
+        return value.join(" ");
+      });
       assert.equal(new Set(values).size,120);
       assert.ok(values.every(v=>v.length>=(lang==="tc"?9:20) && v.trim()===v));
       if (field==="question") assert.ok(values.every(v=>v.endsWith(lang==="tc"?"？":"?")));
@@ -68,5 +73,28 @@ test("every character has its own bilingual strengths, cautions, career trial an
         unique[i].add(s);
       });
     }
+  }
+});
+
+test("each character has transferable development advice and invites a career decision", async () => {
+  const {playbooks}=await import("./characterPlaybooks.copy.ts");
+  const {characterReading}=await import("./characterInsights.ts");
+  for (const lang of ["tc","en"]) {
+    const tc=lang==="tc";
+    for (const {code} of profiles) {
+      const book=playbooks[code][lang];
+      const fields=[book.strength,book.caution,book.planning,...book.practice];
+      assert.match(book.planning,tc?/？$/:/\?$/,code);
+      assert.doesNotMatch(fields.join(" "),/你天生|你就是|你一定|你總是|你適合|你屬於|you are (?:an? |naturally)|you always|your personality/i);
+      for (const line of fields) assert.ok(line.length<=(tc?56:119),code+" "+line);
+      for (const line of book.practice) assert.ok(line.length<=(tc?41:90),code+" "+line);
+      assert.equal(characterReading(code,lang).parts[2].key,code[2]);
+    }
+    const aes=playbooks.AES[lang];
+    const all=[aes.title,aes.strength,aes.caution,aes.planning,...aes.practice].join(" ");
+    assert.match(all,/創作|creat/i);
+    assert.match(all,/參與|particip|involv|inclu|join|voice/i);
+    assert.doesNotMatch(all,/放映|義工|絲帶|film night|screening|volunteer|ribbon/i);
+    assert.match(playbooks.RSC[lang].practice.join(" "),/支援|跟進|support|follow/i);
   }
 });

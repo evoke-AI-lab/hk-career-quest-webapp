@@ -1,10 +1,20 @@
 .character-jobs {margin-top:clamp(24px,4cqw,48px);border-top:1px solid #cfdae8;padding-top:24px}
 .character-jobs:focus {outline:0}
+/* The profile jump and keyboard focus share the space between both fixed bars.
+   Keep the first cards' action rows above the dock on portrait touch screens. */
+@media (max-width:768px) {
+  html:has(.character-jobs) {
+    scroll-padding-block:calc(var(--top-space,59px) + 3px) calc(var(--nav-space,67px) + 8px)
+  }
+  .character-jobs {padding-top:8px}
+  .character-jobs .jobs-intro {margin:0 0 3px}
+}
 .jobs-heading,.jobs-intro,.career-heading,.career-overlap,.shared-code {display:flex;align-items:center}
 .jobs-heading,.jobs-intro {justify-content:space-between;gap:0 12px;flex-wrap:wrap}
 .jobs-heading h2 {margin:0;font:800 clamp(1.44rem,3.12cqw,2.15rem)/1.24 var(--font-display);text-wrap:balance}
+.jobs-order {color:#08685b;margin:8px 0 0;font-weight:720;line-height:1.5;text-wrap:pretty}
 .jobs-intro {margin:3px 0 13px}
-.jobs-intro p,.personal-note {font-size:.965rem;line-height:1.56;color:#455d76;margin:0}
+.jobs-intro p {font-size:.965rem;line-height:1.56;color:#455d76;margin:0}
 .jobs-intro details[open] {flex:1 1 100%}
 .jobs-intro summary {
   display:inline-flex;align-items:center;gap:6px;min-height:44px;list-style:none;
@@ -13,7 +23,6 @@
 .jobs-intro summary::-webkit-details-marker {display:none}
 .jobs-intro summary:hover {text-decoration:underline}
 .jobs-intro details p {padding:14px 16px;border-radius:12px;background:#fff;max-width:78ch}
-.personal-note {margin:0 0 16px;padding:10px 14px;border-left:3px solid #268575;background:#e5f5f2}
 .career-hand {
   margin:0;padding:0;display:grid;list-style:none;align-items:start;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,278px),1fr));gap:clamp(18px,2.4cqw,30px) clamp(14px,2cqw,22px)
@@ -37,6 +46,7 @@
 .career-picker:focus-within {outline:3px solid #1c69bb;outline-offset:2px}
 .career-overlap {font-size:.9rem;font-weight:710;gap:7px;color:#284463;line-height:1.2;flex:auto;flex-wrap:wrap}
 .shared-code {gap:3px}
+.shared-code b[data-shared=false] {color:#506078;background:#edf1f7;border-color:#c8d3e2}
 .shared-code b {border-radius:50%;width:25px;height:25px;display:grid;place-items:center;
   font:800 .91rem/1 var(--font-display);color:var(--tone);background:var(--paper);border:1px solid color-mix(in srgb,var(--tone) 23%,transparent)}
 .career-heading .inline-similarity {color:#076155;background:transparent;font-size:.78rem;padding:0;display:grid;
@@ -77,12 +87,12 @@
   .shared-code b {width:22px;height:22px;font-size:.83rem}
 }
 @container (max-width:580px) {
-  .character-jobs {padding-top:9px}
   .jobs-heading {gap:0 6px}
+  .jobs-order {margin-top:3px;font-size:.935rem}
   .jobs-heading h2 {font-size:clamp(1.22rem,5.95cqw,1.46rem)}
   .jobs-heading .deck-link,.jobs-intro summary {font-size:.909rem;gap:4px}
   .jobs-intro {margin:0 0 3px;gap:0 7px}
-  .jobs-intro p,.personal-note {font-size:.925rem}
+  .jobs-intro p {font-size:.925rem}
   .job-exits {grid-template-columns:minmax(0,1fr)}
   .exit-figure {display:none}
   .career-actions {gap:6px 12px}

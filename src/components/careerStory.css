@@ -170,6 +170,8 @@
   .story-interests {margin-top:6px}
   .story-copy p,.story-copy p:lang(zh),.story-copy[data-wordy] p {font-size:.9rem}
   .story-copy .profile-quote {margin-bottom:3px;font-size:.91rem}
+  /* On the smallest phones the open answer takes the catchphrase's place. */
+  .story-copy:has(.choice-peek) > .profile-quote {display:none}
   .story-copy h1 {font-size:1.4rem}
   .story-copy h1.long {font-size:1.25rem}
   .story-copy h1.extra-long {font-size:1.1rem}

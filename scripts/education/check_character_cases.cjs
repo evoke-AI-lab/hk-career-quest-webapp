@@ -91,7 +91,28 @@ async function check(browser,c,lang) {
     await photo(".career-story","story");
     if (code === "RSC") assert.match(await page.innerText(".story-label"),/暫定|provisional/i);
     await tap("#story-next");
-    await page.locator(baseline ? '[data-chapter="3"]' : '[data-chapter="6"]').waitFor();
+    if(!baseline) {
+      await page.locator('[data-chapter="6"]').waitFor();
+      assert.equal(await page.locator(".story-contexts button").count(),code?2:0);
+      if (code) {
+        // The reading opens first. Review the actual choices before moving on.
+        const active=page.locator('.story-contexts button[aria-pressed="true"]');
+        assert.equal(await active.getAttribute("data-topic"),"portrait");
+        assert.equal(await page.locator(".story-case").getAttribute("data-code"),code);
+        assert.equal(await page.locator(".reading-letter-order b").evaluateAll(nodes=>nodes.map(n=>n.textContent).join("")),code);
+        assert.equal(await page.locator(".story-insights dd").count(),2);
+        await tap('.story-contexts button[data-topic="answers"]');
+        assert.equal(await active.getAttribute("data-topic"),"answers");
+      }
+      assert.equal(await page.locator(".story-case [data-part]").evaluateAll(nodes=>nodes.map(n=>n.dataset.part).join("")),code || "");
+      if (code) {
+        await tap('.story-contexts button[data-topic="portrait"]');
+        assert.ok(await page.locator(".story-insights .reflection-question").isVisible());
+      }
+      assert.equal(await page.locator(".reflection-open li").count(),code?0:6);
+      await tap("#story-next");
+    }
+    await page.locator(baseline ? '[data-chapter="3"]' : '[data-chapter="7"]').waitFor();
     assert.equal(await page.locator(".story-meter").count(),code ? (baseline ? 1 : 3) : 0);
     const trio=await page.locator(".finale-jobs li").evaluateAll(list=>list.map(li=>[li.dataset.job,li.dataset.rank,li.querySelector(".tnum")?.textContent]));
     await tap("#story-skip");

@@ -13,10 +13,11 @@
 
 - 在網址後加上 `?view=quiz&format=pairs&lang=tc`，或在開始前選「圖像配對」。
 - 在網址後加上 `?sample=oneSide&chapter=report&lang=tc`，查看大多選同一邊的示範。
-- 按「重溫故事」。第一、二、六頁及完整報告都有戴黃帽的探索嚮導。報告會說明原因，並提供探索建議。嚮導沒有興趣代碼，職業例子不分排名。
+- 按「重溫故事」。第一、五、六頁及完整報告都有探索嚮導。第六頁可比較社區開放日的不同分工。報告會說明原因，並提供探索建議。嚮導沒有興趣代碼，職業例子不分排名。
 - 把 `oneSide` 改為 `varied`，查看 RSC「可靠同行者」的暫定角色、插圖及六項分數。喜好隨情境而變，興趣相似度排名暫供參考。
 - 試用 `mixed` 和 `creative`。兩者均可自行比較同分活動，選擇前後的相似度和排名應保持不變。用 `?sample=mixed&chapter=report&lang=tc#similarity-list` 可直接查看示範報告的第一張職業卡。用 `nearby` 比較 ASR 和 ASI，確認預覽不會改寫主結果。
-- 以 `?sample=applied&chapter=report&lang=tc` 核對「現實策略家」。切換中英文，故事第二頁及完整報告應顯示同一個角色。
+- 以 `?sample=applied&chapter=report&lang=tc` 核對「現實策略家」。切換中英文，故事第五頁及完整報告應顯示同一個角色。
+- 以 `?sample=varied&chapter=reflection&lang=tc` 查看第六頁的優勢、挑戰與具體做法。前往「完整報告」的「優勢與挑戰」，核對你選過的活動。試按四個選項，確認追問各有不同，職業排名維持不變。下載 PDF，第 2 頁有反思內容，第 7 至 34 頁列出全部 923 個職業。
 - 在「角色圖鑑」比較 AER 和 EAR 的角色及例子。在「認識 RIASEC」查看六項興趣的介紹。
 
 [查看完整測試指引](docs/hybrid-checks.md)。回報問題時請附裝置及重現步驟，毋須提供學生資料。

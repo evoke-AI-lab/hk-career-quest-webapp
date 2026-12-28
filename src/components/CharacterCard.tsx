@@ -3,7 +3,7 @@ import { RotateCw, Sparkle, Star, Check } from "lucide-react";
 import { getCharacterArtSrc } from "../utils/format.ts";
 import { renderPortrait } from "../utils/characterCanvas.ts";
 import { costume, colours } from "../engine/characterDesign.ts";
-import { characterInsights } from "../engine/characterInsights.ts";
+import { characterReading } from "../engine/characterInsights.ts";
 import { profiles } from "../engine/interestNames.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import type { Lang, RiasecKey } from "../types/career.ts";
@@ -26,7 +26,19 @@ export function PaperCharacter({ item, lang, lazy }: { item: Variant; lang: Lang
     {failed===item.code ? <b>{item.code}</b> :
       <><img width={640} height={960} src={getCharacterArtSrc(item.character)}
         alt={item.title[lang] + " · " + item.motif[lang]} referrerPolicy="no-referrer"
-        loading={lazy ? "lazy" : "eager"} draggable={false} onError={() => setFailed(item.code)}
+        loading={lazy ? "lazy" : "eager"} draggable={false}
+        onError={event=>{
+          // A short interruption should not leave a code in place of the portrait.
+          // Keep the original asset URL and never retry a discarded character.
+          const img=event.currentTarget;
+          if (img.dataset.retried || !/^https?:/.test(img.src)) {
+            setFailed(item.code);
+            return;
+          }
+          img.dataset.retried="true";
+          const src=img.src;
+          window.setTimeout(()=>{ if (img.isConnected && img.src===src) img.src=src; },250);
+        }}
         onLoad={async event=>{
           const img=event.currentTarget, canvas=portrait.current;
           if (!canvas) return;
@@ -64,7 +76,7 @@ function frame(code: string) {
 }
 
 // The same portrait, three-colour edge and nameplate appear in the library
-// and the family picker. Only the selected card needs a large canvas.
+// and the category picker. Only the selected card needs a large canvas.
 function Portrait({item, lang, mini=false}: Props & { mini?: boolean }) {
   return <span className={mini ? "mini-scene portrait-scene" : "portrait-scene"}>
     <span className="paper-sun" aria-hidden="true"/>
@@ -106,7 +118,7 @@ export function CharacterCard({item,lang,embedded}:Props & {embedded:boolean}) {
           <PaperColours code={code} lang={lang} strip/>
           <div className="portrait-label">
             <Name>{item.title[lang]}</Name>
-            <Catchphrase text={item.family.tagline} lang={lang}/>
+            <Catchphrase text={item.category.tagline} lang={lang}/>
           </div>
           <ol className="portrait-interests" aria-label={tc?"三項興趣":"Three interests"}>
             {[...code].map(key=><li key={key} data-hue={key}>
@@ -117,12 +129,12 @@ export function CharacterCard({item,lang,embedded}:Props & {embedded:boolean}) {
         <div className="portrait-reverse" inert={!back}>
           <div className="reverse-id"><b>{code}</b> {item.title[lang]}</div>
           <div className="reverse-story">
-            <strong>{tc ? "角色主題" : "Character theme"}</strong>
-            <p>{item.motif[lang]}</p>
-            <strong>{tc ? "想像一下" : "Picture this"}</strong>
-            <p>{item.example[lang]}</p>
+            <strong>{tc ? "興趣焦點" : "What draws you in"}</strong>
+            <p>{item.summary[lang]}</p>
+            <strong>{tc ? "適合發揮的環境" : "Working conditions"}</strong>
+            <p>{characterReading(code,lang).environment}</p>
             <strong>{tc ? "想一想" : "Your turn"}</strong>
-            <p>{characterInsights(code,lang).question}</p>
+            <p>{characterReading(code,lang).question}</p>
           </div>
           <PaperColours code={code} lang={lang}/>
         </div>

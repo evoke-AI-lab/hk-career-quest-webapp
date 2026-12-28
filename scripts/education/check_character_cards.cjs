@@ -26,7 +26,7 @@ async function check(browser, width, height, lang) {
     await el(".name-card canvas[data-panels]").waitFor();
     await inspect("front");
     assert.equal(await page.locator("#character-jobs .tcg-card").count(),10,"Each suggestion must be the illustrated two-sided career card");
-    assert.equal(await page.locator(".name-options .paper-character").count(),8);
+    assert.equal(await page.locator(".name-options .paper-character").count(),4);
     assert.equal(await page.locator(".name-options [aria-pressed=true]").count(),1);
     assert.equal(await page.locator("#character-jobs :is(.inline-similarity,.match-value)").count(),0);
     const flip = ".name-card .portrait-turn";
@@ -87,10 +87,10 @@ async function check(browser, width, height, lang) {
     await press("#profile-return");
     await press("#profile-siblings");
     await inspect("siblings");
-    if (touch) {
+    if (width<600) {
       const shelf = page.locator("#series-cards");
       const pages=await shelf.evaluate(row=>Math.round(row.scrollWidth/row.clientWidth));
-      assert.equal(pages,width<600 ? 4 : 2);
+      assert.equal(pages,2);
       for (const side of ["last","first"]) {
         const move = ".family-arrows button:"+side+"-child";
         for (let count=1;count<pages;count++) {
@@ -111,10 +111,16 @@ async function check(browser, width, height, lang) {
     } else {
       assert(await el("#series-cards").evaluate(row=>row.scrollWidth<=row.clientWidth+1));
     }
-    await press('.name-options button[data-code="EAR"]');
+    assert.equal(await el(".name-family").inputValue(),"AE");
+    assert.equal(await page.locator('.name-options [data-code^="AE"]').count(),4);
+    const artistic = await page.locator("[data-related-job]").evaluateAll(nodes=>nodes.map(n=>n.dataset.relatedJob));
+    await el(".name-family").selectOption("EA");
     await el('.name-card[data-profile="EAR"] canvas[data-panels]').waitFor();
     assert.equal(await el("#character-jobs").getAttribute("data-jobs-for"),"EAR");
     assert(await page.evaluate(()=>document.querySelector(".name-card").getBoundingClientRect().top>=document.querySelector(".topbar").getBoundingClientRect().bottom-1));
+    assert.equal(await page.locator('.name-options [data-code^="EA"]').count(),4);
+    const enterprising = await page.locator("[data-related-job]").evaluateAll(nodes=>nodes.map(n=>n.dataset.relatedJob));
+    assert.equal(enterprising.some(id=>artistic.includes(id)),false);
     await press(".name-swap");
     await el('.name-card[data-profile="AER"]').waitFor();
     assert.equal(await el(first+"article").getAttribute("data-slug"),firstSlug);

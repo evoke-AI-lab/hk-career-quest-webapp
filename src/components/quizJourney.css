@@ -447,3 +447,25 @@
   #root .mobile-dock .dock-item {min-width:44px;font-size:clamp(.657rem,2.98vw,.765rem);margin-inline:0;padding-inline:0}
   #root .mobile-dock .dock-item span {letter-spacing:-.015em}
 }
+
+.research-link {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;color:#154d8b;font-weight:730;border-radius:10px}
+.research-link svg {flex:none}
+.research-link:focus-visible {outline:3px solid var(--brand-primary);outline-offset:2px}
+.top-research {font-size:.88rem;white-space:nowrap;padding:0 9px}
+.top-research .research-mini {display:none}
+@media (min-width:350px) and (max-width:580px), (min-width:1251px) and (max-width:1330px) {
+  .topbar .top-research .research-mini {display:inline}
+}
+.top-research:hover {background:var(--bg-surface-subtle);text-decoration:none}
+.guide-intro .research-link {margin-inline-start:12px}
+@media (min-width:769px) and (max-width:1330px), (max-width:580px) {
+  .top-research span {display:none}
+  .top-research {padding:0;min-width:42px}
+}
+@media (max-width:490px), (min-width:769px) and (max-width:1180px) {
+  .topbar:has(.top-research) .brand-title {display:none}
+}
+@media (min-width:769px) and (max-width:1030px) {
+  .topbar .topbar-inner:has(.top-research) .nav-btn {padding-inline:4px;font-size:.8rem}
+  .topbar .topbar-inner:has(.top-research) .top-actions .coach-launch span {display:none}
+}

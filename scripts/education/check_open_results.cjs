@@ -75,6 +75,11 @@ async function check(browser, width, height, lang, sample) {
     }
     await click("#story-next");
     await page.locator('[data-chapter="6"]').waitFor();
+    assert.equal(await page.locator(".reflection-open li").count(),6);
+    assert.equal(await page.locator(".reflection-lines").count(),0);
+    await fit();
+    await click("#story-next");
+    await page.locator('[data-chapter="7"]').waitFor();
     assert.equal(await page.locator(".story-meter").count(), 0);
     assert.equal(await page.locator(".finale-jobs [data-job]").count(),3);
     await fit();

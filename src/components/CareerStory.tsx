@@ -12,9 +12,9 @@ import { onetCode } from "../data/onetCode.ts";
 import { CardMotion } from "../utils/useArtBackground.ts";
 import { getCardArtSrc, getCharacterArtSrc } from "../utils/format.ts";
 import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
-import { STORY_LENGTH, storyTitle } from "../utils/storyTitles.ts";
+import { REVEAL_PAGE, STORY_LENGTH, storyTitle } from "../utils/storyTitles.ts";
+import { ReflectionStory } from "./Reflection.tsx";
 import { interestLabels } from "../utils/cardCopy.ts";
-import { Catchphrase } from "./CharacterCard.tsx";
 import { ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { PaperScene } from "./PaperScene.tsx";
@@ -161,9 +161,8 @@ function Reveal({heading,report}:Chapter) {
       </PaperScene>
     </div>
     <div className="story-copy" data-wordy={line.length>(tc?40:96)||undefined}>
-      <span className="story-label">{label}</span>
+      <span className="story-label">{label}{items.length===1 && " · "+items[0].code}</span>
       <h1 ref={heading} tabIndex={-1} className={title.length>(tc?11:23)?"long":""}>{title}</h1>
-      {!provisional&&profile.tagline&&<Catchphrase text={profile.tagline} lang={lang}/>}
       <p><ProfileSummary text={line} lang={lang}/></p>
       <InterestTrail result={result} lang={lang} placement="story"/>
     </div>
@@ -217,7 +216,7 @@ function JobFinale({report,heading}:Chapter) {
 
 export function CareerStory(props:ReportProps) {
   const {aiResult:result,lang,storyPage:page,onStoryPage,isSample}=props;
-  const tc=lang==="tc", last=page===STORY_LENGTH-1, reveal=page===STORY_LENGTH-2;
+  const tc=lang==="tc", last=page===STORY_LENGTH-1, reveal=page===REVEAL_PAGE, reflection=page===REVEAL_PAGE+1;
   const pending=awaitingChoice(result.archetype), open=!result.archetype.options.length;
   const motion=use(CardMotion);
   const heading=useRef<HTMLHeadingElement>(null);
@@ -227,13 +226,14 @@ export function CareerStory(props:ReportProps) {
   }
   const full=tc?"完整報告":"Full report";
   const next=last?(tc?"查看完整報告":"See full report"):
-    reveal?(props.comparisons.all.length?(tc?"揭曉三個職業":"See top 3 careers"):(tc?"探索職業":"Explore careers")):
+    reveal?(open || pending ? (tc?"比較興趣":"Compare interests") : (tc?"讀懂 "+result.archetype.topCode:"Understand "+result.archetype.topCode)):
+    reflection?(props.comparisons.all.length?(tc?"揭曉三個職業":"See top 3 careers"):(tc?"探索職業":"Explore careers")):
     page===3?(open?(tc?"查看配對提示":"Why no match?"):pending?(tc?"揭曉同分組合":"See tied characters"):(tc?"揭曉角色":"Reveal character")):
     open?(tc?"認識興趣方向":"Explore interests"):
     pending?(tc?"下一個方向":"Next interest"):
     (tc?["揭曉第一個字母","揭曉第二個字母","揭曉第三個字母"]:["First letter","Second letter","Third letter"])[page];
-  const Panel=last?JobFinale:reveal?Reveal:page===0?Recap:Letter;
-  const section=last?"careers":reveal?"character":page===0?"recap":"letter";
+  const Panel=last?JobFinale:reflection?ReflectionStory:reveal?Reveal:page===0?Recap:Letter;
+  const section=last?"careers":reflection?"reflection":reveal?"character":page===0?"recap":"letter";
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
