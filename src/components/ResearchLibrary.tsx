@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, BookOpen, House, LibraryBig, Search, X } from "lucide-react";
 import type { Lang } from "../types/career.ts";
-import { references } from "../engine/references.copy.ts";
+import { sourceList as references } from "../engine/practiceSources.ts";
+import { readingUrl } from "../utils/entrance.ts";
 import { libraryTopic, libraryUrl, subjects, type Filter } from "../utils/references.ts";
 import { PortalBar } from "./PortalBar.tsx";
+import { ReadingDownload } from "./ReadingDownload.tsx";
 import "./researchLibrary.css";
 
 const normalize = (s:string) => s.normalize("NFKC").toLowerCase().trim();
@@ -43,6 +45,11 @@ export default function ResearchLibrary({initialLang}:{initialLang:Lang}) {
           "Explore the sources, how they inform the report and what each can tell you."}</p>
         <p>{tc?"120 個角色和反思問題由本站編寫，供探索興趣。研究未有驗證這些角色，也不能據此判斷性格或能力。":
           "The app’s 120 characters and reflection questions are original prompts. The sources do not validate these characters or establish a reader’s personality or ability."}</p>
+        <nav className="research-read">
+          <a href={readingUrl(new URL(location.href),lang,"learn").href}>{tc?"RIASEC 完整指南":"RIASEC handbook"}</a>
+          <a href={readingUrl(new URL(location.href),lang,"blog").href}>{tc?"生涯網誌":"Career blog"}</a>
+        </nav>
+        <ReadingDownload lang={lang}/>
       </header>
       <div className="research-tools">
         <div role="group" aria-label={tc?"按主題篩選":"Filter by topic"}>

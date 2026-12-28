@@ -32,6 +32,9 @@ async function check(browser, locale) {
     const grid = page.locator("#gallery-grid article")
     const first = grid.first()
     await page.goto(url, { waitUntil:"domcontentloaded" })
+    await page.locator("#entry-start").waitFor()
+    assert.equal(requests.some(name=>/^(career-details-|career-texts-|hk-references-|views-|ReadingRoom-|socialArt-|socialVideo-|reportPdf-)/.test(name)),false)
+    await page.locator("#dock-cards-btn").click()
     await first.waitFor()
     assert.equal(await grid.count(),24)
     assert.equal(requests.filter(name => name.startsWith("careers-")).length,1)
@@ -65,7 +68,9 @@ async function check(browser, locale) {
   } finally { await page.close() }
 }
 ;(async()=>{
-  const browser = await (wk ? webkit : chromium).launch(!wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {})
+  const browser = await (wk ? webkit : chromium).launch(process.env.TEST_BROWSER_PATH
+    ? { executablePath:process.env.TEST_BROWSER_PATH }
+    : !wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {})
   try {
     for(const lang of ["zh-HK","en"]) await check(browser, lang)
   } finally { await browser.close() }

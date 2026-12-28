@@ -10,6 +10,7 @@ import { CharacterTile, PaperCharacter, PaperColours } from "./CharacterCard.tsx
 import { reading } from "../engine/characterInsights.ts";
 import { developmentSources, ksao } from "../engine/development.ts";
 import { ResearchLink } from "./ResearchLink.tsx";
+import { readingUrl } from "../utils/entrance.ts";
 import "./interestGuide.css";
 
 type GuideProps = { lang: Lang; startLabel: string; onStart: () => void; onGuide: OpenGuide };
@@ -74,6 +75,10 @@ export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSe
         {tc?"試組三個字母":"Try a three-letter code"}<ArrowRight size={16} aria-hidden="true"/>
       </button>
       <ResearchLink lang={lang}/>
+      <nav className="guide-further">
+        <a href={readingUrl(new URL(location.href),lang,"learn").href} target="_blank" rel="noopener noreferrer">{tc?"RIASEC 完整指南":"RIASEC handbook"} ↗</a>
+        <a href={readingUrl(new URL(location.href),lang,"blog").href} target="_blank" rel="noopener noreferrer">{tc?"生涯網誌":"Career blog"} ↗</a>
+      </nav>
     </div>
     <div className="area-cards">
       {RIASEC_KEYS.map(letter => {

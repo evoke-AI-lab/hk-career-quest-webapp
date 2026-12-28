@@ -40,19 +40,22 @@ import { CardDeckGallery } from "./components/CardDeckGallery.tsx";
 import { codeGallery, type GallerySnapshot } from "./components/galleryState.ts";
 import { PortalBar } from "./components/PortalBar.tsx";
 import { ResearchLink } from "./components/ResearchLink.tsx";
+import { Entrance } from "./components/Entrance.tsx";
+import { quickStart } from "./utils/entrance.ts";
+const ReadingRoom=lazy(()=>import("./components/ReadingRoom.tsx"));
 const ResearchLibrary=lazy(()=>import("./components/ResearchLibrary.tsx").catch(()=>({
   default:({initialLang}:{initialLang:Lang})=><main className="load-page">
     <button type="button" className="pill-btn" onClick={()=>location.reload()}>{initialLang==="tc"?"重新載入研究資料庫":"Reload research library"}</button>
   </main>,
 })));
-type AppView = "quiz" | "cards" | "compare" | "deck" | GuideView;
+type AppView = "home" | "quiz" | "cards" | "compare" | "deck" | GuideView;
 
 const entry = entryParams(new URL(window.location.href));
 const format = entryFormat(entry);
 const sampleKey = entry.get("sample") || "";
 const initialCategory = entryCategory(entry);
 const initialView = entryView(entry, Boolean(sampleKey));
-const fullEntry = Boolean(initialView !== "cards" || entry.has("cards") || entry.has("hk"));
+const fullEntry = initialView!=="home" && (initialView !== "cards" || entry.has("cards") || entry.has("hk"));
 const requestedStage = entry.get("stage");
 const stage = requestedStage === "university" || requestedStage === "adult" ? requestedStage : undefined;
 
@@ -66,6 +69,10 @@ function example(preset: Omit<QuizInput, "step">, mode: QuizInput["mode"], form?
 export function App() {
   const preferred = entry.get("lang");
   const lang = preferred === "en" || preferred === "tc" ? preferred : visitorLang();
+  const section=entry.get("view");
+  if(section==="learn" || section==="blog") return <Suspense fallback={<main className="load-page" role="status">
+    {lang==="tc"?"載入文章…":"Loading articles…"}
+  </main>}><ReadingRoom initialLang={lang} section={section}/></Suspense>;
   if(entry.get("view")==="references") return <Suspense fallback={<main className="load-page" role="status">
     {lang==="tc"?"載入研究資料庫…":"Loading research library…"}
   </main>}><ResearchLibrary initialLang={lang}/></Suspense>;
@@ -94,7 +101,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     query:"", area:(initialCategory[0] as DirectoryState["area"]) || "all", category:initialCategory, scroll:0,
   });
   const needsModal = Boolean(detailSlug || licenseOpen || advisorOpen);
-  const { extra: other, load, retry } = useFullLibrary(view !== "cards" || needsModal);
+  const needsLibrary=view!=="cards" && view!=="home";
+  const { extra: other, load, retry } = useFullLibrary(needsLibrary || needsModal);
   const sample = useMemo(() => {
     if (!other || !sampleKey) return null;
     return Object.hasOwn(other.DEMO_PRESETS, sampleKey)
@@ -112,7 +120,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     const restore = (event: PopStateEvent) => {
       const params = entryParams(new URL(window.location.href));
       const next = event.state?.questView ?? entryView(params, params.has("sample"));
-      if (!["quiz", "cards", "deck", "compare", "profiles", "characters", "riasec"].includes(next)) return;
+      if (!["home", "quiz", "cards", "deck", "compare", "profiles", "characters", "riasec"].includes(next)) return;
       if (next === "profiles") selectProfile(params.get("profile")?.toUpperCase() || "");
       setDetailSlug(null);
       setAdvisorOpen(false);
@@ -135,10 +143,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     if (next === "characters" && view !== "profiles") {
       directory.current = { query:"", area:filter ?? "all", scroll:0 };
     }
-    const url = next === "cards" ? homeUrl(current, lang)
-      : next === "profiles" || next === "characters" || next === "riasec" ? guideUrl(current, lang, next, code)
-      : next === "quiz" && (view === "riasec" || view === "characters" || view === "profiles")
-        ? guideUrl(current, lang, "quiz") : current;
+    const url = next === "home" ? homeUrl(current, lang)
+      : next === "compare" || next === "deck" ? current : guideUrl(current, lang, next, code);
     if (next==="characters" && directory.current.category && url.protocol!=="file:") {
       url.searchParams.set("category",directory.current.category);
     }
@@ -360,8 +366,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       setQuiz({ ...quiz, step: 0, practice: false, resumeAt: quiz.practice ? undefined : quiz.resumeAt ?? quiz.step });
     }
     if (gallery.current) gallery.current.scroll = 0;
-    if (view === "cards") window.scrollTo({ top: 0, behavior: "instant" });
-    else setView("cards");
+    if (view === "home") window.scrollTo({ top: 0, behavior: "instant" });
+    else setView("home");
   }
 
   return (
@@ -377,13 +383,13 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             id="app-home"
             className="brand brand-btn"
             onClick={goHome}
-            aria-label={view === "cards" ? t(locale, "openCards") : homeLabel}
+            aria-label={homeLabel}
           >
             <div className="brand-mark" aria-hidden="true">
-              {view === "cards" ? <Compass size={18} /> : <House size={18} />}
+              {view === "home" ? <Compass size={18} /> : <House size={18} />}
             </div>
             <span className="brand-title">
-              {view === "cards" ? (tc ? "香港職涯探索卡" : "HK Career Quest") : homeLabel}
+              {view === "home" ? (tc ? "香港職涯探索卡" : "HK Career Quest") : homeLabel}
             </span>
           </button>
 
@@ -490,7 +496,17 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       </header>
 
       <main id="main" data-words-only={quizHelp && wordsOnly || undefined} className={"page-wrap" + (view === "quiz" && !aiResult ? " journey-main" : "")}>
-        {view !== "cards" && !other && <div className="load-page">
+        {view==="home" && <Entrance lang={lang} quiz={quiz} onChange={setQuiz} hasResult={!!aiResult} isSample={isSample}
+          onOwnQuiz={()=>{restartTest();setQuiz(quickStart);setView("quiz");}}
+          onStart={()=>{
+            if(!aiResult) setQuiz(quickStart);
+            else setStoryPage(STORY_LENGTH);
+            setView("quiz");
+          }}
+          onSettings={()=>setView("quiz")} onCards={()=>setView("cards")}
+          onGuide={()=>setView("riasec")} onCharacters={area=>setView("characters",undefined,area)}
+          onProfile={code=>setView("profiles",code)}/>}
+        {needsLibrary && !other && <div className="load-page">
           <LoadNotice lang={lang} load={load} onRetry={retry} />
         </div>}
         {view === "profiles" && other && (

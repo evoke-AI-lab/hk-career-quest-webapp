@@ -13,6 +13,7 @@ import { interestScale } from "../engine/choiceBank.ts";
 import { onRoute, scaleAnswer } from "../engine/choiceScoring.ts";
 import { ProjectChoice } from "./ProjectChoice.tsx";
 import { CareerReport } from "./CareerReport.tsx";
+import { quickStart } from "../utils/entrance.ts";
 import { QuizPreferences } from "./QuizPreferences.tsx";
 import { PaperScene } from "./PaperScene.tsx";
 import { ActivityScene, WelcomeCast } from "./QuestArt.tsx";
@@ -102,7 +103,7 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
         </div>}
         {!resume && <StagePicker quiz={quiz} lang={lang} onChange={onChangeQuiz} compact />}
         <button type="button" id="hero-start-quiz-btn" className="journey-primary"
-          onClick={()=>onChangeQuiz({...quiz,step:resume || 1,resumeAt:undefined,mirror:direct ? undefined : resume ? quiz.mirror : Math.random()<.5})}>
+          onClick={()=>onChangeQuiz(quickStart(quiz))}>
           {resume ? tc ? "繼續探索" : "Resume" : tc ? "開始探索" : "Start exploring"}<ArrowRight size={20} aria-hidden="true"/>
         </button>
         <div className="start-secondary">

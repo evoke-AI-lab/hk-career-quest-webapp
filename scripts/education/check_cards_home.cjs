@@ -22,6 +22,18 @@ async function inspect(browser, width, height, locale) {
   }
   try {
     await page.goto(url, {waitUntil:'domcontentloaded'})
+    await page.locator('#entry-start').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    assert.equal(await page.locator('#view-home #entry-sample').getAttribute('target'),'_blank')
+    assert.equal(await page.locator('.entry-cast [data-character-code]').count(),3)
+    assert.equal(await page.locator('#gallery-grid').count(),0)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+    assert.ok(await page.locator('.topbar-inner').evaluate(el=>el.offsetHeight<85))
+    if (phone) assert.ok(await page.locator('#entry-start').evaluate(el =>
+      el.getBoundingClientRect().bottom <= document.querySelector('.mobile-dock').getBoundingClientRect().top
+    ),'Start quiz is in view')
+    await shot('entrance')
+    await nav('cards').click()
     const cards = page.locator('#gallery-grid article')
     const first = cards.first()
     await first.waitFor()
@@ -95,6 +107,8 @@ async function inspect(browser, width, height, locale) {
     await nav('quiz').click()
     await page.waitForSelector('#hero-start-quiz-btn')
     await page.locator('.brand-btn').click()
+    await page.locator('#entry-start').waitFor()
+    await nav('cards').click()
     await first.waitFor()
     assert.equal(await nav('cards').getAttribute('aria-current'),'page')
     assert.equal(await first.locator('[id^="btn-save-"]').getAttribute('aria-pressed'),'true')

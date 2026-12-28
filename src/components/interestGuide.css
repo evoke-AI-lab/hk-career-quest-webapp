@@ -182,3 +182,5 @@
 
 .guide-ksao-intro {grid-column:1/-1}
 #guide-ksao article strong {display:block;color:#193a5d;margin-bottom:4px}
+.guide-further {display:flex;flex-wrap:wrap;gap:0 20px;grid-column:1/-1}
+.guide-further a {min-height:44px;display:flex;align-items:center;font-weight:730}

@@ -2,7 +2,9 @@
 
 [舊版離線包 · Review 4](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/download/webapp-923-review-4/HK-Career-Quest-Offline.zip) · [繁中測試指引](README-zh-HK.md) · [測試版下載 · Review builds](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/tag/webapp-923-review-4) · [365 integration](docs/365.md)
 
-使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
+首頁提供 RIASEC 簡介。選擇中學生、大專生或成人，按「開始測驗」便可直接作答。想先看看結果，可在新分頁開啟「試看報告」。在同一分頁按首頁，可繼續作答或重開剛完成的報告。
+
+選「職業卡」或開啟 `?view=cards`，使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
 
 **逐項評分**是預設方式。按喜好為 30 項活動逐一評分，每個興趣方向有五題。由 1「很不喜歡」至 7「很喜歡」，4「一般」表示沒有特別喜惡。略過的活動不計入平均分。點開報告中的興趣項目，可以逐題核對和修改評分。
 
@@ -17,6 +19,14 @@
 **職業興趣相似度**　當資料足夠時，完整報告會按相似度由高至低列出全部 923 張插畫職業卡，同分並列。每張卡頂部都有百分比和排名，翻卡後仍然可見。也可選「每頁 24 張」或「首 6 張」，或按職業名稱或卡號搜尋。點開「比較六項興趣」，可核對你的六項分數及 O*NET 31.1 的六項職業評分。職業代碼只列出 O*NET 選定的一至三項興趣。相似度由本程式計算。六項分數完全相同或資料不足時不顯示百分比。
 
 **下載與探索**　在完整報告下載 PDF，或分別下載角色卡正面和背面。打開「120 個角色」，點選任何角色便可查看優勢、盲點、職涯選擇、四項 KSAO 練習及十個相關職業。在職業卡或報告輸入 `ARE` 搜尋相近代碼，輸入 `R -A` 則包含 R 並排除 A。另設 [RIASEC 指南及使用說明](docs/character-reports.md)。
+
+## Start, read and share
+
+Open the home page, choose your stage and press **Start the quiz** to answer the first activity. **Quiz options** lets you switch to picture pairs. **Sample report** opens a separate tab with synthetic responses.
+
+The [bilingual reading and download guide](docs/character-reports.md) lists the links. The handbook at `?view=learn` includes an interactive hexagon and worked scoring examples. `?view=blog` has eight short articles about choices at school and work. `?view=references` has 30 source notes. Save the public guide PDF from any of these three pages to get all of the material and a worksheet.
+
+Download the personal PDF from the story or the top of the full report before reloading. Once a character is revealed, **Share image or video** makes a PNG or a five-second silent MP4 on your device. Choose a post, square or story, copy the caption and save the file or use the device share sheet. Answers and scores are left out of social files. The full report includes responses, so keep it private.
 
 ## Choose a question format
 
@@ -53,7 +63,7 @@ For a sample result, append `?sample=applied&chapter=profile&lang=tc` or `?sampl
 
 Open `?view=quiz&lang=tc` to start, `?view=riasec&lang=tc` for the six interests or `?view=characters&lang=tc` for the searchable directory. Change `lang=tc` to `lang=en` for English. The guide uses a school concert to illustrate six ways to take part.
 
-Open `?profile=RCI&lang=tc` for 現實策略家 (Practical Strategist), or try `?profile=AER&lang=en` and swap the leading pair. Home returns to the career library. Use the quiz or report tab to resume in the same session. The public guides and character pages work before and after the quiz. Reloading clears answers and saved cards.
+Open `?profile=RCI&lang=tc` for 現實策略家 (Practical Strategist), or try `?profile=AER&lang=en` and swap the leading pair. Home returns to the introduction. Use **Cards** or `?view=cards` to open the career library. Use the quiz or report tab to resume in the same session. The public guides and character pages work before and after the quiz. Reloading clears answers and saved cards.
 
 Each of the 120 ordered three-letter codes has its own paper character. The first two letters in order identify one of 30 categories. AE leads with Artistic and EA with Enterprising. Each category has four possible third letters. Each character has a bilingual reading, questions about study, hobbies, job search and work, and ten career cards. The sixth story page lets readers check the interpretation against quiz responses. A separate reference library explains how the sources informed the guide. Open `?view=characters&category=AE` to explore an ordered pair. The story and full report keep equal-score alternatives visible. When a result cannot support a character match, an illustrated guide explains why. The guide has no RIASEC code and does not affect scores. These labels are original memory aids for this app. The matching engine uses all six interests.
 

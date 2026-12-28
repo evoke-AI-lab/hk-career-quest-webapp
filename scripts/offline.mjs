@@ -15,7 +15,9 @@ for (const file of [js, css, "cards/medical_doctor.webp", "education/hybrid.html
 // as same-document data for the offline colour renderer and downloads.
 const portraits = Object.fromEntries(characters.map(file=>[file.split("/")[1].split(".")[0],
   "data:image/webp;base64,"+readFileSync(new URL(file,dir)).toString("base64")]))
-portraits.guide="data:image/webp;base64,"+readFileSync(new URL("scenes/guide.webp",dir)).toString("base64")
+for(const scene of ["guide","night"]) {
+  portraits[scene]="data:image/webp;base64,"+readFileSync(new URL("scenes/"+scene+".webp",dir)).toString("base64")
+}
 writeFileSync(new URL("paper-art.js",dir),"window.__PAPER_ART__="+JSON.stringify(portraits)+";")
 const html = template.replaceAll('href="/', 'href="./')
   .replace("</head>",'  <script src="./paper-art.js"></script>\n  </head>')

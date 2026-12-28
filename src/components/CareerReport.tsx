@@ -2,7 +2,8 @@ import { portraitQuote } from "../engine/characterInsights.ts";
 import { HollandCode, PossibleCodes } from "./HollandCode.tsx";
 import { interestScale } from "../data/onetCode.ts";
 import { useComparisons } from "./careerContext.ts";
-import { ArrowDown, ChevronRight, RotateCcw } from "lucide-react";
+import { ArrowDown, BookOpenText, ChevronRight, RotateCcw } from "lucide-react";
+import { readingUrl } from "../utils/entrance.ts";
 import { InterestTrail } from "./InterestTrail.tsx";
 import { PaperScene } from "./PaperScene.tsx";
 import { ProfileCharacters, ProfileNotes, ProfileSummary, TieChoice } from "./InterestProfile.tsx";
@@ -132,6 +133,15 @@ function Interests({ report }: {report: ReportProps}) {
           {tc ? "興趣相似度" : "Interest similarity"} · {match.percent}%
         </button>
       </div>}
+      <nav className="report-reading" aria-label={tc?"延伸閱讀":"Further reading"}>
+        <a target="_blank" rel="noopener noreferrer" href={readingUrl(new URL(location.href),lang,"learn").href+"#code"}>
+          <BookOpenText size={18} aria-hidden="true"/>{tc?"怎樣讀三個字母？":"How do I read the three letters?"}
+        </a>
+        <a target="_blank" rel="noopener noreferrer" href={readingUrl(new URL(location.href),lang,"blog",match?"highest-match":"many-interests").href}>
+          {match?(tc?"一定要選相似度最高的工作嗎？":"Should I choose the highest match?"):
+            (tc?"興趣接近，怎樣找方向？":"Where do I start if scores are close?")}
+        </a>
+      </nav>
     </section>
   );
 }
@@ -236,6 +246,7 @@ function FullReport(props: ReportProps) {
   return (
     <div className="career-report" id="view-quiz">
       <header className="report-intro" data-characters={characters.length || undefined}>
+        <Downloads report={props} lang={lang} item={characters.length===1 ? characters[0] : undefined}/>
         <PaperScene sky="sunset">
           <ProfileCharacters items={characters} lang={lang}/>
         </PaperScene>
@@ -279,7 +290,6 @@ function FullReport(props: ReportProps) {
               <RotateCcw size={16} aria-hidden="true"/>{tc ? "重溫故事" : "Replay story"}
             </button>
           </div>
-          <Downloads report={props} lang={lang} item={characters.length===1 ? characters[0] : undefined}/>
         </div>
         <div className="report-paths">
           <div>

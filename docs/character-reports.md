@@ -4,6 +4,14 @@
 
 | Query on the app URL | What opens | 畫面 |
 | --- | --- | --- |
+| `?lang=tc` | Introduction, quick start and a sample report | 興趣簡介、開始測驗與試看報告 |
+| `?lang=en&view=cards` | Original career library and filters | 職業卡庫與篩選 |
+| `?lang=tc&view=learn#hexagon` | Interactive hexagon in the handbook | 指南的互動六角形 |
+| `?lang=tc&view=learn#score` | Scoring examples for both formats | 兩種作答方式及計分示例 |
+| `?lang=en&view=blog` | All eight practical articles | 八篇生涯網誌 |
+| `?lang=tc&view=blog&article=first-letter` | How AE and EA differ | AE 與 EA 的次序有甚麼意思 |
+| `?lang=tc&view=blog&article=many-interests` | Similar scores and a sense of direction | 多項興趣接近時，如何找方向 |
+| `?lang=tc&sample=creative&format=ratings&chapter=report` | Example report with AES sharing options | AES 示範報告及分享選項 |
 | `?lang=tc&view=quiz` | New quiz, individual ratings first | 新測驗，預設逐項評分 |
 | `?lang=en&sample=varied` | Synthetic picture-pair example with tentative RSC | 圖像配對示範，暫定角色 RSC |
 | `?lang=tc&sample=creative&format=ratings&stage=adult&chapter=report#self-discovery` | Jump to the adult AES reflection and the ratings behind it | 直接查看成人逐項評分的 AES 例子與依據 |
@@ -20,6 +28,32 @@
 | `?lang=tc&view=riasec` | Holland code guide, examples and code builder | 霍蘭德代碼指南、例子和組合練習 |
 
 Use `lang=en` or `lang=tc` on any example. Keep a real report open in its original tab. Only built-in examples and public pages can be reconstructed from these links.
+
+## Two PDFs · 兩份 PDF
+
+The personal report is available from the first story page and at the top of the full report. It contains the responses. Save it before closing the original tab. The **Open PDF** link also works when a browser does not start a download automatically.
+
+故事第一頁及完整報告最上方均可下載個人報告。報告含作答紀錄，請在關閉分頁前儲存及妥善保管。如果瀏覽器沒有自動下載，可按「開啟 PDF」。
+
+The handbook, blog index and research library each offer the same public reading edition in the selected language. Pages 2–9 explain the six interests, how to read a code, the app’s scoring and its limits. Use page 10 as a worksheet. Pages 11–18 contain the eight articles. Pages 19–28 link to 30 sources with a finding, an application and a limitation for each. The original report keeps its 20 numbered references. The reading edition includes all topics even if you filtered the library. External links need internet access and some lead to a catalogue or abstract.
+
+在「完整指南」、「生涯網誌」目錄或「研究資料庫」均可下載當前語言的閱讀版。第 2 至 9 頁說明興趣、代碼、計分和解讀限制。第 10 頁供讀者練習，第 11 至 18 頁收錄八篇文章，第 19 至 28 頁列出 30 項來源，逐項說明研究重點、應用和限制。個人報告原有的 20 項編號不變。即使已篩選資料，閱讀版仍包括全部主題。原文連結需連接網絡，部分只提供書目或摘要。
+
+## Sharing a character · 分享角色
+
+After the reveal, open the sharing panel in the story, the full report or any of the 120 character pages. For a tied result, choose a character first. With no match you can still share a character from the gallery. Examples, gallery choices, provisional results and deliberate tie choices have distinct labels.
+
+角色揭曉後，可從故事、完整報告或任何角色專頁開啟分享面板。同分時先選擇角色。未能配對時仍可在圖鑑選擇角色。示範、圖鑑、暫定結果和同分自選各有標示。
+
+| Use · 用途 | Ratio · 比例 | Pixels · 像素 |
+| --- | --- | --- |
+| Instagram, Threads or Facebook post · 直向帖文 | 4:5 | 1080 × 1350 |
+| Square post · 正方形帖文 | 1:1 | 1080 × 1080 |
+| Instagram or Facebook Story · 限時動態 | 9:16 | 1080 × 1920 |
+
+Choose a PNG or a silent five-second H.264 MP4. The preview and export share the same layout and ordered colours. Copy the suggested caption separately. **Share** opens the device share sheet when file sharing is supported. Otherwise download the file or use **Open** to save it from the viewer. The app renders files locally, never posts for you and leaves quiz answers and scores out of the media and caption. A character still conveys an interest preference. Check the preview and the audience before sharing.
+
+選擇 PNG 圖片或 5 秒無聲 MP4 動畫。預覽和成品使用相同版面與配色。可另行複製帖文文字。支援檔案分享的裝置會顯示「分享」，亦可下載或按「開啟」後儲存。檔案在裝置上製作，程式不會代你發佈。圖片、動畫和帖文文字不含答案或分數，角色本身仍會透露興趣，請先核對內容及分享對象。
 
 以上連結可換用繁中或英文。連結只能重現示範和公開教材。個人作答留在分頁記憶體，重新載入會清除答案。
 
@@ -145,4 +179,5 @@ Use `npm test`, `npm run lint`, `npm run build`, `npm run build:365` and `npm ru
 - `check_holland.cjs` and `check_profile_catalogue.cjs` check filters, all characters, practice text, illustrated careers and report percentages.
 - `check_character_cards.cjs` checks card faces, touch and keyboard controls, category paging, career selection, shared saves, comparisons, AI coach selection and navigation. Set `CHARACTER_SHOTS` to save screenshots.
 - `check_report_exports.cjs` verifies downloads, colour bars and the unfiltered report. Set `EXPORT_DIR` to keep the synthetic files for manual review.
+- `check_entrance_share.cjs` exercises quick start, pause and resume, story downloads, all six social formats, share-sheet cancellation, ties, sample reset, eight articles and the handbook PDF with its source links. It uses simulated file sharing and synthetic answers. Set `SHARE_OUTPUT` to keep the sample media. With no `CARD_APP_URL` it checks the offline build.
 - After changing export text, use `scripts/education/build_report_font.py` with the upstream Noto Sans HK variable font and fonttools. The bundled subset is covered by the OFL notice in `src/assets/fonts/`.

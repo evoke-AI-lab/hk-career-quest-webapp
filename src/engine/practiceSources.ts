@@ -1,0 +1,92 @@
+import { references, type Reference } from "./references.copy.ts";
+
+// The numbered bibliography in the existing PDF stays intact. These readings
+// support the online handbook and blog, whose links also work from a local copy.
+export const practiceSources:Reference[]=[
+  {
+    id:"21",topic:"method",title:"Cross-cultural validation of Holland’s interest structure in Chinese population",
+    venue:"Journal of Vocational Behavior · 2005 · 10.1016/j.jvb.2004.08.003",
+    url:"https://hub.hku.hk/handle/10722/89387",
+    question:{tc:"六角形上的距離代表甚麼？",en:"What does distance on the hexagon mean?"},
+    finding:{tc:"香港及內地樣本在活動及職業偏好分測驗中支持環形次序，對完全等距的結構則欠缺一致支持。",en:"In Hong Kong and mainland samples, activities and occupational preferences supported a circular order. Evidence for a uniformly spaced model was weaker."},
+    use:{tc:"先看看相鄰兩類有甚麼共通點，再找出相對兩類各自吸引你的地方。",en:"Compare neighbouring themes, then ask how two opposite themes might both be appealing."},
+    limit:{tc:"研究採用 SDS。不能按圖上的距離判斷個人的興趣衝突。",en:"The study used the SDS. Distance on a diagram cannot diagnose a conflict in an individual."},
+  },
+  {
+    id:"22",topic:"study",title:"Does interest fit between student and study program lead to better outcomes? A meta-analysis of vocational interest congruence as predictor for academic success",
+    venue:"Educational Research Review · 2024 · 10.1016/j.edurev.2024.100619",
+    url:"https://www.sciencedirect.com/science/article/pii/S1747938X24000289",
+    question:{tc:"興趣配合的課程，是否較容易讀下去？",en:"Is it easier to keep going on a course that fits?"},
+    finding:{tc:"綜合 23 項高等教育研究，興趣與課程配合程度跟成績、持續就讀和滿意度均有輕微正相關。",en:"A review of 23 higher education studies found small positive associations with achievement, persistence and satisfaction."},
+    use:{tc:"找出必修課最常做的活動，逐項比較，別只看課程名稱。",en:"Compare what compulsory assignments ask you to do, even when courses have similar titles."},
+    limit:{tc:"不同量度方式的結果有別。研究沒有驗證本站的職業相似度或預測你的成績。",en:"Results varied by measure. The review does not validate this app’s job scores or predict your grades."},
+  },
+  {
+    id:"23",topic:"hobby",title:"Normative changes in interests from adolescence to adulthood: A meta-analysis of longitudinal studies",
+    venue:"Psychological Bulletin · 2018 · 144(4)",url:"https://pubmed.ncbi.nlm.nih.gov/29494193/",
+    question:{tc:"上次測驗的字母不同，可能是甚麼原因？",en:"Why might my letters change over time?"},
+    finding:{tc:"綜合 49 項縱向研究，群體的平均興趣會隨發展階段改變，幅度和方向因興趣類別而異。",en:"Across 49 longitudinal studies, average changes differed with developmental stage and interest area."},
+    use:{tc:"記下兩次作答之間新接觸的活動，以及哪些部分會想再做。",en:"Note new experiences since your last result and which parts you would repeat."},
+    limit:{tc:"群體平均趨勢不代表個人一定怎樣變化，單次分數也不能說明改變的原因。",en:"Group trends do not dictate an individual path. One score cannot explain why an interest changed."},
+  },
+  {
+    id:"24",topic:"search",title:"How accurate are interest inventories? A quantitative review of career choice hit rates",
+    venue:"Psychological Bulletin · 2020 · 146(9)",url:"https://pubmed.ncbi.nlm.nih.gov/32686949/",
+    question:{tc:"職業相似度能否預測我最後入哪一行？",en:"Can a match score predict which career I will choose?"},
+    finding:{tc:"不同量表、預測方式和結果定義，會影響職業選擇的預測準確度。各行業本身的就業人數比例也有影響。",en:"Prediction accuracy varied with the inventory, method and outcome. How common each career is also matters."},
+    use:{tc:"用排名選幾份值得了解的工作，再找真實職責、入職要求及訓練途徑。",en:"Shortlist roles, then check their duties, entry requirements and training routes."},
+    limit:{tc:"職業選擇、獲聘機會和工作滿意度是不同問題，不能共用一個百分比。",en:"Career choice, getting hired and job satisfaction are different outcomes."},
+  },
+  {
+    id:"25",topic:"work",title:"Misfit matters: A re-examination of interest fit and job satisfaction",
+    venue:"Journal of Vocational Behavior · 2021 · 10.1016/j.jvb.2020.103524",
+    url:"https://doi.org/10.1016/j.jvb.2020.103524",
+    question:{tc:"喜歡一項工作，會希望整天都做嗎？",en:"Would you want to do a favourite task all day?"},
+    finding:{tc:"兩組樣本顯示，接觸某類活動太多和太少，與滿意度的關係可以不一樣，情況因興趣而異。",en:"Across two samples, too little and too much of an activity could relate differently to satisfaction. The pattern varied by interest."},
+    use:{tc:"面試時問上星期實際做了多少次、每次多久，以及遇到困難時有甚麼支援。",en:"Ask how often a task came up last week, how long it took and what support was available."},
+    limit:{tc:"研究無法為任何一個代碼訂出理想工作時數。",en:"The results do not prescribe an ideal schedule for a code."},
+  },
+  {
+    id:"26",topic:"search",title:"我的生涯規劃歷程 · 學生使用手冊",venue:"香港教育局 · Education Bureau · p. 96",
+    url:"https://portfolio.lifeplanning.edb.gov.hk/src/files/user_manual_v4.pdf#page=98",
+    question:{tc:"香港的職業短片可以怎樣配合興趣探索？",en:"How can I use local career videos with my code?"},
+    finding:{tc:"手冊介紹如何按荷倫六種興趣類型瀏覽本地職業資料及短片。部分中文譯名與本站不同。",en:"The guide organises local occupation resources and videos by Holland themes. Some Chinese labels differ from the ones used here."},
+    use:{tc:"按字母對照類別，留意從業員實際做的事，再找一項短片未提到的日常職責。",en:"Match by letter, notice what the worker actually does and find one routine duty the film leaves out."},
+    limit:{tc:"這是本地探索資源。院校和僱主的最新要求仍要另外核實。",en:"This is a local exploration resource. Check current requirements with the institution or employer."},
+  },
+  {
+    id:"27",topic:"work",title:"單元二「探索個人價值觀」",venue:"香港教育局 · Education Bureau · 我的 E-課堂",
+    url:"https://elesson.lifeplanning.edb.gov.hk/zh-hk/topic2.html",
+    question:{tc:"我想做的事和我重視的生活條件有甚麼分別？",en:"How do interests differ from what I value in working life?"},
+    finding:{tc:"本地教材另設工作價值活動，讓學生探索自己重視的條件。",en:"The local teaching unit offers separate work-values activities to help students identify priorities."},
+    use:{tc:"把喜歡的職責和重視的工作條件分開寫，再與家人討論兩者的取捨。",en:"List preferred duties separately from valued working conditions before a family conversation."},
+    limit:{tc:"這是教學資源，不能憑興趣字母推斷你應重視哪些價值。",en:"This teaching resource cannot establish which values a particular code should have."},
+  },
+  {
+    id:"28",topic:"method",title:"Making Vocational Choices: A Theory of Vocational Personalities and Work Environments",
+    venue:"Psychological Assessment Resources · 3rd edition · 1997 · ISBN 9780911907278",
+    url:"https://books.google.com/books/about/Making_Vocational_Choices.html?id=wTvZPgAACAAJ",
+    question:{tc:"為甚麼同一組字母可以用來描述人和工作環境？",en:"Why can the same letters describe both people and environments?"},
+    finding:{tc:"霍蘭德的理論把個人的職業取向與工作環境放在同一框架內討論。連結提供第三版書目。",en:"The theory puts vocational preferences and work environments into a common framework. This link is the bibliographic record of the third edition."},
+    use:{tc:"把自己喜歡的活動跟一個課程或職位經常安排的活動並排比較。",en:"Compare the activities you enjoy with the ones a course or job offers frequently."},
+    limit:{tc:"原著提供理論背景。本站的題目、角色和百分比另行設計。",en:"The book describes the theory. The questions, characters and match percentages were designed for this app."},
+  },
+  {
+    id:"29",topic:"method",title:"The development, evolution, and status of Holland’s theory of vocational personalities: Reflections and future directions for counseling psychology",
+    venue:"Journal of Counseling Psychology · 2010 · 57(1) · 11–22",url:"https://pubmed.ncbi.nlm.nih.gov/21133557/",
+    question:{tc:"六類興趣、六角形和職業預測，研究支持的程度一樣嗎？",en:"How strong is the evidence for different parts of the theory?"},
+    finding:{tc:"回顧指出，六類興趣及其次序得到較多支持。人與環境的配合有一定預測力，但幅度有限。其他概念的研究結果較不一致。",en:"The review found substantial support for the six themes and their order, modest predictive power for fit and mixed findings on secondary concepts."},
+    use:{tc:"把字母看成一組可以核對的線索，逐一找出自己想再做的活動。",en:"Use each letter to look for real activities you would choose again."},
+    limit:{tc:"不能用六角形上的距離或分數差距評定一個人是否成熟。",en:"Distances on the hexagon and score gaps cannot establish career maturity."},
+  },
+  {
+    id:"30",topic:"method",title:"An examination of the relation between vocational identity, consistency, and differentiation",
+    venue:"Journal of Vocational Behavior · 1992 · 40(1) · 95–107",
+    url:"https://www.sciencedirect.com/science/article/pii/0001879192900496",
+    question:{tc:"多項興趣分數相近，代表我對前路沒有想法嗎？",en:"Do close interest scores mean my direction is unclear?"},
+    finding:{tc:"在這組學業表現優異的高中學生中，研究未發現職業認同跟興趣的一致性或分化程度有關。",en:"In this sample of academically high-achieving secondary students, the researchers found no association between vocational identity and consistency or differentiation."},
+    use:{tc:"把「我肯定想做的事」跟「仍想比較的選擇」分開記下來。",en:"Keep two notes, one about the activities you are sure of and one about the options still open."},
+    limit:{tc:"這項研究只涉及一組學生。不能假設每個年齡或學習背景都一樣。",en:"This study concerns one group of students. Findings may differ across ages and educational settings."},
+  },
+];
+export const sourceList=[...references,...practiceSources];
