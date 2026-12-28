@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
-import { ArrowRight, Search, X } from "lucide-react";
-import { interestName, profiles } from "../engine/interestNames.ts";
+import { ArrowLeftRight, ArrowRight, Search, X } from "lucide-react";
+import { CategoryPicker, InterestOrder } from "./CategoryPicker.tsx";
+import { categories, directoryMatches, directoryPrefix, interestName } from "../engine/interestNames.ts";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import type { Lang, RiasecKey } from "../types/career.ts";
 import type { OpenGuide } from "../utils/entry.ts";
@@ -12,7 +13,7 @@ import "./interestGuide.css";
 
 type GuideProps = { lang: Lang; startLabel: string; onStart: () => void; onGuide: OpenGuide };
 type Area = RiasecKey | "all";
-export type DirectoryState = { query: string; area: Area; scroll: number };
+export type DirectoryState = { query: string; area: Area; category?: string; scroll: number };
 
 // One situation, six different ways to join in. The examples use this app's
 // characters as illustrations. A single activity doesn't determine a code.
@@ -103,8 +104,8 @@ export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSe
         <h2>{tc ? "三個字母怎樣變成一個角色？" : "How do three letters become a character?"}</h2>
         <p>{tc ? "假如你最喜歡動手試音（R），其次是逐項核對（C），再來是找出回音的原因（I），你的興趣代碼就是 RCI，對應「現實策略家」。"
           : "Suppose you prefer testing the microphones (R), then checking details (C), then investigating the echo (I). That gives you RCI, the Practical Strategist."}</p>
-        <p>{tc ? "首兩項興趣組成 15 種角色類型。按首三項的次序，合共有 120 個角色。同分時可以並排比較。職業配對會參考全部六項興趣。"
-          : "The first two interests form one of 15 pairs. Putting your top three in order gives 120 possible characters. You can compare tied results. Career matching uses all six interests."}</p>
+        <p>{tc ? "圖鑑按首兩項興趣的次序分成 30 類。AE 以藝術型為主，重視創作。EA 以企業型為主，重視帶領團隊。每類有 4 個角色，分別代表餘下 4 種第三項興趣。同分時可並排比較。個人職業配對會參考全部六項興趣。"
+          : "The first two interests give 30 categories in this guide. AE starts with making art. EA starts with leading a team. Each has four possible third interests, giving 120 characters in all. You can compare ties. Personal career matches use all six scores."}</p>
         <p>{tc ? "以 RCI 為例，服飾和道具的配色是紅色 50%、紫色 30%、橙色 20%。顏色依次對應三個字母，比例只用於設計。" :
           "RCI wears 50% red, 30% purple and 20% orange across the coloured paper. These shares follow the letter order and apply only to the design."}</p>
         <button className="guide-link" type="button" onClick={()=>onGuide("characters")}>{tc ? "看看全部角色" : "Meet all 120 characters"}<ArrowRight size={16} aria-hidden="true"/></button>
@@ -188,7 +189,7 @@ function CodeWorkshop({lang,onSelect,onBrowse}:GuideActions & {lang:Lang}) {
           </select>
         </label>)}
       </div>
-      <p>{item.summary[lang]}</p>
+      <p><strong>{item.category.key} · {item.category.name[lang]}</strong>　{item.summary[lang]}</p>
       <div className="guide-links">
         <button type="button" id="code-to-profile" onClick={()=>onSelect(code)}>{tc?"認識 "+code:"Meet "+code}</button>
         <button type="button" className="guide-primary" id="code-to-library" onClick={()=>onBrowse(code)}>{tc?"搜尋 "+code+" 職業":"Find "+code+" careers"}<ArrowRight size={16} aria-hidden="true"/></button>
@@ -202,21 +203,44 @@ export function CharacterDirectory({lang, startLabel, onGuide, onStart, snapshot
   const tc = lang === "tc";
   const [query, setQuery] = useState(() => snapshot.current.query);
   const [area, setArea] = useState<Area>(() => snapshot.current.area);
+  const [category, setCategory] = useState(() => snapshot.current.category ?? "");
   useLayoutEffect(() => () => {
-    snapshot.current = {query, area, scroll:window.scrollY};
-  },[area,query,snapshot]);
-  const needle = query.trim().toLowerCase().replace(/[\s·-]/g, "");
-  const matches = profiles.filter(item => {
-    if (area !== "all" && item.code[0] !== area) return false;
-    return [item.code, item.title.en, item.title.tc, item.motif.en, item.motif.tc].some(text=>
-      text.toLowerCase().replace(/[\s·-]/g,"").includes(needle));
-  });
+    snapshot.current = {query, area, category, scroll:window.scrollY};
+  },[area,category,query,snapshot]);
+  function filter(next:Area, pair="") {
+    // An explicit category change supersedes a conflicting previous code.
+    const code=directoryPrefix(query);
+    if (code && ((next!=="all" && next!==code[0]) || (pair && !code.startsWith(pair)))) setQuery("");
+    setArea(next);
+    setCategory(pair);
+    // Only a public category belongs in a shared link. Search text stays in memory.
+    if (location.protocol === "file:") return;
+    const url = new URL(location.href);
+    if (pair) url.searchParams.set("category",pair);
+    else url.searchParams.delete("category");
+    try { history.replaceState(history.state,"",url.href); } catch { /* embedded */ }
+  }
+  function choosePair(key:string) {
+    setQuery("");
+    filter(key ? key[0] as RiasecKey : "all",key);
+  }
+  function search(text:string) {
+    const prefix=directoryPrefix(text);
+    if (prefix.length>=2 && (category || area!=="all")) filter("all");
+    setQuery(text);
+  }
+  const matches = directoryMatches(query,area,category);
+  const groups = categories.map(group=>({
+    group, items:matches.filter(item=>item.category===group),
+  })).filter(({items})=>items.length);
+  const pair = groups.length===1 && matches.length===4 ? groups[0].group.key : "";
+  const reverse = pair && pair[1]+pair[0];
   return <section id="view-characters" className="field-guide">
     <header className="guide-header">
       <div>
-        <p className="guide-kicker">{tc ? "興趣角色圖鑑" : "Character guide"}</p>
+        <p className="guide-kicker">{tc ? "興趣角色圖鑑 · 30 個類別" : "Character guide · 30 categories"}</p>
         <h1>{tc ? "120 個摺紙角色" : "120 paper characters"}</h1>
-        <p>{tc ? "按第一項興趣篩選，或直接搜尋。點選角色，看看這組興趣可以怎樣發揮。" : "Filter by the first interest or search by name or code. Pick a character to see how they approach a challenge."}</p>
+        <p>{tc ? "首兩項興趣決定類別。點選角色看解讀和 10 張職業卡。" : "The first two letters set the category. Pick a character for its story and ten career cards."}</p>
       </div>
       <div className="guide-links">
         <button type="button" onClick={()=>onGuide("riasec")}>{tc ? "認識 RIASEC" : "About RIASEC"}</button>
@@ -228,25 +252,44 @@ export function CharacterDirectory({lang, startLabel, onGuide, onStart, snapshot
         <Search aria-hidden="true" size={18}/>
         <input id="character-search" type="search" autoComplete="off" maxLength={64}
           aria-label={tc ? "搜尋角色名稱、道具或代碼" : "Find a character, prop or code"}
-          placeholder={tc ? "名稱、道具或代碼" : "Name, prop or code"}
-          value={query} onChange={event=>setQuery(event.target.value)}/>
+          placeholder={tc ? "名稱、道具或代碼（如 AE）" : "Name, prop or code (e.g. AE)"}
+          value={query} onChange={event=>search(event.target.value)}/>
         {query && <button type="button" aria-label={tc ? "清除搜尋" : "Clear search"} onClick={()=>setQuery("")}><X size={17} aria-hidden="true"/></button>}
       </label>
+      <CategoryPicker lang={lang} all value={category} choose={choosePair}/>
       <div role="group" aria-label={tc ? "第一項興趣" : "First interest"} className="directory-filter">
-        <button type="button" id="filter-all" aria-pressed={area==="all"} onClick={()=>setArea("all")}>{tc ? "全部" : "All"}</button>
+        <button type="button" id="filter-all" aria-pressed={area==="all"} onClick={()=>filter("all")}>{tc ? "全部" : "All"}</button>
         {RIASEC_KEYS.map(k=><button type="button" id={"filter-"+k} key={k} data-hue={k}
-          aria-pressed={area===k} onClick={()=>setArea(k)} aria-label={k+" "+interestLabels[k][lang]}>
+          aria-pressed={area===k} onClick={()=>filter(k)} aria-label={k+" "+interestLabels[k][lang]}>
           {k}<span>{interestLabels[k][lang]}</span>
         </button>)}
       </div>
     </div>
-    <p className="directory-count" role="status">{tc ? "共 "+matches.length+" 個角色" : matches.length === 1 ? "1 character" : matches.length+" characters"}
-      {area!=="all" && " · "+interestLabels[area][lang]}</p>
-    {matches.length ? <div className="character-grid">
-      {matches.map(item=><CharacterTile key={item.code} item={item} lang={lang} onChoose={onSelect}/>)}
+    <div className="directory-count">
+      <span role="status">{tc ? "共 "+groups.length+" 個類別 · "+matches.length+" 個角色" :
+        groups.length+(groups.length===1?" category":" categories")+" · "+matches.length+(matches.length===1?" character":" characters")}</span>
+      {reverse && <button type="button" id="category-reverse" className="guide-link" onClick={()=>choosePair(reverse)}>
+        <ArrowLeftRight size={16} aria-hidden="true"/>{tc?"對調為 ":"Swap to "}{reverse}
+      </button>}
+    </div>
+    {matches.length ? <div className="directory-groups">
+      {groups.map(({group,items})=><section className="directory-category" key={group.key}
+        data-character-category={group.key} aria-labelledby={"category-"+group.key}>
+        <header>
+          <h2 id={"category-"+group.key}>
+            <span className="category-letters">{[...group.key].map(k=><b key={k} data-hue={k}>{k}</b>)}</span>
+            {group.name[lang]}
+          </h2>
+          <p className="directory-order"><InterestOrder pair={group.key} lang={lang}/></p>
+          <p>{group.focus[lang]}{tc?"。":"."}</p>
+        </header>
+        <div className="character-grid">
+          {items.map(item=><CharacterTile key={item.code} item={item} lang={lang} onChoose={onSelect}/>)}
+        </div>
+      </section>)}
     </div> : <div className="directory-empty">
       <p>{tc ? "找不到相符的角色，不妨試試「RCI」或「策略家」。" : "Try a different name, or search for RCI."}</p>
-      <button id="characters-reset" type="button" className="guide-link" onClick={()=>{setQuery("");setArea("all");}}>{tc ? "顯示全部角色" : "Show all characters"}</button>
+      <button id="characters-reset" type="button" className="guide-link" onClick={()=>{setQuery("");filter("all");}}>{tc ? "顯示全部角色" : "Show all characters"}</button>
     </div>}
   </section>;
 }

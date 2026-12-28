@@ -161,7 +161,8 @@ function Reveal({heading,report}:Chapter) {
       </PaperScene>
     </div>
     <div className="story-copy" data-wordy={line.length>(tc?40:96)||undefined}>
-      <span className="story-label">{label}</span>
+      <span className="story-label">{items.length===1 && !provisional && !profile.chosen
+        ? items[0].category.key+" · "+items[0].category.name[lang] : label}</span>
       <h1 ref={heading} tabIndex={-1} className={title.length>(tc?11:23)?"long":""}>{title}</h1>
       {!provisional&&profile.tagline&&<Catchphrase text={profile.tagline} lang={lang}/>}
       <p><ProfileSummary text={line} lang={lang}/></p>

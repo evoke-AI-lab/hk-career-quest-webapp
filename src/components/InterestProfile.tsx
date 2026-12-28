@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { LayoutGrid, GalleryHorizontal, ChevronLeft, ChevronRight, ChevronDown,
+import { LayoutGrid, GalleryHorizontal, ChevronLeft, ChevronRight, ArrowLeftRight,
   Compass, Lightbulb, TriangleAlert, Layers } from "lucide-react";
-import { families, profiles, interestName } from "../engine/interestNames.ts";
+import { CategoryPicker, InterestOrder } from "./CategoryPicker.tsx";
+import { profiles, interestName } from "../engine/interestNames.ts";
 import { individualItems } from "../engine/individualRatings.ts";
 import { warmUps } from "../engine/choiceBank.ts";
 import { basis, characterInsights, reading } from "../engine/characterInsights.ts";
@@ -114,7 +115,7 @@ function CharacterNotes({item, lang}: {item:Variant; lang:Lang}) {
   return <section className="character-development character-notes" data-development={code}
     aria-label={code+" "+developmentCopy(lang).heading}>
     <div className="practice-heading">
-      <p className="profile-eyebrow">{item.family.noun[lang]}{tc ? "系列" : " series"} · {item.motif[lang]}</p>
+      <p className="profile-eyebrow" data-category-key={item.category.key}>{item.category.key} · {item.category.name[lang]} · {item.motif[lang]}</p>
       <h2>{playbooks[code][lang].title}</h2>
       <p>{item.summary[lang]}</p>
     </div>
@@ -141,10 +142,10 @@ function reveal(node: HTMLElement | null) {
   node.scrollIntoView({block:"start",behavior:reduced()?"instant":"smooth"});
 }
 
-function CharacterFamily({item, lang, select}: {item:Variant; lang:Lang; select:(s:string)=>void}) {
+function CategoryShelf({item, lang, select}: {item:Variant; lang:Lang; select:(s:string)=>void}) {
   const tc = lang==="tc";
   const row = useRef<HTMLDivElement>(null);
-  const options = profiles.filter(p=>p.family===item.family);
+  const options = profiles.filter(p=>p.category===item.category);
   const [edges,setEdges] = useState({first:true,last:true});
   function checkEdges() {
     const shelf=row.current;
@@ -154,7 +155,7 @@ function CharacterFamily({item, lang, select}: {item:Variant; lang:Lang; select:
     setEdges(previous=>first===previous.first && last===previous.last ? previous : {first,last});
   }
   function page(direction:number) {
-    // The shelf fits 2, 4 or 8 cards. Its side padding adds up to one card gap.
+    // The shelf fits 2 or 4 cards. Its side padding adds up to one card gap.
     const shelf=row.current;
     if (shelf) shelf.scrollBy({left:direction*shelf.clientWidth,behavior:reduced()?"instant":"smooth"});
   }
@@ -176,35 +177,29 @@ function CharacterFamily({item, lang, select}: {item:Variant; lang:Lang; select:
     observer.observe(shelf);
     return ()=>observer.disconnect();
   },[item]);
-  function pickFamily(key:string) {
-    const group = families.find(f=>f.key===key);
-    const variants = profiles.filter(p=>p.family===group);
+  function pickCategory(key:string) {
+    const variants = profiles.filter(p=>p.category.key===key);
     select((variants.find(p=>p.code[2]===item.code[2]) ?? variants[0]).code);
   }
   return <section className="name-controls" id="family-cards" aria-labelledby="family-title" tabIndex={-1}>
     <div className="family-head">
       <div className="family-title-row">
-        <h2 id="family-title">{tc ? "同系列角色卡" : "In this series"}</h2>
+        <h2 id="family-title">{tc?"比較第三項興趣":"Compare the third interest"}</h2>
         {!(edges.first && edges.last) && <div className="family-arrows">
-          <button type="button" aria-controls="series-cards" aria-label={tc?"上一組角色卡":"Previous cards in series"}
+          <button type="button" aria-controls="series-cards" aria-label={tc?"上一組角色卡":"Previous cards in category"}
             aria-disabled={edges.first} onClick={()=>page(-1)}><ChevronLeft size={18} aria-hidden="true"/></button>
-          <button type="button" aria-controls="series-cards" aria-label={tc?"下一組角色卡":"Next cards in series"}
+          <button type="button" aria-controls="series-cards" aria-label={tc?"下一組角色卡":"Next cards in category"}
             aria-disabled={edges.last} onClick={()=>page(1)}><ChevronRight size={18} aria-hidden="true"/></button>
         </div>}
       </div>
       <div className="name-switch">
-        <label>
-          <select className="name-family" aria-label={tc?"切換角色系列":"Choose a series"}
-            value={item.family.key} onChange={event=>pickFamily(event.target.value)}>
-            {families.map(f=><option key={f.key} value={f.key}>{f.noun[lang]} · {f.key} / {f.key[1]+f.key[0]}</option>)}
-          </select>
-          <ChevronDown size={16} aria-hidden="true"/>
-        </label>
+        <CategoryPicker lang={lang} value={item.category.key} choose={pickCategory}/>
         <button type="button" className="name-swap deck-link" onClick={()=>select(flip(item.code))}>
-          {tc?"對調首兩項":"Swap first two"}
+          <ArrowLeftRight size={16} aria-hidden="true"/>{tc?"對調為 ":"Swap to "}{flip(item.code).slice(0,2)}
         </button>
       </div>
     </div>
+    <p className="category-order"><InterestOrder pair={item.category.key} lang={lang}/>{tc?"。點選角色，看看職業卡如何改變。":". Choose a character to see how the career cards change."}</p>
     <div className="name-options" ref={row} id="series-cards" role="group" onScroll={checkEdges}
       aria-label={tc ? "選擇興趣組合" : "Choose an interest combination"}>
       {options.map(p=><CharacterTile key={p.code} item={p} lang={lang} selected={p===item} onChoose={select}/>)}
@@ -260,11 +255,11 @@ export function ProfileGallery({ lang, initialCode, onStart, startLabel, onGuide
           <Layers size={18} aria-hidden="true"/>{tc ? "看 10 張職業卡" : "10 career cards"}
         </button>
         <button type="button" id="profile-siblings" className="deck-link" onClick={()=>reveal(document.getElementById("family-cards"))}>
-          <GalleryHorizontal aria-hidden="true" size={18}/>{tc ? "同系列角色" : "More characters"}
+          <GalleryHorizontal aria-hidden="true" size={18}/>{tc ? "同類角色" : "Same category"}
         </button>
       </div>}
     </div>
-    <CharacterFamily item={item} lang={lang} select={pick}/>
+    <CategoryShelf item={item} lang={lang} select={pick}/>
     {jobs && <CharacterCareers key={item.code} item={item} links={jobs} lang={lang} onReturn={()=>reveal(stage.current)}/>}
     <p className="name-note">{developmentCopy(lang).context}</p>
   </div>;
@@ -354,8 +349,9 @@ export function ProfileNotes({ profile, lang }: { profile: ArchetypeProfile; lan
       {profile.provisional && !tied && !nearby && <p>{active.summary[lang]}</p>}
       {(tied || nearby) && <>
         <PaperCharacter key={active.code} item={active} lang={lang}/>
-        <h3>{active.title[lang]}</h3><Catchphrase text={active.family.tagline} lang={lang}/><p>{active.summary[lang]}</p>
+        <h3>{active.title[lang]}</h3><Catchphrase text={active.category.tagline} lang={lang}/><p>{active.summary[lang]}</p>
       </>}
+      <p className="profile-eyebrow">{active.category.key} · {active.category.name[lang]} · <InterestOrder pair={active.category.key} lang={lang}/></p>
       <div><strong>{tc ? "想像一下" : "Picture this"}</strong> {active.example[lang]}</div>
       <PaperColours code={active.code} lang={lang}/>
       <Insight code={active.code} lang={lang}/>

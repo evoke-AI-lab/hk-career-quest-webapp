@@ -42,8 +42,8 @@ export function CodeSummary({lang,rules,code,exclude,exact,reset,asText}:{
       {rules.include && <b>{tc?"包含 ":"Include "}{[...rules.include].join(" · ")}</b>}
       {omit && <b>{tc?"排除 ":"Exclude "}{omit}</b>}
     </div>
-    {code && <p>{tc?"先列出相同或以此開首的代碼，再按 O*NET 六項興趣評分的次序，排列至少有一個相同字母的職業。":
-      "Matching codes come first. Other roles share at least one letter and follow the closest order of O*NET interest ratings."}</p>}
+    {code && <p>{tc?"先列出以輸入代碼開首的職業，再依次優先考慮首兩項相同、首項相同的職業。每組按 O*NET 六項興趣評分的次序排列。":
+      "Codes starting with your letters come first, followed by those sharing the first two letters, then the first. Within each group we compare the order of all six O*NET ratings."}</p>}
     {asText && <button type="button" onClick={asText}>{tc?"改用關鍵字搜尋":"Search as text"}</button>}
     <button type="button" onClick={reset}>{tc?"清除條件":"Clear filters"}</button>
   </div>;

@@ -7,7 +7,9 @@
 | `?lang=tc&view=quiz` | New quiz, individual ratings first | 新測驗，預設逐項評分 |
 | `?lang=en&sample=varied` | Synthetic picture-pair example with tentative RSC | 圖像配對示範，暫定角色 RSC |
 | `?lang=tc&sample=varied&chapter=report` | Full sample report and downloads | 完整示範報告及下載 |
-| `?lang=tc&view=characters` | All 120 characters | 120 個角色圖鑑 |
+| `?lang=tc&view=characters` | All 120 characters in 30 categories | 30 個類別，共 120 個角色 |
+| `?lang=tc&view=characters&category=AE` | Four Artistic-first characters with Enterprising second | 以藝術型為主、企業型為次的 4 個角色 |
+| `?lang=en&view=characters&category=EA` | Four Enterprising-first characters with Artistic second | 以企業型為主、藝術型為次的 4 個角色 |
 | `?lang=en&profile=ARE` | Character notes, practice and ten careers | ARE 解讀、練習和十個職業 |
 | `?lang=tc&profile=AER#character-jobs` | Jump to the ten illustrated career cards | 直接查看 AER 的十張職業卡 |
 | `?lang=tc&view=riasec` | Holland code guide, examples and code builder | 霍蘭德代碼指南、例子和組合練習 |
@@ -24,9 +26,13 @@ The first chapter shows counts and examples from actual responses. Each of the n
 
 ## Reading a character · 怎樣讀角色卡
 
-Select a portrait in the directory. Flip the card to see a short scene and a question to try. The three sections beside or below the card cover key points, interests and style, and KSAO practice. Choose another illustrated card in the same series to compare combinations. On a phone, swipe the row or use its paging buttons.
+The directory groups characters by their first two letters in order. Six first interests, each with five possible second interests, give 30 categories. Each category has four different third interests. AER, AEI, AES and AEC belong to AE (Creative Catalyst). Swap the first two letters of AER to meet EAR in EA (Creative Leader). The 15 original pairs still supply shared words in the character names. A tie for first place leaves both orders open. The category labels are original to this guide.
 
-在圖鑑點選角色，翻到背面閱讀情境和思考題。卡旁或下方分為「角色解讀」、「興趣與風格」及「KSAO 練習」。要比較不同的興趣組合，可點選同系列的角色卡。手機上可以橫掃卡列或按鍵翻頁。
+角色圖鑑先按首項興趣分為 6 組，每組有 5 種第二項興趣，共 30 個類別。每類再按第三項興趣分為 4 個角色。例如 AE「創意推動者」包括 AER、AEI、AES 和 AEC。將 AER 的首兩項對調，即可認識 EA「創意領軍者」的 EAR。舊有 15 組配對只用來保留角色名稱中的共用部分。首兩項同分時會保留兩種次序。類別名稱由本圖鑑創作。
+
+Select a portrait in the directory. Flip the card to see a short scene and a question to try. The three sections beside or below the card cover key points, interests and style, and KSAO practice. Choose another illustrated card in the same category to compare third interests. On a phone, swipe the row or use its paging buttons.
+
+在圖鑑點選角色，翻到背面閱讀情境和思考題。卡旁或下方分為「角色解讀」、「興趣與風格」及「KSAO 練習」。要比較不同的興趣組合，可點選同類別的角色卡。手機上可以橫掃卡列或按鍵翻頁。
 
 Choose **10 career cards**. Tap a card to turn it over, or select its number to jump to another occupation by name. Saved cards and comparison choices carry over to the library in this session. When you have a report with percentages, the cards show those same personal values in the character’s order.
 
@@ -53,11 +59,11 @@ For ARE, compare placements for a team shirt print and ask what happens when som
 
 ## Three ways to explore work · 三種探索方法
 
-* **Character directory**. Each character links to ten examples. Search for a code such as `ARE` in the library to continue the same list. A published O*NET high-point code that begins with the query comes first. Remaining careers must share a letter. For each requested letter, compare its rating with later letters and all unrequested letters. Count one agreement for the requested order and half for a tie. Within each group, use agreement count, number of shared letters, ratings in query order and finally card number. These are suggestions based on code order.
+* **Character directory**. Each character links to ten examples. Search for a code such as `ARE` in the library to continue the same list. A published O*NET code beginning with the query takes priority. For a three-letter search, the remaining groups in order are careers starting with the same pair, careers starting with the same first letter that also include the second letter, then other careers with the same first letter. A longer library search may also show other codes sharing a letter. The 923 records currently provide at least ten careers for every first letter, so all ten on each character page share its first letter. Shorter published codes stay short. For each requested letter, compare its rating with later letters and all unrequested letters. Count one agreement for the requested order and half for a tie. Within each group, use agreement count, number of shared letters, ratings in query order and finally card number. These are suggestions based on code order.
 * **Strict filters**. Use Include and Exclude to constrain the published one-to-three-letter codes. `R -A` keeps a code with R in any position and no A. Use keyword mode to look up an ordinary word that resembles a code.
 * **Personal report**. Each percentage uses all six scores. If the Pearson correlation between the user and occupational profiles is r, the app rounds 100 × (1 − √((1 − r) / 2)) to the nearest integer. Search leaves those percentages and global ranks intact. Choosing a character among ties does not change the comparison.
 
-圖鑑列出十個相關職業。輸入 `ARE` 時先列出完全相同的代碼，其餘職業需共用至少一個字母。程式逐對比較 O*NET 六項評分，順序相符計一次，同分計半次。組內依次比較符合次數、共用字母數、按輸入次序的評分及卡號。要指定必須包含或排除的字母，可使用篩選器或輸入 `R -A`。個人相似度則按全部六項分數與職業評分的相關程度計算。搜尋或選擇同分角色均保留原有百分比和全體排名。
+圖鑑列出十個相關職業。以 `ARE` 為例，先列出完全相同的代碼，然後依次列出以 AR 開首、以 A 開首而包含 R，以及其餘以 A 開首的職業。職業卡庫可繼續顯示共用至少一個字母的其他工作。各職業沿用 O*NET 公布的一至三個字母。程式逐對比較 O*NET 六項評分，順序相符計一次，同分計半次。組內依次比較符合次數、共用字母數、按輸入次序的評分及卡號。要指定必須包含或排除的字母，可使用篩選器或輸入 `R -A`。個人相似度則按全部六項分數與職業評分的相關程度計算。搜尋或選擇同分角色均保留原有百分比和全體排名。
 
 ## Save a copy · 保存副本
 
@@ -81,6 +87,6 @@ Use `npm test`, `npm run lint`, `npm run build`, `npm run build:365` and `npm ru
 
 - `check_result_story.cjs` and `check_character_cases.cjs` exercise the reveal, ties, guide and ranking.
 - `check_holland.cjs` and `check_profile_catalogue.cjs` check filters, all characters, practice text, illustrated careers and report percentages.
-- `check_character_cards.cjs` checks card faces, touch and keyboard controls, series paging, career selection, shared saves, comparisons, AI coach selection and navigation. Set `CHARACTER_SHOTS` to save screenshots.
+- `check_character_cards.cjs` checks card faces, touch and keyboard controls, category paging, career selection, shared saves, comparisons, AI coach selection and navigation. Set `CHARACTER_SHOTS` to save screenshots.
 - `check_report_exports.cjs` verifies downloads, colour bars and the unfiltered report. Set `EXPORT_DIR` to keep the synthetic files for manual review.
 - After changing export text, use `scripts/education/build_report_font.py` with the upstream Noto Sans HK variable font and fonttools. The bundled subset is covered by the OFL notice in `src/assets/fonts/`.

@@ -1,18 +1,40 @@
-import { families, combinations } from "./interestNames.copy.ts";
+import { series, combinations } from "./interestNames.copy.ts";
+import { categories } from "./characterCategories.ts";
 import { closeInterests } from "./choiceScoring.ts";
 import type { ArchetypeProfile, TraitBreakdown } from "../types/career.ts";
 
-export { families };
+export { categories, series };
 
-// A shared noun for each of the 15 unordered pairs, then an adjective
-// written for each of the eight ordered three-letter variations.
-const byPair = new Map(families.flatMap(f => [[f.key, f], [f.key[1]+f.key[0], f]] as const));
-export const profiles = combinations.map(({code, adjective, summary, example, character, motif}) => {
-  const pair = code.slice(0,2);
-  const family = byPair.get(pair)!;
-  const title = { en: adjective.en + " " + family.noun.en, tc: adjective.tc + family.noun.tc };
-  return { code, family, title, summary, example, character, motif };
+// Keep every original portrait and name. The old shared noun links two
+// companion categories for browsing only. It never determines a result.
+const surnames = new Map(series.flatMap(f => [[f.key,f], [f.key[1]+f.key[0],f]] as const));
+export const profiles = categories.flatMap(category => {
+  const series = surnames.get(category.key)!;
+  return combinations.filter(p=>p.code.startsWith(category.key)).map(p=>{
+    const {code, adjective, summary, example, character, motif} = p;
+    const title = { en: adjective.en + " " + series.noun.en, tc: adjective.tc + series.noun.tc };
+    return {code, category, series, title, summary, example, character, motif};
+  });
 });
+
+const normalise = (value:string) => value.normalize("NFKC").toLowerCase().replace(/[\s·-]/g,"");
+export function directoryPrefix(query:string) {
+  const text=normalise(query);
+  return /^[riasec]{1,3}$/.test(text) && new Set(text).size===text.length ? text.toUpperCase() : "";
+}
+
+export function directoryMatches(query:string, area="all", category="") {
+  const text=normalise(query);
+  const prefix=directoryPrefix(query);
+  return profiles.filter(item=>{
+    if (area!=="all" && item.code[0]!==area) return false;
+    if (category && item.category.key!==category) return false;
+    if (!text) return true;
+    if (prefix) return item.code.startsWith(prefix);
+    return [item.title.en,item.title.tc,item.motif.en,item.motif.tc,item.category.name.tc,item.category.name.en]
+      .some(name=>normalise(name).includes(text));
+  });
+}
 const byCode = new Map(profiles.map(p => [p.code, p]));
 export function interestName(code: string) { return byCode.get(code); }
 
@@ -60,7 +82,9 @@ export function describeInterests(ranked: Score[], open: boolean, context?: Char
   );
   const selected = candidates.length > 1 ? candidates.find(p => p.code === context?.choice) : undefined;
   const unique = candidates.length === 1 ? candidates[0] : selected;
-  const family = unique?.family ?? (candidates.every(p => p.family === candidates[0].family) ? candidates[0]?.family : undefined);
+  const category = unique?.category ?? (candidates.every(p => p.category === candidates[0].category)
+    ? candidates[0]?.category : undefined);
+  const sharedSeries = candidates.every(p=>p.series===candidates[0].series) ? candidates[0]?.series : undefined;
   const leaders = third.pct === fourth.pct ? ranked.filter(t => t.pct > third.pct) : ranked.slice(0,3);
   const leading = leaders.length ? leaders : ranked.filter(t => t.pct === first.pct);
   const topCode = open ? "" : unique?.code ?? leading.map(t => t.key).join("");
@@ -69,11 +93,13 @@ export function describeInterests(ranked: Score[], open: boolean, context?: Char
   if (unique) {
     title = unique.title;
     summary = unique.summary;
-  } else if (family) {
-    title = family.noun;
-    summary = third.pct === fourth.pct
-      ? { en: "There’s a tie for third. Compare the different ways these two interests can come together.", tc: "有多項興趣並列第三。看看首兩項興趣配上不同方向，可以怎樣發揮。" }
-      : { en: "Your two leading interests are tied. See which way of starting feels more like you.", tc: "首兩項興趣得分相同。看看兩種做法，想想自己會從哪一步開始。" };
+  } else if (category) {
+    title = category.name;
+    summary = { en: "There’s a tie for third. Compare the different ways these two interests can come together.", tc: "有多項興趣並列第三。看看首兩項興趣配上不同方向，可以怎樣發揮。" };
+  } else if (sharedSeries) {
+    // A first-place tie cannot supply one leading category or its catchphrase.
+    title = sharedSeries.noun;
+    summary = { en: "Your two leading interests are tied. Compare both orders and see where you would start.", tc: "首兩項興趣得分相同。比較兩種次序，想想自己想先試哪一種活動。" };
   } else if (!open) {
     title = topCode.length === 1 ? { en: "One interest stands out", tc: "一個方向特別突出" }
       : { en: "More than one way to start", tc: "試試不同組合" };
@@ -85,7 +111,7 @@ export function describeInterests(ranked: Score[], open: boolean, context?: Char
     provisional: !open && !!context?.provisional,
     chosen: selected?.code,
     alternatives: candidates.length === 1 && context ? nearby(ranked,context.scores) : [],
-    title_en:title.en, title_tc:title.tc, tagline:family?.tagline,
+    title_en:title.en, title_tc:title.tc, tagline:category?.tagline,
     summary_en:summary.en, summary_tc:summary.tc,
   };
 }

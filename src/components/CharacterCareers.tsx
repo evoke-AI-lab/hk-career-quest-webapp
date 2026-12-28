@@ -62,6 +62,10 @@ export function CharacterCareers(props:Props) {
   const tc = lang==="tc";
   const list = useMemo(()=>relatedCareers(links.cards,code), [links.cards,code]);
   const order = list.map(entry=>entry.card.slug);
+  const pair=code.slice(0,2);
+  const pairCount=list.filter(entry=>entry.tier>=3).length;
+  const reasons=tc ? ["共同興趣","首項相同","首項相同","首兩項相同","代碼相同"]
+    : ["Shared interest","Same first","Same first","Same first two","Exact code"];
   const personal = Boolean(useComparisons()?.bySlug.size);
   const section = useRef<HTMLElement>(null);
   const hand = useRef<HTMLOListElement>(null);
@@ -99,20 +103,27 @@ export function CharacterCareers(props:Props) {
         <Search size={17} aria-hidden="true"/>{tc ? "更多職業" : "More careers"}
       </button>
     </header>
+    <p className="jobs-order">{tc
+      ? "按 "+code.split("").join(" → ")+" 的次序選卡。"+(pairCount
+        ? "其中 "+pairCount+" 張職業卡以 "+pair+" 開首。"
+        : "沒有以 "+pair+" 開首的職業，先看看同樣以 "+code[0]+" 開首的職業。")
+      : "Selected in "+code.split("").join(" → ")+" order. "+(pairCount
+        ? pairCount+" of these 10 "+(pairCount===1?"starts":"start")+" with "+pair+"."
+        : "No career starts with "+pair+". These careers also put "+code[0]+" first.")}</p>
     <div className="jobs-intro">
       <p>{tc ? "點卡面翻卡，按編號換卡。" : "Tap the card to flip it or the number to jump to another career."}</p>
       <details>
         <summary><Info size={16} aria-hidden="true"/>{tc ? "怎樣選卡？" : "Why these cards?"}</summary>
-        <p>{tc ? "先列出 O*NET 興趣代碼相同的職業，再列出至少有一個共同字母的職業。我們比較六項評分，看看有多少組符合 "+code[0]+" 在 "+code[1]+" 之前、"+code[1]+" 在 "+code[2]+" 之前，以及三項均高於其餘興趣的次序。兩項同分算半次。組內次序愈接近，排列愈前。角色配色不影響排名。" :
-          "Exact O*NET codes come first, then other careers with at least one letter in common. We compare all six ratings against the order "+code.split("").join(" → ")+", with those three ahead of the others. Each pair in that order counts once, and a tie counts half. More agreements come first within each group. Costume colours play no part."}</p>
+        <p>{tc ? "先找 O*NET 代碼為 "+code+" 的職業，再找以 "+pair+" 開首的職業。餘下先找以 "+code[0]+" 開首、也有 "+code[1]+" 的職業，然後是其他以 "+code[0]+" 開首的職業。每組內會比較全部六項評分，計算符合角色次序的興趣配對數，首三項排在其餘三項之前。每組同分的興趣計半次。配色比例不參與排名。" :
+          "First come O*NET codes matching "+code+", then others starting with "+pair+". Next come codes starting with "+code[0]+" that also include "+code[1]+", then the remaining codes starting with "+code[0]+". Within a group, we compare all six ratings in pairs. Each pair in the character’s order counts once and a tie counts half. The three letters come ahead of the other interests. Colours do not affect the order."}</p>
       </details>
     </div>
     {personal && <p className="personal-note">{tc ? "卡片依角色的興趣次序排列，百分比來自你的個人報告。" :
       "Cards follow the character’s interest order. The percentages come from your own report."}</p>}
     <div className="career-layout">
       <ol className="career-hand" ref={hand}>
-        {list.map(({card,exact,shared},i)=>{
-          return <li key={card.slug} data-related-job={card.id} data-high-point={onetCode(card)} data-exact={exact}>
+        {list.map(({card,exact,shared,tier},i)=>{
+          return <li key={card.slug} data-related-job={card.id} data-high-point={onetCode(card)} data-exact={exact} data-match-tier={tier}>
             <div className="career-heading">
               <label className="career-picker">
                 <span aria-hidden="true">{positionText(i)}<ChevronDown size={15}/></span>
@@ -124,8 +135,11 @@ export function CharacterCareers(props:Props) {
                 </select>
               </label>
               <div className="career-overlap">
-                <span>{exact ? (tc ? "相同代碼" : "Exact code") : (tc ? "共同興趣" : "Shared")}</span>
-                <span className="shared-code">{[...shared].map(k=><b key={k} data-hue={k}>{k}</b>)}</span>
+                <span>{reasons[tier]}</span>
+                <span className="shared-code" title={"O*NET · "+onetCode(card)}>
+                  <span className="visually-hidden">O*NET </span>
+                  {[...onetCode(card)].map(k=><b key={k} data-hue={k} data-shared={shared.includes(k)}>{k}</b>)}
+                </span>
               </div>
               <InlineSimilarity slug={card.slug} lang={lang}/>
             </div>

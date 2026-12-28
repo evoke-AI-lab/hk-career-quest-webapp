@@ -235,6 +235,9 @@ function FullReport(props: ReportProps) {
           <h1 tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
             : pending ? (tc ? `有 ${result.archetype.options.length} 個可能角色` : `${result.archetype.options.length} possible characters`)
             : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
+          {characters.length===1 && <span className="report-small" data-report-category={characters[0].category.key}>
+            {characters[0].category.key} · {characters[0].category.name[lang]}
+          </span>}
           {!pending && !provisional && result.archetype.tagline && <Catchphrase text={result.archetype.tagline} lang={lang}/>}
           <p className="profile-sentence">{guidance ? guidance.explanation
             : pending ? <>{tc ? "有幾項興趣同分。" : "Some interests are tied. "}

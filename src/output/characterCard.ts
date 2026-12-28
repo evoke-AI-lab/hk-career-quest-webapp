@@ -113,9 +113,10 @@ export async function characterCard(item:Character,lang:Lang,kind:CardKind="stan
     label(badge,586,107,31,teal,true,"left",547);
     label(item.code,580,245,144,navy,true);
     paragraph(item.title[lang],586,263,540,158,tc?74:58,navy,true);
-    label((tc?"「":"“")+item.family.tagline[lang]+(tc?"」":"”"),586,478,40,teal,true,"left",530);
-    label((tc?"道具  ·  ":"Prop  ·  ")+item.motif[lang],586,554,33,navy,false,"left",533);
-    label(tc?"香港職涯探索卡":"HK Career Quest",586,642,31,muted,true);
+    label((tc?"「":"“")+item.category.tagline[lang]+(tc?"」":"”"),586,478,40,teal,true,"left",530);
+    label((tc?"道具  ·  ":"Prop  ·  ")+item.motif[lang],586,541,33,navy,false,"left",533);
+    label(item.category.key+"  ·  "+item.category.name[lang],586,602,32,teal,true,"left",533);
+    label(tc?"香港職涯探索卡":"HK Career Quest",586,662,30,muted,true);
     colourBar(705);
     label(tc?"角色配色":"Costume colours",69,796,30,muted,true);
     parts.forEach(({letter,colour,percent},i)=>{

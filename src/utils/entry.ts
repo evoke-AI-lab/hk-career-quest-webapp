@@ -2,8 +2,13 @@ import type { Lang } from "../types/career.ts";
 
 export type GuideView = "riasec" | "characters" | "profiles";
 export type OpenGuide = (view: "riasec" | "characters") => void;
-const launchKeys = ["sample", "chapter", "view", "profile", "practice", "stage", "hk", "cards", "format"];
+const launchKeys = ["sample", "chapter", "view", "profile", "category", "practice", "stage", "hk", "cards", "format"];
 const validCode = (code: string) => /^[RIASEC]{3}$/.test(code) && new Set(code).size === 3;
+
+export function entryCategory(params: URLSearchParams) {
+  const key=params.get("category")?.toUpperCase() || "";
+  return params.get("view")==="characters" && /^[RIASEC]{2}$/.test(key) && key[0]!==key[1] ? key : "";
+}
 
 function clearLaunch(params: URLSearchParams, language: Lang) {
   for (const key of launchKeys) params.delete(key);

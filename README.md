@@ -8,7 +8,7 @@
 
 **圖像配對（混合版 2）**先有六題暖身，再逐組展示 15 組圖像及 3 至 5 組跟進題。用下方五個選項表示偏好，亦可略過。問卷在報告階段才揭示興趣分類。配對分數反映偏好相似程度，無法預測能力、取錄或就業機會。卡庫維持卡號排序，篩選及排序由使用者決定。
 
-**摺紙角色**　首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序對應 120 個角色。故事先回顧作答，再逐一說明三個字母，第五頁揭曉角色，第六頁顯示相似度最高的三個職業或探索例子。喜好隨情境而變時，報告可顯示暫定角色，興趣相似度排名暫供參考。若同分影響角色代碼，可在完整報告自行比較活動。線索不足時，探索嚮導會說明原因並提供下一步建議。
+**摺紙角色**　圖鑑依首兩項興趣的次序分為 30 類，每類有 4 個角色，合共 120 個。AE 以藝術型為主，EA 以企業型為主。每個角色附有 10 張按興趣次序選出的職業卡。故事先回顧作答，再逐一說明三個字母，第五頁揭曉角色，第六頁顯示相似度最高的三個職業或探索例子。喜好隨情境而變時，報告可顯示暫定角色，興趣相似度排名暫供參考。若同分影響角色代碼，可在完整報告自行比較活動。線索不足時，探索嚮導會說明原因並提供下一步建議。
 
 **職業興趣相似度**　當資料足夠時，完整報告會按相似度由高至低列出全部 923 張插畫職業卡，同分並列。每張卡頂部都有百分比和排名，翻卡後仍然可見。也可選「每頁 24 張」或「首 6 張」，或按職業名稱或卡號搜尋。點開「比較六項興趣」，可核對你的六項分數及 O*NET 31.1 的六項職業評分。職業代碼只列出 O*NET 選定的一至三項興趣。相似度由本程式計算。六項分數完全相同或資料不足時不顯示百分比。
 
@@ -51,7 +51,7 @@ Open `?view=quiz&lang=tc` to start, `?view=riasec&lang=tc` for the six interests
 
 Open `?profile=RCI&lang=tc` for 現實策略家 (Practical Strategist), or try `?profile=AER&lang=en` and swap the leading pair. Home returns to the career library. Use the quiz or report tab to resume in the same session. The public guides and character pages work before and after the quiz. Reloading clears answers and saved cards.
 
-Each of the 120 ordered three-letter codes has its own paper character. The leading pair determines one of 15 character types. An adjective reflects all three positions. The story and full report keep equal-score alternatives visible. When a result cannot support a character match, an illustrated guide explains why. The guide has no RIASEC code and does not affect scores. These labels are original memory aids for this app. The matching engine uses all six interests.
+Each of the 120 ordered three-letter codes has its own paper character. The first two letters in order identify one of 30 categories. AE leads with Artistic and EA with Enterprising. Each category has four possible third letters. Each character has a bilingual introduction and ten career cards. Open `?view=characters&category=AE` to explore an ordered pair. The story and full report keep equal-score alternatives visible. When a result cannot support a character match, an illustrated guide explains why. The guide has no RIASEC code and does not affect scores. These labels are original memory aids for this app. The matching engine uses all six interests.
 
 For a direct report preview, use `?sample=oneSide&chapter=report&lang=tc` or `?sample=mixed&chapter=report&lang=en`. Select **Replay story** for all six chapters. These examples use synthetic answers. A real report stays in memory and never puts answers in the URL.
 

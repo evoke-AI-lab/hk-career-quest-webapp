@@ -26,7 +26,8 @@ function passes(card:CareerCard, must:string, omit:string) {
 }
 
 // No student data, fabricated scores or costume weights. Match the published
-// high-point code first. For nearby jobs, count pairwise agreements with the
+// high-point code first. Keep the lead, then the second interest wherever
+// possible. Within a tier, count pairwise agreements with the
 // requested order. Every requested letter precedes all unrequested letters.
 // A tied pair contributes half an agreement. Use doubled units to avoid floats.
 function inOrder(cards:CareerCard[], code:string) {
@@ -37,10 +38,14 @@ function inOrder(cards:CareerCard[], code:string) {
     const shared=keys.filter(k=>published.includes(k)).join("");
     if (!shared) return [];
     const exact=published.startsWith(code);
+    // A shorter published code stays short, even if the six ratings tie.
+    const tier = exact ? 4
+      : published.startsWith(code.slice(0,2)) ? 3
+      : published[0]===code[0] ? (published.includes(code[1]) ? 2 : 1) : 0;
     const order=pairs.reduce((n,[a,b])=>n+1+Math.sign(card.riasec[a]-card.riasec[b]),0);
-    return [{card,exact,shared,order}];
+    return [{card,exact,shared,tier,order}];
   }).sort((a,b)=>{
-    const diff=Number(b.exact)-Number(a.exact) || b.order-a.order || b.shared.length-a.shared.length;
+    const diff=b.tier-a.tier || b.order-a.order || b.shared.length-a.shared.length;
     if (diff) return diff;
     for (const k of keys) {
       const value=b.card.riasec[k]-a.card.riasec[k];

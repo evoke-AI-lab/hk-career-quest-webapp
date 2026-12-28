@@ -82,13 +82,14 @@
 .character-notes .profile-insight strong {font-size:1.02rem;color:#09695d}
 .character-notes .insight-research summary {min-height:44px;line-height:1.4;padding:10px 0}
 .character-notes .insight-research a {overflow-wrap:anywhere}
-.name-controls {margin-top:clamp(20px,3.2cqw,34px)}
+.name-controls {margin:clamp(20px,3.2cqw,34px) auto 0;max-width:944px}
+.name-controls .category-order {margin:5px 0 10px;color:#415a74;line-height:1.5;font-size:.98rem;text-wrap:pretty}
 .family-head {justify-content:space-between;gap:9px 14px;flex-wrap:wrap;margin-bottom:6px}
 .family-title-row,.family-arrows,.family-arrows button {display:flex;align-items:center;gap:6px}
 .family-title-row {justify-content:space-between;gap:17px}
 .family-arrows button[aria-disabled=true] {opacity:.4;cursor:default;box-shadow:none}
 #family-title {font:790 clamp(1.32rem,2.25cqw,1.65rem)/1.28 var(--font-display);margin:0}
-.name-switch {gap:14px}
+.name-switch {gap:14px;min-width:0;max-width:100%}
 .name-switch label {position:relative;min-width:0}
 .name-switch select {
   appearance:none;background:#fff;min-height:44px;padding:8px 33px 8px 12px;border-radius:12px;max-width:100%;
@@ -97,18 +98,12 @@
 .name-switch label svg {position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none}
 .name-swap {flex:none}
 .name-options {
-  --visible-cards:8;
+  --visible-cards:4;
   display:grid;grid-auto-columns:calc((100% + 14px)/var(--visible-cards) - 14px);grid-auto-flow:column;gap:14px;
   margin-inline:-7px;overflow:auto hidden;padding:10px 7px 16px;scroll-snap-type:x proximity;
   scroll-padding:7px;scrollbar-width:thin;scrollbar-color:#8ca7c0 transparent
 }
 .name-options .character-tile {scroll-snap-align:start}
-@container name-gallery (max-width:1000px) {
-  .name-options:lang(en) {--visible-cards:4}
-}
-@container name-gallery (max-width:879px) {
-  .name-options {--visible-cards:4}
-}
 .name-gallery .name-note {font-size:.92rem;color:#4b627c;text-wrap:pretty;line-height:1.55;margin:20px 0 5px}
 @container name-gallery (max-width:930px) {
   .name-stage {grid-template-columns:minmax(0,36%) minmax(0,1fr);gap:18px 2.7cqw;padding:2.2cqw}

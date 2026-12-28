@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { entryView } from "./entry.ts";
+import { entryCategory, entryView } from "./entry.ts";
 
 test("only an explicit, valid profile link opens the name gallery, never during a quiz or report", () => {
   const view = (query, sample = false) => entryView(new URLSearchParams(query), sample);
@@ -13,17 +13,25 @@ test("only an explicit, valid profile link opens the name gallery, never during 
   assert.equal(view("profile=SEA",true),"quiz");
 });
 
+test("directory links preserve ordered pairs and accept no ambiguous category", () => {
+  const pair = key => entryCategory(new URLSearchParams("view=characters&category="+key));
+  assert.equal(pair("ae"), "AE");
+  assert.equal(pair("EA"), "EA");
+  for (const key of ["AA","XYZ","R","AER","null","", "AE-EA"]) assert.equal(pair(key),"");
+  assert.equal(entryCategory(new URLSearchParams("view=quiz&category=AE")),"");
+});
+
 test("home clears deep links, keeps the language, and never puts answers in the URL", async () => {
   const { homeUrl, entryParams } = await import("./entry.ts");
   for (const base of ["https://example.org/hk-career-quest-webapp/", "file:///example/index.html"]) {
-    for (const query of ["sample=applied&chapter=profile", "profile=AER", "view=quiz&practice=1&stage=adult", "hk=72", "cards=1,2"]) {
+    for (const query of ["sample=applied&chapter=profile", "profile=AER", "view=quiz&practice=1&stage=adult", "hk=72", "cards=1,2", "view=characters&category=AE"]) {
       const url = new URL(base + "?" + query + "&lang=tc&from=school");
       const next = homeUrl(url, "en");
       const params = entryParams(next);
       assert.equal(entryView(params, params.has("sample")), "cards");
       assert.equal(params.get("lang"), "en");
       assert.equal(params.get("from"), "school");
-      for (const key of ["hk","sample","chapter","profile","cards","view","stage","practice"]) assert.equal(params.has(key), false);
+      for (const key of ["hk","sample","chapter","profile","category","cards","view","stage","practice"]) assert.equal(params.has(key), false);
       assert.equal(next.pathname, url.pathname);
       if (url.protocol === "file:") assert.equal(url.search, next.search);
       else assert.equal(next.hash, "");

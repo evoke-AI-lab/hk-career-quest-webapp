@@ -1,6 +1,7 @@
 // Optional Playwright audit. Uses public character pages in an empty context.
 const assert=require("node:assert/strict");
 const {chromium,webkit}=require("playwright");
+const {relatedCareers}=require("../../src/engine/hollandSearch.ts");
 const {profiles}=require("../../src/engine/interestNames.ts");
 const {playbooks}=require("../../src/engine/characterPlaybooks.copy.ts");
 const {cards}=require("../../src/data/careers_oss.json");
@@ -17,7 +18,7 @@ async function audit(browser,lang,width) {
     await p.goto(base+"?lang="+lang+"&view=characters");
     await p.locator('[data-library-code="'+profiles[0].code+'"]').tap();
     const visited=new Set();
-    for (const {code} of profiles) {
+    for (const {code,category,summary} of profiles) {
       await p.locator('[data-profile="'+code+'"] canvas[data-panels]').waitFor();
       const info=await p.evaluate(()=>{
         const q=sel=>document.querySelector(sel);
@@ -31,6 +32,12 @@ async function audit(browser,lang,width) {
           // The studio subset uses separate portrait and prop canvases.
           illustrated:all("[data-related-job] .tcg-card .tcg-art-window")
             .filter(x=>x.querySelector("img[src],.relief-subject[role=img] canvas")).length,
+          pair:q("[data-category-key]").dataset.categoryKey,
+          name:q("[data-category-key]").textContent,
+          summary:q(".practice-heading>p:last-of-type").textContent,
+          category:q(".name-family").value,
+          categories:all(".name-family option").map(x=>x.value),
+          published:all(".career-overlap .shared-code").map(x=>[...x.querySelectorAll("b")].map(b=>b.textContent).join("")),
           family:all("#series-cards [data-code]").map(x=>x.dataset.code),
           face:all(".portrait-inner>div").map(n=>getComputedStyle(n).visibility),
           pickers:all(".career-picker select").filter(n=>n.options.length===10 &&
@@ -53,14 +60,22 @@ async function audit(browser,lang,width) {
       assert.equal(info.illustrated,10,code);
       assert.equal(info.pickers,10,code);
       assert.deepEqual(info.face,["visible","hidden"],code);
-      assert.equal(info.family.length,8);
+      assert.equal(info.pair,code.slice(0,2));
+      assert.equal(info.category,category.key);
+      assert.ok(info.name.includes(category.name[lang]),code);
+      assert.equal(info.summary,summary[lang]);
+      assert.equal(new Set(info.categories).size,30);
+      assert.equal(info.family.length,4);
+      assert.ok(info.family.every(k=>k.startsWith(category.key)));
+      assert.deepEqual(info.jobs.map(([id])=>id),relatedCareers(cards,code).map(j=>j.card.id));
+      assert.deepEqual(info.published,info.jobs.map(([,hp])=>hp));
       assert.ok(info.family.includes(code));
       assert.equal(new Set(info.jobs.map(([id])=>id)).size,10);
       const exact=cards.filter(c=>onetCode(c)===code).length;
       for (const [idx,[id,hp]] of info.jobs.entries()) {
         assert.equal(hp,byID.get(id));
         assert.equal(hp===code,idx<exact,code);
-        assert.ok([...code].some(k=>hp.includes(k)));
+        assert.equal(hp[0],code[0]);
       }
       visited.add(code);
       await p.locator("#character-next").click();

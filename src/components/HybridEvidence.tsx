@@ -43,8 +43,8 @@ export function HybridMethod({ lang }: { lang: Lang }) {
     <p>{tc?"成人、大學生和中學生的計分方法相同。A、B 的位置不代表任何興趣。首 15 組中，若至少有 10 次選了其中一項，當中九成或以上都選同一邊，程式會暫停配對。毋須刻意交替選邊。"
       :"All stages use the same scoring. A and B have no fixed link to an interest. In the first 15 pairs, if at least 10 choices favour one activity and 90% or more of those picks are on the same side, we pause matching. You don’t need to alternate sides."}</p>
     <h3>{tc?"怎樣配對角色？":"How did I get my character?"}</h3>
-    <p>{tc?"首兩項興趣決定角色類型，共有 15 種。首三項興趣的次序決定你會遇見哪個摺紙角色，共有 120 個。職業配對則參考全部六項興趣。"
-      :"Your first two interests identify one of 15 character types. The order of your top three gives you one of 120 paper characters. Career matching uses all six interests."}</p>
+    <p>{tc?"圖鑑按首兩項興趣的次序分成 30 類，例如 AE 和 EA 各自成一類。第三項興趣決定每類四個角色中的哪一個，共有 120 個角色。職業配對則參考全部六項興趣。"
+      :"Your first two interests in order identify one of 30 categories. AE and EA are separate. The third interest picks one of four paper characters in each category, giving 120 characters in all. Career matching uses all six interests."}</p>
     <p>{tc?"喜好隨情境而變，或分數相近但仍看得出偏好時，報告可能會顯示暫定角色。這時仍可比較職業，排名暫供參考。"
       :"When your preferences vary by situation or your scores are close, you may see a provisional character. You can still compare careers. Treat the similarity ranking as tentative."}</p>
     <p>{tc?"如果同分影響首三項的次序，可以選擇想先試的活動。這只會影響角色，六項分數和職業相似度維持不變。"

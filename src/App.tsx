@@ -1,6 +1,6 @@
 import { changeStage } from "./engine/pathways.ts";
 import { CareerContext } from "./components/careerContext.ts";
-import { entryFormat, entryParams, entryView, guideUrl, homeUrl, type GuideView } from "./utils/entry.ts";
+import { entryCategory, entryFormat, entryParams, entryView, guideUrl, homeUrl, type GuideView } from "./utils/entry.ts";
 import { STORY_LENGTH } from "./utils/storyTitles.ts";
 import type { DirectoryState } from "./components/InterestGuide.tsx";
 import { creator, reprint } from "./utils/education.ts";
@@ -44,6 +44,7 @@ type AppView = "quiz" | "cards" | "compare" | "deck" | GuideView;
 const entry = entryParams(new URL(window.location.href));
 const format = entryFormat(entry);
 const sampleKey = entry.get("sample") || "";
+const initialCategory = entryCategory(entry);
 const initialView = entryView(entry, Boolean(sampleKey));
 const fullEntry = Boolean(initialView !== "cards" || entry.has("cards") || entry.has("hk"));
 const requestedStage = entry.get("stage");
@@ -76,7 +77,9 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const [advisorOpen, setAdvisorOpen] = useState(false);
   const [view, showView] = useState<AppView>(initialView);
   const [profileCode, selectProfile] = useState(() => entry.get("profile")?.toUpperCase() || "");
-  const directory = useRef<DirectoryState>({ query: "", area: "all", scroll: 0 });
+  const directory = useRef<DirectoryState>({
+    query:"", area:(initialCategory[0] as DirectoryState["area"]) || "all", category:initialCategory, scroll:0,
+  });
   const needsModal = Boolean(detailSlug || licenseOpen || advisorOpen);
   const { extra: other, load, retry } = useFullLibrary(view !== "cards" || needsModal);
   const sample = useMemo(() => {
@@ -123,6 +126,9 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       : next === "profiles" || next === "characters" || next === "riasec" ? guideUrl(current, lang, next, code)
       : next === "quiz" && (view === "riasec" || view === "characters" || view === "profiles")
         ? guideUrl(current, lang, "quiz") : current;
+    if (next==="characters" && directory.current.category && url.protocol!=="file:") {
+      url.searchParams.set("category",directory.current.category);
+    }
     try {
       history.pushState({ questView: next }, "", url.href);
     } catch {

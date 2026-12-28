@@ -124,7 +124,7 @@ export async function reportPdf(report:ReportProps) {
   if (item) {
     const info=characterInsights(item.code,lang);
     text(item.code+"   "+item.title[lang],left,166,21,navy,320);
-    text(item.family.tagline[lang],left,190,12.5,teal,320);
+    text(item.category.tagline[lang],left,190,12.5,teal,320);
     paragraph(item.summary[lang],left,202,319,61,12.2);
     let next=left;
     const parts=costume(item.code);
@@ -136,7 +136,7 @@ export async function reportPdf(report:ReportProps) {
       next+=length;
     }
     text(parts.map(p=>p.letter+" "+interestLabels[p.letter][lang]).join("    /    "),left,329,9.5,muted,316);
-    panel(pad,355,inside,79,copy("興趣焦點","Interests"),info.interest);
+    panel(pad,355,inside,79,item.category.key+" · "+item.category.name[lang],info.interest);
     panel(pad,444,inside,89,copy("做事風格示例","One way to work"),info.style,mint);
   } else {
     text(guidance?copy("探索嚮導","Your guide"):copy(profile.options.length+" 個可能角色",profile.options.length+" possible characters"),left,169,21);
