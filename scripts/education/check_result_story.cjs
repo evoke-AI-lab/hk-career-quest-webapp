@@ -32,8 +32,10 @@ async function testStory(browser, width, height, lang, motion) {
     assert.ok(await home.isVisible());
     const title = tc ? "現實策略家" : "Practical Strategist";
     assert.equal(await page.locator("main h1").textContent(), title);
-    assert.equal(await page.locator(".story-label").textContent(),tc ? "你的興趣角色 · RCI" : "Meet your character · RCI");
+    assert.equal(await page.locator(".story-label").textContent(),tc ? "你的興趣角色" : "Meet your character");
     assert.equal(await page.locator(".story-portrait [data-character-code]").getAttribute("data-character-code"), "RCI");
+    assert.equal(await page.locator(".story-copy [data-holland-code]").getAttribute("data-holland-code"),"RCI");
+    assert.match(await page.locator(".story-copy [data-holland-code]").innerText(),/霍蘭德代碼|Holland code/);
     await fit();
     const choices = page.locator(".story-interests button");
     assert.equal(await choices.count(), 3, "each leading interest should explain one choice");
@@ -76,8 +78,11 @@ async function testStory(browser, width, height, lang, motion) {
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
       await fit();
       if (i === 6) {
-        assert.equal(await page.locator(".reflection-story .story-contexts button").count(),2);
+        assert.equal(await page.locator(".reflection-story .story-contexts button").count(),3);
         const {characterReading}=require("../../src/engine/characterInsights.ts");
+        const portrait=characterReading("RCI",lang).portrait;
+        assert.equal(await page.innerText(".reflection-story .heart-reading>p:first-child"),portrait.drive);
+        await click('.story-contexts button[data-topic="portrait"]');
         assert.equal(await page.innerText(".reflection-story .reflection-question p"),characterReading("RCI",lang).question);
         assert.equal(await page.locator(".story-meter").count(),0);
         const clearance=await page.evaluate(()=>document.querySelector(".story-navigation").getBoundingClientRect().top
@@ -120,6 +125,8 @@ async function testStory(browser, width, height, lang, motion) {
     assert.match(await research.innerText(),/60/);
     await research.locator("summary").click();
     assert.equal(await page.locator(".report-code [data-letter]").count(), 3);
+    assert.equal(await page.locator(".report-cover [data-holland-code] strong").textContent(),"RCI");
+    assert.match(await page.locator(".report-cover [data-holland-code]").innerText(),/霍蘭德代碼|Holland code/);
     await click(".report-code button:first-child");
     assert.ok((await page.innerText(".choice-peek")).includes(tc ? "竹條" : "bamboo"));
     await click(".report-code button:first-child");

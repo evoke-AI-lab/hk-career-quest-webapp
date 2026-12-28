@@ -170,4 +170,12 @@ export const references: Reference[] = [
     use:{tc:"本站借鑑報告的編排方式。閱讀角色時，可以逐項判斷哪些描述符合經驗、哪些需要修正。",en:"We drew on the report’s organisation. Check which parts of a portrait fit your experience and which you would change."},
     limit:{tc:"這是寫作結構的參考。本站沒有施行 MBTI 評量，也沒有把 RIASEC 換算成人格類型。",en:"This is a reference for presentation only. Career Quest does not administer the MBTI or convert interest codes to personality types."},
   },
+  {
+    id:"20", topic:"method", title:"O*NET Interest Profiler Short Form Score Report", venue:"National Center for O*NET Development",
+    question:{tc:"霍蘭德代碼的三個字母怎樣排列？",en:"What does the order of a three-letter Holland code mean?"},
+    url:"https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report.pdf",
+    finding:{tc:"官方報告讓讀者列出三項得分最高的興趣，並把最高分的一項列為首要興趣。",en:"The official report asks readers to list the three highest interests and identifies the highest score as primary."},
+    use:{tc:"本站保留三項興趣的次序，逐項標明每種興趣怎樣影響學習和工作選擇。同分時由讀者決定是否選擇次序。",en:"Each line in the guide links a study or work choice to one of the three interests in order. Readers may leave ties unresolved."},
+    limit:{tc:"這份資料說明興趣次序的讀法。本站的問卷、120 個角色和發展建議均為獨立編寫，未經 O*NET 驗證。",en:"The source explains interest order. O*NET has not validated this app’s original quiz, 120 characters or development suggestions."},
+  },
 ];

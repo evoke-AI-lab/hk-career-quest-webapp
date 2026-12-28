@@ -83,6 +83,10 @@ npm run build:singlefile
 export CARD_APP_URL="file://$PWD/dist-single/index.html"
 node scripts/education/check_interest_guide.cjs
 node scripts/education/check_result_story.cjs
+node scripts/education/check_profile_catalogue.cjs
+node scripts/education/check_life_cases.cjs
+node scripts/education/check_report_exports.cjs
+node scripts/education/check_reference_library.cjs
 node scripts/education/check_open_results.cjs
 node scripts/education/check_character_cases.cjs
 node scripts/education/check_interest_matches.cjs

@@ -14,7 +14,7 @@ for (const lang of ["tc","en"]) {
     }
   });
 
-  test(lang+" · 30 ordered pairs give four selection criteria each, with 480 distinct questions and no preset occupation", async () => {
+  test(lang+" · all 120 codes have their own four choices and questions without a preset occupation", async () => {
     const { lifeCases } = await import("./lifeCases.copy.ts");
     assert.deepEqual(Object.keys(lifeCases).sort(), profiles.map(p=>p.code).sort());
     const questions = new Set(), actions = new Set();
@@ -23,18 +23,22 @@ for (const lang of ["tc","en"]) {
       assert.deepEqual(Object.keys(row),topics,code);
       for (const topic of topics) {
         assert.equal(row[topic][lang].length,2,code+" "+topic);
-        const [action,question] = row[topic][lang];
+        const [criteria,question] = row[topic][lang];
+        assert.equal(criteria.length,3,code+" "+topic+" needs three interest-specific decisions");
+        assert.equal(new Set(criteria).size,3);
+        for(const criterion of criteria) assert.ok(criterion.trim()===criterion && criterion.length>=4,criterion);
+        const action=criteria.join(" ");
         assert.match(question,end,code+" "+topic);
         assert.equal(question.match(/[？?]/g).length,1);
         assert.doesNotMatch(action,/[？?]/);
         assert.doesNotMatch(action+question,/聚會|義工|主題圖案|車輪|單車|放映|海報|volunteer|wheel|poster|screening|film night/i,code);
         for (const other of profiles.filter(p=>p.code.startsWith(code.slice(0,2))&&p.code!==code)) {
           const [sameAdvice,differentQuestion]=lifeCases[other.code][topic][lang];
-          assert.equal(action,sameAdvice);
+          assert.notEqual(action,sameAdvice.join(" "),code+" and "+other.code+" share "+topic+" advice");
           assert.notEqual(question,differentQuestion);
         }
         assert.ok(question.length <= (lang==="tc" ? 52 : 114), question);
-        assert.ok(action.length <= (lang==="tc" ? 59 : 144), action);
+        assert.ok(action.length <= (lang==="tc" ? 75 : 185), action);
         for (const s of [question,action]) {
           assert.ok(s.trim()===s && s.length>6, code+" "+topic);
           assert.match(s,lang==="tc" ? /[一-龥]/ : /^[^一-龥]+$/);
@@ -45,7 +49,7 @@ for (const lang of ["tc","en"]) {
       }
     }
     assert.equal(questions.size,480);
-    assert.equal(actions.size,30*4);
+    assert.equal(actions.size,120*4);
   });
 }
 

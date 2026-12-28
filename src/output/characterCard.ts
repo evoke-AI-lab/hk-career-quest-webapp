@@ -1,5 +1,5 @@
 import { costume } from "../engine/characterDesign.ts";
-import { characterInsights } from "../engine/characterInsights.ts";
+import { characterInsights, characterCodeLabel, portraitQuote } from "../engine/characterInsights.ts";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
 import { developmentCopy, ksao } from "../engine/development.ts";
 import type { CardKind, Character } from "../components/Downloads.tsx";
@@ -71,7 +71,7 @@ export async function characterCard(item:Character,lang:Lang,kind:CardKind="stan
     const copy=developmentCopy(lang);
     box(40,37,207,210,parts[0].colour+"38",106);
     ctx.drawImage(portrait,64,16,160,240);
-    label(item.code+"    /    "+badge,280,81,31,teal,true);
+    label(characterCodeLabel[lang]+"   "+item.code+"    /    "+badge,280,81,31,teal,true,"left",850);
     label(item.title[lang],280,158,tc?61:56,navy,true,"left",850);
     label(title,280,220,tc?38:37,muted,true,"left",850);
     colourBar(269);
@@ -93,7 +93,7 @@ export async function characterCard(item:Character,lang:Lang,kind:CardKind="stan
       const start=tc?340:400;
       paragraph(practice[i],start,y,1105-start,96,tc?34:31,navy);
     });
-    label(copy.context,70,1491,tc?29:26,muted,false,"left",1060);
+    paragraph(copy.context,70,1450,1060,80,tc?29:26,muted);
   }
   // A paper window with three overlapping hills and a crisp, unfaded portrait.
   function front() {
@@ -110,11 +110,11 @@ export async function characterCard(item:Character,lang:Lang,kind:CardKind="stan
     ctx.shadowColor="#0e1e3e44";ctx.shadowOffsetY=13;ctx.shadowBlur=19;
     ctx.drawImage(portrait,56,-23,488,732);
     ctx.restore();
-    label(badge,586,107,31,teal,true,"left",547);
-    label(item.code,580,245,144,navy,true);
+    label(badge,586,78,31,teal,true,"left",547);
+    label(characterCodeLabel[lang],586,122,31,navy,true,"left",547);
+    label(item.code,580,245,133,navy,true);
     paragraph(item.title[lang],586,263,540,158,tc?74:58,navy,true);
-    label((tc?"「":"“")+item.category.tagline[lang]+(tc?"」":"”"),586,478,40,teal,true,"left",530);
-    label(playbooks[item.code][lang].title,586,541,33,navy,false,"left",533);
+    paragraph(portraitQuote(item.code,lang),586,427,548,132,tc?38:34,teal,true);
     label(item.category.key+"  ·  "+item.category.name[lang],586,602,32,teal,true,"left",533);
     label(tc?"香港職涯探索卡":"HK Career Quest",586,662,30,muted,true);
     colourBar(705);

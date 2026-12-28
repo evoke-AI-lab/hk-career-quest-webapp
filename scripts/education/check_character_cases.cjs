@@ -93,10 +93,13 @@ async function check(browser,c,lang) {
     await tap("#story-next");
     if(!baseline) {
       await page.locator('[data-chapter="6"]').waitFor();
-      assert.equal(await page.locator(".story-contexts button").count(),code?2:0);
+      assert.equal(await page.locator(".story-contexts button").count(),code?3:0);
       if (code) {
         // The reading opens first. Review the actual choices before moving on.
         const active=page.locator('.story-contexts button[aria-pressed="true"]');
+        assert.equal(await active.getAttribute("data-topic"),"voice");
+        assert.equal(await page.locator(".story-case .heart-reading").getAttribute("data-portrait"),code);
+        await tap('.story-contexts button[data-topic="portrait"]');
         assert.equal(await active.getAttribute("data-topic"),"portrait");
         assert.equal(await page.locator(".story-case").getAttribute("data-code"),code);
         assert.equal(await page.locator(".reading-letter-order b").evaluateAll(nodes=>nodes.map(n=>n.textContent).join("")),code);

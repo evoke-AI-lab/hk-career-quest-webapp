@@ -18,8 +18,8 @@ export const researchLinks = [
   {tc:"香港教育局 · 個人興趣發展",en:"Hong Kong Education Bureau · Developing interests",href:"https://elesson.lifeplanning.edb.gov.hk/zh-hk/topic1.html"},
 ];
 export const researchNote = {
-  tc:"O*NET 將興趣、能力和工作風格分開描述。同一類興趣之下，人們喜歡的具體活動也會有分別。一項涵蓋 60 項研究的分析發現，興趣與環境的配合程度，比單看興趣分數更能反映群體中的表現差異。這不能斷定你擅長甚麼。30 種解讀、120 條角色問題和各活動的提示均由本團隊設計，請用親身經驗核對。",
-  en:"O*NET describes interests, abilities and work styles separately. Two people who share an interest can still enjoy different tasks. In a review of 60 studies, how well interests fitted the setting was more closely linked to performance than interest scores alone. That finding cannot tell us what you personally do well. Our team wrote the 30 interpretations, 120 character questions and activity prompts for you to check against your own experience.",
+  tc:"O*NET 將興趣、能力和工作風格分開描述。同一類興趣之下，人們喜歡的具體活動也會有分別。一項涵蓋 60 項研究的分析發現，興趣與環境的配合程度，比單看興趣分數更能反映群體中的表現差異。這不能斷定你擅長甚麼。120 種組合的解讀、反思問題和各活動的提示均由本團隊設計，請用親身經驗核對。",
+  en:"O*NET describes interests, abilities and work styles separately. Two people who share an interest can still enjoy different tasks. In a review of 60 studies, how well interests fitted the setting was more closely linked to performance than interest scores alone. That finding cannot tell us what you personally do well. Our team wrote the 120 character interpretations, reflection questions and activity prompts for you to check against your own experience.",
 };
 
 export const reflectionLabels=(lang:Lang)=>lang==="tc"?{
@@ -42,10 +42,10 @@ function exploration(options:string[],lang:Lang){
   return {
     roles,
     title:tied ? (tc?"幾項興趣同分，怎樣理解？":"What does a tie mean?") : (tc?"甚麼令你想持續投入？":"What holds your interest?"),
-    scene:tc?"假如報酬和別人的期望一樣，哪些活動本身最吸引你？":"If pay and expectations were equal, which activities would you enjoy for their own sake?",
+    scene:tc?"假如報酬和別人的期望一樣，哪些活動本身最吸引你？":"If all paid the same, which activities would you enjoy?",
     context:tied?(tc?"這些興趣的分數相同。你可以比較它們帶來的滿足感，也可以保留同分。":"These interests have the same score. You can compare what makes them rewarding or leave the tie in place.")
       :(tc?"這次未有足夠線索配對角色。以下六種興趣不分先後。":"There is no clear match yet. These six interests are unranked."),
-    question:tc?"哪一項即使未熟習，你也想繼續？哪一項即使做得好，你也不想每天做？":"What would you enjoy even as a beginner? What would you prefer to do less often, even if you did it well?",
+    question:tc?"哪一項即使未熟習，你也想繼續？哪一項即使做得好，你也不想每天做？":"What would you try as a beginner? What do you do well but rarely enjoy?",
     adjust:tc?"喜歡一類活動的某些部分已經是線索。留意題材、自主程度和合作對象是否影響你的選擇。":"You might enjoy only some aspects of an activity. Consider how the subject, freedom to choose and people involved affect your preference.",
   };
 }

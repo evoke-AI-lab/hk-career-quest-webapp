@@ -1,5 +1,7 @@
 import { useId, useState, type RefObject } from "react";
 import { Lightbulb, Compass, MessageCircleQuestion, TriangleAlert, BookOpen, Check } from "lucide-react";
+import { CharacterPortrait, NearbyPortraits } from "./CharacterPortrait.tsx";
+import { portraitQuote } from "../engine/characterInsights.ts";
 import { Mark, CodeGuide, StoryGuide } from "./CodeGuide.tsx";
 import { reflectOnInterests, researchLinks, researchNote, type Reflection } from "../engine/interestReflection.ts";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
@@ -81,12 +83,12 @@ function TwoStarts({model,lang}:{model:Reflection;lang:Lang}) {
   ];
   return <div className="reflection-starts">
     <h3 id={id}>{model.labels.compare}</h3>
-    <p>{tc?"同樣是 "+code[0]+" 和 "+code[1]+"，看重的地方可以不同。選一項再想想，分數和角色維持不變。":
-      "You can value both "+code[0]+" and "+code[1]+" for different reasons. Choose a prompt to reflect on. Your scores and character stay the same."}</p>
+    <p>{tc?"保留第三項 "+code[2]+"，比較 "+code+" 和 "+r.other+"。哪個組合較貼近你？選擇不會改變分數或角色。":
+      "Keep "+code[2]+" in third place. Which sounds more like you, "+code+" or "+r.other+"? Your scores and character stay the same."}</p>
     <div role="group" aria-labelledby={id}>
       {options.map(({label},i)=><button type="button" key={i} aria-pressed={choice===i}
         onClick={()=>setChoice(choice===i?undefined:i)}>
-        {i<2 && <Mark letter={code[i]}/>}<span>{label}</span>
+        {i<2 && <strong>{i===0?code:r.other}</strong>}<span>{label}</span>
         {choice===i&&<Check size={18} aria-hidden="true"/>}
       </button>)}
     </div>
@@ -128,8 +130,9 @@ export function ReflectionReport({report}:{report:ReportProps}) {
   return <section id="self-discovery" className="report-section reflection-report" aria-labelledby="reflection-heading" data-reflection={model.kind}>
     <header>
       <span className="report-small">{code?code+" · "+interestName(code)!.title[lang]:(tc?"自我探索":"Self-exploration")}</span>
-      <h2 id="reflection-heading" tabIndex={-1}>{reading ? (tc?"怎樣理解 "+code+"？":"What does "+code+" mean?") : exercise!.title}</h2>
-      {reading && <p className="connection">{reading.summary}</p>}
+      <h2 id="reflection-heading" tabIndex={-1}>{reading ? (tc?"怎樣理解霍蘭德代碼 "+code+"？":"What does the Holland code "+code+" mean?") : exercise!.title}</h2>
+      {reading && <blockquote className="heart-quote">{portraitQuote(code,lang)}</blockquote>}
+      {reading && <CharacterPortrait portrait={reading.portrait} code={code}/>}
       <p className="score-context">{model.context}</p>
     </header>
     {reading && <CodeGuide reading={reading} lang={lang} scores={aiResult.studentRiasec}/>}
@@ -141,6 +144,7 @@ export function ReflectionReport({report}:{report:ReportProps}) {
       </div>
       <Evidence model={model} report={report}/>
     </div>
+    {reading && <NearbyPortraits code={code} lang={lang}/>}
     <TwoStarts model={model} lang={lang}/>
     <LifeSituations code={reading?code:""} lang={lang}/>
     <div className="reflection-next">

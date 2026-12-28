@@ -96,7 +96,9 @@
   .reflection-story .reflection-lines dt {line-height:1.27}
   .reflection-story .reflection-open li {font-size:.89rem}
   .reflection-story .reflection-question {padding:.52em;margin-top:.52em}
-  .reflection-story .reflection-open ul {gap:.52em .42em;margin:.65em 0}
+  .reflection-story .reflection-open ul {gap:.45em .38em;margin:.52em 0}
+  .reflection-story:has(.reflection-open) header>span {display:none}
+  .reflection-story:has(.reflection-open) h1 {margin-top:0}
   .reflection-story .reflection-open li {gap:.34em;line-height:1.23}
   .reflection-story .reflection-open li b {font-size:.83rem}
   .reflection-story .reflection-setting {margin-bottom:.47em}
@@ -184,6 +186,4 @@
 .everyday-practice .life-cases {margin:.3em 1em 1em}
 .reflection-report .reflection-spread h3 {margin:0 0 .58em}
 
-.reflection-report header .connection {font-size:1.14em;font-weight:650;line-height:1.6;max-width:67ch;color:#173f58;text-wrap:pretty}
-.reflection-report .connection+.score-context {margin-top:.58em;color:#445d79}
 .reflection-evidence .area-basis {font-variant-numeric:tabular-nums;font-size:.92em;color:#124c80;font-weight:650;margin:.26em 0}

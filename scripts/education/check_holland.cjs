@@ -30,7 +30,9 @@ async function scenario(browser,width,lang) {
     await press(nav("riasec"));
     await loc("#view-riasec").waitFor();
     assert.equal(await loc("#guide-ksao article").count(),4);
-    assert.equal(await loc(".guide-note a").count(),7);
+    const sources=await loc(".guide-note a").evaluateAll(links=>links.map(a=>a.href));
+    assert.equal(new Set(sources).size,8);
+    assert.ok(sources.includes("https://www.onetcenter.org/dl_tools/ipsf/IP_Score_Report.pdf"));
     assert.equal(await p.getAttribute(nav("riasec"),"aria-current"),"page");
     await snap("guide");
     const select=loc("#try-code select").first();

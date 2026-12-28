@@ -5,9 +5,8 @@ import { balancedLines } from "./lines.ts";
 import type { ReportProps } from "../components/CareerStory.tsx";
 import { charactersFor, interestName } from "../engine/interestNames.ts";
 import { colours, costume } from "../engine/characterDesign.ts";
-import { reading, basis } from "../engine/characterInsights.ts";
+import { reading, basis, characterCodeLabel, focusLine, portraitContrasts, portraitQuote } from "../engine/characterInsights.ts";
 import { reflectOnInterests, researchLinks } from "../engine/interestReflection.ts";
-import { focusLine } from "../engine/characterInsights.ts";
 import { lifeCases, openCases } from "../engine/lifeCases.copy.ts";
 import { references } from "../engine/references.copy.ts";
 import { subjects, situations } from "../utils/references.ts";
@@ -65,7 +64,7 @@ export async function reportPdf(report:ReportProps) {
       const step=v*1.46;
       if(rows.length*step>d) continue;
       rows.forEach((row,i)=>text(row,x,y+v+i*step,v,fill,b));
-      return;
+      return rows.length*step;
     }
     throw new Error("Report paragraph exceeds its box on page "+doc.getPageCount());
   }
@@ -144,9 +143,10 @@ export async function reportPdf(report:ReportProps) {
   const left=221;
   text(status,left,133,11,teal,319);
   if (item && insight) {
-    text(item.code+"   "+item.title[lang],left,166,21,navy,320);
-    text(copy("這三項興趣可以怎樣配合？","How can the three interests fit together?"),left,190,11.6,teal,320);
-    paragraph(item.summary[lang],left,202,319,61,12.2);
+    text(item.title[lang],left,164,21,navy,320);
+    text(characterCodeLabel[lang].replace("’","'")+"   "+item.code,left,190,15.4,teal,320);
+    const voiceHeight=paragraph(portraitQuote(item.code,lang),left,198,319,32,11.6,teal,balancedLines);
+    paragraph(item.summary[lang],left,202+voiceHeight,319,65-voiceHeight,11.2);
     let next=left;
     const parts=costume(item.code);
     text(copy("角色配色比例，與測驗分數無關","Costume colours only, independent of scores"),left,278,9.7,muted,314);
@@ -173,7 +173,7 @@ export async function reportPdf(report:ReportProps) {
     paragraph(guidance?.reason ?? copy("部分興趣同分，未能排出唯一的首三項。","A tie leaves more than one possible order for the top three interests."),left,185,319,60,12.5);
     paragraph(guidance?.explanation ?? copy("在完整報告選擇想先試的活動，即可選定角色。六項興趣分數和職業相似度維持不變。","Choose an activity in the full report to select a character. This leaves your six scores and career similarities unchanged."),left,254,318,78,11.5,muted);
     panel(pad,355,inside,79,copy("你可以先試","You could start here"),guidance?.tip ?? copy("比較下列組合，想想你最想先嘗試哪項活動。","Compare the combinations below. Which activity would you try first?"));
-    panel(pad,444,inside,89,guidance?copy("探索方向","Explore the six areas"):copy("同分組合","Tied combinations"),
+    panel(pad,444,inside,89,guidance?copy("探索方向","Explore the six areas"):copy("可能的霍蘭德代碼（同分）","Possible Holland codes (tie)"),
       guidance ? areas.map(k=>k+" · "+interestLabels[k][lang]).join("    ") :
       (profile.options.length>9 ? profile.options.join("   ") : profile.options.map(c=>c+" "+interestName(c)!.title[lang]).join("    ")),mint);
   }
@@ -194,16 +194,47 @@ export async function reportPdf(report:ReportProps) {
     provisional?provisional.reason+" "+provisional.tip:
       copy("分數反映今次作答時的興趣，不能預測能力或工作表現。","These scores reflect interests in this session. They cannot predict abilities or performance."),pad,746,inside,45,11,teal);
 
+  // An undecided tie has no lead character. Skip the portrait without leaving
+  // a blank page or pointing readers to the wrong sections of the appendix.
+  const firstPage=(n:number)=>n+(item && insight ? 1 : 0);
+  const section=(n:number)=>String(firstPage(n)).padStart(2,"0")+"    /    ";
+  if (item && insight) {
+    sheet("02    /    "+copy("角色心聲","Character portrait"),item.code+"    "+item.title[lang]);
+    const {drive,fit,blindSpot,closing}=insight.portrait;
+    let y=102;
+    y+=paragraph(portraitQuote(item.code,lang),pad,y,inside,48,16,teal,balancedLines)+13;
+    for (const body of [drive,fit,blindSpot]) {
+      y+=paragraph(body,pad,y,inside,76,12.7,navy,balancedLines)+12;
+    }
+    box(pad,y,3,43,"#eda743");
+    paragraph(closing,pad+14,y+2,inside-15,40,12.8,teal,balancedLines);
+    y+=78;
+    text(copy("哪一句最像你的心聲？","Which one sounds most like you?"),pad,y,15.3);
+    y+=13;
+    for(const [i,row] of portraitContrasts(item.code,lang).entries()){
+      box(pad,y,inside,42,i===0?mint:pale);
+      text(row.code+"    "+row.name,pad+12,y+17,11.3,teal,157);
+      text(i===0?copy("這個角色","This character"):i===1?copy("對調首兩項","First two reversed"):
+        copy("第三項換成 ","Third interest ")+row.code[2],pad+12,y+32,9.3,muted,155);
+      paragraph(row.portrait.reward,pad+182,y+5,inside-195,33,11.2,navy,balancedLines);
+      y+=45;
+    }
+    paragraph(copy("有些句子可能很熟悉，有些可能跟你的感受完全不同。哪一句你最想用自己的話再寫一次？",
+      "Some lines might feel familiar. Others may feel a long way from you. Which one would you like to put in your own words?"),
+      pad,y+11,inside,36,11.2,teal,balancedLines);
+    for(let line=y+65;line<785;line+=28) box(pad,line,inside,.8,"#bdcedd");
+  }
+
   // Use the same clues as the interactive report. The optional discussion
   // choices are local to the page and are deliberately absent from the file.
-  sheet("02    /    "+copy("自我探索","Self-discovery"),insight?(tc?"怎樣理解 "+reflection.code+"？":"What does "+reflection.code+" mean?"):exercise.title);
+  sheet(section(2)+copy("自我探索","Self-discovery"),insight?(tc?"怎樣理解 "+reflection.code+"？":"What does "+reflection.code+" mean?"):exercise.title);
   paragraph(insight?insight.environment:reflection.context,pad,92,inside,insight?37:48,11.4,muted);
   if(insight) {
-    const pair=reflection.code.slice(0,2);
+    const pair=reflection.code;
     text(promptsCopy.compare,pad,140,12.4);
     const prompts=[
       [pair+"   /   "+copy("按這次的次序","In this order"),insight.driver,teal],
-      [pair[1]+pair[0]+"   /   "+copy("假如首兩項對調","Reversing the first two"),insight.reverse,"#984409"],
+      [insight.other+"   /   "+copy("假如首兩項對調","Reversing the first two"),insight.reverse,"#984409"],
       [copy("想想自己的取捨","A question to consider"),insight.follow,"#225997"],
     ];
     prompts.forEach(([label,body,ink],i)=>{
@@ -270,7 +301,7 @@ export async function reportPdf(report:ReportProps) {
 
   // Use the report's own comparison list, never the visible gallery page.
   const examples=ranked?comparisons.picks.map(m=>m.card):result.allScored.slice(0,6).map(m=>m.card);
-  sheet("03    /    "+copy("職業探索","Career exploration"),ranked ? copy("興趣相似度最高的六個職業","Six careers with similar interests"):copy("六個方向的職業例子","Six careers to explore"));
+  sheet(section(3)+copy("職業探索","Career exploration"),ranked ? copy("興趣相似度最高的六個職業","Six careers with similar interests"):copy("六個方向的職業例子","Six careers to explore"));
   paragraph(ranked ? (provisional ? provisional.tip : copy("同一百分比的職業排名相同。試選兩個職業，比較各自最常做的事。",
     "Equal percentages share a rank. Pick two roles and compare the activities each involves.")) :
     copy("每項興趣各有一個例子，次序不分先後。這次未有足夠資料計算相似度。","One example per interest. These are unranked because the answers do not support a similarity score."),pad,98,inside,44,11.6,muted);
@@ -302,9 +333,9 @@ export async function reportPdf(report:ReportProps) {
     panel(pad,619,inside,88,copy("比較兩種工作","Compare two roles"),
       copy("想像你要跟隨其中一位從業員工作半天。你想親手試哪個步驟？哪個步驟會令你猶豫？","Imagine spending half a day alongside someone doing each job. Which task would you try? Which might make you hesitate?"));
   }
-  paragraph(copy("第 6 至 8 頁有 KSAO 發展方向、學習和工作建議和研究資料庫。第 9 頁起列出全部 "+jobs.length+" 個職業和各自的 O*NET 六項興趣評分。","See pages 6–8 for KSAO development, study and career guidance and sources. All "+jobs.length+" careers with six O*NET interest ratings start on page 9."),pad,753,inside,36,10.5,teal);
+  paragraph(copy("第 "+firstPage(6)+" 至 "+firstPage(8)+" 頁有 KSAO 發展方向、學習及工作建議和研究資料庫。第 "+firstPage(9)+" 頁起列出全部 "+jobs.length+" 個職業和各自的 O*NET 六項興趣評分。","See pages "+firstPage(6)+"–"+firstPage(8)+" for KSAO development, study and career guidance and sources. All "+jobs.length+" careers with six O*NET interest ratings start on page "+firstPage(9)+"."),pad,753,inside,36,10.5,teal);
 
-  sheet("04    /    "+method,copy("我的活動紀錄","My activity record"));
+  sheet(section(4)+method,copy("我的活動紀錄","My activity record"));
   if(direct) {
     text(copy("1  很不喜歡     /     4  一般     /     7  很喜歡     /     —  略過","1  Dislike a lot    /    4  Neutral    /    7  Like a lot    /    —  Skipped"),pad,110,11,teal);
     individualItems.forEach((q,i)=>{
@@ -348,7 +379,7 @@ export async function reportPdf(report:ReportProps) {
     });
   }
 
-  sheet("05    /    "+copy("解讀及來源","Method and sources"),copy("如何解讀這份報告","Reading your report"));
+  sheet(section(5)+copy("解讀及來源","Method and sources"),copy("如何解讀這份報告","Reading your report"));
   const others=profile.chosen?profile.options.filter(c=>c!==profile.chosen):profile.alternatives;
   panel(pad,105,inside,111,copy("想一想","A question to take away"),
     [insight ? playbooks[reflection.code][lang].planning : guidance?.tip??copy("你會先選哪個同分方向？","Which of the tied activities would you choose first?"),
@@ -381,8 +412,8 @@ export async function reportPdf(report:ReportProps) {
   paragraph(basis[lang],pad,554,inside,59,10.2,muted);
   text(copy("研究及資料來源","Research and data"),pad,632,13.5,teal);
   reading.forEach((r,i)=>{
-    text(r[lang],pad,651+i*15,9.1,navy,212);
-    text(r.href,pad+225,651+i*15,8.6,muted,300);
+    text(r[lang],pad,649+i*13,9.1,navy,212);
+    text(r.href,pad+225,649+i*13,8.6,muted,300);
   });
   box(pad,710,inside,1,"#c6d7e3");
   paragraph("O*NET® 31.1 Database · U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). "+
@@ -392,7 +423,7 @@ export async function reportPdf(report:ReportProps) {
 
   const labelsForGrowth=developmentCopy(lang);
   const notes=item?playbooks[item.code][lang]:undefined;
-  sheet("06    /    "+labelsForGrowth.practice,item?item.code+"   "+item.title[lang]:copy("找出值得培養的能力","What would you like to develop?"));
+  sheet(section(6)+labelsForGrowth.practice,item?item.code+"   "+item.title[lang]:copy("找出值得培養的能力","What would you like to develop?"));
   if(item) {
     let start=pad;
     for (const p of costume(item.code)) {
@@ -419,7 +450,7 @@ export async function reportPdf(report:ReportProps) {
     paragraph(s,pad+14,y+19,inside-18,36,11.7,navy,balancedLines);
   });
   box(pad,419,inside,266,pale);
-  text(labelsForGrowth.practice,pad+15,447,15.5,teal);
+  text(labelsForGrowth.practice+(item?"    /    "+item.code:""),pad+15,447,15.5,teal);
   paragraph(labelsForGrowth.next,pad+15,455,inside-30,31,10.2,muted);
   const practice=notes?.practice??ksao.map(k=>k.question[lang]);
   ksao.forEach((k,i)=>{
@@ -435,10 +466,9 @@ export async function reportPdf(report:ReportProps) {
   });
 
   const guidanceByTopic=insight?lifeCases[reflection.code]:openCases;
-  sheet("07    /    "+copy("選擇與取捨","Making choices"),
+  sheet(section(7)+copy("選擇與取捨","Making choices"),
     (insight?reflection.code+"    ":"")+copy("學習、興趣與工作選擇","Study, hobbies and working life"));
-  text(insight ? copy("從 "+reflection.code.slice(0,2)+" 看哪些條件值得留意，再想想 "+reflection.code[2]+" 會怎樣影響你的取捨。",
-    "Consider what "+reflection.code.slice(0,2)+" could mean for your choices. How much does "+reflection.code[2]+" matter to you?") :
+  text(insight && item ? item.title[lang]+"    /    "+insight.parts.map(({key})=>key+" "+interestLabels[key][lang]).join("    ·    ") :
     copy("不需要先選定角色，也可以了解自己的喜好。","You can explore your preferences without choosing a character."),pad,108,11.4,muted);
   text(copy("右上角的編號對應下頁的研究資料。","Source numbers refer to the research library on the next page."),pad,129,10.6,teal);
   const tones=["#154f85","#804609","#654193",teal];
@@ -450,15 +480,22 @@ export async function reportPdf(report:ReportProps) {
     box(pad,y,3.5,122,tones[i]);
     text(subjects[topic][lang],pad+15,y+21,12.4,tones[i]);
     text(copy("參考 ","Sources ")+ids,w-pad-13,y+21,10.2,tones[i],152,"right");
-    paragraph(advice,pad+15,y+31,inside-30,40,11.9,navy,balancedLines);
-    paragraph(copy("想一想    ","Reflect    ")+reflectionPrompt,pad+15,y+75,inside-30,40,11.6,tones[i],balancedLines);
+    if (typeof advice==="string") paragraph(advice,pad+15,y+31,inside-30,40,11.9,navy,balancedLines);
+    else advice.forEach((point,j)=>{
+      const key=insight!.parts[j].key;
+      const top=y+29+j*16.5;
+      box(pad+15,top,3,12.8,colours[key]);
+      text(key+"  "+interestLabels[key][lang],pad+24,top+10.7,10.2,navy,92);
+      text(point,pad+122,top+10.7,10.9,navy,inside-138);
+    });
+    paragraph(copy("想一想    ","Reflect    ")+reflectionPrompt,pad+15,y+82,inside-30,35,11.2,tones[i],balancedLines);
   });
   text(copy("訂出你的選擇準則","Your priorities"),pad,690,13.3,teal);
   paragraph(copy("甚麼條件是你一定要有的？哪一項即使暫時欠缺，也可以從其他興趣或學習機會中得到滿足？",
     "Which conditions are essential to you? Which needs could you meet through interests or learning outside work?"),pad,699,inside,39,12.1);
   for (const y of [754,784]) box(pad,y,inside,.8,"#becdd6");
 
-  sheet("08    /    "+copy("參考資料","References"),copy("研究資料庫","Research library"));
+  sheet(section(8)+copy("參考資料","References"),copy("研究資料庫","Research library"));
   paragraph(copy("按每項資料可開啟原文。研究有助理解職業興趣。本站編寫的角色和問題供反思，未經研究驗證，不能用來判斷性格、能力或求職成功率。",
     "Select a source to open it. Research informs the guidance. The 120 original profiles are prompts for reflection. They do not assess personality, ability or hiring prospects."),pad,96,inside,37,11.6,muted);
   references.forEach((r,i)=>{
@@ -478,7 +515,7 @@ export async function reportPdf(report:ReportProps) {
   const labels=[copy("排名","Rank"),copy("相似度","Match"),"HKHC",copy("職業","Occupation"),copy("代碼","Code"),...areas];
   for(let start=0; start<jobs.length; start+=rows) {
     const slice=jobs.slice(start,start+rows);
-    sheet("09    /    "+(start+1)+"–"+(start+slice.length)+"    /    "+jobs.length,appendix);
+    sheet(section(9)+(start+1)+"–"+(start+slice.length)+"    /    "+jobs.length,appendix);
     const guide=ranked ? (provisional ? copy("暫定排名","Tentative ranks") : copy("同分並列","Ties share a rank")) :
       copy("按卡號排列，未有相似度","Card order, no similarity available");
     text(guide+"     /     "+copy("O*NET 主要興趣代碼及六項評分（1 至 7）","O*NET interest code and six ratings (1–7)"),pad,107,10.4,muted);
@@ -492,7 +529,7 @@ export async function reportPdf(report:ReportProps) {
         ...areas.map(k=>c.riasec[k].toFixed(2))];
       values.forEach((value,j)=>text(value,cols[j],y+12.5,j===3?9.8:j<2?9.6:8.8,j===1?teal:j===2?muted:navy,j===3?198:27,j===3?"left":"center"));
     }
-    text(copy("資料來源和計算方法見第 5 頁。","See page 5 for the method and sources."),pad,785,9,muted);
+    text(copy("資料來源和計算方法見第 "+firstPage(5)+" 頁。","See page "+firstPage(5)+" for the method and sources."),pad,785,9,muted);
   }
   const pages=doc.getPages();
   pages.forEach((p,i)=>{

@@ -3,7 +3,7 @@ import { RotateCw, Sparkle, Star, Check } from "lucide-react";
 import { getCharacterArtSrc } from "../utils/format.ts";
 import { renderPortrait } from "../utils/characterCanvas.ts";
 import { costume, colours } from "../engine/characterDesign.ts";
-import { characterReading } from "../engine/characterInsights.ts";
+import { characterReading, portraitQuote } from "../engine/characterInsights.ts";
 import { profiles } from "../engine/interestNames.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import type { Lang, RiasecKey } from "../types/career.ts";
@@ -12,12 +12,6 @@ import "./characterCard.css";
 
 export type Variant = (typeof profiles)[number];
 type Props = { item: Variant; lang: Lang };
-
-export function Catchphrase({ text, lang }: { text: Record<Lang,string>; lang: Lang }) {
-  return <div className="profile-quote" lang={lang === "tc" ? "yue-Hant-HK" : "en"}>
-    {lang === "tc" ? "「" + text.tc + "」" : "“" + text.en + "”"}
-  </div>;
-}
 
 export function PaperCharacter({ item, lang, lazy }: { item: Variant; lang: Lang; lazy?: boolean }) {
   const [failed, setFailed] = useState<string>();
@@ -92,13 +86,21 @@ function Portrait({item, lang, mini=false}: Props & { mini?: boolean }) {
 export function CharacterTile({item, lang, selected, onChoose}: Props & {
   selected?: boolean; onChoose: (code:string) => void;
 }) {
+  const third=item.code[2] as RiasecKey;
+  const difference=selected===undefined ? "" : item.interests[lang][2];
   return <button type="button" className="character-tile" data-hue={item.code[0]} style={frame(item.code)}
     data-library-code={selected===undefined ? item.code : undefined}
     data-code={selected===undefined ? undefined : item.code}
-    aria-pressed={selected} aria-label={item.code+" · "+item.title[lang]} onClick={()=>onChoose(item.code)}>
+    aria-pressed={selected} aria-label={[item.code,item.title[lang],difference].filter(Boolean).join(" · ")} onClick={()=>onChoose(item.code)}>
     <Portrait item={item} lang={lang} mini/>
     <PaperColours code={item.code} lang={lang} strip/>
-    <span className="directory-name"><strong>{item.title[lang]}</strong></span>
+    <span className="directory-name"><strong>{item.title[lang]}</strong>
+      {!difference && <span className="library-voice">{portraitQuote(item.code,lang)}</span>}
+      {difference && <span className="third-choice" data-third={third}>
+        <b style={{background:"var(--hk-"+third.toLowerCase()+")"}}>{third}</b>
+        {difference}
+      </span>}
+    </span>
     {selected && <span className="selected-mark"><Check size={16} strokeWidth={3.5} aria-hidden="true"/></span>}
   </button>;
 }
@@ -118,7 +120,7 @@ export function CharacterCard({item,lang,embedded}:Props & {embedded:boolean}) {
           <PaperColours code={code} lang={lang} strip/>
           <div className="portrait-label">
             <Name>{item.title[lang]}</Name>
-            <Catchphrase text={item.category.tagline} lang={lang}/>
+            <div className="profile-quote">{portraitQuote(code,lang)}</div>
           </div>
           <ol className="portrait-interests" aria-label={tc?"三項興趣":"Three interests"}>
             {[...code].map(key=><li key={key} data-hue={key}>

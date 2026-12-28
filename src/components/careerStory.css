@@ -182,7 +182,12 @@
 /* On short phones, make room for a chosen example in place of the
    explanation. Closing the example brings the explanation back. */
 @media (max-width:760px) and (max-height:760px), (max-height:480px) {
-  .career-story[data-open-profile] .story-copy:has(.choice-peek) > p {display:none}
+  .career-story[data-open-profile] .story-copy:has(.choice-peek) > p,
+  .story-copy:has(.character-code):has(.choice-peek) > p {display:none}
+}
+
+@media (max-height:880px) {
+  .career-story[data-scene=character] .story-copy:has(.character-code):has(.choice-peek) > p {display:none}
 }
 
 /* A pair of real choices, lifted from the learner's own activity panels. */

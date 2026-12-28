@@ -1,0 +1,87 @@
+.heart-reading {
+  color:#173751;
+  max-width:68ch;
+  font-size:clamp(1rem,1.66cqw,1.12rem);
+  line-height:1.8;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
+}
+.heart-reading p,.character-notes .heart-reading p {margin:.94em 0;line-height:inherit;font-size:inherit;color:inherit}
+.heart-reading:lang(zh) {line-height:1.94;max-width:39em}
+.heart-reading p.heart-ending,.character-notes .heart-reading p.heart-ending {
+  margin:1.15em 0 .5em;
+  border-inline-start:.22em solid #ebb04c;
+  color:#075a50;
+  padding-inline-start:1em;
+  font-weight:720;
+  line-height:1.7;
+}
+.heart-quote {
+  color:#006457;font-weight:730;font-size:clamp(1.13rem,2.1cqw,1.45rem);
+  margin:.7em 0;line-height:1.55;text-wrap:pretty;
+}
+.nearby {
+  display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.35fr);
+  gap:clamp(20px,4cqw,46px);padding:clamp(16px,2.9cqw,34px);
+  background:#fffdf6;border:1px solid #d9e2e9;border-radius:22px;
+  color:#173951;margin:clamp(20px,3cqw,38px) 0;line-height:1.57;
+  text-wrap:pretty;overflow-wrap:anywhere;
+}
+.nearby .nearby-title h3 {color:#122e49;font-size:clamp(1.21rem,2.25cqw,1.5rem);line-height:1.4;margin:0 0 .45em}
+.nearby-title p {font-size:1rem;color:#385572;margin:.55em 0}
+.nearby-current {background:#e2f4ee;padding:1em 1.15em;border-radius:16px;margin-top:1.22em}
+.nearby-current p {color:#104b47;margin-bottom:0;font-weight:620}
+.nearby strong {color:#142f49;display:inline-flex;gap:9px;align-items:baseline;margin-right:.7em}
+.nearby strong b {font-size:.92em;letter-spacing:.07em;background:#143354;color:#fff;border-radius:6px;padding:.04em .45em}
+.nearby-current strong b {background:#086859}
+.nearby .nearby-options details {border:none;margin:0;padding:0;background:none}
+.nearby .nearby-options details+details {border-top:1px solid #d8dfde}
+.nearby .nearby-options summary {cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:.75em;padding:.95em .2em;color:#183551;min-height:48px}
+.nearby summary::-webkit-details-marker {display:none}
+.nearby summary:hover strong {text-decoration:underline;text-underline-offset:4px}
+.nearby summary small {display:inline-block;color:#506276;font-size:.84em;line-height:1.65}
+.nearby summary span span {display:block;font-size:.96rem;margin-top:.3em;color:#334e68;font-weight:500}
+.nearby summary svg {flex:none}
+.nearby details[open] summary svg {transform:rotate(180deg)}
+.nearby .heart-reading {margin-bottom:1.65em;font-size:1rem}
+.nearby .heart-quote {font-size:1.1rem;margin:0}
+@media(max-width:760px) {
+  .nearby {grid-template-columns:minmax(0,1fr);gap:.36em}
+  .nearby-current {margin-top:1em}
+  .heart-reading:lang(zh) {line-height:1.83}
+}
+
+.reflection-report header .heart-reading p {margin:.86em 0;color:#173751;line-height:inherit}
+.reflection-report header .heart-reading p.heart-ending {color:#075a50;line-height:1.7}
+.reflection-report header .heart-reading .heart-ending {margin:1.1em 0}
+.reflection-report .heart-reading+.score-context {color:#405872;border-top:1px solid #dae5ea;padding-top:1em}
+.story-copy .heart-quote {font-size:clamp(1.1rem,1.7vw,1.38rem);margin:.65em 0;line-height:1.48}
+.story-case .heart-reading {font-size:clamp(1rem,1.34vw,1.08rem);line-height:1.63}
+.story-case .heart-reading p {margin:.74em 0}
+.story-case .heart-reading .heart-ending {margin-bottom:.5em}
+.story-case .heart-more {
+  display:none;align-items:center;justify-content:center;gap:.45em;min-height:44px;
+  color:#075e53;font:inherit;font-weight:700;background:#e4f4ee;
+  border:1px solid #a7cec4;border-radius:12px;padding:.35em 1em
+}
+.story-case .heart-more[aria-expanded=true] svg {transform:rotate(180deg)}
+@media (max-width:1060px),(max-height:860px) {
+  .story-case .heart-more {display:inline-flex}
+  .story-case .heart-rest {display:none}
+  .story-case .heart-more {overflow-anchor:none}
+  .story-case .heart-reading {font-size:1rem;line-height:1.6}
+  .story-copy .heart-quote {margin:.4em 0;font-size:1.04rem}
+}
+@media(max-height:680px),(max-width:360px) {
+  .story-case .heart-reading {font-size:.94rem;line-height:1.52}
+  .story-case .heart-reading p {margin:.4em 0}
+  .story-case .heart-reading .heart-ending {margin-bottom:.35em}
+  .story-case .heart-more {font-size:.91rem}
+  .story-case .heart-more {padding-block:.25em}
+  .reflection-story:has(.story-case .heart-reading) {padding-block:4px}
+  .story-copy .heart-quote {margin:.28em 0;font-size:1rem}
+}
+@media(max-width:360px) and (max-height:610px) {
+  .career-story[data-scene=reflection]:has(.reflection-open li:nth-child(6)) .story-panel {grid-template-rows:auto}
+  .story-panel:has(.reflection-open li:nth-child(6)) .reflection-portrait {display:none}
+}
