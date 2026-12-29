@@ -1,5 +1,5 @@
 // Use the same document and app as the hosted build, with local links for file://.
-import { readFileSync, writeFileSync, existsSync } from "node:fs"
+import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs"
 const template = readFileSync(new URL("../index.html", import.meta.url), "utf8")
 const dir = new URL("../dist-single/", import.meta.url)
 const js = "bundle.iife.js"
@@ -17,6 +17,9 @@ const portraits = Object.fromEntries(characters.map(file=>[file.split("/")[1].sp
   "data:image/webp;base64,"+readFileSync(new URL(file,dir)).toString("base64")]))
 for(const scene of ["guide","night"]) {
   portraits[scene]="data:image/webp;base64,"+readFileSync(new URL("scenes/"+scene+".webp",dir)).toString("base64")
+}
+for(const file of readdirSync(new URL("reading/",dir)).filter(name=>name.endsWith(".webp"))) {
+  portraits[file.slice(0,-5)]="data:image/webp;base64,"+readFileSync(new URL("reading/"+file,dir)).toString("base64")
 }
 writeFileSync(new URL("paper-art.js",dir),"window.__PAPER_ART__="+JSON.stringify(portraits)+";")
 const html = template.replaceAll('href="/', 'href="./')

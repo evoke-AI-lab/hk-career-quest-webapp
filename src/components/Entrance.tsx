@@ -3,6 +3,9 @@ import { BookOpen, BookOpenText, ClipboardList, Compass, Eye, FileText, Hammer, 
   Layers, LockKeyhole, Megaphone, Palette, Search, SlidersHorizontal, UsersRound } from "lucide-react";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
+import { readingCovers } from "../engine/readingCovers.ts";
+import { concertScenes } from "../engine/concertScenes.ts";
+import { ReadingScene } from "./ReadingScene.tsx";
 import { areas } from "../engine/interestAreas.ts";
 import { readingUrl, sampleUrl, welcomeCast } from "../utils/entrance.ts";
 import { StagePicker } from "./StagePicker.tsx";
@@ -82,12 +85,14 @@ export function Entrance({lang,quiz,hasResult,isSample,onChange,onStart,onSettin
         })}
       </div>
       <div className="entry-detail" data-interest={area} id="entry-area-detail">
+        <ReadingScene scene={concertScenes[area]} lang={lang}/>
         <div aria-live="polite" aria-atomic="true">
+          <span className="entry-role">{area} · {interestLabels[area][lang]}</span>
           <strong>{info.question}</strong>
           <p>{info.detail}</p>
+          <button type="button" onClick={()=>onCharacters(area)}><UsersRound size={18} aria-hidden="true"/>
+            {tc?"看 "+area+" 開首的角色":"Meet "+area+" characters"}</button>
         </div>
-        <button type="button" onClick={()=>onCharacters(area)}><UsersRound size={18} aria-hidden="true"/>
-          {tc?"看 "+area+" 開首的角色":"Meet "+area+" characters"}</button>
       </div>
     </section>
     <section className="entry-example">
@@ -116,13 +121,15 @@ export function Entrance({lang,quiz,hasResult,isSample,onChange,onStart,onSettin
     <section className="entry-read">
       <h2>{tc?"讀懂結果，想想下一步":"Make sense of your results"}</h2>
       <div className="entry-reading">
-        <a href={readingUrl(current,lang,"learn").href} target="_blank" rel="noopener noreferrer"><BookOpenText aria-hidden="true"/>
+        <a href={readingUrl(current,lang,"learn").href} target="_blank" rel="noopener noreferrer">
+          <ReadingScene scene={readingCovers.guide} lang={lang}/><BookOpenText aria-hidden="true"/>
           <strong>{tc?"RIASEC 完整指南":"RIASEC handbook"}</strong>
           <span>{tc?"六角形、分數、同分和相似度怎樣讀？":"Read the hexagon, scores, ties and match percentages."}</span></a>
-        <a href={readingUrl(current,lang,"blog").href} target="_blank" rel="noopener noreferrer" id="entry-blog"><BookOpen aria-hidden="true"/>
+        <a href={readingUrl(current,lang,"blog").href} target="_blank" rel="noopener noreferrer" id="entry-blog">
+          <ReadingScene scene={readingCovers.blog} lang={lang}/><BookOpen aria-hidden="true"/>
           <strong>{tc?"生涯網誌":"Career blog"}</strong>
           <span>{tc?"選科、求職、與家人商量時，怎樣用興趣作參考？":"Use interests to weigh a course, a job or a family decision."}</span></a>
-        <div><ResearchLink lang={lang}/>
+        <div><ReadingScene scene={readingCovers.library} lang={lang}/><ResearchLink lang={lang}/>
           <span>{tc?"查閱研究原文、香港資源和應用限制。":"Find original research, Hong Kong resources and limits."}</span></div>
       </div>
       <button type="button" className="entry-start" onClick={onStart}><Compass size={21} aria-hidden="true"/>{start}</button>

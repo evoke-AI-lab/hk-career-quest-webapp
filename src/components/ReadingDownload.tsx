@@ -4,17 +4,23 @@ import type { Lang } from "../types/career.ts";
 import "./readingDownload.css";
 
 // The reading edition has no dependency on a visitor's quiz results or search.
-export function ReadingDownload({lang}:{lang:Lang}) {
-  return <Booklet key={lang} lang={lang}/>;
+type Props={lang:Lang;poster?:boolean};
+export function ReadingDownload(props:Props) {
+  return <Booklet key={props.lang} {...props}/>;
 }
 
-function Booklet({lang}:{lang:Lang}) {
+function Booklet({lang,poster=false}:Props) {
   const tc=lang==="tc";
+  const label=poster?(tc?"六型圖解":"concert poster"):(tc?"指南":"guide");
+  const description=poster?
+    (tc?"一頁 A4，並排比較音樂會的六種分工。":"One A4 page comparing all six roles at the concert."):
+    (tc?"33 頁圖文版，包括六章指南、練習頁、八篇網誌和 30 項研究資料。":"33 illustrated pages with six chapters, a worksheet, eight articles and 30 source notes.");
   const [busy,setBusy]=useState(false);
+  const [progress,setProgress]=useState("");
   const [error,setError]=useState(false);
   const [href,setHref]=useState("");
   const request=useRef<AbortController|null>(null);
-  const file="HK-Career-Quest-RIASEC-"+lang+".pdf";
+  const file="HK-Career-Quest-"+(poster?"Concert":"RIASEC")+"-"+lang+".pdf";
   useEffect(()=>()=>{
     request.current?.abort();
     if(href) URL.revokeObjectURL(href);
@@ -23,11 +29,15 @@ function Booklet({lang}:{lang:Lang}) {
     const job=new AbortController();
     request.current=job;
     setBusy(true);
+    setProgress("");
     setError(false);
     try {
       const {guidePdf}=await import("../output/guidePdf.ts");
       if(job.signal.aborted)return;
-      const data=await guidePdf(lang);
+      const data=await guidePdf(lang,{
+        signal:job.signal,poster,
+        onProgress:(done,total)=>setProgress(done<total?(tc?"正在加入插畫 ":"Adding illustrations ")+done+" / "+total:""),
+      });
       if(job.signal.aborted)return;
       const url=URL.createObjectURL(data);
       setHref(url);
@@ -45,13 +55,12 @@ function Booklet({lang}:{lang:Lang}) {
   }
   return <div className="book-download">
     {href?<div>
-      <a href={href} target="_blank" rel="noopener noreferrer">{tc?"開啟指南 PDF":"Open guide PDF"}</a>
+      <a href={href} target="_blank" rel="noopener noreferrer">{tc?"開啟"+label+" PDF":"Open "+label+" PDF"}</a>
       <a href={href} download={file}>{tc?"再次下載":"Save again"}</a>
-    </div>:<button type="button" id="download-handbook" onClick={download} disabled={busy}>
-      <BookDown aria-hidden="true" size={20}/>{tc?"下載指南 PDF":"Save guide PDF"}
+    </div>:<button type="button" id={poster?"download-concert":"download-handbook"} onClick={download} disabled={busy}>
+      <BookDown aria-hidden="true" size={20}/>{tc?"下載"+label+" PDF":"Save "+label+" PDF"}
     </button>}
-    <span role="status">{busy?(tc?"正在製作指南…":"Preparing guide…"):
-      error?(tc?"無法製作指南，請再試一次。":"Couldn’t prepare the guide. Please retry."):
-      tc?"包括六章指南、練習頁、全部網誌和研究資料。":"Includes all six chapters, a worksheet, every article and the research notes."}</span>
+    <span role="status">{busy?progress||(tc?"正在製作"+label+"…":"Preparing "+label+"…"):
+      error?(tc?"無法製作 PDF，請再試一次。":"Couldn’t prepare the PDF. Please retry."):description}</span>
   </div>;
 }

@@ -24,7 +24,7 @@
 
 Open the home page, choose your stage and press **Start the quiz** to answer the first activity. **Quiz options** lets you switch to picture pairs. **Sample report** opens a separate tab with synthetic responses.
 
-The [bilingual reading and download guide](docs/character-reports.md) lists the links. The handbook at `?view=learn` includes an interactive hexagon and worked scoring examples. `?view=blog` has eight short articles about choices at school and work. `?view=references` has 30 source notes. Save the public guide PDF from any of these three pages to get all of the material and a worksheet.
+The [bilingual reading and download guide](docs/character-reports.md) lists the links. The illustrated handbook at `?view=learn` includes an interactive hexagon. Select each letter to see six different roles at a school concert. It also includes worked scoring examples. `?view=blog` has eight short articles about choices at school and work. `?view=references` has 30 illustrated source notes. Enlarge each scene, search for a featured character such as `RAC`, or expand a card for the findings and limits. Save the public guide PDF from any of these three pages to get all of the material and a worksheet.
 
 Download the personal PDF from the story or the top of the full report before reloading. Once a character is revealed, **Share image or video** makes a PNG or a five-second silent MP4 on your device. Choose a post, square or story, copy the caption and save the file or use the device share sheet. Answers and scores are left out of social files. The full report includes responses, so keep it private.
 
@@ -61,7 +61,7 @@ The links below are the archived Review 4 packages. To try the illustrated guide
 
 For a sample result, append `?sample=applied&chapter=profile&lang=tc` or `?sample=applied&chapter=profile&lang=en` to the app URL. Choose **完整報告** or **Full report**. You should see the same character in both places. Try `?sample=creative&chapter=profile&lang=tc` to compare a tied result.
 
-Open `?view=quiz&lang=tc` to start, `?view=riasec&lang=tc` for the six interests or `?view=characters&lang=tc` for the searchable directory. Change `lang=tc` to `lang=en` for English. The guide uses a school concert to illustrate six ways to take part.
+Open `?view=quiz&lang=tc` to start, `?view=riasec&lang=tc` for the six interests or `?view=characters&lang=tc` for the searchable directory. Change `lang=tc` to `lang=en` for English. The guide uses a school concert to illustrate six ways to take part. Below the six cards, the A4 poster download puts all six illustrated roles on one page.
 
 Open `?profile=RCI&lang=tc` for 現實策略家 (Practical Strategist), or try `?profile=AER&lang=en` and swap the leading pair. Home returns to the introduction. Use **Cards** or `?view=cards` to open the career library. Use the quiz or report tab to resume in the same session. The public guides and character pages work before and after the quiz. Reloading clears answers and saved cards.
 

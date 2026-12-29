@@ -35,10 +35,16 @@ async function check(browser,lang,width) {
     assert.equal(await library.locator("article a[target=_blank][rel~=noreferrer][href^='https://']").count(),30);
     const overflow=()=>library.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
     assert.ok(await overflow()<=1);
+    const pictures=library.locator(".source-picture img");
+    assert.equal(await pictures.count(),30);
+    assert.equal(await library.locator(".library-cover img[data-scene=library]").count(),1);
+    assert.ok(await pictures.evaluateAll(els=>els.every(el=>el.loading==="lazy"&&el.alt.includes(el.dataset.actor)&&el.dataset.scene==="source-"+el.closest("article").dataset.source)));
     if(shots) await library.screenshot({path:shots+"/references-"+lang+"-"+width+".png"});
     for(const [key,count] of Object.entries({method:13,study:3,hobby:3,search:5,work:6})) {
       await library.locator("button[data-topic="+key+"]").click();
       assert.equal(await library.locator("article").count(),count);
+      assert.equal(await pictures.count(),count);
+      assert.ok(await pictures.evaluateAll(els=>els.every(el=>el.dataset.scene==="source-"+el.closest("article").dataset.source)));
       assert.ok(await overflow()<=1);
     }
     await library.locator("input").fill("23516804");
@@ -46,6 +52,38 @@ async function check(browser,lang,width) {
     await library.locator("input").fill("ZZZ-no-source");
     await library.locator(".research-empty button").click();
     assert.equal(await library.locator("article").count(),30);
+    const input=library.locator("input");
+    await input.fill(" ｒＡｃ ");
+    assert.equal(await library.locator("article").count(),1);
+    const clay=library.locator("article[data-source='03']");
+    const openButton=clay.locator(".source-picture");
+    await openButton.focus();
+    await openButton.press("Enter");
+    const modal=library.locator("dialog[open]");
+    await modal.waitFor();
+    assert.equal(await modal.locator("img").getAttribute("data-scene"),"source-03");
+    await modal.locator("img").evaluate(el=>el.decode());
+    assert.ok(await modal.locator("a[href*='profile=RAC']").isVisible());
+    assert.ok(await overflow()<=1);
+    await library.keyboard.press("Escape");
+    await modal.waitFor({state:"detached"});
+    assert.ok(await openButton.evaluate(el=>el===document.activeElement));
+    await openButton.click();
+    if(width<769){
+      const zoom=modal.locator(".scene-zoom");
+      await zoom.click();
+      assert.equal(await zoom.getAttribute("aria-pressed"),"true");
+      assert.ok(await modal.locator(".scene-pane").evaluate(el=>el.scrollWidth>el.clientWidth&&el.scrollLeft>0));
+      await zoom.click();
+      assert.equal(await zoom.getAttribute("aria-pressed"),"false");
+    }
+    await modal.locator(".source-viewer-head button").click();
+    await modal.waitFor({state:"detached"});
+    await clay.locator("summary").click();
+    assert.equal(await clay.locator("details dd:visible").count(),3);
+    assert.ok(await clay.locator(".source-title").isVisible());
+    await input.fill("陶杯");
+    assert.equal(await pictures.count(),1);
     await library.locator("input").fill("MBTI");
     assert.ok(await library.locator("article[data-source='19']").isVisible());
     await library.locator("input").fill("SDS");
@@ -64,6 +102,6 @@ async function check(browser,lang,width) {
   const browser=await engine.launch({executablePath:process.env.TEST_BROWSER_PATH});
   try {
     for (const lang of ["tc","en"]) for(const w of [390,1440]) await check(browser,lang,w);
-    console.log("Reference library, filters, language, opener and top navigation passed.");
+    console.log("Research scenes, zoom, focus, sources, search, filters, language and navigation passed.");
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

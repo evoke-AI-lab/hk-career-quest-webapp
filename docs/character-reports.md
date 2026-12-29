@@ -35,9 +35,13 @@ The personal report is available from the first story page and at the top of the
 
 故事第一頁及完整報告最上方均可下載個人報告。報告含作答紀錄，請在關閉分頁前儲存及妥善保管。如果瀏覽器沒有自動下載，可按「開啟 PDF」。
 
-The handbook, blog index and research library each offer the same public reading edition in the selected language. Pages 2–9 explain the six interests, how to read a code, the app’s scoring and its limits. Use page 10 as a worksheet. Pages 11–18 contain the eight articles. Pages 19–28 link to 30 sources with a finding, an application and a limitation for each. The original report keeps its 20 numbered references. The reading edition includes all topics even if you filtered the library. External links need internet access and some lead to a catalogue or abstract.
+The RIASEC page includes a one-page A4 concert poster after the six interest cards. Each illustration shows one part of the same concert. The three-letter labels identify the characters in the scene.
 
-在「完整指南」、「生涯網誌」目錄或「研究資料庫」均可下載當前語言的閱讀版。第 2 至 9 頁說明興趣、代碼、計分和解讀限制。第 10 頁供讀者練習，第 11 至 18 頁收錄八篇文章，第 19 至 28 頁列出 30 項來源，逐項說明研究重點、應用和限制。個人報告原有的 20 項編號不變。即使已篩選資料，閱讀版仍包括全部主題。原文連結需連接網絡，部分只提供書目或摘要。
+在 RIASEC 頁面的六張興趣卡下方，按「下載六型圖解 PDF」即可取得一頁 A4 海報。六幅插畫介紹同一場校園音樂會的不同分工，三個字母標示圖中的角色。
+
+The handbook, blog index and research library each offer the same public reading edition in the selected language. Pages 2–9 explain the six interests, how to read a code, the app’s scoring and its limits. Use page 10 as a worksheet. Pages 11–18 contain the eight articles. Pages 19–33 link to 30 illustrated sources with a finding, an application and a limitation for each. The original report keeps its 20 numbered references. The reading edition includes all topics even if you filtered the library. External links need internet access and some lead to a catalogue or abstract.
+
+在「完整指南」、「生涯網誌」目錄或「研究資料庫」均可下載當前語言的閱讀版。第 2 至 9 頁說明興趣、代碼、計分和解讀限制。第 10 頁供讀者練習，第 11 至 18 頁收錄八篇文章，第 19 至 33 頁以圖文介紹 30 項來源，逐項說明研究重點、應用和限制。個人報告原有的 20 項編號不變。即使已篩選資料，閱讀版仍包括全部主題。原文連結需連接網絡，部分只提供書目或摘要。
 
 ## Sharing a character · 分享角色
 

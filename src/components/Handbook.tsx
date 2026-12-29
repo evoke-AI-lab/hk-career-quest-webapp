@@ -8,17 +8,20 @@ import { sourceList } from "../engine/practiceSources.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { readingUrl } from "../utils/entrance.ts";
 import { handbook } from "../engine/handbook.ts";
+import { concertScenes } from "../engine/concertScenes.ts";
+import { articleScenes, chapterScenes, guideScenes } from "../engine/readingScenes.ts";
+import { ReadingScene } from "./ReadingScene.tsx";
 import { ReadingDownload } from "./ReadingDownload.tsx";
 
 function Sources({ids,lang}:{ids:string[];lang:Lang}) {
-  return <div className="book-sources">
-    <b>{lang==="tc"?"參考原文":"Sources"}</b>
+  return <details className="book-sources">
+    <summary>{lang==="tc"?"參考原文":"Sources"} · {ids.length}</summary>
     {ids.map(id=>{
       const r=sourceList.find(x=>x.id===id)!;
       return <a key={id} target="_blank" rel="noopener noreferrer" href={r.url} title={r.title}>
         {id} · {r.question[lang]}<ArrowUpRight size={15} aria-hidden="true"/></a>;
     })}
-  </div>;
+  </details>;
 }
 
 function Hexagon({lang}:{lang:Lang}) {
@@ -46,6 +49,7 @@ function Hexagon({lang}:{lang:Lang}) {
         const text=areas[k][lang];
         return <section id={"book-theme-"+k} key={k} hidden={letter!==k} data-interest={k}>
           <h3>{k} · {interestLabels[k][lang]}{tc?" "+interestLabels[k].en:""}</h3>
+          {letter===k&&<ReadingScene scene={concertScenes[k]} lang={lang}/>}
           <b>{text.question}</b>
           <p>{text.detail}</p><p>{text.compare}</p>
           <p className="book-prompt">{text.tryIt}</p>
@@ -65,16 +69,23 @@ export function Handbook({lang}:{lang:Lang}) {
       {a[lang].title} <ArrowRight size={18} aria-hidden="true"/></a>;
   };
   return <article className="handbook">
-    <header className="read-heading">
-      <p className="read-tag">{tc?"霍蘭德職業興趣理論":"Holland’s theory of vocational interests"}</p>
-      <h1>{title}</h1>
-      <p>{intro}</p>
+    <header className="read-heading book-cover">
+      <div>
+        <p className="read-tag">{tc?"霍蘭德職業興趣理論":"Holland’s theory of vocational interests"}</p>
+        <h1>{title}</h1>
+        <p>{intro}</p>
+      </div>
+      <ReadingScene scene={guideScenes.cover} lang={lang} priority/>
     </header>
     <ReadingDownload lang={lang}/>
-    <nav aria-label={tc?"目錄":"Contents"}>{chapters.map(({id,title},i)=>
-      <a key={id} href={"#"+id}><span>0{i+1}</span>{title}</a>)}</nav>
+    <nav aria-label={tc?"目錄":"Contents"}>{chapters.map(ch=>
+      <a key={ch.id} href={"#"+ch.id}>
+        <ReadingScene scene={chapterScenes[ch.id]} lang={lang}/>
+        <strong>{ch.title}</strong>
+      </a>)}</nav>
     {chapters.map(ch=><section id={ch.id} key={ch.id}>
       <h2>{ch.title}</h2>
+      {ch.id!=="code"&&ch.id!=="hexagon"&&<ReadingScene scene={chapterScenes[ch.id]} lang={lang}/>}
       {ch.blocks.map((block,i)=>{
         switch(block.kind){
           case "text": return <p key={i}>{block.text}</p>;
@@ -82,8 +93,8 @@ export function Handbook({lang}:{lang:Lang}) {
           case "prompt": return <p key={i} className="book-question">{block.text}</p>;
           case "diagram": return <Hexagon lang={lang} key={i}/>;
           case "examples": return <div className="book-examples" key={i}>
-            <div data-interest="A"><b>AES</b><p>{block.first}</p></div>
-            <div data-interest="E"><b>EAS</b><p>{block.second}</p></div>
+            <div data-interest="A"><ReadingScene scene={articleScenes["first-letter"]} lang={lang}/><b>AES</b><p>{block.first}</p></div>
+            <div data-interest="E"><ReadingScene scene={guideScenes.eas} lang={lang}/><b>EAS</b><p>{block.second}</p></div>
           </div>;
           case "formula": return <div className="book-math" key={i}>
             <b>{block.caption}</b><p>{block.note}</p><strong>{block.formula}</strong><p>{block.result}</p>

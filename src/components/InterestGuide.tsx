@@ -9,6 +9,10 @@ import { interestLabels } from "../utils/cardCopy.ts";
 import { CharacterTile, PaperCharacter, PaperColours } from "./CharacterCard.tsx";
 import { reading } from "../engine/characterInsights.ts";
 import { developmentSources, ksao } from "../engine/development.ts";
+import { ReadingDownload } from "./ReadingDownload.tsx";
+import { concertScenes, festival } from "../engine/concertScenes.ts";
+import { sourceScenes } from "../engine/readingScenes.ts";
+import { ReadingScene } from "./ReadingScene.tsx";
 import { ResearchLink } from "./ResearchLink.tsx";
 import { readingUrl } from "../utils/entrance.ts";
 import "./interestGuide.css";
@@ -16,41 +20,6 @@ import "./interestGuide.css";
 type GuideProps = { lang: Lang; startLabel: string; onStart: () => void; onGuide: OpenGuide };
 type Area = RiasecKey | "all";
 export type DirectoryState = { query: string; area: Area; category?: string; scroll: number };
-
-// One situation, six different ways to join in. The examples use this app's
-// characters as illustrations. A single activity doesn't determine a code.
-const festival: Record<RiasecKey, { code: string; tc: [string, string]; en: [string, string] }> = {
-  R: {
-    code: "RCE",
-    tc: ["動手製作、操作工具，或在戶外活動。", "接好台上的咪高峰，逐支試音。"],
-    en: ["Building things, using tools or working outdoors.", "Set up the microphones and test each one."],
-  },
-  I: {
-    code: "IRC",
-    tc: ["觀察現象、提出問題，再找證據驗證想法。", "比較不同位置的音量，找出回音的來源。"],
-    en: ["Asking questions and testing ideas with evidence.", "Compare sound levels around the hall to find the echo."],
-  },
-  A: {
-    code: "ASE",
-    tc: ["用圖像、文字、音樂或表演表達想法。", "為開場表演寫一段旋律，跟同學合奏。"],
-    en: ["Expressing ideas through art, words, music or performance.", "Write a tune for the opening act and play it with friends."],
-  },
-  S: {
-    code: "SIA",
-    tc: ["聆聽、教導或陪伴別人，協助他們解決困難。", "陪首次上台的同學綵排，聽聽他擔心甚麼。"],
-    en: ["Listening, teaching or helping people through a problem.", "Help a nervous first-time performer rehearse."],
-  },
-  E: {
-    code: "EAI",
-    tc: ["提出主張、說服別人，帶領團隊達成目標。", "向學生會推介音樂會，爭取場地和資助。"],
-    en: ["Pitching ideas, persuading others and leading a team.", "Pitch the concert to the student union to secure a venue and funding."],
-  },
-  C: {
-    code: "CEA",
-    tc: ["整理資料、核對細節，按程序處理事情。", "編排出場次序，逐一核對表演時間。"],
-    en: ["Organising information, checking details and following a process.", "Draw up the running order and double-check every time slot."],
-  },
-};
 
 type GuideActions={onSelect:(code:string)=>void;onBrowse:(code:string)=>void};
 export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSelect, onBrowse }: GuideProps & GuideActions & {onArea: (key: RiasecKey) => void}) {
@@ -68,30 +37,16 @@ export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSe
         <button id="guide-start" type="button" className="guide-primary" onClick={onStart}>{startLabel}<ArrowRight size={17} aria-hidden="true"/></button>
       </div>
     </header>
-    <div className="guide-intro">
-      <h2>{tc?"代碼怎樣讀？":"How do I read a code?"}</h2>
-      <p>{tc?"霍蘭德用六類興趣描述人喜歡的活動和不同的工作環境。一個人可以同時喜歡幾類活動。把較感興趣的方向依次寫成字母，就會得到興趣代碼。":"Holland’s six interest areas describe activities people enjoy and the work environments they may want to explore. You can enjoy several areas. Write your strongest interests in order to form a code."}</p>
-      <button type="button" className="guide-link" onClick={()=>document.getElementById("try-code")?.focus()}>
-        {tc?"試組三個字母":"Try a three-letter code"}<ArrowRight size={16} aria-hidden="true"/>
-      </button>
-      <ResearchLink lang={lang}/>
-      <nav className="guide-further">
-        <a href={readingUrl(new URL(location.href),lang,"learn").href} target="_blank" rel="noopener noreferrer">{tc?"RIASEC 完整指南":"RIASEC handbook"} ↗</a>
-        <a href={readingUrl(new URL(location.href),lang,"blog").href} target="_blank" rel="noopener noreferrer">{tc?"生涯網誌":"Career blog"} ↗</a>
-      </nav>
-    </div>
     <div className="area-cards">
       {RIASEC_KEYS.map(letter => {
         const entry = festival[letter];
         const [description, example] = entry[lang];
         return <article key={letter} data-guide-area={letter} data-hue={letter}>
+          <ReadingScene scene={concertScenes[letter]} lang={lang}/>
           <div className="area-heading">
-            <div>
-              <b aria-hidden="true">{letter}</b>
-              <h2><span className="reader-only">{letter} </span>{interestLabels[letter][lang]}</h2>
-              {tc && <span lang="en">{interestLabels[letter].en}</span>}
-            </div>
-            <div aria-hidden="true"><PaperCharacter item={interestName(entry.code)!} lang={lang}/></div>
+            <b aria-hidden="true">{letter}</b>
+            <h2><span className="reader-only">{letter} </span>{interestLabels[letter][lang]}</h2>
+            {tc && <span lang="en">{interestLabels[letter].en}</span>}
           </div>
           <div className="area-example">
             <p>{description}</p>
@@ -103,6 +58,20 @@ export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSe
           </div>
         </article>;
       })}
+    </div>
+    <ReadingDownload lang={lang} poster/>
+    <div className="guide-intro">
+      <h2>{tc?"代碼怎樣讀？":"How do I read a code?"}</h2>
+      <p>{tc?"你可以同時喜歡幾個環節。把較感興趣的方向依次寫成字母，就會得到興趣代碼。":
+        "You can enjoy more than one part of the concert. Put the letters for your strongest interests in order to form a code."}</p>
+      <nav className="guide-further">
+        <button type="button" className="guide-link" onClick={()=>document.getElementById("try-code")?.focus()}>
+          {tc?"試組三個字母":"Try a three-letter code"}
+        </button>
+        <a href={readingUrl(new URL(location.href),lang,"learn").href} target="_blank" rel="noopener noreferrer">{tc?"RIASEC 完整指南":"RIASEC handbook"}</a>
+        <a href={readingUrl(new URL(location.href),lang,"blog").href} target="_blank" rel="noopener noreferrer">{tc?"生涯網誌":"Career blog"}</a>
+        <ResearchLink lang={lang}/>
+      </nav>
     </div>
     <div className="guide-example">
       <div className="guide-portrait"><PaperCharacter item={interestName("RCI")!} lang={lang}/></div>
@@ -119,24 +88,33 @@ export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSe
       </div>
     </div>
     <CodeWorkshop lang={lang} onSelect={onSelect} onBrowse={onBrowse}/>
-    <section className="guide-reading">
+    <section className="guide-reading guide-jobs">
       <h2>{tc?"從代碼到職業":"From codes to careers"}</h2>
       <article>
+        <ReadingScene scene={sourceScenes["02"]} lang={lang}/>
         <h3>{tc?"為何有些職業只有一兩個字母？":"Why do some jobs have shorter codes?"}</h3>
         <p>{tc?"職業卡沿用 O*NET 公布的一至三個主要興趣字母。即使代碼較短，仍有全部六項評分。例如代碼只有 IR，也可以比較這份工作的藝術型或社會型評分。":
           "The cards use the one to three leading letters published by O*NET. Even a job labelled IR has six ratings. You can still check its Artistic or Social rating."}</p>
       </article>
       <article>
+        <ReadingScene scene={sourceScenes["20"]} lang={lang}/>
         <h3>{tc?"如何按興趣搜尋？":"How do I search by interest?"}</h3>
         <p>{tc?"輸入 ARE 會先找到代碼完全相同的職業，然後按興趣次序列出相近職業。要找代碼有 R 但沒有 A 的職業，可輸入 R -A，或在篩選選單指定包含或排除的字母。":
           "Search for ARE to see exact codes first, then nearby interest patterns. Type R -A for a job code containing R anywhere but no A, or choose the letters in Filters."}</p>
+        <div className="guide-links">
+          {["ARE","R -A"].map(query=><button key={query} type="button" onClick={()=>onBrowse(query)}>
+            <Search size={16} aria-hidden="true"/>{tc?"搜尋 ":"Search "}{query}
+          </button>)}
+        </div>
       </article>
       <article>
+        <ReadingScene scene={sourceScenes["24"]} lang={lang}/>
         <h3>{tc?"我的相似度和角色清單有何分別？":"Why might my report differ from a character’s list?"}</h3>
         <p>{tc?"角色清單只用三個字母的次序。完整報告用你全部六項分數的高低分布，跟各職業的六項 O*NET 評分比較。百分比由本程式計算，不能預測入職機會、能力或滿意程度。":
           "A character supplies three letters in order. Your personal report compares the pattern of all six scores with each occupation’s six O*NET ratings. The app calculates the percentage. It cannot predict hiring, ability or satisfaction."}</p>
       </article>
       <article>
+        <ReadingScene scene={sourceScenes["30"]} lang={lang}/>
         <h3>{tc?"同分或沒有配對時怎麼辦？":"What if I get a tie or no match?"}</h3>
         <p>{tc?"同分時可比較幾個組合，在報告選擇最想試的活動。這只改變角色。若作答資料不足，請回看提示，想想你會喜歡哪項活動，毋須勉強選擇。":
           "Compare tied combinations and choose an activity to reveal a character. Your scores stay the same. If the answers give too little evidence, read the explanation in the report and revisit a few activities without forcing a choice."}</p>
@@ -144,9 +122,12 @@ export function InterestGuide({ lang, onGuide, onStart, startLabel, onArea, onSe
     </section>
     <section className="guide-reading" id="guide-ksao">
       <h2>{tc?"從興趣到練習 · KSAO":"From interests to practice · KSAO"}</h2>
-      <p className="guide-ksao-intro">{tc?
+      <div className="guide-ksao-intro">
+        <ReadingScene scene={sourceScenes["09"]} lang={lang}/>
+        <p>{tc?
         "例如你想為學校設計隊衫，可以用以下四個角度拆解工作。120 個角色各有一組練習，方便你由喜歡的活動開始，累積作品和經驗。":
         "Imagine designing a team shirt. These four questions break the job into things you can explore. Each of the 120 characters has its own exercises to help you build experience and collect examples of your work."}</p>
+      </div>
       {ksao.map((k,i)=><article key={k.letter}>
         <h3>{k.letter+" · "+k[lang]}</h3>
         <p><strong>{k.question[lang]}</strong> {(tc?[

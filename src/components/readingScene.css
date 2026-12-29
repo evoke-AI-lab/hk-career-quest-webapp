@@ -1,0 +1,2 @@
+.reading-art {display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#e7f1f4}
+@media print {.reading-art {break-inside:avoid}}

@@ -52,10 +52,12 @@ async function check(browser,lang,width) {
   try {
     await open("")
     await loc("#entry-start").waitFor()
+    assert.equal(await loc(".entry-reading img[data-scene]").count(),3)
     await fit()
     for(const k of "RIASEC"){
       await tap('.entry-six [data-interest="'+k+'"]')
       assert.equal(await loc("#entry-area-detail").getAttribute("data-interest"),k)
+      assert.equal(await loc("#entry-area-detail img[data-scene]").getAttribute("data-scene"),"concert-"+k.toLowerCase())
     }
     assert.doesNotMatch(await loc("#entry-blog").getAttribute("href"),/sample|profile|chapter/)
     await tap("#stage-adult")
@@ -156,12 +158,31 @@ async function check(browser,lang,width) {
     await loc("[data-download=png]").waitFor()
     assert.match(await loc("#studio-copy").inputValue(),tc?/圖鑑/:/gallery/)
     await page.keyboard.press("Escape")
+    await open("view=riasec")
+    await loc("#download-concert").waitFor()
+    const poster=await PDFDocument.load(await download("#download-concert","HK-Career-Quest-Concert-"+lang+".pdf"))
+    assert.equal(poster.getPageCount(),1)
+    assert.equal(poster.getPage(0).node.Resources().lookup(PDFName.of("XObject")).keys().length,6)
     await open("view=learn")
     await loc(".handbook").waitFor()
+    assert.equal(await loc(".handbook nav img[data-scene]").count(),6)
+    assert.deepEqual(await loc(".book-examples img").evaluateAll(els=>els.map(e=>e.dataset.actor)),["AES","EAS"])
     await fit()
+    const retryArt=new URL(base).protocol!=="file:"&&tc
+    let attempts=0
+    if(retryArt)await page.route("**/reading/source-29.webp*",route=>++attempts===1?route.abort():route.continue())
     const guide=await PDFDocument.load(await download("#download-handbook","HK-Career-Quest-RIASEC-"+lang+".pdf"))
-    assert.equal(guide.getPageCount(),10+articles.length+Math.ceil(sourceList.length/3))
+    if(retryArt){
+      assert.equal(attempts,2)
+      await page.unroute("**/reading/source-29.webp*")
+    }
+    assert.equal(guide.getPageCount(),10+articles.length+Math.ceil(sourceList.length/2))
     assert.ok(guide.getTitle().includes("RIASEC"))
+    const imageCount=p=>p.node.Resources().lookup(PDFName.of("XObject")).keys().length
+    assert.equal(imageCount(guide.getPage(0)),1)
+    for(const i of [3,4])assert.equal(imageCount(guide.getPage(i)),3)
+    for(const pg of guide.getPages().slice(10,10+articles.length))assert.equal(imageCount(pg),1)
+    for(const pg of guide.getPages().slice(10+articles.length))assert.equal(imageCount(pg),2)
     assert.equal(guide.getPage(0).node.Annots().size(),8+articles.length)
     const sourceLinks=guide.getPages().slice(10+articles.length).flatMap(p=>{
       const annotations=p.node.Annots()
@@ -172,6 +193,9 @@ async function check(browser,lang,width) {
     for(const k of "RIASEC"){
       await tap('.book-dial button[data-interest="'+k+'"]')
       await loc("#book-theme-"+k+":visible").waitFor()
+      const active=loc(".book-hex img")
+      assert.equal(await active.getAttribute("data-scene"),"concert-"+k.toLowerCase())
+      await active.evaluate(el=>{el.loading="eager";return el.decode()})
     }
     await tap(".read-nav button")
     assert.equal(await page.getAttribute("html","lang"),tc?"en":"zh-HK")
@@ -183,6 +207,11 @@ async function check(browser,lang,width) {
       await open("view=blog&article="+a.slug)
       await loc(".read-essay").waitFor()
       assert.equal(await loc("h1").innerText(),a[lang].title)
+      const cover=loc(".read-essay .read-cover img")
+      assert.equal(await cover.getAttribute("data-scene"),"blog-"+a.slug)
+      assert.equal(await cover.getAttribute("data-actor"),a.code)
+      await cover.evaluate(el=>el.decode())
+      assert.equal(await loc(".read-evidence img[data-scene]").count(),a.sources.length)
       assert.equal(await loc(".read-evidence li a").count(),a.sources.length)
       await fit()
     }

@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Compass, House, LibraryBig } from "lucide-react";
 import { articles, type Article } from "../engine/practiceArticles.ts";
 import { sourceList } from "../engine/practiceSources.ts";
-import { combinations } from "../engine/interestNames.copy.ts";
+import { articleScenes, sourceScenes } from "../engine/readingScenes.ts";
 import { readingUrl, sampleUrl } from "../utils/entrance.ts";
 import { libraryUrl } from "../utils/references.ts";
-import { PaperFigure } from "./PaperFigure.tsx";
+import { ReadingScene } from "./ReadingScene.tsx";
 import { PortalBar } from "./PortalBar.tsx";
 import { Handbook } from "./Handbook.tsx";
 import { ReadingDownload } from "./ReadingDownload.tsx";
@@ -15,10 +15,9 @@ import "./readingRoom.css";
 function articleLink(lang:Lang,slug?:string) {
   return readingUrl(new URL(location.href),lang,"blog",slug).href;
 }
-function Cover({article}:{article:Article}) {
-  const character=combinations.find(item=>item.code===article.code)!;
-  return <span className="read-cover" data-interest={article.code[0]} aria-hidden="true">
-    <PaperFigure item={character} alt="" lazy/>
+function Cover({article,lang,priority=false}:{article:Article;lang:Lang;priority?:boolean}) {
+  return <span className="read-cover">
+    <ReadingScene scene={articleScenes[article.slug]} lang={lang} priority={priority}/>
     <b>{article.code}</b>
   </span>;
 }
@@ -35,7 +34,7 @@ function ArticleIndex({lang}:{lang:Lang}) {
     <ReadingDownload lang={lang}/>
     <div className="read-index">
       {articles.map(a=><a key={a.slug} href={articleLink(lang,a.slug)} data-article={a.slug}>
-        <Cover article={a}/>
+        <Cover article={a} lang={lang} priority={a===articles[0]}/>
         <div>
           <span className="read-tag">{a[lang].category}</span>
           <h2>{a[lang].title}</h2>
@@ -54,7 +53,7 @@ function Essay({article,lang}:{article:Article;lang:Lang}) {
   return <article className="read-essay" data-article={article.slug}>
     <a className="read-back" href={articleLink(lang)}><ArrowLeft size={17} aria-hidden="true"/>{tc?"所有文章":"All articles"}</a>
     <header className="read-heading">
-      <Cover article={article}/>
+      <Cover article={article} lang={lang} priority/>
       <div>
         <p className="read-tag">{text.category} · {tc?"生涯網誌":"Career blog"}</p>
         <h1>{text.title}</h1>
@@ -74,7 +73,10 @@ function Essay({article,lang}:{article:Article;lang:Lang}) {
         {article.sources.map(id=>{
           const source=sourceList.find(r=>r.id===id)!;
           return <li key={id}><a href={source.url} target="_blank" rel="noopener noreferrer">
-            <b>{id}</b><span>{source.title}<small>{source.venue}</small></span>
+            <span className="evidence-picture" aria-hidden="true">
+              <ReadingScene scene={sourceScenes[id]} lang={lang}/>
+              <b>{id}</b>
+            </span><span>{source.title}<small>{source.venue}</small></span>
             <ArrowUpRight size={17} aria-hidden="true"/></a></li>;
         })}
       </ol>
@@ -82,7 +84,8 @@ function Essay({article,lang}:{article:Article;lang:Lang}) {
         <LibraryBig aria-hidden="true" size={19}/>{tc?"查閱來源的用途及限制":"See source notes and limitations"}</a>
     </section>
     <a className="read-next" href={articleLink(lang,next.slug)}>
-      <small>{tc?"下一篇":"Read next"}</small>{next[lang].title} <ArrowRight size={20} aria-hidden="true"/>
+      <ReadingScene scene={articleScenes[next.slug]} lang={lang}/>
+      <span><small>{tc?"下一篇":"Read next"}</small>{next[lang].title}</span>
     </a>
   </article>;
 }
