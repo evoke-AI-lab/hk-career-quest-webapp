@@ -5,6 +5,7 @@ const { mkdirSync,readFileSync }=require("node:fs")
 const { join }=require("node:path")
 const { pathToFileURL }=require("node:url")
 const { PDFDocument,PDFName }=require("pdf-lib")
+const { activityAt }=require("./quizControls.cjs")
 const { individualItems }=require("../../src/engine/individualRatings.ts")
 const { articles }=require("../../src/engine/practiceArticles.ts")
 const { sourceList }=require("../../src/engine/practiceSources.ts")
@@ -72,7 +73,8 @@ async function check(browser,lang,width) {
     await tap("#quiz-prev-btn")
     await loc('#activity-0-6[aria-pressed=true]').waitFor()
     const ratings={I:6,A:5,S:4,E:2,R:1,C:0}
-    for(const [i,item] of individualItems.entries()){
+    for(let i=0;i<individualItems.length;i++){
+      const item=await activityAt(page,i,lang)
       await tap("#activity-"+i+"-"+ratings[item.dim])
     }
     await tap("#quiz-skip-preferences")

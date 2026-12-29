@@ -18,11 +18,11 @@ import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
 import { careerStep, skillAreas, stageLabel, verbs } from "../engine/pathways.ts";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
-import { individualItems, rated } from "../engine/individualRatings.ts";
-import { warmUps, interestScale, roundRobin } from "../engine/choiceBank.ts";
-import { followUps, visiblePair } from "../engine/choiceScoring.ts";
+import { rated } from "../engine/individualRatings.ts";
+import { interestScale } from "../engine/choiceBank.ts";
+import { visiblePair } from "../engine/choiceScoring.ts";
 import type { CareerCard } from "../types/career.ts";
-import { STYLE_SLIDERS } from "../engine/aiEngine.ts";
+import { journeyFor } from "../engine/quizJourney.ts";
 
 const navy="#163451", teal="#09685f", muted="#456078", pale="#eff5f9", mint="#e0f4ee", cream="#fff9ed", white="#ffffff";
 const w=595.28,h=841.89,pad=35,inside=w-2*pad;
@@ -335,10 +335,11 @@ export async function reportPdf(report:ReportProps) {
   }
   paragraph(copy("第 "+firstPage(6)+" 至 "+firstPage(8)+" 頁有 KSAO 發展方向、學習及工作建議和研究資料庫。第 "+firstPage(9)+" 頁起列出全部 "+jobs.length+" 個職業和各自的 O*NET 六項興趣評分。","See pages "+firstPage(6)+"–"+firstPage(8)+" for KSAO development, study and career guidance and sources. All "+jobs.length+" careers with six O*NET interest ratings start on page "+firstPage(9)+"."),pad,753,inside,36,10.5,teal);
 
+  const {questions, pairs, styles} = journeyFor(quiz);
   sheet(section(4)+method,copy("我的活動紀錄","My activity record"));
   if(direct) {
     text(copy("1  很不喜歡     /     4  一般     /     7  很喜歡     /     —  略過","1  Dislike a lot    /    4  Neutral    /    7  Like a lot    /    —  Skipped"),pad,110,11,teal);
-    individualItems.forEach((q,i)=>{
+    questions.forEach((q,i)=>{
       const y=126+i*21.5;
       const v=quiz.riasecAnswers[q.id];
       if(i%2===0) box(pad,y,inside,21.5,pale);
@@ -349,7 +350,7 @@ export async function reportPdf(report:ReportProps) {
     });
   } else if (hybrid) {
     text(copy("暖身活動  /  每個方向各一題","Warm-ups  /  One per interest"),pad,113,12.3,teal);
-    for (const [i,q] of warmUps.entries()) {
+    for (const [i,q] of questions.entries()) {
       const y=124+23*i;
       const r=hybrid.areas[q.dim];
       box(pad,y,inside,21,i%2?pale:cream);
@@ -359,8 +360,7 @@ export async function reportPdf(report:ReportProps) {
     }
     text(copy("圖像配對  /  已選活動","Picture pairs  /  Activities chosen"),pad,287,12.3,teal);
     text(copy("兩項一樣 ","Equal ")+hybrid.equal+"    /    "+copy("略過 ","Skipped ")+hybrid.skipped,w-pad,287,10,muted,184,"right");
-    const scenes=[...roundRobin,...followUps(quiz)];
-    scenes.forEach((scene,i)=>{
+    pairs.forEach((scene,i)=>{
       const y=303+i*23.7;
       const answer=quiz.pairs?.[scene.id];
       const [a,b]=visiblePair(scene,quiz.mirror);
@@ -393,11 +393,14 @@ export async function reportPdf(report:ReportProps) {
   record(copy("選修科目","Electives"),report.data.electives.filter(o=>quiz.electives.includes(o.id)).map(o=>o[lang]));
   record(copy("想探索","Explore"),result.detectedInterests.map(d=>d[lang]));
   record(copy("想避開","Avoid"),result.detectedAvoidances.map(d=>d[lang]));
-  const styleLabels=tc?["電腦工作","與人交流","構思新方法","分析數據"]:["Computer work","People contact","Inventing methods","Data analysis"];
-  STYLE_SLIDERS.forEach(({id},i)=>{
+  const styleLabels={
+    handsDigital:copy("電腦工作","Computer work"), soloPeople:copy("與人交流","People contact"),
+    structCreative:copy("構思新方法","Inventing methods"), fastAcademic:copy("分析數據","Data analysis"),
+  };
+  styles.forEach(({id})=>{
     if(!quiz.answeredPreferences?.includes(id)) return;
     const v=quiz.sliders[id];
-    record(styleLabels[i],[v<=33?copy("少量","A little"):v>=67?copy("大量","A lot"):copy("沒有偏好","No preference")]);
+    record(styleLabels[id],[v<=33?copy("少量","A little"):v>=67?copy("大量","A lot"):copy("沒有偏好","No preference")]);
   });
   panel(pad,228,inside,100,copy("自選資料  /  不影響興趣相似度","Optional preferences  /  Excluded from similarity"),
     extras.length ? extras.join("     /     ") : copy("這份報告沒有額外偏好紀錄。你可以另行考慮喜歡的工作環境或想學的技能。","No additional preferences recorded. Consider which work setting you would enjoy or which skills you want to learn."));

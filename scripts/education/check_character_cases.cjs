@@ -3,6 +3,8 @@
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const { mkdirSync } = require("node:fs");
+const { activityAt, stylePages } = require("./quizControls.cjs");
+const { warmUps } = require("../../src/engine/choiceBank.ts");
 const { cases, replay } = require("./characterCases.cjs");
 const { interestName } = require("../../src/engine/interestNames.ts");
 const { chromium, webkit } = require("playwright");
@@ -14,7 +16,7 @@ if (shots) mkdirSync(shots,{ recursive:true });
 
 async function check(browser,c,lang) {
   const tc = lang === "tc";
-  const { quiz, ratings, steps } = replay(c);
+  const { quiz, steps } = replay(c);
   const code = c.id === "mixed" ? (baseline ? "" : "RSC") : c.reason ? "" : c.id;
   const page = await browser.newPage({ viewport:{width:390,height:844}, hasTouch:true, isMobile:true,
     reducedMotion: c.id === "mixed" ? "no-preference" : "reduce" });
@@ -54,15 +56,22 @@ async function check(browser,c,lang) {
   try {
     const url = new URL(base);
     url.search = new URLSearchParams({view:"quiz",lang});
-    // Fix only the screen orientation in this isolated synthetic browser.
+    // Make the side assignment and shuffle reproducible in this synthetic browser.
     await page.addInitScript(mirror => { Math.random = () => mirror ? .25 : .75; }, quiz.mirror);
     await page.goto(url.href);
     if (!baseline) await tap("#quiz-mode-hybrid");
     await tap("#stage-"+c.stage);
     await next("#hero-start-quiz-btn");
-    for (const [i,value] of ratings.entries()) await next("#activity-"+i+"-"+value);
-    for (const {scene,button} of steps) {
+    for (let i=0;i<warmUps.length;i++) {
+      const item = baseline ? warmUps[i] : await activityAt(page,i,lang,warmUps);
+      await next("#activity-"+i+"-"+quiz.riasecAnswers[item.id]);
+    }
+    const remaining=steps.slice();
+    while (remaining.length) {
       const shown = await page.locator(".action-text span").allTextContents();
+      const at=remaining.findIndex(({scene})=>(quiz.mirror ? scene.b : scene.a)[lang]===shown[0]);
+      assert.ok(at>=0,"Unexpected or repeated pair");
+      const [{scene,button}]=remaining.splice(at,1);
       const expected = (quiz.mirror ? [scene.b,scene.a] : [scene.a,scene.b]).map(t=>t[lang]);
       assert.deepEqual(shown,expected,c.id+" "+scene.id);
       if (!baseline) {
@@ -72,7 +81,7 @@ async function check(browser,c,lang) {
       await next(button===5?"#pair-unsure":"#prefer-"+(button+1));
     }
     if (c.style) {
-      for (const id of ["handsDigital","soloPeople","structCreative","fastAcademic"]) await next("#quiz-style-"+id+"-2");
+      for await (const id of stylePages(page)) await next("#quiz-style-"+id+"-2");
       await tap("#view-story");
     } else await tap("#quiz-skip-preferences");
     await page.locator('[data-chapter="1"]').waitFor();

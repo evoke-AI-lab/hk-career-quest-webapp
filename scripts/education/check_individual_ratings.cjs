@@ -5,6 +5,7 @@ const { mkdirSync } = require("node:fs");
 const pw = require("playwright");
 const engine = pw[process.env.BROWSER || "chromium"];
 const data = require("../../src/data/careers_oss.json");
+const { activityAt } = require("./quizControls.cjs");
 const { individualItems } = require("../../src/engine/individualRatings.ts");
 const base = process.env.CARD_APP_URL || pathToFileURL("dist-single/index.html").href;
 const shots = process.env.RATING_SHOTS;
@@ -110,9 +111,12 @@ async function run(browser,{lang,width,height,type,stage}) {
     const ratings={R:0,I:6,A:5,S:type==="tie"?5:3,E:2,C:1};
     const captions=tc ? ["很不喜歡","不喜歡","有點不喜歡","一般","有點喜歡","喜歡","很喜歡"]
       : ["Dislike a lot","Dislike","Slightly dislike","Neutral","Slightly like","Like","Like a lot"];
-    for (const [i,item] of individualItems.entries()) {
+    const seen=[];
+    for (let i=0;i<individualItems.length;i++) {
+      const item=await activityAt(page,i,lang);
+      assert.ok(!seen.includes(item),"repeated activity "+item.id);
+      seen.push(item);
       const q="#activity-"+i+"-";
-      await loc(q+"0").waitFor();
       assert.equal(await loc(".choice-scale,.choice-stage").count(),0);
       assert.ok((await loc("#quest-prompt").innerText()).includes(item[lang]),"question "+i);
       const options=await loc(".feeling").evaluateAll(nodes=>nodes.map(n=>[
@@ -146,8 +150,11 @@ async function run(browser,{lang,width,height,type,stage}) {
       if (i===4 && type==="audit") {
         await tap("#quiz-pause-btn"); await tap("#hero-start-quiz-btn"); await loc(q+"0").waitFor();
         await tap("#quiz-prev-btn");
-        assert.equal(await loc("#activity-3-0").getAttribute("aria-pressed"),"true");
-        await advance("#activity-3-0");
+        assert.equal(await activityAt(page,3,lang),seen[3]);
+        const previous="#activity-3-"+ratings[seen[3].dim];
+        assert.equal(await loc(previous).getAttribute("aria-pressed"),"true");
+        await advance(previous);
+        assert.equal(await activityAt(page,4,lang),item);
       }
       if (phone) {
         const fit=await loc(".feelings").evaluate(el=>[document.documentElement.scrollWidth-innerWidth,el.getBoundingClientRect().bottom-innerHeight]);
@@ -161,7 +168,7 @@ async function run(browser,{lang,width,height,type,stage}) {
         await loc(".journey-column:not([data-busy])").waitFor();
       } else await advance(q+value);
     }
-    await loc("#quiz-style-handsDigital-0").waitFor();
+    await loc(".journey-preference").waitFor();
     await inspect("preferences");
     await tap("#quiz-skip-preferences");
     await loc('[data-chapter="1"]').waitFor();
@@ -295,8 +302,10 @@ async function run(browser,{lang,width,height,type,stage}) {
       await tap("#interest-I summary");
     }
     await tap("#interest-I .rating-record li:first-child button");
-    await loc("#activity-0-6[aria-pressed=true]").waitFor();
-    await advance("#activity-0-3");
+    const firstI=seen.findIndex(q=>q.dim==="I");
+    assert.equal(await activityAt(page,firstI,lang),seen[firstI]);
+    await loc("#activity-"+firstI+"-6[aria-pressed=true]").waitFor();
+    await advance("#activity-"+firstI+"-3");
     await tap(".edit-jumps button:last-child");
     await tap("#story-skip");
     await verifySix({...scores,I:90});

@@ -209,13 +209,13 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
     window.scrollTo({top:0,behavior:"instant"});
     current.current?.querySelector<HTMLElement>(coreComplete?"#activity-complete":"#quest-prompt")?.focus({preventScroll:true});
   },[step,quiz.reviewReturn,coreComplete]);
+  const upcoming = step < firstChoice-1 ? activityPictures[questions[index+1].id]
+    : pairs[step+1-firstChoice]?.a.art;
   useEffect(()=>{
-    const upcoming = step < firstChoice-1 ? activityPictures[questions[index+1].id]
-      : pairs[step+1-firstChoice]?.a.art;
     if (upcoming) {
       new Image().src = upcoming.includes("/") ? getActivityArtSrc(upcoming) : getArtProps(upcoming).src;
     }
-  },[step,firstChoice,index,questions,pairs]);
+  },[upcoming]);
 
   const answer = (v: number) => {
     const next = { ...quiz, riasecAnswers:{...quiz.riasecAnswers,[item.id]:v},
@@ -323,7 +323,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
             <button id="add-context" type="button" onClick={()=>go(quiz,firstOptional)}>
               {afterSchool ? tc ? "選填強項和技能" : "Add strengths and skills" : tc ? "選填強項和學習興趣" : "Add strengths and study interests"}
             </button>
-          </div> : <QuizPreferences page={preference} data={data} lang={lang} quiz={quiz} onUpdate={update} onAdvance={next => advance({
+          </div> : <QuizPreferences page={preference} firstStyle={phase==="style" && index===0} data={data} lang={lang} quiz={quiz} onUpdate={update} onAdvance={next => advance({
             ...next, answeredPreferences: [...new Set([...(next.answeredPreferences ?? []), preference])],
           })} onFinish={()=>finish()}/>}
         </div>
@@ -361,7 +361,8 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
 export function QuizCompass(props: QuizCompassProps) {
   if(props.aiResult) return <CareerReport {...props} aiResult={props.aiResult}/>;
   if (props.quiz.practice) return <Practice lang={props.lang} onClose={start=>{
-    props.onChangeQuiz({...props.quiz,practice:false,step:start?1:0,mirror:Math.random()<.5});
+    const next = {...props.quiz, practice:false, step:0};
+    props.onChangeQuiz(start ? quickStart(next) : next);
   }}/>;
   return props.quiz.step===0 ? <FirstPage {...props}/> : <OneAtATime {...props}/>;
 }

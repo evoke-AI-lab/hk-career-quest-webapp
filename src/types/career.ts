@@ -204,6 +204,8 @@ export interface QuizInput {
   step: number;
   /** In-memory navigation only. These fields never affect matching. */
   resumeAt?: number;
+  /** Drawn once on a fresh start. Navigation and answer edits keep the same display order. */
+  questionSeed?: number;
   /** After checking a single rating, return here without replaying intervening questions. */
   reviewReturn?: number;
   editing?: boolean;

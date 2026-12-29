@@ -38,6 +38,8 @@ Download the personal PDF from the story or the top of the full report before re
 
 ## Choose a question format
 
+Each new attempt shuffles the activities and work preferences. Every six individual ratings cover all six interests, as do every three core picture pairs. The app selects follow-ups from your answers before shuffling them. Going back, switching languages, pausing or editing an answer keeps the order in this tab. The activity record in the PDF follows that order too. Your answers and the order are lost on reload.
+
 Open `?view=quiz&stage=adult&lang=en` for **Individual ratings**. Rate each of 30 original activities independently. Each interest has five questions. Choose from 1 (Dislike a lot) to 7 (Like a lot). A 4 (Neutral) counts towards the average. Skips are excluded. Open any interest in the report to check or change its ratings. If interests tie, choosing a character leaves the career percentages unchanged.
 
 Open `?sample=creative&format=ratings&stage=adult&chapter=report&lang=en` for a worked example. Use `lang=tc` for Traditional Chinese. The report’s link to the other format opens a new tab without sharing the answers. Keep the first tab open to compare results. The app holds your answers only in that tab’s memory.

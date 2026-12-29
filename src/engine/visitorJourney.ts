@@ -1,5 +1,5 @@
 import type { Lang, QuizInput } from "../types/career.ts";
-import { individualItems, SKIP_RATING } from "./individualRatings.ts";
+import { SKIP_RATING } from "./individualRatings.ts";
 import { journeyFor } from "./quizJourney.ts";
 
 // Use the same adaptive route that renders the activity, even after returning home.
@@ -27,7 +27,7 @@ export type Checkpoint = ReturnType<typeof checkpoint>;
 // and must continue to go through onRoute when answers change.
 export function reviewItems(quiz: QuizInput) {
   if (quiz.mode!=="ratings") return [];
-  return individualItems.flatMap((item,i)=>{
+  return journeyFor(quiz).questions.flatMap((item,i)=>{
     const value=quiz.riasecAnswers[item.id];
     return value===undefined ? [] : [{ item, position:i+1, value }];
   });

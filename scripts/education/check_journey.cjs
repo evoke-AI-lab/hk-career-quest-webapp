@@ -2,6 +2,7 @@
 // external requests, or private accounts are needed to complete this test.
 const assert = require("node:assert/strict");
 const { chromium, webkit } = require("playwright");
+const {stylePages} = require("./quizControls.cjs");
 const {roundRobin, newScenes} = require("../../src/engine/choiceBank.ts");
 const base = process.env.CARD_APP_URL || "http://127.0.0.1:3651/";
 const output = process.env.QUIZ_SHOTS;
@@ -151,7 +152,7 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
     assert.equal(await phase(),"style");
     if(kind==="skip") await pick("#quiz-skip-preferences");
     else {
-      for(const key of ["handsDigital","soloPeople","structCreative","fastAcademic"]){
+      for await(const key of stylePages(page)){
         await neutral();
         assert.equal(await page.locator(".preference-option[aria-pressed=true]").count(),0);
         await fits(".preference-options");

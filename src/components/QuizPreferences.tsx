@@ -7,7 +7,7 @@ import type { CareerDataset, Lang, QuizInput, TrackPref } from "../types/career.
 
 type Option = { id: string; name: string; selected: boolean; disabled?: boolean; icon?: typeof Check; choose: () => void };
 type Props = {
-  page: PreferencePage; data: CareerDataset; lang: Lang; quiz: QuizInput;
+  page: PreferencePage; firstStyle: boolean; data: CareerDataset; lang: Lang; quiz: QuizInput;
   onUpdate: (quiz: QuizInput) => void;
   onAdvance: (quiz: QuizInput) => void;
   onFinish: () => void;
@@ -18,7 +18,7 @@ function toggle<T>(items: T[], id: T) {
 }
 
 const strengthSymbols = { R: ToolCase, I: Search, A: PenTool, S: HandHeart, E: MessagesSquare, C: ListChecks };
-export function QuizPreferences({page, data, lang, quiz, onUpdate, onAdvance, onFinish}: Props) {
+export function QuizPreferences({page, firstStyle, data, lang, quiz, onUpdate, onAdvance, onFinish}: Props) {
   const tc = lang === "tc";
   const hint = useId();
   const skills = quiz.skillFocus ?? [];
@@ -107,7 +107,7 @@ export function QuizPreferences({page, data, lang, quiz, onUpdate, onAdvance, on
         structCreative: ["Imagine you know the usual method and can try another.", "假設你已熟悉原有做法，也有機會嘗試新方法。"],
         fastAcademic: ["Imagine looking for patterns in a chart, with help if needed.", "例如從圖表找出規律，有需要時可以請人指導。"],
       };
-      instruction = page==="handsDigital"
+      instruction = firstStyle
         ? (tc ? "這四題可略過，不影響興趣相似度。" : "These four optional questions won’t affect your match scores.")
         : hints[page][tc ? 1 : 0];
       const names = tc ? ["少量", "沒有偏好", "大量"] : ["A little", "No preference", "A lot"];

@@ -33,7 +33,8 @@ test("leaving during the feedback animation keeps the accepted tap and the next 
   const quiz=quickStart(createDefaultQuizInput("ratings"))
   assert.equal(hasWork(quiz),false)
   assert.equal(leaveQuiz(quiz).resumeAt,undefined)
-  const tapped={...quiz,riasecAnswers:{"rate-I1":0},resumeAt:2}
+  const first = journeyFor(quiz).questions[0].id
+  const tapped={...quiz,riasecAnswers:{[first]:0},resumeAt:2}
   assert.equal(hasWork(tapped),true)
   assert.equal(leaveQuiz({...tapped,resumeAt:undefined}).resumeAt,1)
   const paused=pauseQuiz(tapped)
@@ -41,7 +42,7 @@ test("leaving during the feedback animation keeps the accepted tap and the next 
   assert.equal(checkpoint(paused,"tc").total,30)
   assert.equal(checkpoint(paused,"en").done,1)
   assert.equal(quickStart(paused).step,2)
-  assert.equal(quickStart(paused).riasecAnswers["rate-I1"],0)
+  assert.equal(quickStart(paused).riasecAnswers[first],0)
   assert.equal(pauseQuiz(paused),paused)
   assert.equal(pauseQuiz({...quiz,practice:true}).resumeAt,undefined)
   assert.equal(pauseQuiz(quiz).resumeAt,1)
