@@ -1,6 +1,7 @@
 // Exercise a new visitor's whole session, using synthetic clicks in a fresh context.
 const assert = require("node:assert/strict");
 const {pathToFileURL} = require("node:url");
+const {activityAt} = require("./quizControls.cjs");
 const {individualItems} = require("../../src/engine/individualRatings.ts");
 const engine = require("playwright")[process.env.BROWSER || "chromium"];
 const base = process.env.CARD_APP_URL || pathToFileURL("dist-single/index.html").href;
@@ -56,24 +57,29 @@ async function check(browser, lang, width, height) {
     await loc("#activity-0-0").waitFor();
     const wouldWarn=()=>page.evaluate(()=>!window.dispatchEvent(new Event("beforeunload",{cancelable:true})));
     assert.equal(await wouldWarn(),false);
+    const skipped=await activityAt(page,0,lang);
     await tap("#rate-skip");
     const levels={I:6,A:5,S:4,E:2,R:1,C:0};
-    const rate=i=>tap("#activity-"+i+"-"+levels[individualItems[i].dim]);
+    const rate=async i=>tap("#activity-"+i+"-"+levels[(await activityAt(page,i,lang)).dim]);
+    const second=await activityAt(page,1,lang);
     await rate(1);
     await loc("#activity-2-0").waitFor();
+    const third=await activityAt(page,2,lang);
     assert.equal(await wouldWarn(),true,"Warn on refresh when real answers would be lost");
     await tap("#quiz-pause-btn");
     await tap("#review-answers");
-    assert.equal(await loc("[data-review-position]").count(),2);
+    assert.deepEqual(await loc("[data-review-position] strong").allTextContents(),[skipped[lang],second[lang]]);
     await tap("#review-skipped");
     assert.equal(await loc("[data-review-position]").count(),1);
     await tap("[data-review-position='1']");
+    assert.equal(await activityAt(page,0,lang),skipped);
     await rate(0);
-    await loc("#activity-2-0").waitFor();
+    assert.equal(await activityAt(page,2,lang),third);
     await tap("#app-home");
     await loc("#view-home[data-state=paused]").waitFor();
     await tap("#entry-review");
     await tap("#hero-start-quiz-btn");
+    assert.equal(await activityAt(page,2,lang),third);
     for(let i=2;i<individualItems.length;i++) await rate(i);
     await tap("#quiz-full-report");
     await loc("#report-cover-title").waitFor();
@@ -141,6 +147,46 @@ async function check(browser, lang, width, height) {
     console.log("PASS",engine.name(),lang,width,"first visit, review, resume, choose, compare, return, story and sample isolation");
   } finally { if(!page.isClosed())await page.close(); }
 }
+async function checkNewOrder(browser) {
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+    reducedMotion:"reduce",serviceWorkers:"block"});
+  const tap=selector=>page.locator(selector).tap();
+  try {
+    const url=new URL(base);
+    url.search=new URLSearchParams({view:"quiz",lang:"tc"});
+    await page.goto(url.href,{waitUntil:"domcontentloaded"});
+    const round=async seed=>{
+      // Fixed draws for two genuine starts. Avoid a probabilistic comparison.
+      await page.evaluate(value=>{Math.random=()=>value;},seed);
+      await tap("#hero-start-quiz-btn");
+      const items=[];
+      for(let i=0;i<6;i++) {
+        const item=await activityAt(page,i,"tc");
+        items.push(item);
+        assert.equal(await page.locator(".feeling[aria-pressed=true]").count(),0);
+        if(i===2) {
+          await tap("#topbar-lang-btn");
+          assert.equal(await activityAt(page,i,"en"),item);
+          await tap("#topbar-lang-btn");
+          assert.equal(await activityAt(page,i,"tc"),item);
+        }
+        await tap("#activity-"+i+"-4");
+      }
+      await page.locator("#activity-6-0").waitFor();
+      assert.equal(new Set(items.map(item=>item.dim)).size,6);
+      return items.map(item=>item.id);
+    };
+    const first=await round(.125);
+    await tap("#quiz-pause-btn");
+    await tap(".start-secondary button:last-child");
+    await tap(".launch-reset button:last-child");
+    const second=await round(.817);
+    assert.notDeepEqual(first,second);
+    assert.doesNotMatch(page.url(),/questionSeed|rate-/);
+    console.log("PASS",engine.name(),"new order after restarting, same activity across languages");
+  } finally {await page.close();}
+}
+
 async function checkLandscape(browser,lang) {
   const page=await browser.newPage({viewport:{width:568,height:320},isMobile:true,hasTouch:true,
     reducedMotion:"reduce",serviceWorkers:"block"});
@@ -174,6 +220,7 @@ async function checkLandscape(browser,lang) {
 (async()=>{
   const browser=await engine.launch({executablePath:process.env.TEST_BROWSER_PATH||undefined});
   try {
+    await checkNewOrder(browser);
     for(const lang of ["tc","en"])await checkLandscape(browser,lang);
     for(const viewport of [["tc",390,844],["en",1280,800],["en",320,568]])await check(browser,...viewport);
   }finally{await browser.close();}

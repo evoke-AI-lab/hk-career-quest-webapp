@@ -2,6 +2,7 @@ import { individualItems } from "./individualRatings.ts";
 import { roundRobin, warmUps } from "./choiceBank.ts";
 import { followUps } from "./choiceScoring.ts";
 import { computeAdaptiveDuels, getActiveQuizItems, hasMiniIp, STYLE_SLIDERS } from "./aiEngine.ts";
+import { questionOrder } from "./questionOrder.ts";
 import { pastSchool } from "./pathways.ts";
 import type { QuizInput, SliderPrefs } from "../types/career.ts";
 
@@ -10,12 +11,12 @@ import type { QuizInput, SliderPrefs } from "../types/career.ts";
 export type PreferencePage = "year" | "strengths" | "skills" | "subjects" | "route" | "note" | keyof SliderPrefs;
 
 export function journeyFor(quiz: QuizInput) {
-  const questions = getActiveQuizItems(quiz.mode);
   const adapted = hasMiniIp && quiz.mode === "minip30";
   const hybrid = !adapted && quiz.mode !== "ratings";
   const legacy = adapted ? computeAdaptiveDuels(quiz.mode, quiz.riasecAnswers) : [];
   const extra = hybrid ? followUps(quiz) : [];
-  const pairs = hybrid ? [...roundRobin, ...extra] : [];
+  const {questions, pairs, styles} = questionOrder(adapted ? undefined : quiz.questionSeed,
+    getActiveQuizItems(quiz.mode), hybrid ? roundRobin : [], extra, STYLE_SLIDERS);
   const firstChoice = questions.length + 1;
   const firstMissing = pairs.findIndex(p => quiz.pairs?.[p.id] == null);
   const pendingPairStep = firstMissing < 0 ? null : firstChoice + firstMissing;
@@ -39,8 +40,8 @@ export function journeyFor(quiz: QuizInput) {
   const section = sections.findIndex(item => step < item.start + item.count);
   const {phase, start, count} = sections[section];
   const index = step - start;
-  const preference: PreferencePage = phase === "style" ? STYLE_SLIDERS[index].id : optional[index];
-  return { step, phase, index, count, questions, legacy, pairs, preference, firstChoice,
+  const preference: PreferencePage = phase === "style" ? styles[index].id : optional[index];
+  return { step, phase, index, count, questions, legacy, pairs, styles, preference, firstChoice,
     firstPreference, firstOptional, firstExtra, pendingPairStep, end, section, sections };
 }
 

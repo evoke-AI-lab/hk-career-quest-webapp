@@ -1,13 +1,14 @@
 import type { Lang, RiasecKey } from "../types/career.ts";
 import type { ReportProps } from "./CareerStory.tsx";
-import { individualItems, MAX_RATING, rated, ratingScale } from "../engine/individualRatings.ts";
+import { journeyFor } from "../engine/quizJourney.ts";
+import { MAX_RATING, rated, ratingScale } from "../engine/individualRatings.ts";
 
 export function RatingRecord({report,area}: {report:ReportProps; area:RiasecKey}) {
   const {lang,quiz,aiResult,onEditAnswers}=report;
   const {count,sum}=aiResult.individual!.areas[area];
   const tc = lang==="tc";
   return <div className="rating-record" data-area={area}>
-    <ul>{individualItems.map((item,i)=>{
+    <ul>{journeyFor(quiz).questions.map((item,i)=>{
       if (item.dim!==area) return null;
       const v=quiz.riasecAnswers[item.id];
       const edit=tc ? "修改" : "Edit";

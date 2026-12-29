@@ -327,8 +327,9 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const restartTest = () => {
-    setQuiz(changeStage(createDefaultQuizInput(quiz.mode), quiz.form));
+  const resetTest = (start: boolean) => {
+    const blank = changeStage(createDefaultQuizInput(quiz.mode), quiz.form);
+    setQuiz(start ? quickStart(blank) : blank);
     setStoryPage(0);
     setReportFaces(new Set());
     setSample(false);
@@ -387,7 +388,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     ? {code:character.topCode,title:tc ? character.title_tc : character.title_en} : undefined;
   const inStory=!!aiResult && storyPage<STORY_LENGTH;
   function openQuiz() {
-    if (home && !aiResult) setQuiz(quickStart);
+    if (home && !aiResult) setQuiz(quickStart(quiz));
     setView("quiz");
   }
   function launchFromHome() {
@@ -404,8 +405,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       const url=guideUrl(new URL(location.href), lang, "quiz");
       try { history.replaceState({questView:"quiz"}, "", url.href); } catch { /* embedded */ }
     }
-    restartTest();
-    setQuiz(quickStart);
+    resetTest(true);
     setView("quiz");
   }
   const startLabel = aiResult ? (tc ? "返回報告" : "Back to report") : t(locale, "exploreInterests");
@@ -618,7 +618,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
               setReportFaces(new Set());
             }}
             onApplyPreset={applyPreset}
-            onRestartTest={restartTest}
+            onRestartTest={()=>resetTest(false)}
             onSwitchToMiniIp={switchToMiniIp}
             onToggleFlip={toggleFlip}
             onToggleSave={toggleSave}

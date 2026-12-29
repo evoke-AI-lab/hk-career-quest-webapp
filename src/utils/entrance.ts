@@ -37,9 +37,11 @@ export function leaveQuiz(quiz: QuizInput): QuizInput {
 
 export function quickStart(quiz: QuizInput): QuizInput {
   if (quiz.step > 0) return quiz;
+  if (quiz.resumeAt) return {...quiz, step:quiz.resumeAt, resumeAt:undefined};
   return {
-    ...quiz, step:quiz.resumeAt || 1, resumeAt:undefined,
-    mirror:quiz.resumeAt ? quiz.mirror : quiz.mode==="ratings" ? undefined : Math.random()<.5,
+    ...quiz, step:1,
+    mirror:quiz.mode==="ratings" ? undefined : quiz.mirror ?? Math.random()<.5,
+    questionSeed:quiz.questionSeed ?? Math.floor(Math.random() * 2**32),
   };
 }
 
