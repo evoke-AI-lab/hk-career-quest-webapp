@@ -41,7 +41,8 @@ import { codeGallery, type GallerySnapshot } from "./components/galleryState.ts"
 import { PortalBar } from "./components/PortalBar.tsx";
 import { ResearchLink } from "./components/ResearchLink.tsx";
 import { Entrance } from "./components/Entrance.tsx";
-import { quickStart } from "./utils/entrance.ts";
+import { useReportSession } from "./components/reportSession.ts";
+import { hasWork, leaveQuiz, pauseQuiz, quickStart } from "./utils/entrance.ts";
 const ReadingRoom=lazy(()=>import("./components/ReadingRoom.tsx"));
 const ResearchLibrary=lazy(()=>import("./components/ResearchLibrary.tsx").catch(()=>({
   default:({initialLang}:{initialLang:Lang})=><main className="load-page">
@@ -80,9 +81,11 @@ export function App() {
 }
 
 function QuestLoader({lang}:{lang:Lang}) {
-  const { cards, search } = useCareers();
+  const { cards, search, empty } = useCareers();
   const { extra, load, retry } = useFullLibrary(fullEntry);
-  const data = search.value ?? cards.value;
+  // The welcome screen uses the small built-in metadata. Even a failed
+  // catalogue request must not block the explanation, language or stage.
+  const data = search.value ?? cards.value ?? (initialView==="home" ? {...empty,cards:[]} : null);
   if (!data || (fullEntry && !extra)) return <main className="load-page">
     <LoadNotice lang={lang} load={fullEntry ? load : cards}
       onRetry={fullEntry ? retry : () => quietly(cards.load())} />
@@ -91,6 +94,7 @@ function QuestLoader({lang}:{lang:Lang}) {
 }
 
 function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: Lang }) {
+  const { cards: initialCards } = useCareers();
   const [detailSlug, setDetailSlug] = useState<string | null>(() =>
     DATA.cards.find(card => card.id === Number(entry.get("hk")))?.slug ?? null);
   const [licenseOpen, setLicenseOpen] = useState(false);
@@ -111,8 +115,16 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const initialHK = useMemo(() => DATA.cards.find(card => card.id === Number(entry.get("hk"))), [DATA]);
   const [lang, setLang] = useState<Lang>(initialLang);
   const [motion, setMotion] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const reportSession=useReportSession();
   const gallery = useRef<GallerySnapshot | null>(null);
   useArtBackground();
+
+  // Ephemeral RAM-only session state — zero disk persistence
+  const [quiz, setQuiz] = useState<QuizInput>(() => sample
+    ? example(sample, format, stage)
+    : changeStage(entry.get("practice") === "1" && entry.get("view") === "quiz"
+      ? {...createDefaultQuizInput(), step:1, practice:true}
+      : createDefaultQuizInput(format), stage ?? "s45"));
 
   // Only section names belong in browser history. The report, answers,
   // active chapter and saved cards stay in this mounted React session.
@@ -125,6 +137,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       setDetailSlug(null);
       setAdvisorOpen(false);
       setLicenseOpen(false);
+      if (next!=="quiz") {
+        reportSession.read().leave?.();
+        setQuiz(leaveQuiz);
+      }
       showView(next);
     };
     const previous = history.scrollRestoration;
@@ -134,10 +150,11 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       history.scrollRestoration = previous;
       window.removeEventListener("popstate", restore);
     };
-  }, []);
+  }, [reportSession]);
 
   function setView(next: AppView, code?: string, filter?: DirectoryState["area"]) {
     if (next === view) return;
+    if (view==="quiz") reportSession.read().leave?.();
     const current = new URL(window.location.href);
     if (next === "profiles" && code) selectProfile(code);
     if (next === "characters" && view !== "profiles") {
@@ -156,12 +173,6 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     showView(next);
   }
 
-  // Ephemeral RAM-only session state — zero disk persistence
-  const [quiz, setQuiz] = useState<QuizInput>(() => sample
-    ? example(sample, format, stage)
-    : changeStage(entry.get("practice") === "1" && entry.get("view") === "quiz"
-      ? {...createDefaultQuizInput(), step:1, practice:true}
-      : createDefaultQuizInput(format), stage ?? "s45"));
   const [storyPage, setStoryPage] = useState(() => {
     if (!sample) return 0;
     const chapter = entry.get("chapter");
@@ -169,11 +180,24 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       chapter === "reflection" ? REVEAL_PAGE + 1 : 0;
   });
   const [isSample, setSample] = useState(Boolean(sample));
+  // Never persist a learner's answers. Only request the browser's own
+  // leave warning while there is actual work at risk in this tab.
+  const protectAnswers = !isSample && hasWork(quiz);
+  useEffect(() => {
+    if (!protectAnswers) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue=true; };
+    window.addEventListener("beforeunload",warn);
+    return () => window.removeEventListener("beforeunload",warn);
+  },[protectAnswers]);
   useLayoutEffect(() => {
     const top = view === "cards" ? gallery.current?.scroll ?? 0 : view === "characters" ? directory.current.scroll : 0;
     window.scrollTo({ top, behavior: "instant" });
   }, [view]);
-  const [aiResult, setAiResult] = useState<AIAnalysisResult | null>(() => sample && other ? other.analyzeStudent(DATA, quiz) : null);
+  function setAiResult(result:AIAnalysisResult | null) {
+    reportSession.reset();
+    updateResult(result);
+  }
+  const [aiResult, updateResult] = useState<AIAnalysisResult | null>(() => sample && other ? other.analyzeStudent(DATA, quiz) : null);
   const comparisons = useMemo(() => aiResult && other ? other.reportComparisons(aiResult) : undefined, [aiResult, other]);
   // Browsing the report does not turn over the same card in the library.
   const [libraryFaces, setLibraryFaces] = useState<Set<string>>(() => new Set());
@@ -263,10 +287,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     return true;
   }, [compareSlugs]);
 
-  const runAnalysis = () => {
+  const runAnalysis = (fullReport=false) => {
     if (!other) return;
     setSample(false);
-    setStoryPage(0);
+    setStoryPage(fullReport===true ? STORY_LENGTH : 0);
     setReportFaces(new Set());
     const res = other.analyzeStudent(DATA, quiz);
     setAiResult(res);
@@ -355,6 +379,35 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
   const focused = view === "quiz" && !aiResult && quiz.step > 0;
   const quizHelp = focused && quiz.mode!=="minip30";
   const homeLabel = tc ? "返回首頁" : "Home";
+  const home=view==="home";
+  const compactNavigation=home && !savedSlugs.size && !compareSlugs.length;
+  const progress=home && !aiResult && (quiz.resumeAt || quiz.step) ? other?.checkpoint(quiz,lang) : undefined;
+  const character=aiResult?.archetype;
+  const summary=character && (character.chosen || character.options.length===1) && character.topCode.length===3
+    ? {code:character.topCode,title:tc ? character.title_tc : character.title_en} : undefined;
+  const inStory=!!aiResult && storyPage<STORY_LENGTH;
+  function openQuiz() {
+    if (home && !aiResult) setQuiz(quickStart);
+    setView("quiz");
+  }
+  function launchFromHome() {
+    // The explicit report action skips to the cover. The navigation
+    // and sample shortcut always resume an unfinished story.
+    if (aiResult && !isSample) {
+      reportSession.remember({returnTo:undefined});
+      setStoryPage(STORY_LENGTH);
+    }
+    openQuiz();
+  }
+  function startPersonal() {
+    if (view==="quiz") {
+      const url=guideUrl(new URL(location.href), lang, "quiz");
+      try { history.replaceState({questView:"quiz"}, "", url.href); } catch { /* embedded */ }
+    }
+    restartTest();
+    setQuiz(quickStart);
+    setView("quiz");
+  }
   const startLabel = aiResult ? (tc ? "返回報告" : "Back to report") : t(locale, "exploreInterests");
   const guideLabel=tc?"霍蘭德代碼及 RIASEC 指南":"Holland codes and RIASEC guide";
   function browseCode(code:string) {
@@ -362,9 +415,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     setView("cards");
   }
   function goHome() {
-    if (focused) {
-      setQuiz({ ...quiz, step: 0, practice: false, resumeAt: quiz.practice ? undefined : quiz.resumeAt ?? quiz.step });
-    }
+    if (view==="quiz" && !aiResult) setQuiz(leaveQuiz);
     if (gallery.current) gallery.current.scroll = 0;
     if (view === "home") window.scrollTo({ top: 0, behavior: "instant" });
     else setView("home");
@@ -376,7 +427,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       {/* Not during the activity: its answers are only in memory, and leaving by accident would lose them. */}
       {!focused && <PortalBar lang={lang} />}
       {/* CLEAN MINIMAL MOBILE-FIRST TOP BAR */}
-      <header className={"topbar"+(focused?" topbar-focus":"")}>
+      <header className={"topbar"+(focused?" topbar-focus":home?" topbar-entry":"")} data-welcome={compactNavigation||undefined}>
         <div className="topbar-inner">
           <button
             type="button"
@@ -424,9 +475,11 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
               id="nav-quiz-btn"
               aria-current={view === "quiz" ? "page" : undefined}
               className={`nav-btn ${view === "quiz" ? "active" : ""}`}
-              onClick={() => setView("quiz")}
+              onClick={openQuiz}
             >
-              <Compass size={16} aria-hidden="true" />{aiResult ? (tc ? "我的報告" : "My report") : t(locale, "exploreInterests")}
+              <Compass size={16} aria-hidden="true" />{inStory ? (isSample ? (tc?"示範故事":"Sample story") : (tc?"我的故事":"My story"))
+                : aiResult ? isSample ? (tc?"示範報告":"Sample report") : (tc ? "我的報告" : "My report")
+                : home ? progress ? (tc?"繼續測驗":"Resume quiz") : (tc?"開始測驗":"Start quiz") : t(locale, "exploreInterests")}
             </button>
             <button
               type="button"
@@ -459,7 +512,11 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           </nav>
 
           <div className="top-actions">
-            {!focused && <ResearchLink lang={lang} header/>}
+            {view==="quiz" && storyPage===STORY_LENGTH && aiResult && other
+              ? <other.ReportContents lang={lang} sample={isSample}
+                  pending={aiResult.archetype.options.length>1&&!aiResult.archetype.chosen}
+                  hasCareers={!!comparisons?.picks.length} hasPlan={!!(aiResult.showMatches && comparisons?.picks.length)}/>
+              : !focused && <ResearchLink lang={lang} header/>}
             <button
               type="button"
               id="topbar-advisor-btn"
@@ -497,13 +554,17 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
 
       <main id="main" data-words-only={quizHelp && wordsOnly || undefined} className={"page-wrap" + (view === "quiz" && !aiResult ? " journey-main" : "")}>
         {view==="home" && <Entrance lang={lang} quiz={quiz} onChange={setQuiz} hasResult={!!aiResult} isSample={isSample}
-          onOwnQuiz={()=>{restartTest();setQuiz(quickStart);setView("quiz");}}
-          onStart={()=>{
-            if(!aiResult) setQuiz(quickStart);
-            else setStoryPage(STORY_LENGTH);
+          onOwnQuiz={startPersonal} onStart={launchFromHome} progress={progress} result={summary}
+          chapter={storyPage<STORY_LENGTH ? storyPage+1 : undefined}
+          onJob={(slug,order)=>{setPreviewOrder(order);setDetailSlug(slug);}}
+          onContinueStory={()=>{
+            if (storyPage>=STORY_LENGTH) {
+              reportSession.remember({returnTo:undefined});
+              setStoryPage(0);
+            }
             setView("quiz");
           }}
-          onSettings={()=>setView("quiz")} onCards={()=>setView("cards")}
+          onSettings={()=>{setQuiz(pauseQuiz);setView("quiz");}} onCards={()=>setView("cards")}
           onGuide={()=>setView("riasec")} onCharacters={area=>setView("characters",undefined,area)}
           onProfile={code=>setView("profiles",code)}/>}
         {needsLibrary && !other && <div className="load-page">
@@ -530,6 +591,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         {view === "quiz" && other && (
           <other.QuizCompass
             onGuide={setView}
+            reportSession={reportSession}
             storyPage={storyPage}
             onStoryPage={setStoryPage}
             isSample={isSample}
@@ -548,6 +610,8 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             compareSlugs={compareSlugs}
             onChangeQuiz={setQuiz}
             onRunAnalysis={runAnalysis}
+            onCompare={()=>{setView("compare");reportSession.remember({returnTo:"plan-heading"});}}
+            onStartOwn={startPersonal}
             onQuickUpdateAndAnalyze={quickUpdateAndAnalyze}
             onTieChoice={code => {
               setAiResult(other.analyzeStudent(DATA, quiz, code));
@@ -568,7 +632,10 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           />
         )}
 
-        {view === "cards" && (
+        {view==="cards" && !initialCards.value && <div className="load-page">
+          <LoadNotice lang={lang} load={initialCards} onRetry={()=>quietly(initialCards.load())}/>
+        </div>}
+        {view === "cards" && initialCards.value && (
           <CardDeckGallery
             onGuide={() => setView("riasec")}
             data={DATA}
@@ -628,6 +695,9 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           <strong>{creator[lang]}</strong>
           <span>{reprint[lang]}</span>
         </div>
+        {home && <button type="button" className="pill-btn entry-coach" onClick={()=>openAdvisor()} aria-haspopup="dialog">
+          <Sparkles size={18} aria-hidden="true"/>{t(locale,"coachButton")}
+        </button>}
         <button type="button" className="pill-btn" id="footer-licence-btn" onClick={() => setLicenseOpen(true)}>
           <Info size={15} aria-hidden="true" />
           {tc ? "下載教材及查看授權" : "Teaching materials and licences"}
@@ -635,7 +705,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
       </footer>
 
       {/* NATIVE MOBILE APP BOTTOM TAB BAR */}
-      <nav className="mobile-dock" aria-label={t(locale, "mobileNavigation")}>
+      <nav className="mobile-dock" data-welcome={compactNavigation||undefined} aria-label={t(locale, "mobileNavigation")}>
         <button
           type="button"
           id="dock-cards-btn"
@@ -666,10 +736,11 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           id="dock-quiz-btn"
           aria-current={view === "quiz" ? "page" : undefined}
           className={`dock-item ${view === "quiz" ? "active" : ""}`}
-          onClick={() => setView("quiz")}
+          onClick={openQuiz}
         >
           <Compass size={20} aria-hidden="true" />
-          <span>{aiResult ? (tc ? "報告" : "Report") : t(locale, "quizTab")}</span>
+          <span>{inStory && !isSample ? (tc?"故事":"Story") : aiResult ? isSample ? (tc?"示範":"Sample") : (tc ? "報告" : "Report")
+            : home ? progress ? (tc?"繼續":"Resume") : (tc?"開始測驗":"Start quiz") : t(locale, "quizTab")}</span>
         </button>
         <button
           type="button"

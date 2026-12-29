@@ -211,9 +211,10 @@ async function test(browser, width, height, lang) {
     assert.equal(await page.locator("#library-guide,#quiz-guide,#view-riasec,#view-characters,.profile-cast").count(),0);
     await click("#activity-0-2");
     await click("#app-home");
+    // The home navigation resumes directly, just like its main action.
     await click(mobile?"#dock-quiz-btn":"#nav-quiz-btn");
-    await click("#hero-start-quiz-btn");
     await page.waitForSelector("#activity-1-2");
+    assert.equal(await page.locator("#hero-start-quiz-btn").count(),0);
     assert.deepEqual(errors,[]);
     console.log("PASS",width,height,lang,"start, six areas, 120 individual characters, search, navigation, hidden clues and resume");
   } finally {await page.close();}

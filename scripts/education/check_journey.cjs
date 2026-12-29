@@ -244,6 +244,10 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
       assert.equal(await page.locator("#gallery-grid "+selector).count(),count);
     await pick(width<=768?"#dock-quiz-btn":"#nav-quiz-btn");
     await page.waitForSelector("#report-jump");
+    if(scored) {
+      assert.equal(await page.locator("#report-grid .match-banner").count(),6,"The shortlist stays selected");
+      await pick("#match-all");
+    }
     assert.equal(await page.locator("#similarity-list > li").count(),scored ? 923 : 0);
     assert.equal(await page.locator("#report-load-more").count(),0);
     if(scored) {await pick("#report-edit");await waiting();await confirm(".feeling:last-child");}

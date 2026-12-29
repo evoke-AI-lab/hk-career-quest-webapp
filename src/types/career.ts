@@ -204,6 +204,8 @@ export interface QuizInput {
   step: number;
   /** In-memory navigation only. These fields never affect matching. */
   resumeAt?: number;
+  /** After checking a single rating, return here without replaying intervening questions. */
+  reviewReturn?: number;
   editing?: boolean;
   practice?: boolean;
   /** Defaults are used in scoring, but aren't explicit choices. */

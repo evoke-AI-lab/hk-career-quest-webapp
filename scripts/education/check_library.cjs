@@ -31,6 +31,13 @@ async function check(browser, lang, width, height) {
     requests.push({ context:body.systemInstruction.parts[0].text, contents:body.contents })
     await route.fulfill({status:200,json:{candidates:[{ content:{parts:[{text:'Test reply'}]} }]}})
   })
+  await page.route('**/api/coach',async route => {
+    const request=route.request()
+    assert.equal(request.method(),'POST')
+    assert.equal(new URL(request.url()).origin,new URL(source).origin)
+    requests.push(request.postDataJSON())
+    await route.fulfill({status:200,json:{reply:'Test reply'}})
+  })
   const tc = lang==='tc'
   try {
     const url = new URL(source)
@@ -90,7 +97,9 @@ async function check(browser, lang, width, height) {
     assert.equal(await first.getAttribute('data-suit'),'A')
     await tap(nav('quiz'))
     await loc('#report-career-search').waitFor()
-    assert.equal(await loc('#report-career-search').inputValue(),'')
+    // Returning restores the report's own search independently of library filters.
+    assert.equal(await loc('#report-career-search').inputValue(),'HKHC 001')
+    assert.equal(await loc('#report-grid .serial-number b').innerText(),'001')
     await tap(nav('cards'))
     assert.equal(await firstId(),filteredId)
     await tap('#gallery-reset-btn')
@@ -154,14 +163,18 @@ async function check(browser, lang, width, height) {
     assert.equal(requests.length,0)
     await screenshot('coach')
     await tap('#advisor-mode-online')
-    await loc('#byok-key-input').fill('synthetic-key-for-local-test')
+    const portal=await loc('.portal-bar').count()===1
+    if(portal) assert.equal(await loc('#byok-key-input').count(),0)
+    else await loc('#byok-key-input').fill('synthetic-key-for-local-test')
     const ask=async text=>{
       const count = requests.length
       await loc('#advisor-chat-input').fill(text)
       await tap('#advisor-send-btn')
       await page.waitForFunction(()=>!document.querySelector('.drawer-compose [type=button].btn-primary'))
       assert.equal(requests.length,count + 1)
-      assert.deepEqual(requests.at(-1).contents,[{role:'user',parts:[{text}]}])
+      const last=requests.at(-1)
+      if(portal) assert.deepEqual(last,{lang,question:text,context:last.context})
+      else assert.deepEqual(last.contents,[{role:'user',parts:[{text}]}])
       assert(!JSON.stringify(requests.at(-1)).includes('synthetic-key-for-local-test'))
     }
     await ask('Explore next steps')

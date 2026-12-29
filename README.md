@@ -2,7 +2,11 @@
 
 [舊版離線包 · Review 4](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/download/webapp-923-review-4/HK-Career-Quest-Offline.zip) · [繁中測試指引](README-zh-HK.md) · [測試版下載 · Review builds](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/tag/webapp-923-review-4) · [365 integration](docs/365.md)
 
-首頁提供 RIASEC 簡介。選擇中學生、大專生或成人，按「開始測驗」便可直接作答。想先看看結果，可在新分頁開啟「試看報告」。在同一分頁按首頁，可繼續作答或重開剛完成的報告。
+首頁可選擇中學生、大專生或成人。按「免費開始測驗」直接作答，或在「作答方式」改用圖像配對。想了解結果怎樣解讀，可點選示範角色和三張職業卡，或按「試看報告」在新分頁查看完整示範。選擇中學生後，如沒有填寫年級，報告只會顯示「中學生」。
+
+逐項評分時可按「暫停」和「核對答案」，只查看已略過的活動。選一項重新評分，完成後會回到原來的進度。完成興趣題後，可先看故事、直接看報告或繼續填寫工作偏好。返回首頁即可繼續作答、重溫故事或重開報告。重新整理或關閉分頁會清除答案，請先下載 PDF。
+
+報告的「目錄」可直達興趣解讀、作答紀錄和職業排名。有足夠資料時，可從首三個職業選一個，查看工作內容及升學方向，然後收藏或對比。在應用程式內轉到其他頁面再返回報告，仍可看到剛才所選的職業、搜尋條件和頁數。
 
 選「職業卡」或開啟 `?view=cards`，使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
 
@@ -22,7 +26,11 @@
 
 ## Start, read and share
 
-Open the home page, choose your stage and press **Start the quiz** to answer the first activity. **Quiz options** lets you switch to picture pairs. **Sample report** opens a separate tab with synthetic responses.
+Choose your stage and press **Start free quiz** to answer the first activity. **Quiz options** lets you switch to picture pairs. Explore the sample character and the three career cards on the home page, or open **Sample report** in its own tab. Its answers are fictional. Choose **Take my own quiz** for a clean start.
+
+For individual ratings, use **Pause** and **Review answers** to find skipped activities or revise one choice. The quiz returns to where you left off. After the interest questions, choose **See my story** or **Full report**, or continue with optional work preferences. In the same tab, Home lets you resume, replay the story or open the report cover.
+
+Use **Contents** to find your interests, answers and matches. When the results support a ranking, try selecting one of the top three careers. Check the daily work and study options, save a card or compare careers. The report remembers the selected career, search and page as you move around the app. Refreshing or closing the tab clears this information.
 
 The [bilingual reading and download guide](docs/character-reports.md) lists the links. The illustrated handbook at `?view=learn` includes an interactive hexagon. Select each letter to see six different roles at a school concert. It also includes worked scoring examples. `?view=blog` has eight short articles about choices at school and work. `?view=references` has 30 illustrated source notes. Enlarge each scene, search for a featured character such as `RAC`, or expand a card for the findings and limits. Save the public guide PDF from any of these three pages to get all of the material and a worksheet.
 
@@ -101,6 +109,8 @@ npm run build:singlefile
 npm run build:365
 node scripts/package-azure.mjs
 ```
+
+With Playwright available and a production build running locally, set `CARD_APP_URL` to the preview URL. Run `node scripts/education/check_first_visit.cjs` to exercise a new visit through to the report, and `node scripts/education/check_loading.cjs` to simulate stalled and failed requests. Set `BROWSER=webkit` to repeat these checks in WebKit.
 
 Run `node scripts/audit-hybrid.cjs --stability` for the longer checks of scoring boundaries, work styles, skills, synthetic answers and one-step edits. This runs locally and uses no student data.
 

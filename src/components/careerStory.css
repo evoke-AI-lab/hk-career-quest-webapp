@@ -382,3 +382,30 @@
   .recap-print {width:min(43cqw,72cqh)}
   .recap-print+.recap-print {margin-left:-3%}
 }
+
+/* The chapter number stays on one line. On a short screen the controls
+   rest above the dock while longer explanations scroll behind them. */
+.career-story .story-count {white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:355px) {
+  .career-story .story-top {column-gap:4px;padding-inline:10px;font-size:.82rem}
+  .career-story .story-count {font-size:.75rem;letter-spacing:0}
+  .story-top .save-buttons button {padding-inline:5px}
+}
+@media (max-width:600px) and (max-height:630px) {
+  .career-story .story-panel {grid-template-rows:minmax(66px,1fr) auto}
+}
+@media (max-height:630px), (max-width:760px) and (max-height:740px) {
+  .career-story .story-navigation {
+    position:sticky;bottom:var(--nav-space);background:var(--surface);z-index:3;
+    box-shadow:0 -6px 12px -8px #18395742
+  }
+  .career-story .story-panel :is(button,a,summary) {scroll-margin-bottom:calc(65px + var(--nav-space))}
+}
+@media (orientation:landscape) and (min-width:501px) and (max-height:540px) {
+  .career-story .story-panel {grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:auto}
+  .career-story .story-copy {padding:10px 14px}
+  .career-story .story-artwork {grid-area:1/1;min-height:0}
+  .career-story .story-interests {gap:5px}
+  .career-story .story-navigation {padding:3px 15px 6px}
+  .career-story .story-navigation #story-next {min-height:44px;font-size:.94rem}
+}

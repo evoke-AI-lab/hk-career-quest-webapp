@@ -41,10 +41,9 @@ async function check(browser, lang, width, tableOnly) {
   };
   try {
     await page.goto(base.href + "?lang=" + lang + (tableOnly ? "" : "&sample=tech"));
-    if (!tableOnly) {
-      await press("#story-skip");
-      await nav("cards");
-    }
+    if (!tableOnly) await press("#story-skip");
+    else await loc("#entry-start").waitFor();
+    await nav("cards");
     for (const n of [1, 2, 3]) {
       assert.equal(await card(n).locator(".serial-number b").innerText(), "00" + n);
       await press(compare(n));

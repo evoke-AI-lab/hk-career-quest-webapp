@@ -507,7 +507,8 @@
 [data-art-bg="frame"] .tcg-card .tcg-riasec-hex-row {
   display:grid;
   grid-template-columns:repeat(6, minmax(0,1fr));
-  gap:1.58cqw;
+  gap:1.2cqw;
+  margin-inline:-.8cqw;
 }
 [data-art-bg="frame"] .tcg-card .tcg-hex-cell {
   display:grid;
@@ -521,16 +522,16 @@
   color:var(--ink);
   background:none;
   border:none;
-  gap:.88cqw .38cqw;
+  gap:.88cqw .3cqw;
 }
 [data-art-bg="frame"] .tcg-card .tcg-hex-letter {
-  width:5.48cqw;
-  height:5.48cqw;
+  width:5.1cqw;
+  height:5.1cqw;
   font-size:3.18cqw;
   border-width:.26cqw;
   box-shadow:inset 0 0 0 .18cqw #fffe;
 }
-[data-art-bg="frame"] .tcg-card .tcg-hex-cell strong {font-size:3.8cqw;letter-spacing:-.018em;text-align:center;font-weight:800}
+[data-art-bg="frame"] .tcg-card .tcg-hex-cell strong {font-size:3.55cqw;font-variant-numeric:tabular-nums;letter-spacing:-.025em;text-align:center;font-weight:800}
 [data-art-bg="frame"] .tcg-card .quest-graph {
   display:block;
   grid-column:1/-1;

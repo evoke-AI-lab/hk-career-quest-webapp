@@ -20,7 +20,7 @@ export function StagePicker({ quiz, lang, onChange, compact = false }: {
         {choices.map(({ id, icon: Icon, active, title }) => (
           <button key={id} type="button" id={"stage-" + (id === "s45" ? "school" : id)}
             aria-pressed={active} onClick={() => { if (!active) select(id); }}>
-            {!compact && <Icon size={19} aria-hidden="true" />}{title}
+            <Icon size={18} aria-hidden="true" />{title}
           </button>
         ))}
       </div>

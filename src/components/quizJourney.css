@@ -334,7 +334,7 @@
   .journey-pair .duel-card-title {font-size:1rem}
   .multi .preference-option {padding:9px 7px}
 }
-@media(max-height:570px) and (min-width:575px) {
+@media(max-height:570px) and (min-width:560px) {
   .topbar-focus {position:static}
   .journey-column {padding-top:0;padding-bottom:0}
   .journey-frame[data-quiz-phase="ratings"] .journey-page {grid-template-columns:33% 65%;gap:2%;align-items:center;padding:10px 0}

@@ -1,6 +1,7 @@
+import type { ReportMemory } from "./reportSession.ts";
 import { InterestBadge } from "./InterestBadge.tsx";
 import { ArrowUp, ExternalLink, Search } from "lucide-react";
-import { createContext, memo, use, useCallback, useMemo, useState, type CSSProperties } from "react";
+import { createContext, memo, use, useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ui } from "../../lib/i18n";
 import { onetCode } from "../data/onetCode.ts";
 import { RIASEC_KEYS } from "../engine/aiEngine.ts";
@@ -111,13 +112,18 @@ const MatchCard = memo(function MatchCard({item, lang, position, order, observe}
 
 const PAGE_SIZE = 24;
 
-const SimilarityIndex = memo(function SimilarityIndex({items, lang, paged}: {
+const SimilarityIndex = memo(function SimilarityIndex({items, lang, paged, memory, listKey}: {
+  memory:ReportMemory; listKey:string;
   items: InterestComparison[]; lang: ReportProps["lang"]; paged: boolean;
 }) {
   const observe = useMemo(() => createCardObserver(), []);
   const order = useMemo(() => items.length > 1 ? items.map(item => item.card.slug) : undefined, [items]);
   const tc = lang === "tc";
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(()=>{
+    const saved=memory.read().page;
+    return paged && saved?.key===listKey ? saved.index : 0;
+  });
+  useEffect(()=>{memory.remember({page:{key:listKey,index:page}});},[memory,listKey,page]);
   const start = paged ? page*PAGE_SIZE : 0;
   const visible = paged ? items.slice(start,start+PAGE_SIZE) : items;
   const pages = Math.ceil(items.length/PAGE_SIZE);
@@ -181,12 +187,17 @@ const SimilarityIndex = memo(function SimilarityIndex({items, lang, paged}: {
 export function RankedCareers({ report }: { report: ReportProps }) {
   const { aiResult, lang, data, comparisons } = report;
   const tc = lang === "tc";
-  const [query, setQuery] = useState("");
-  const [rules,setRules]=useState(noRules);
-  const [textOnly,setTextOnly]=useState(false);
+  const memory=report.reportSession;
+  const [query, setQuery] = useState(()=>memory.read().list?.query ?? "");
+  const [rules,setRules]=useState(()=>memory.read().list?.rules ?? noRules);
+  const [textOnly,setTextOnly]=useState(()=>memory.read().list?.textOnly ?? false);
   function reset() { setRules(noRules); setTextOnly(false); setQuery(""); setLimit(SHORTLIST_SIZE); }
-  const [limit, setLimit] = useState(SHORTLIST_SIZE);
-  const [view, setView] = useState<"all" | "paged" | "six">("all");
+  const [limit, setLimit] = useState(()=>memory.read().list?.limit ?? SHORTLIST_SIZE);
+  const [view, setView] = useState(()=>memory.read().list?.view ?? "all");
+  const listKey=JSON.stringify([view,query,rules,textOnly]);
+  useEffect(()=>{
+    memory.remember({list:{query,rules,textOnly,limit,view},...(view==="six"?{page:undefined}:{})});
+  },[memory,query,rules,textOnly,limit,view]);
   const expanded = view !== "six";
   const searching = !!(query.trim() || rules.include || rules.exclude);
   const found=useMemo(()=>searching ? findCareers(data,query,rules,textOnly) : null,[data,query,rules,textOnly,searching]);
@@ -265,7 +276,7 @@ export function RankedCareers({ report }: { report: ReportProps }) {
       </div>}
       <CardReport value={report}>
         {expanded ? (
-          <SimilarityIndex key={JSON.stringify([view,query,rules,textOnly])} paged={view==="paged"} lang={lang} items={results}/>
+          <SimilarityIndex key={listKey} listKey={listKey} memory={memory} paged={view==="paged"} lang={lang} items={results}/>
         ) : (
           <ol id="report-grid" className="card-grid ranking-grid" role="list">
             {results.slice(0,limit).map((item,i) =>

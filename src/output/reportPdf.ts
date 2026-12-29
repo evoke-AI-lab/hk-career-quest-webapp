@@ -15,7 +15,7 @@ import { developmentCopy, developmentSources, ksao } from "../engine/development
 import { portraitCanvas } from "../utils/characterCanvas.ts";
 import { onetCode } from "../data/onetCode.ts";
 import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
-import { careerStep, skillAreas, stages, verbs } from "../engine/pathways.ts";
+import { careerStep, skillAreas, stageLabel, verbs } from "../engine/pathways.ts";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
 import { individualItems, rated } from "../engine/individualRatings.ts";
@@ -111,7 +111,7 @@ export async function reportPdf(report:ReportProps) {
   const reflection=reflectOnInterests(quiz,result,lang);
   const {labels:promptsCopy,reading:insight,exercise}=reflection;
   sheet("01    /    "+method,copy("我的興趣報告","My interest report"));
-  text(stages[quiz.form][lang]+"    /    "+count,w-pad,82,10.5,muted,253,"right");
+  text(stageLabel(quiz,lang)+"    /    "+count,w-pad,82,10.5,muted,253,"right");
   box(pad,106,inside,234,cream);
   box(pad,106,168,234,mint);
   async function drawPortrait(picture:HTMLCanvasElement,x:number,y:number,b:number,d:number) {
