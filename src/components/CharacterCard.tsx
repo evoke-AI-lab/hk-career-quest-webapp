@@ -1,7 +1,6 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { RotateCw, Sparkle, Star, Check } from "lucide-react";
-import { getCharacterArtSrc } from "../utils/format.ts";
-import { renderPortrait } from "../utils/characterCanvas.ts";
+import { PaperFigure } from "./PaperFigure.tsx";
 import { costume, colours } from "../engine/characterDesign.ts";
 import { characterReading, portraitQuote } from "../engine/characterInsights.ts";
 import { profiles } from "../engine/interestNames.ts";
@@ -14,44 +13,7 @@ export type Variant = (typeof profiles)[number];
 type Props = { item: Variant; lang: Lang };
 
 export function PaperCharacter({ item, lang, lazy }: { item: Variant; lang: Lang; lazy?: boolean }) {
-  const [failed, setFailed] = useState<string>();
-  const portrait = useRef<HTMLCanvasElement>(null);
-  return <span key={item.code} className="paper-character" data-character-code={item.code}>
-    {failed===item.code ? <b>{item.code}</b> :
-      <><img width={640} height={960} src={getCharacterArtSrc(item.character)}
-        alt={item.title[lang] + " · " + item.motif[lang]} referrerPolicy="no-referrer"
-        loading={lazy ? "lazy" : "eager"} draggable={false}
-        onError={event=>{
-          // A short interruption should not leave a code in place of the portrait.
-          // Keep the original asset URL and never retry a discarded character.
-          const img=event.currentTarget;
-          if (img.dataset.retried || !/^https?:/.test(img.src)) {
-            setFailed(item.code);
-            return;
-          }
-          img.dataset.retried="true";
-          const src=img.src;
-          window.setTimeout(()=>{ if (img.isConnected && img.src===src) img.src=src; },250);
-        }}
-        onLoad={async event=>{
-          const img=event.currentTarget, canvas=portrait.current;
-          if (!canvas) return;
-          // Lazy WebP load events can precede the first drawable frame in WebKit.
-          // Wait for decode and retry a discarded frame on the next repaint.
-          for (let pass=0;pass<3;pass++) {
-            await img.decode().catch(()=>undefined);
-            if (portrait.current!==canvas || !img.isConnected) return;
-            try {
-              renderPortrait(canvas,img,item.code,lazy ? 224 : 640);
-              return;
-            } catch {
-              await new Promise(resolve=>requestAnimationFrame(resolve));
-            }
-          }
-          img.classList.add("paper-original");
-        }}/>
-        <canvas ref={portrait} aria-hidden="true" width={1} height={1}/></>}
-  </span>;
+  return <PaperFigure item={item} lazy={lazy} alt={item.title[lang] + " · " + item.motif[lang]}/>;
 }
 
 export function PaperColours({code, lang, strip=false}: {code:string; lang:Lang; strip?:boolean}) {

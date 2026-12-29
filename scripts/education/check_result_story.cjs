@@ -91,7 +91,7 @@ async function testStory(browser, width, height, lang, motion) {
       }
       if (i === 7) await click("#story-save");
       await home.click();
-      await page.waitForSelector("#gallery-grid article");
+      await page.waitForSelector("#view-home[data-state=finished]");
       assert.equal(await page.evaluate(() => scrollY), 0);
       await click(nav);
       assert.equal(await page.getAttribute(".career-story", "data-chapter"), String(i));
@@ -141,18 +141,18 @@ async function testStory(browser, width, height, lang, motion) {
     await click("#profile-resume");
     assert.equal(await page.textContent(".report-intro h1"),title);
     await home.click();
-    await page.waitForSelector("#view-cards");
+    await page.waitForSelector("#view-home[data-state=finished]");
     await page.goBack();
     await page.waitForSelector(".report-intro");
     await page.goForward();
-    await page.waitForSelector("#view-cards");
+    await page.waitForSelector("#view-home[data-state=finished]");
     await click(nav);
     await page.waitForSelector(".report-intro");
     await click("#topbar-lang-btn");
     await click(".brand-btn");
-    await page.waitForSelector("#view-cards");
+    await page.waitForSelector("#view-home[data-state=finished]");
     await page.reload();
-    await page.waitForSelector("#view-cards");
+    await page.waitForSelector("#view-home[data-state=new]");
     assert.equal(await page.getAttribute("html","lang"), tc ? "en" : "zh-HK");
     assert.equal(await page.locator("#view-quiz").count(), 0);
     assert.deepEqual(errors, []);

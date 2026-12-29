@@ -3,6 +3,7 @@ const {chromium,webkit}=require("playwright");
 const assert=require("node:assert/strict");
 const {characterReading,focusLine}=require("../../src/engine/characterInsights.ts");
 const {playbooks}=require("../../src/engine/characterPlaybooks.copy.ts");
+const {sourceList}=require("../../src/engine/practiceSources.ts");
 const {lifeCases}=require("../../src/engine/lifeCases.copy.ts");
 const base=process.env.CARD_APP_URL || "http://127.0.0.1:3198/";
 const engine=process.env.BROWSER==="webkit"?webkit:chromium;
@@ -125,7 +126,8 @@ async function check(browser,lang,width,height) {
     }
     const [popup]=await Promise.all([page.waitForEvent("popup"),grid.locator("[data-topic=search] .research-link").click()]);
     await popup.waitForSelector(".research-grid article");
-    assert.equal(await popup.locator(".research-grid article").count(),3);
+    assert.deepEqual(await popup.locator(".research-grid article").evaluateAll(rows=>rows.map(r=>r.dataset.source).sort()),
+      sourceList.filter(r=>r.topic==="search").map(r=>r.id).sort());
     assert.equal(await popup.evaluate(()=>window.opener===null),true);
     await popup.close();
     await go("profile=AES");

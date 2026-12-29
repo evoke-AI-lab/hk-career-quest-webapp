@@ -2,7 +2,10 @@ import { portraitQuote } from "../engine/characterInsights.ts";
 import { HollandCode, PossibleCodes } from "./HollandCode.tsx";
 import { interestScale } from "../data/onetCode.ts";
 import { useComparisons } from "./careerContext.ts";
-import { ArrowDown, ChevronRight, RotateCcw } from "lucide-react";
+import { Bookmark, BookOpenText, Check, ChevronRight, Columns2, FileText, Play, RotateCcw } from "lucide-react";
+import { readingUrl } from "../utils/entrance.ts";
+import { currentPart, visitReportPart } from "./reportSession.ts";
+import { onetCode } from "../data/onetCode.ts";
 import { InterestTrail } from "./InterestTrail.tsx";
 import { PaperScene } from "./PaperScene.tsx";
 import { ProfileCharacters, ProfileNotes, ProfileSummary, TieChoice } from "./InterestProfile.tsx";
@@ -10,7 +13,7 @@ import { awaitingChoice, charactersFor } from "../engine/interestNames.ts";
 import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { hasMiniIp, RIASEC_KEYS } from "../engine/aiEngine.ts";
-import { careerStep, explorationPicks, pastSchool, skillAreas, stages, verbs } from "../engine/pathways.ts";
+import { careerStep, explorationPicks, pastSchool, skillAreas, stageLabel, verbs } from "../engine/pathways.ts";
 import type { AIAnalysisResult, RiasecKey } from "../types/career.ts";
 import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
@@ -132,6 +135,15 @@ function Interests({ report }: {report: ReportProps}) {
           {tc ? "興趣相似度" : "Interest similarity"} · {match.percent}%
         </button>
       </div>}
+      <nav className="report-reading" aria-label={tc?"延伸閱讀":"Further reading"}>
+        <a target="_blank" rel="noopener noreferrer" href={readingUrl(new URL(location.href),lang,"learn").href+"#code"}>
+          <BookOpenText size={18} aria-hidden="true"/>{tc?"怎樣讀三個字母？":"How do I read the three letters?"}
+        </a>
+        <a target="_blank" rel="noopener noreferrer" href={readingUrl(new URL(location.href),lang,"blog",match?"highest-match":"many-interests").href}>
+          {match?(tc?"一定要選相似度最高的工作嗎？":"Should I choose the highest match?"):
+            (tc?"興趣接近，怎樣找方向？":"Where do I start if scores are close?")}
+        </a>
+      </nav>
     </section>
   );
 }
@@ -139,14 +151,57 @@ function Interests({ report }: {report: ReportProps}) {
 function NextSteps({ report }: {report: ReportProps}) {
   const { quiz, lang, aiResult: result, discoveries } = report;
   const tc = lang === "tc";
-  const lead = result.bySlug[report.comparisons.picks[0].card.slug];
+  const [selected,choose]=useState(()=>report.reportSession.read().choice ?? 0);
+  const matches=report.comparisons.all.slice(0,3);
+  const order=matches.map(m=>m.card.slug);
+  const lead=result.bySlug[order[0]];
+  const current=matches[selected]??matches[0];
+  const card=current.card;
+  const saved=report.savedSlugs.has(card.slug);
+  const title=tc?card.title_tc:card.title_en;
+  const existing=report.compareSlugs.some(slug=>!order.includes(slug));
+  const tied=report.comparisons.all[3]?.rank===matches[2]?.rank;
   return (
-    <section className="report-section discovery-section">
+    <section className="report-section discovery-section" aria-labelledby="plan-heading">
       <span className="report-small">{tc ? "從興趣到行動" : "From interest to action"}</span>
-      <h2>{quiz.form === "university" ? (tc ? "試找一份實習" : "Your internship search")
-        : quiz.form === "adult" ? (tc ? "找出可轉移的經驗" : "Experience you can bring")
-        : (tc ? "下一次職涯體驗" : "Your next experiment")}</h2>
-      <p>{careerStep(lead.card, quiz.form, quiz.skillFocus ?? [], lang)}</p>
+      <h2 id="plan-heading" tabIndex={-1}>{tc?"哪份工作讓你想試一試？":"Which would you like to try?"}</h2>
+      <p>{tc?"這三個職業的興趣分布與你最接近。選一張卡，看看日常工作和你可以試的第一步。":
+        "Choose one of your three closest matches to see a daily task and a first step you can try."}
+        {tied && (tc?"另有同分職業，可在完整排名查看。":" Other careers share a rank. See the full list for ties.")}</p>
+      {current.tentative && <p className="plan-caution">{tc?"這次的相似度暫供參考。":"These matches are tentative."}</p>}
+      <div className="plan-picks" role="group" aria-labelledby="plan-heading">
+        {matches.map((m,i)=>{
+          const code=onetCode(m.card);
+          return <button type="button" className="plan-card" key={m.card.slug} data-interest={code[0]}
+            aria-pressed={m===current} aria-controls="plan-action" onClick={()=>{report.reportSession.remember({choice:i});choose(i);}}>
+            <span className="plan-art"><img src={getArtProps(m.card.art_key||m.card.slug).src} width={240} height={190} loading="lazy" alt=""/>
+              {m===current && <i><Check size={16} strokeWidth={3} aria-hidden="true"/></i>}
+            </span>
+            <span className="plan-score"><b>{m.percent}%</b><span className="reader-only">{tc?"興趣相似度":"interest match"}</span>
+              <span>{code}</span></span>
+            <strong>{tc?m.card.title_tc:m.card.title_en}</strong>
+          </button>;
+        })}
+      </div>
+      <div id="plan-action">
+        <div aria-live="polite" aria-atomic="true">
+          <h3>{title}</h3>
+          <p>{tc?card.hook_tc:card.hook_en}</p>
+          <h4>{quiz.form==="university" ? (tc?"實習前可以試試":"Before applying for an internship")
+            : quiz.form==="adult" ? (tc?"轉職前可以試試":"Before making a change")
+            : tc?"在學期間可以試試":"While you’re at school"}</h4>
+          <p>{careerStep(card,quiz.form,quiz.skillFocus??[],lang)}</p>
+        </div>
+        <div className="plan-actions">
+          <button type="button" id="plan-detail" className="report-btn filled" onClick={()=>report.onOpenDetail(card.slug,order)}>
+            <FileText aria-hidden="true" size={18}/>{tc?"查看職業卡":"Open career card"}</button>
+          <button type="button" id="plan-save" className="report-btn" aria-pressed={saved} onClick={()=>report.onToggleSave(card.slug)}>
+            <Bookmark size={18} aria-hidden="true" fill={saved?"currentColor":"none"}/>{saved?(tc?"已收藏":"Saved"):(tc?"收藏":"Save")}</button>
+          <button type="button" id="plan-compare" className="report-btn" onClick={()=>{
+            if(existing || report.onToggleCompare(order)) report.onCompare();
+          }}><Columns2 size={18} aria-hidden="true"/>{existing?(tc?"查看已選對比":"View comparison"):(tc?"對比這三份工作":"Compare all three")}</button>
+        </div>
+      </div>
       {discoveries.length > 0 && <>
         <h3>{tc ? "探索其他範疇" : "What else could you try?"}</h3>
         <p>{tc ? `這些工作與「${careerTitle(lead, lang)}」有相近的技能或興趣。`
@@ -180,7 +235,7 @@ function FullReport(props: ReportProps) {
   const restartDialog = useRef<HTMLDialogElement>(null);
   const careerExamples = (hasComparisons ? props.comparisons.picks : result.allScored).slice(0, 4);
   const prompt = tc ? [
-    `我在香港，現階段是${stages[quiz.form].tc}。`,
+    `我在香港，現階段是${stageLabel(quiz,"tc")}。`,
     !result.showMatches ? "請提供不同方向讓我嘗試，職業建議不分排名。" :
       result.archetype.options.length > 1 ? "我較有興趣的方向當中有幾項同分，請把同分項目視為同樣重要。" : `按${hollandCode.tc}，我較有興趣的方向包括 ${result.archetype.topCode.split("").join("、")}。`,
     !result.showMatches ? "" : `六項${result.individual ? "活動興趣評分" : "相對興趣指數"}為 ${result.traitBreakdown.map(t => t.key + " " + t.pct).join("、")}。`,
@@ -204,9 +259,21 @@ function FullReport(props: ReportProps) {
   const tip = guidance?.tip ?? provisional?.tip ?? (status === "low_diff" && !pending
     ? (tc ? "首兩項興趣得分接近。點開看看你選過的活動，再想想最想試哪一項。" : "Your top interests are close. Open them to compare the activities you chose.")
     : null);
+  const {reportSession}=props;
+  // Read the bookmark once. Replaying the story should open a fresh cover.
+  const [bookmark] = useState(()=>({result,id:reportSession.read().returnTo}));
+  const back=bookmark.result===result ? bookmark.id : undefined;
+  useEffect(()=>{
+    reportSession.remember({returnTo:undefined,leave:()=>reportSession.remember({returnTo:currentPart()})});
+    return ()=>reportSession.remember({leave:undefined});
+  },[reportSession,result]);
   useEffect(() => {
+    if (back && back!=="report-cover-title" && document.getElementById(back)) {
+      visitReportPart(back);
+      return;
+    }
     // The sample report loads asynchronously, after the browser resolves a fragment.
-    if (isSample && !result.archetype.chosen && window.location.hash === "#self-discovery") {
+    if (!back && isSample && !result.archetype.chosen && window.location.hash === "#self-discovery") {
       const section = document.getElementById("self-discovery");
       if (section) {
         document.getElementById("reflection-heading")?.focus({preventScroll:true});
@@ -214,7 +281,7 @@ function FullReport(props: ReportProps) {
         return;
       }
     }
-    if (isSample && !result.archetype.chosen && window.location.hash === "#similarity-list") {
+    if (!back && isSample && !result.archetype.chosen && window.location.hash === "#similarity-list") {
       const first = document.getElementById("job-position-0");
       if (first) {
         first.focus({preventScroll:true});
@@ -224,7 +291,7 @@ function FullReport(props: ReportProps) {
     }
     window.scrollTo({ top: 0, behavior: "instant" });
     titleRef.current?.focus({preventScroll:true});
-  }, [isSample, result.archetype.chosen]);
+  }, [isSample, result.archetype.chosen,back]);
   async function copy() {
     try {
       await navigator.clipboard.writeText(prompt);
@@ -235,14 +302,21 @@ function FullReport(props: ReportProps) {
   }
   return (
     <div className="career-report" id="view-quiz">
+      {isSample && <div className="report-sample-note">
+        <strong>{tc?"示範報告":"Sample report"}</strong>
+        <span>{tc?"以下結果來自示範答案。":"These results use example answers."}</span>
+        <button type="button" id="sample-start-own" onClick={props.onStartOwn}><Play size={15} aria-hidden="true" fill="currentColor"/>
+          {tc?"開始我的測驗":"Take my own quiz"}</button>
+      </div>}
       <header className="report-intro" data-characters={characters.length || undefined}>
+        <Downloads report={props} lang={lang} item={characters.length===1 ? characters[0] : undefined}/>
         <PaperScene sky="sunset">
           <ProfileCharacters items={characters} lang={lang}/>
         </PaperScene>
         <div className="report-cover">
-          <span className="report-small">{stages[quiz.form][lang]} · {result.individual ? (tc ? "逐項評分" : "Individual ratings") : (tc ? "圖像配對" : "Picture pairs")} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "我的興趣報告" : "My interest report")}</span>
+          <span className="report-small">{stageLabel(quiz,lang)} · {result.individual ? (tc ? "逐項評分" : "Individual ratings") : (tc ? "圖像配對" : "Picture pairs")} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "我的興趣報告" : "My interest report")}</span>
           {provisional && !pending && <span className="provisional-label">{provisional.label}</span>}
-          <h1 tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
+          <h1 id="report-cover-title" tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
             : pending ? (tc ? `有 ${result.archetype.options.length} 個可能角色` : `${result.archetype.options.length} possible characters`)
             : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
           {characters.length===1 && <div data-report-category={characters[0].category.key}>
@@ -266,6 +340,8 @@ function FullReport(props: ReportProps) {
               title?.closest("section")?.scrollIntoView({block:"start"});
               title?.focus({preventScroll:true});
             }}>{flat || pending ? (tc?"比較興趣方向":"Explore interests") : (tc?"了解我的興趣組合":"Understand my code")}</button>
+            {result.showMatches && hasComparisons && <button type="button" className="report-btn" id="report-plan"
+              onClick={()=>visitReportPart("plan-heading")}>{tc?"探索首三個職業":"Explore my top three"}</button>}
             <button type="button" className="report-btn" id="report-jump" onClick={() => {
               const destination = hasComparisons ? "ranked-heading" : pending ? "tie-title" : "interest-heading";
               const title = document.getElementById(destination);
@@ -273,13 +349,12 @@ function FullReport(props: ReportProps) {
               title?.focus({preventScroll:true});
             }}>
               {hasComparisons ? (tc ? `查看 ${props.comparisons.all.length} 個職業排名` : `See all ${props.comparisons.all.length} similarities`) :
-                pending ? (tc ? "釐清同分項目" : "Review tied interests") : (tc ? "回顧六項興趣" : "Review interests")}<ArrowDown size={17} aria-hidden="true"/>
+                pending ? (tc ? "釐清同分項目" : "Review tied interests") : (tc ? "回顧六項興趣" : "Review interests")}
             </button>
             <button type="button" className="report-btn" id="report-replay" onClick={() => props.onStoryPage(0)}>
               <RotateCcw size={16} aria-hidden="true"/>{tc ? "重溫故事" : "Replay story"}
             </button>
           </div>
-          <Downloads report={props} lang={lang} item={characters.length===1 ? characters[0] : undefined}/>
         </div>
         <div className="report-paths">
           <div>
@@ -340,6 +415,8 @@ function FullReport(props: ReportProps) {
       <ReflectionReport report={props} key={result.archetype.chosen ?? result.archetype.topCode}/>
       {!flat && <ProfileNotes profile={result.archetype} cards={props.data.cards} lang={lang} key={"notes-" + (result.archetype.chosen ?? result.archetype.options.join("-"))}/>}
       <Interests report={props}/>
+      {result.showMatches && hasComparisons && <NextSteps report={props}/>}
+
       {hasComparisons && <RankedCareers report={props}/>}
       {verify && !checked && <details className="report-section report-optional">
         <summary>{tc ? "兩項興趣接近。再選一次，微調結果" : "Two interests are close. Try one more choice"}</summary>
@@ -351,7 +428,6 @@ function FullReport(props: ReportProps) {
         }} />
       </details>}
       {checked && <p className="report-guidance" role="status">{tc ? "已按你的選擇更新報告及排名。" : "Report and rankings updated with your choice."}</p>}
-      {result.showMatches && hasComparisons && <NextSteps report={props}/>}
       <div className="report-tools report-support" id="report-support" tabIndex={-1}>
         <button type="button" className="report-btn" onClick={() => props.onOpenAdvisor()}>{tc ? "詢問 AI 顧問" : "Ask the AI coach"}</button>
         <button type="button" className="report-btn" onClick={copy}>{copied ? (tc ? "已複製" : "Copied") : (tc ? "複製職涯提問" : "Copy coaching prompt")}</button>

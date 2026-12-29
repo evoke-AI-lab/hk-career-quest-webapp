@@ -334,7 +334,7 @@
   .journey-pair .duel-card-title {font-size:1rem}
   .multi .preference-option {padding:9px 7px}
 }
-@media(max-height:570px) and (min-width:575px) {
+@media(max-height:570px) and (min-width:560px) {
   .topbar-focus {position:static}
   .journey-column {padding-top:0;padding-bottom:0}
   .journey-frame[data-quiz-phase="ratings"] .journey-page {grid-template-columns:33% 65%;gap:2%;align-items:center;padding:10px 0}
@@ -458,6 +458,10 @@
 }
 .top-research:hover {background:var(--bg-surface-subtle);text-decoration:none}
 .guide-intro .research-link {margin-inline-start:12px}
+@media (min-width:1181px) {
+  .topbar .topbar-inner:has(.nav-count) .nav-btn {padding-inline:7px;font-size:.88rem}
+  .topbar .topbar-inner:has(.nav-count) .nav-tabs {gap:0}
+}
 @media (min-width:769px) and (max-width:1330px), (max-width:580px) {
   .top-research span {display:none}
   .top-research {padding:0;min-width:42px}

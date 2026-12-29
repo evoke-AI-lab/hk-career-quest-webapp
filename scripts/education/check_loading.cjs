@@ -32,6 +32,9 @@ async function check(browser, locale) {
     const grid = page.locator("#gallery-grid article")
     const first = grid.first()
     await page.goto(url, { waitUntil:"domcontentloaded" })
+    await page.locator("#entry-start").waitFor()
+    assert.equal(requests.some(name=>/^(career-details-|career-texts-|hk-references-|views-|ReadingRoom-|socialArt-|socialVideo-|reportPdf-)/.test(name)),false)
+    await page.locator("#dock-cards-btn").click()
     await first.waitFor()
     assert.equal(await grid.count(),24)
     assert.equal(requests.filter(name => name.startsWith("careers-")).length,1)
@@ -64,9 +67,53 @@ async function check(browser, locale) {
     console.log("PASS",locale,"initial batch, retry, paging, HKHC 923, saved state reset and same-origin loading")
   } finally { await page.close() }
 }
-;(async()=>{
-  const browser = await (wk ? webkit : chromium).launch(!wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {})
+// Keep the first batch pending while the visitor chooses a stage. A
+// failed request must be recoverable without restarting the session.
+async function checkEntry(browser) {
+  const page=await browser.newPage({
+    viewport:{width:360,height:740}, hasTouch:true, isMobile:true, serviceWorkers:"block", reducedMotion:"reduce",
+  })
+  const errors=[]
+  page.on("pageerror",e=>errors.push(e.message))
+  page.setDefaultTimeout(12000)
+  let release, batches=0, searches=0
+  const gate=new Promise(resolve=>{release=resolve})
   try {
+    await page.route("**/careers-*.json",async route=>{
+      if(++batches!==1) return route.continue()
+      await gate
+      return route.fulfill({status:503,body:"Temporarily unavailable"})
+    })
+    await page.route("**/career-texts-*.json",route=>++searches===1
+      ? route.fulfill({status:503,body:"Temporarily unavailable"}) : route.continue())
+    await page.goto(url+"?lang=tc",{waitUntil:"domcontentloaded"})
+    await page.locator("#stage-adult").tap()
+    await page.locator("#topbar-lang-btn").tap()
+    await page.locator("#entry-settings").tap()
+    assert.equal(await page.locator("html").getAttribute("lang"),"en")
+    assert.equal(await page.locator("#stage-adult").getAttribute("aria-pressed"),"true")
+    assert.equal(batches,1)
+    assert.equal(searches,0)
+    const failed=page.waitForResponse(response=>response.status()===503)
+    release()
+    await failed
+    await page.locator("#entry-start").tap()
+    await page.locator("main .load-retry-btn").tap()
+    await page.locator("#activity-0-0").waitFor()
+    assert.equal(searches,2)
+    assert.equal(batches,2)
+    await page.locator("#app-home").tap()
+    assert.equal(await page.locator("#stage-adult").getAttribute("aria-pressed"),"true")
+    assert.deepEqual(errors,[])
+    console.log("PASS live controls during a stalled initial request and recovery with language and stage intact")
+  } finally {release();await page.close()}
+}
+;(async()=>{
+  const browser = await (wk ? webkit : chromium).launch(process.env.TEST_BROWSER_PATH
+    ? { executablePath:process.env.TEST_BROWSER_PATH }
+    : !wk && process.env.CHROME_CHANNEL ? {channel:process.env.CHROME_CHANNEL} : {})
+  try {
+    await checkEntry(browser)
     for(const lang of ["zh-HK","en"]) await check(browser, lang)
   } finally { await browser.close() }
 })().catch(e => {console.error(e); process.exitCode = 1})

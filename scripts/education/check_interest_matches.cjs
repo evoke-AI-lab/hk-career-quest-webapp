@@ -54,7 +54,13 @@ async function check(browser, lang, width, sample) {
     }
     const tentative = sample==="varied" || sample==="mixed";
     assert.equal(await page.evaluate(()=>document.activeElement.id),"ranked-heading");
-    assert.ok(await loc("#report-rankings").evaluate(el=>el.previousElementSibling.contains(document.querySelector(".report-bars"))));
+    // A completed report puts the three actionable choices between the
+    // score breakdown and the long ranking. Limited results omit the plan.
+    assert.ok(await loc("#report-rankings").evaluate(el=>{
+      const plan=document.querySelector(".discovery-section");
+      return (plan ?? el).previousElementSibling.contains(document.querySelector(".report-bars"))
+        && (!plan || (plan.nextElementSibling===el && plan.querySelectorAll(".plan-card").length===3));
+    }));
     assert.equal(await loc("#match-all").getAttribute("aria-pressed"),"true");
     const cards = loc("#similarity-list > li");
     assert.equal(await cards.locator(".match-banner").count(),923,"Every result needs its own card score");

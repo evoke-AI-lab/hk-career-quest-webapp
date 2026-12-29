@@ -1,0 +1,101 @@
+/* Report navigation lives inside the existing header. */
+.topbar .top-actions .report-contents {background:#e4f0ff;display:inline-flex;gap:6px;align-items:center;justify-content:center;font-size:.91rem;color:#144c8a;padding:7px 12px;border:1px solid transparent;font-weight:740}
+.topbar .top-actions .report-contents:hover {border-color:currentColor}
+body:has(.report-contents-sheet[open]) {overflow:hidden}
+.topbar .report-contents-sheet {
+  position:fixed;inset:0;margin:auto;max-width:none;max-height:93dvh;
+  width:min(94vw,465px);padding:14px 20px 10px;overflow:auto;overscroll-behavior:contain;
+  background:white;border:none;border-radius:22px;color:#193554;box-shadow:0 24px 60px #10324d35;white-space:normal
+}
+.report-contents-sheet::backdrop {background:#071b32a6}
+.report-contents-sheet header,.report-contents-sheet h2,.report-contents-sheet nav button {display:flex;gap:10px;align-items:center}
+.report-contents-sheet header {justify-content:space-between;padding-bottom:10px;border-bottom:1px solid #d8e5ee}
+.report-contents-sheet h2 {font-size:1.24rem;font-weight:780;line-height:1.25;margin:0}
+.topbar .report-contents-sheet header button {display:grid;place-items:center;color:#254769;background:#f1f6fb;width:44px;height:44px;border:none}
+.topbar .report-contents-sheet nav {display:grid;gap:3px;padding-block:8px}
+.topbar .report-contents-sheet nav button {text-align:left;background:white;border:none;padding:11px 8px;font-size:1rem;line-height:1.4;min-height:48px;color:#183554;white-space:normal}
+.topbar .report-contents-sheet nav button:is(:hover,:focus-visible) {background:#edf6ff;color:#104b86}
+.topbar .report-contents-sheet nav svg {color:#076d64;flex:none}
+.topbar .report-contents-sheet .research-link {border-top:1px solid #d8e5ee;display:flex;min-height:52px;justify-content:flex-start;padding-inline:8px;font-size:1rem}
+@media (max-width:425px),(min-width:769px) and (max-width:1180px) {
+  .topbar .top-actions:has(.report-contents) .coach-launch span {display:none}
+  .topbar .top-actions .report-contents {padding:5px 8px}
+}
+@media (max-width:370px),(min-width:769px) and (max-width:1030px) {
+  .topbar .top-actions .report-contents span {display:none}
+}
+
+.report-sample-note {display:flex;gap:6px 16px;align-items:center;background:#e1eefc;border-radius:16px;padding:8px 12px 8px 18px;color:#163d64;line-height:1.4}
+.report-sample-note strong {font-size:1.04rem}
+.report-sample-note button {display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;min-height:44px;padding:8px 15px;border:0;border-radius:12px;background:#144e8e;color:#fff;font-weight:720;font-size:.97rem}
+.report-sample-note button:hover {background:#0b3d75}
+#plan-heading:focus {outline:none}
+.discovery-section .plan-caution {font-weight:680;color:#814611}
+.plan-picks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.7vw,20px);margin:22px auto 16px}
+.plan-picks .plan-card {display:flex;align-items:stretch;flex-direction:column;position:relative;border-radius:19px;overflow:hidden;min-width:0;text-align:left;gap:0;padding:0 0 16px;border:1px solid #c6d9e6;background:white;color:#142e4c;box-shadow:0 3px 0 #dbe6ef}
+.plan-picks .plan-card[aria-pressed=true] {border-color:#08766c;box-shadow:0 0 0 2px #08766c,0 5px 0 #c1ebe3;background:#f3fcfa}
+.plan-picks .plan-card:hover {border-color:#08766c}
+.plan-art {display:block;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 96%,#ffffff7a 0 48%,transparent 48.5%),var(--tint,#e8f0f7)}
+.plan-art img {display:block;object-fit:contain;object-position:center bottom;width:100%;height:clamp(96px,17vw,202px)}
+.plan-art i {position:absolute;top:10px;right:10px;border-radius:50%;display:grid;place-items:center;color:white;background:#087468;width:28px;height:28px;box-shadow:0 0 0 2px white}
+.plan-score {display:flex;align-items:center;justify-content:space-between;gap:4px;margin:12px 16px 6px;font-size:1rem;font-weight:710;color:#3b5470;letter-spacing:.03em}
+.plan-score b {font:800 clamp(1.42rem,2.5vw,1.98rem)/1.15 var(--font-display);color:#145493;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.plan-card>strong {font-size:clamp(1rem,1.55vw,1.24rem);line-height:1.33;margin-inline:16px;overflow-wrap:anywhere;text-wrap:pretty}
+.discovery-section #plan-action {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:25px;align-items:center;background:#eaf6f4;color:#173758;border-radius:18px;padding:clamp(16px,2.1vw,26px);margin-bottom:22px}
+.discovery-section #plan-action h3 {margin:0;line-height:1.35;font-size:1.32rem;font-weight:790}
+.discovery-section #plan-action h4 {margin:16px 0 0;font-size:1.02rem;color:#05655e}
+.discovery-section #plan-action p {margin:5px 0 0;color:#243f5b;line-height:1.55}
+.plan-actions {display:grid;gap:8px;min-width:180px}
+.plan-actions button {min-height:46px}
+.plan-actions button[aria-pressed=true] {color:#006256;background:#cff1e9;border-color:#06786c}
+.plan-actions .report-btn:hover {border-color:#07675e}
+@media (max-width:760px) {
+  .report-sample-note {padding:6px 8px 6px 14px;gap:10px;border-radius:13px}
+  .report-sample-note span {display:none}
+  .report-sample-note button {padding:6px 12px;font-size:.93rem;min-height:44px}
+  .report-sample-note strong {font-size:.96rem}
+  .discovery-section #plan-action {grid-template-columns:1fr;gap:15px;margin-bottom:18px}
+  .plan-actions {display:flex;gap:7px;flex-wrap:wrap}
+  .plan-actions .report-btn {flex:1 1 auto;padding-inline:10px;font-size:.94rem;gap:6px}
+  .plan-actions .report-btn:last-child {flex:1 0 100%}
+  .plan-picks {gap:9px;margin-top:16px}
+  .plan-picks .plan-card {padding:0 0 10px;border-radius:13px}
+  .plan-art i {width:21px;height:21px;right:5px;top:5px;box-shadow:0 0 0 1.5px white}
+  .plan-score {margin:10px 7px 4px;font-size:.86rem;flex-wrap:wrap}
+  .plan-card>strong {font-size:.93rem;margin-inline:7px}
+}
+@media(max-width:490px) {
+  .career-report .discovery-section {padding:17px 13px}
+  .plan-art img {height:auto;aspect-ratio:1/1}
+  .plan-score {display:grid;gap:0;line-height:1.6;text-align:left}
+  .plan-score b {font-size:1.26rem}
+  .plan-card>strong:lang(en) {font-size:.9rem;hyphens:auto}
+  .plan-card>strong {margin-inline:6px}
+}
+@media(max-width:355px) {
+  .report-sample-note {padding:6px 7px 6px 11px;gap:5px}
+  .report-sample-note button {padding-inline:8px;font-size:.9rem}
+  .report-sample-note button svg {display:none}
+  .plan-picks {gap:7px}
+  .plan-card>strong {font-size:.89rem}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .plan-art img {transition:transform .21s ease-out}
+  .plan-card:hover img {transform:scale(1.045)}
+}
+
+/* A phone held sideways can show the title and PDF together. */
+@media (min-width:560px) and (max-width:955px) and (max-height:500px) {
+  .career-report .report-intro {grid-template-columns:minmax(0,34%) minmax(0,1fr)}
+  .career-report .report-intro>.paper-scene {height:auto;overflow:clip}
+  .career-report .report-intro .paper-scene .profile-cast {
+    position:sticky;top:calc(var(--top-space) + 6px);height:clamp(108px,calc(100svh - var(--nav-space) - 168px),280px);
+    margin:7px 6%;inset-inline:auto;bottom:auto
+  }
+  .career-report .report-intro>.quest-downloads {padding:7px 10px}
+  .career-report .report-intro .save-buttons {max-width:none;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .career-report .report-intro .save-buttons button {font-size:.86rem}
+  .career-report .report-cover {padding:10px 14px 14px}
+  .career-report .report-cover .report-small {font-size:.82rem;letter-spacing:0}
+  .career-report .report-intro h1 {font-size:clamp(1.42rem,3.9vw,1.88rem);margin-block:5px}
+}

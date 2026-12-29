@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties, type RefObject } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { CharacterPortrait } from "./CharacterPortrait.tsx";
 import { Heart, MessagesSquare, ClipboardList, Lightbulb, MessageCircleQuestion, TriangleAlert, Compass } from "lucide-react";
 import { playbooks } from "../engine/characterPlaybooks.copy.ts";
@@ -64,6 +64,19 @@ export function StoryGuide({label,heading,model,scores,individual,reading,lang}:
   const hasAnswers=model.evidence.length>0;
   const topic=requested==="answers" && !hasAnswers ? "voice" : requested;
   const showAnswers=topic==="answers";
+  const panel=useRef<HTMLDivElement>(null);
+  const lastTopic=useRef(topic);
+  // Keep the question in view when a longer tab opens above the fixed
+  // phone controls. Leave the initial chapter and roomy screens alone.
+  useLayoutEffect(()=>{
+    if(lastTopic.current===topic) return;
+    lastTopic.current=topic;
+    const content=panel.current;
+    const footer=content?.closest(".career-story")?.querySelector(".story-navigation");
+    if(!content || !footer) return;
+    const overlap=content.getBoundingClientRect().bottom-footer.getBoundingClientRect().top;
+    if(overlap>0) content.scrollIntoView({block:"start",behavior:"instant"});
+  },[topic]);
   const id=useId();
   const book=playbooks[model.code!][lang];
   const third=reading.parts[2].key;
@@ -73,7 +86,7 @@ export function StoryGuide({label,heading,model,scores,individual,reading,lang}:
     {id:"portrait",label:tc?"興趣":"Interests",Icon:Compass},
     {id:"answers",label:tc?"答案":"Answers",Icon:ClipboardList},
   ];
-  return <div className="story-case" data-code={model.code}>
+  return <div ref={panel} className="story-case" data-code={model.code}>
     <header><span>{label}</span></header>
     <div role="group" className="story-contexts" aria-label={tc?"怎樣理解這三個字母":"Understand the three letters"}>
       {tabs.filter(tab=>hasAnswers || tab.id!=="answers").map(tab=><button type="button" key={tab.id} data-topic={tab.id}

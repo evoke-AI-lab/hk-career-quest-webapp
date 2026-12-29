@@ -1,6 +1,6 @@
 import { onetCode } from "../data/onetCode.ts";
 import { marketNote } from "../utils/hongKong.ts";
-import { pastSchool, skillAreas, stages } from "./pathways.ts";
+import { pastSchool, skillAreas, stageLabel } from "./pathways.ts";
 import type {
   AIAnalysisResult,
   CareerCard,
@@ -21,7 +21,7 @@ export function buildCareerContext(
   const lines: string[] = [
     "Hong Kong career exploration.",
     `Preferred language is ${lang === "tc" ? "Traditional Chinese (Hong Kong)" : "English"}.`,
-    `Current stage is ${stages[quiz.form].en}.`,
+    `Current stage is ${stageLabel(quiz,"en")}.`,
     ...(pastSchool(quiz.form) ? [
       quiz.form === "adult"
         ? "Focus on transferable skills and career changes. Avoid secondary school advice."

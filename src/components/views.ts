@@ -1,5 +1,7 @@
+export { checkpoint } from "../engine/visitorJourney.ts";
 export { ProfileGallery } from "./InterestProfile.tsx";
 export { InterestGuide, CharacterDirectory } from "./InterestGuide.tsx";
+export { ReportContents } from "./ReportContents.tsx";
 export { QuizCompass } from "./QuizCompass.tsx";
 export { CompareArena } from "./CompareArena.tsx";
 export { SavedDeckView } from "./SavedDeckView.tsx";

@@ -1,0 +1,12 @@
+/* Reserve the transparent canvas before it loads, including the props at its edges. */
+.paper-character {
+  display: grid; place-items: center; isolation: isolate;
+  position: relative; min-width: 0; min-height: 0;
+  background: radial-gradient(ellipse 47% 39% at center, #fff7d6 0%, #fff5d9 99%, transparent 100%);
+}
+.paper-character :is(img,canvas) {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+  filter: drop-shadow(0 4px 3px #26184c30); user-select: none;
+}
+.paper-character img:not(.paper-original) {opacity:0}
+.paper-character > b {color: #241c59; letter-spacing: .04em}

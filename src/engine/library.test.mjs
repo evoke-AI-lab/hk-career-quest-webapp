@@ -12,7 +12,8 @@ const quiz = {...createDefaultQuizInput(), ...DEMO_PRESETS.tech}
 const keys = [..."RIASEC"]
 
 test("default library order survives scoring and the report is optional", () => {
-  assert.equal(entryView(new URLSearchParams(),false), "cards")
+  assert.equal(entryView(new URLSearchParams(),false), "home")
+  assert.equal(entryView(new URLSearchParams("view=cards"),false), "cards")
   assert.equal(entryView(new URLSearchParams("view=quiz"),false), "quiz")
   const order=data.cards.map(c=>c.id)
   assert.deepEqual(order, Array.from({length:923},(_,i)=>i+1))

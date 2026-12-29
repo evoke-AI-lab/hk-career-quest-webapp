@@ -1,0 +1,12 @@
+.book-download,.book-download>div,.book-download button,.book-download a {
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;
+}
+.book-download {margin-top:18px;column-gap:15px;font-size:.96rem;line-height:1.5;}
+.book-download button,.book-download a {
+  justify-content:center;min-height:46px;border-radius:12px;border:1px solid #0a5754;
+  padding:9px 15px;background:#07655e;color:white;font-weight:720;text-decoration:none;
+}
+.book-download button:hover,.book-download a:hover {background:#074643;text-decoration:underline;}
+.book-download button:disabled {cursor:wait;opacity:.78;}
+.book-download span {color:#39546c;flex:1 1 250px;}
+@media print {.book-download {display:none;}}

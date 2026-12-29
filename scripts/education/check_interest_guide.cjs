@@ -49,6 +49,10 @@ async function test(browser, width, height, lang) {
     await page.reload();
     await page.waitForSelector("#view-riasec");
     assert.equal(await page.locator("[data-guide-area] button").count(),6);
+    assert.deepEqual(await page.locator("[data-guide-area] img[data-scene]").evaluateAll(els=>els.map(e=>e.dataset.scene)),
+      [..."riasec"].map(k=>"concert-"+k));
+    assert.equal(await page.locator(".guide-jobs .reading-art").count(),4);
+    assert.equal(await page.locator("#guide-ksao img[data-scene=source-09]").count(),1);
     await click('[data-guide-area="I"] button');
     await page.waitForSelector("#view-characters");
     assert.equal(await page.locator("[data-library-code]").count(), 20);
@@ -191,9 +195,15 @@ async function test(browser, width, height, lang) {
     await click("#profile-library");
     await page.waitForSelector("#view-characters");
     await click("#app-home");
+    await page.waitForSelector("#entry-start");
+    await click(mobile?"#dock-cards-btn":"#nav-cards-btn");
     await page.waitForSelector("#view-cards");
     await click("#library-guide");
     await page.waitForSelector("#view-riasec");
+    await click(".guide-jobs .guide-links button:last-child");
+    await page.waitForSelector("#gallery-search-input");
+    assert.equal(await page.locator("#gallery-search-input").inputValue(),"R -A");
+    await page.goBack();
     await click("#guide-start");
     await click("#hero-start-quiz-btn");
     await page.waitForSelector("#activity-0-2");
@@ -201,9 +211,10 @@ async function test(browser, width, height, lang) {
     assert.equal(await page.locator("#library-guide,#quiz-guide,#view-riasec,#view-characters,.profile-cast").count(),0);
     await click("#activity-0-2");
     await click("#app-home");
+    // The home navigation resumes directly, just like its main action.
     await click(mobile?"#dock-quiz-btn":"#nav-quiz-btn");
-    await click("#hero-start-quiz-btn");
     await page.waitForSelector("#activity-1-2");
+    assert.equal(await page.locator("#hero-start-quiz-btn").count(),0);
     assert.deepEqual(errors,[]);
     console.log("PASS",width,height,lang,"start, six areas, 120 individual characters, search, navigation, hidden clues and resume");
   } finally {await page.close();}

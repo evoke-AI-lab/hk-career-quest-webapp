@@ -16,6 +16,7 @@ import { getCardArtSrc, getCharacterArtSrc } from "../utils/format.ts";
 import { openProfileCopy, provisionalCopy } from "../utils/profileMessage.ts";
 import { REVEAL_PAGE, STORY_LENGTH, storyTitle } from "../utils/storyTitles.ts";
 import { ReflectionStory } from "./Reflection.tsx";
+import { Downloads } from "./Downloads.tsx";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
@@ -224,6 +225,7 @@ export function CareerStory(props:ReportProps) {
   const pending=awaitingChoice(result.archetype), open=!result.archetype.options.length;
   const motion=use(CardMotion);
   const heading=useRef<HTMLHeadingElement>(null);
+  const revealed=page>=REVEAL_PAGE ? charactersFor(result.archetype) : [];
   const touch=useRef<{x:number;y:number}|null>(null);
   if (page===3) for(const item of charactersFor(result.archetype)) {
     preload(getCharacterArtSrc(item.character),{as:"image",referrerPolicy:"no-referrer"});
@@ -274,8 +276,10 @@ export function CareerStory(props:ReportProps) {
         }
       }}>
       <div className="story-top">
-        <span>{isSample ? (tc ? "示範故事" : "Sample story") : (tc ? "我的職涯故事" : "My career story")}</span>
+        <span className="story-title">{isSample ? (tc ? "示範故事" : "Sample story") : (tc ? "我的職涯故事" : "My career story")}</span>
+        <span className="story-short">{isSample ? (tc?"示範":"Sample") : (tc?"故事":"Story")}</span>
         <span className="story-count tnum">{String(page + 1).padStart(2, "0")} / {String(STORY_LENGTH).padStart(2, "0")}</span>
+        <Downloads compact report={props} lang={lang} item={revealed.length===1?revealed[0]:undefined}/>
         <button type="button" id="story-skip" onClick={() => onStoryPage(STORY_LENGTH)}>{full}<ChevronRight size={17} aria-hidden="true"/></button>
         <div className="story-progress" aria-hidden="true">
           {Array.from({length: STORY_LENGTH}, (_, i) => <i key={i} className={i <= page ? "played" : ""} />)}

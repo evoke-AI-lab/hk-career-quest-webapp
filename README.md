@@ -2,7 +2,13 @@
 
 [舊版離線包 · Review 4](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/download/webapp-923-review-4/HK-Career-Quest-Offline.zip) · [繁中測試指引](README-zh-HK.md) · [測試版下載 · Review builds](https://github.com/evoke-AI-lab/hk-career-quest-webapp/releases/tag/webapp-923-review-4) · [365 integration](docs/365.md)
 
-使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
+首頁可選擇中學生、大專生或成人。按「免費開始測驗」直接作答，或在「作答方式」改用圖像配對。想了解結果怎樣解讀，可點選示範角色和三張職業卡，或按「試看報告」在新分頁查看完整示範。選擇中學生後，如沒有填寫年級，報告只會顯示「中學生」。
+
+逐項評分時可按「暫停」和「核對答案」，只查看已略過的活動。選一項重新評分，完成後會回到原來的進度。完成興趣題後，可先看故事、直接看報告或繼續填寫工作偏好。返回首頁即可繼續作答、重溫故事或重開報告。重新整理或關閉分頁會清除答案，請先下載 PDF。
+
+報告的「目錄」可直達興趣解讀、作答紀錄和職業排名。有足夠資料時，可從首三個職業選一個，查看工作內容及升學方向，然後收藏或對比。在應用程式內轉到其他頁面再返回報告，仍可看到剛才所選的職業、搜尋條件和頁數。
+
+選「職業卡」或開啟 `?view=cards`，使用繁體中文或英文瀏覽 923 張職業卡。按一下卡面翻到背面，再按一下即可翻回。底部工具列固定顯示卡號、收藏、對比、問 AI 及詳情。搜尋支援中英文職稱、技能及卡號，例如 `HKHC 025`。
 
 **逐項評分**是預設方式。按喜好為 30 項活動逐一評分，每個興趣方向有五題。由 1「很不喜歡」至 7「很喜歡」，4「一般」表示沒有特別喜惡。略過的活動不計入平均分。點開報告中的興趣項目，可以逐題核對和修改評分。
 
@@ -17,6 +23,18 @@
 **職業興趣相似度**　當資料足夠時，完整報告會按相似度由高至低列出全部 923 張插畫職業卡，同分並列。每張卡頂部都有百分比和排名，翻卡後仍然可見。也可選「每頁 24 張」或「首 6 張」，或按職業名稱或卡號搜尋。點開「比較六項興趣」，可核對你的六項分數及 O*NET 31.1 的六項職業評分。職業代碼只列出 O*NET 選定的一至三項興趣。相似度由本程式計算。六項分數完全相同或資料不足時不顯示百分比。
 
 **下載與探索**　在完整報告下載 PDF，或分別下載角色卡正面和背面。打開「120 個角色」，點選任何角色便可查看優勢、盲點、職涯選擇、四項 KSAO 練習及十個相關職業。在職業卡或報告輸入 `ARE` 搜尋相近代碼，輸入 `R -A` 則包含 R 並排除 A。另設 [RIASEC 指南及使用說明](docs/character-reports.md)。
+
+## Start, read and share
+
+Choose your stage and press **Start free quiz** to answer the first activity. **Quiz options** lets you switch to picture pairs. Explore the sample character and the three career cards on the home page, or open **Sample report** in its own tab. Its answers are fictional. Choose **Take my own quiz** for a clean start.
+
+For individual ratings, use **Pause** and **Review answers** to find skipped activities or revise one choice. The quiz returns to where you left off. After the interest questions, choose **See my story** or **Full report**, or continue with optional work preferences. In the same tab, Home lets you resume, replay the story or open the report cover.
+
+Use **Contents** to find your interests, answers and matches. When the results support a ranking, try selecting one of the top three careers. Check the daily work and study options, save a card or compare careers. The report remembers the selected career, search and page as you move around the app. Refreshing or closing the tab clears this information.
+
+The [bilingual reading and download guide](docs/character-reports.md) lists the links. The illustrated handbook at `?view=learn` includes an interactive hexagon. Select each letter to see six different roles at a school concert. It also includes worked scoring examples. `?view=blog` has eight short articles about choices at school and work. `?view=references` has 30 illustrated source notes. Enlarge each scene, search for a featured character such as `RAC`, or expand a card for the findings and limits. Save the public guide PDF from any of these three pages to get all of the material and a worksheet.
+
+Download the personal PDF from the story or the top of the full report before reloading. Once a character is revealed, **Share image or video** makes a PNG or a five-second silent MP4 on your device. Choose a post, square or story, copy the caption and save the file or use the device share sheet. Answers and scores are left out of social files. The full report includes responses, so keep it private.
 
 ## Choose a question format
 
@@ -51,9 +69,9 @@ The links below are the archived Review 4 packages. To try the illustrated guide
 
 For a sample result, append `?sample=applied&chapter=profile&lang=tc` or `?sample=applied&chapter=profile&lang=en` to the app URL. Choose **完整報告** or **Full report**. You should see the same character in both places. Try `?sample=creative&chapter=profile&lang=tc` to compare a tied result.
 
-Open `?view=quiz&lang=tc` to start, `?view=riasec&lang=tc` for the six interests or `?view=characters&lang=tc` for the searchable directory. Change `lang=tc` to `lang=en` for English. The guide uses a school concert to illustrate six ways to take part.
+Open `?view=quiz&lang=tc` to start, `?view=riasec&lang=tc` for the six interests or `?view=characters&lang=tc` for the searchable directory. Change `lang=tc` to `lang=en` for English. The guide uses a school concert to illustrate six ways to take part. Below the six cards, the A4 poster download puts all six illustrated roles on one page.
 
-Open `?profile=RCI&lang=tc` for 現實策略家 (Practical Strategist), or try `?profile=AER&lang=en` and swap the leading pair. Home returns to the career library. Use the quiz or report tab to resume in the same session. The public guides and character pages work before and after the quiz. Reloading clears answers and saved cards.
+Open `?profile=RCI&lang=tc` for 現實策略家 (Practical Strategist), or try `?profile=AER&lang=en` and swap the leading pair. Home returns to the introduction. Use **Cards** or `?view=cards` to open the career library. Use the quiz or report tab to resume in the same session. The public guides and character pages work before and after the quiz. Reloading clears answers and saved cards.
 
 Each of the 120 ordered three-letter codes has its own paper character. The first two letters in order identify one of 30 categories. AE leads with Artistic and EA with Enterprising. Each category has four possible third letters. Each character has a bilingual reading, questions about study, hobbies, job search and work, and ten career cards. The sixth story page lets readers check the interpretation against quiz responses. A separate reference library explains how the sources informed the guide. Open `?view=characters&category=AE` to explore an ordered pair. The story and full report keep equal-score alternatives visible. When a result cannot support a character match, an illustrated guide explains why. The guide has no RIASEC code and does not affect scores. These labels are original memory aids for this app. The matching engine uses all six interests.
 
@@ -91,6 +109,8 @@ npm run build:singlefile
 npm run build:365
 node scripts/package-azure.mjs
 ```
+
+With Playwright available and a production build running locally, set `CARD_APP_URL` to the preview URL. Run `node scripts/education/check_first_visit.cjs` to exercise a new visit through to the report, and `node scripts/education/check_loading.cjs` to simulate stalled and failed requests. Set `BROWSER=webkit` to repeat these checks in WebKit.
 
 Run `node scripts/audit-hybrid.cjs --stability` for the longer checks of scoring boundaries, work styles, skills, synthetic answers and one-step edits. This runs locally and uses no student data.
 

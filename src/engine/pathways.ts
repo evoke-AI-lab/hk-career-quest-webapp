@@ -14,6 +14,14 @@ export const stages = {
 
 export const pastSchool = (stage: CareerStage) => stage === "university" || stage === "adult";
 
+// The internal S4–S5 default selects a school route. It is not a declared year.
+export function stageLabel(quiz: Pick<QuizInput,"form"|"answeredPreferences">, lang:Lang) {
+  if (quiz.form==="s45" && !quiz.answeredPreferences?.includes("year")) {
+    return lang==="tc" ? "中學生" : "Secondary school";
+  }
+  return stages[quiz.form][lang];
+}
+
 export function changeStage(quiz: QuizInput, form: CareerStage): QuizInput {
   if (quiz.form === form) return quiz;
   return {

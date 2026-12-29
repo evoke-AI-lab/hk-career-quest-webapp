@@ -28,7 +28,7 @@ test("home clears deep links, keeps the language, and never puts answers in the 
       const url = new URL(base + "?" + query + "&lang=tc&from=school");
       const next = homeUrl(url, "en");
       const params = entryParams(next);
-      assert.equal(entryView(params, params.has("sample")), "cards");
+      assert.equal(entryView(params, params.has("sample")), "home");
       assert.equal(params.get("lang"), "en");
       assert.equal(params.get("from"), "school");
       for (const key of ["hk","sample","chapter","profile","category","cards","view","stage","practice"]) assert.equal(params.has(key), false);
@@ -45,7 +45,7 @@ test("guide, collection and individual profiles work on the portal and in the of
   assert.equal(entryView(new URLSearchParams("view=riasec"), false), "riasec");
   for (const base of ["https://example.org/hk-career-quest-webapp/", "file:///example/index.html"]) {
     const current = new URL(base + "?sample=applied&chapter=profile&lang=tc");
-    for (const view of ["riasec","characters","profiles"]) {
+    for (const view of ["riasec","characters","profiles","cards","quiz"]) {
       const url = guideUrl(current, "en", view, view === "profiles" ? "SIR" : undefined);
       const params = entryParams(url);
       assert.equal(entryView(params, params.has("sample")), view);

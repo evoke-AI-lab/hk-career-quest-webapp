@@ -5,7 +5,7 @@ import { warmUps } from "./choiceBank.ts";
 import { precise } from "./scoreMath.ts";
 import { choiceProfile, closeInterests, demoChoices, interestIndex } from "./choiceScoring.ts";
 import { hkFacts, marketNote } from "../utils/hongKong.ts";
-import { careerStep, pastSchool, skillAreas, skillFit, skillNames, stages } from "./pathways.ts";
+import { careerStep, pastSchool, skillAreas, skillFit, skillNames, stageLabel } from "./pathways.ts";
 import { MINI_IP_ITEMS } from "./miniIp.ts";
 import { hollandCode } from "../utils/education.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
@@ -1134,10 +1134,12 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
 
   const selectedElecEn =
     electives.map((id) => electiveMap.get(id)?.en || id).join(", ") || "Not decided yet";
+  const schoolYear=form==="s45" && !rawInput.answeredPreferences?.includes("year")
+    ? "" : " ("+stageLabel({form,answeredPreferences:rawInput.answeredPreferences},"en")+")";
   const externalPrompt = [
     postSchool
       ? form === "university" ? "I am a university student in Hong Kong." : "I am an adult exploring career options in Hong Kong."
-      : `I am a Hong Kong secondary student (${stages[form].en}). My preferred route is ${track}.`,
+      : `I am a Hong Kong secondary student${schoolYear}. My preferred route is ${track}.`,
     postSchool
       ? areas.length ? `Skills I want to use include ${areas.map(area => area.en).join(", ")}.` : ""
       : `My HKDSE electives are ${selectedElecEn}.`,

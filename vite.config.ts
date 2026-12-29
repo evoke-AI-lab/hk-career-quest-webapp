@@ -3,6 +3,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { careerData } from "./scripts/vite-career-data.ts";
+import { exportLicenses } from "./scripts/vite-export-licenses.ts";
 
 // Where the app is served from: "/" by default; "/hk-career-quest-webapp/" under the portal (npm run build:365).
 // In a standalone build the PWA manifest's start_url and scope and the service worker's scope all follow it.
@@ -60,6 +61,7 @@ export default defineConfig({
   plugins: [
     react(),
     careerData(),
+    exportLicenses,
     viewsFile,
     ...(builtForPortal ? [portalBuildMarker] : []),
     VitePWA({

@@ -109,6 +109,8 @@
   border-radius:12px;min-height:44px;line-height:1.2;color:#254872;background:#ffffffb8;border-color:#c1d3e2}
 .name-card .save-buttons button:hover {background:white;border-color:#537594}
 .name-card .save-buttons button svg {width:16px}
+.name-card .save-buttons button[data-open-studio] {flex:1 0 100%;background:#075f59;color:white;border-color:#084f4a}
+.name-card .save-buttons button[data-open-studio]:hover {background:#084e4a}
 .character-tile {
   position:relative;isolation:isolate;text-align:center;padding:3px;display:flex;flex-direction:column;
   border-radius:15px;min-width:0;border:2px solid #142e4b;box-shadow:0 3px 0 #152e4933,0 6px 13px #0c304211;

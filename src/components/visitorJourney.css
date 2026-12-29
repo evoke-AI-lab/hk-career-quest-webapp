@@ -1,0 +1,72 @@
+/* The optional questions should never feel like a new required test. */
+#hero-main-heading:focus,#activity-complete:focus {outline:none}
+.quiz-book[data-paused] .edition-mark {color:#076e64}
+.quiz-book[data-paused] .cover-copy h1 {font-size:clamp(1.6rem,3vw,2.5rem);font-variant-numeric:tabular-nums;line-height:1.3}
+.quiz-book[data-paused] .cover-copy em {white-space:nowrap;margin-inline-start:.25em}
+.quiz-book[data-paused] .cover-links {display:none}
+.journey-page[data-complete] {text-align:center}
+.journey-page[data-complete] .pref-symbol {display:none}
+.core-complete {max-width:590px;margin:0 auto 22px;padding-bottom:16px;border-bottom:1px solid var(--j-rule)}
+.core-complete h2 {display:flex;align-items:center;justify-content:center;gap:9px;font:780 clamp(1.3rem,3vw,1.85rem)/1.3 var(--font-display);color:#065f53;margin:0}
+.complete-actions {display:flex;justify-content:center;align-items:stretch;gap:10px;margin:18px 0 5px}
+.complete-actions button,.choice-ready .complete-report {display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:9px 20px;border-radius:14px;background:#fff;color:#144e8e;border:1px solid #b9cee1;font-weight:750;font-size:1.05rem}
+.complete-actions button:first-child {background:#14529c;color:white;border-color:#14529c;box-shadow:0 3px 0 #0a3969}
+.complete-actions button:hover {filter:brightness(.96)}
+.journey-page[data-complete] .journey-question {font-size:clamp(1.27rem,2.55vw,1.85rem)}
+#review-answers {min-height:44px;margin:8px auto 0;border:none;background:transparent;padding:6px 8px;display:flex;align-items:center;justify-content:center;gap:7px;color:#175292;font-size:1rem;font-weight:710}
+#review-answers:hover {text-decoration:underline;text-underline-offset:4px}
+#review-answers span {color:#834606;background:#ffefd1;border-radius:14px;padding:4px 9px;font-size:.9rem}
+.edit-jumps #review-answers {margin:0}
+body:has(.answer-review[open]) {overflow:hidden}
+.answer-review {width:min(94vw,590px);padding:0;margin:auto;max-height:93dvh;max-width:none;border:none;border-radius:22px;color:#173352;background:#fff;box-shadow:0 20px 62px #102f5230;text-align:left}
+.answer-review::backdrop {background:#061e39a0}
+.answer-review>div {display:flex;flex-direction:column;max-height:91dvh;padding:16px clamp(14px,4vw,27px) 6px}
+.answer-review header {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.answer-review h2 {font-size:1.35rem;line-height:1.35;margin:0}
+.answer-review p {font-size:1rem;line-height:1.5;color:#425a71;margin:5px 0 12px;padding:0;border:none}
+.answer-review button {border:none;background:transparent;color:inherit;min-height:44px;border-radius:10px;font-size:1rem}
+.answer-review header button {width:44px;background:#eff5fc;display:grid;place-items:center}
+.answer-review [role=group] {display:flex;gap:8px}
+.answer-review [role=group] button {background:#eef4fa;color:#174f87;padding:6px 10px;font-weight:700}
+.answer-review button[aria-pressed=true] {background:#164f91;color:white}
+.answer-review button:disabled {opacity:.65}
+.answer-review ol {margin:12px 0 0;min-height:0;overflow:auto;overscroll-behavior:contain;list-style:none;padding:0 3px 6px;border-top:1px solid #d2dfe9}
+.answer-review li {border-bottom:1px solid #e3edf4}
+.answer-review li button {width:100%;display:grid;align-items:center;grid-template-columns:1.8rem minmax(0,1fr) auto;text-align:left;gap:2px 6px;padding:14px 3px;line-height:1.45}
+.answer-review li button:hover {background:#edf6ff}
+.answer-review button:focus-visible {outline:3px solid #145eaf;outline-offset:-2px}
+.answer-review li span {font-size:.91rem;font-variant-numeric:tabular-nums;color:#4a6178;text-align:center}
+.answer-review li strong {font-weight:620}
+.answer-review li b {color:#006a5c;font-size:.94rem}
+.answer-review li b[data-skipped] {color:#884408}
+@media(max-width:540px) {
+  .answer-review li button {grid-template-columns:1.6rem 1fr;padding:11px 0}
+  .answer-review li b {grid-column:2}
+  .answer-review li span {align-self:start}
+  .complete-actions button {padding:7px 12px;font-size:.97rem;gap:5px}
+  .core-complete {margin-bottom:17px;padding-bottom:10px}
+  .complete-actions {margin:13px 0 0}
+}
+@media(max-width:365px) {
+  .complete-actions button {padding:7px 8px}
+  .complete-actions svg {display:none}
+}
+@media(max-height:755px) {
+  .journey-page[data-complete] {padding:10px 0}
+  .core-complete {margin-bottom:12px;padding-bottom:7px}
+  .complete-actions {margin:10px 0 0}
+  .complete-actions button {min-height:44px;font-size:.97rem}
+  .journey-page[data-complete] .preference-options {gap:7px;margin-top:12px}
+  .journey-page[data-complete] .preference-option {min-height:44px;padding-block:6px}
+  .journey-page[data-complete] .journey-question {font-size:1.23rem}
+  .journey-page[data-complete] #review-answers {margin-top:4px}
+}
+@media(max-height:630px) and (max-width:600px) {
+  .journey-page[data-complete] {padding:5px 0}
+  .journey-page[data-complete] .preference-options {margin-top:9px}
+  .journey-page[data-complete] .journey-question {font-size:1.14rem;line-height:1.3}
+  .journey-page[data-complete] .preference-tip {margin:5px 0 0;font-size:.9rem}
+  .journey-page[data-complete] #review-answers {margin-top:1px;font-size:.92rem}
+  .core-complete h2 {font-size:1.16rem}
+  .core-complete {margin-bottom:9px;padding-bottom:3px}
+}
