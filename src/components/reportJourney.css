@@ -32,7 +32,7 @@ body:has(.report-contents-sheet[open]) {overflow:hidden}
 #plan-heading:focus {outline:none}
 .discovery-section .plan-caution {font-weight:680;color:#814611}
 .plan-picks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.7vw,20px);margin:22px auto 16px}
-.plan-picks .plan-card {display:flex;align-items:stretch;flex-direction:column;position:relative;border-radius:19px;overflow:hidden;min-width:0;text-align:left;gap:0;padding:0 0 16px;border:1px solid #c6d9e6;background:white;color:#142e4c;box-shadow:0 3px 0 #dbe6ef}
+.plan-picks .plan-card {display:flex;align-items:stretch;flex-direction:column;position:relative;border-radius:19px;overflow:hidden;min-width:0;text-align:left;gap:0;padding:16px 0 0;border:1px solid #c6d9e6;background:white;color:#142e4c;box-shadow:0 3px 0 #dbe6ef}
 .plan-picks .plan-card[aria-pressed=true] {border-color:#08766c;box-shadow:0 0 0 2px #08766c,0 5px 0 #c1ebe3;background:#f3fcfa}
 .plan-picks .plan-card:hover {border-color:#08766c}
 .plan-art {display:block;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 96%,#ffffff7a 0 48%,transparent 48.5%),var(--tint,#e8f0f7)}
@@ -40,7 +40,7 @@ body:has(.report-contents-sheet[open]) {overflow:hidden}
 .plan-art i {position:absolute;top:10px;right:10px;border-radius:50%;display:grid;place-items:center;color:white;background:#087468;width:28px;height:28px;box-shadow:0 0 0 2px white}
 .plan-score {display:flex;align-items:center;justify-content:space-between;gap:4px;margin:12px 16px 6px;font-size:1rem;font-weight:710;color:#3b5470;letter-spacing:.03em}
 .plan-score b {font:800 clamp(1.42rem,2.5vw,1.98rem)/1.15 var(--font-display);color:#145493;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.plan-card>strong {font-size:clamp(1rem,1.55vw,1.24rem);line-height:1.33;margin-inline:16px;overflow-wrap:anywhere;text-wrap:pretty}
+.plan-card>strong {font-size:clamp(1rem,1.55vw,1.24rem);line-height:1.33;margin-inline:16px;overflow-wrap:anywhere;text-wrap:pretty;flex:1}
 .discovery-section #plan-action {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:25px;align-items:center;background:#eaf6f4;color:#173758;border-radius:18px;padding:clamp(16px,2.1vw,26px);margin-bottom:22px}
 .discovery-section #plan-action h3 {margin:0;line-height:1.35;font-size:1.32rem;font-weight:790}
 .discovery-section #plan-action h4 {margin:16px 0 0;font-size:1.02rem;color:#05655e}
@@ -59,25 +59,26 @@ body:has(.report-contents-sheet[open]) {overflow:hidden}
   .plan-actions .report-btn {flex:1 1 auto;padding-inline:10px;font-size:.94rem;gap:6px}
   .plan-actions .report-btn:last-child {flex:1 0 100%}
   .plan-picks {gap:9px;margin-top:16px}
-  .plan-picks .plan-card {padding:0 0 10px;border-radius:13px}
+  .plan-picks .plan-card {padding:10px 0 0;border-radius:13px}
   .plan-art i {width:21px;height:21px;right:5px;top:5px;box-shadow:0 0 0 1.5px white}
   .plan-score {margin:10px 7px 4px;font-size:.86rem;flex-wrap:wrap}
   .plan-card>strong {font-size:.93rem;margin-inline:7px}
 }
-@media(max-width:490px) {
+@media(max-width:600px) {
   .career-report .discovery-section {padding:17px 13px}
+  .plan-picks {grid-template-columns:minmax(0,1fr)}
+  .plan-picks .plan-card {display:grid;grid-template-columns:minmax(0,1fr) 25%;align-items:center;padding:0}
+  .plan-art {grid-area:1/2/3/3;height:100%;display:grid;align-items:end}
   .plan-art img {height:auto;aspect-ratio:1/1}
-  .plan-score {display:grid;gap:0;line-height:1.6;text-align:left}
+  .plan-score {display:flex;flex-wrap:wrap;gap:8px;margin:0 10px 8px;justify-content:flex-start;font-size:1rem}
   .plan-score b {font-size:1.26rem}
-  .plan-card>strong:lang(en) {font-size:.9rem;hyphens:auto}
-  .plan-card>strong {margin-inline:6px}
+  .plan-card>strong {font-size:1.04rem;margin:8px 10px 3px}
 }
 @media(max-width:355px) {
   .report-sample-note {padding:6px 7px 6px 11px;gap:5px}
   .report-sample-note button {padding-inline:8px;font-size:.9rem}
   .report-sample-note button svg {display:none}
   .plan-picks {gap:7px}
-  .plan-card>strong {font-size:.89rem}
 }
 @media (prefers-reduced-motion:no-preference) and (hover:hover) {
   .plan-art img {transition:transform .21s ease-out}

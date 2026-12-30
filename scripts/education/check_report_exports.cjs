@@ -82,6 +82,7 @@ async function run() {
         console.log(key,name,bytes.length);
       };
       await go("sample=varied&chapter=report");
+      await p.locator("#match-all").tap();
       const ranking=await p.locator(".ranked-entry").evaluateAll(rows=>rows.map(el=>[
         el.dataset.career,Number(el.dataset.rank),el.querySelector(".match-value").textContent
       ]));

@@ -46,6 +46,8 @@ async function check(browser, lang, width, height) {
     await tap('#story-skip')
     // The technology sample ties R and C. Occupational similarities are already visible.
     await loc('[data-tie="R"]').waitFor()
+    assert.equal(await loc('#similarity-list > li').count(),24)
+    await tap('#match-all')
     assert.equal(await loc('#similarity-list > li').count(),923)
     const firstBefore = await loc('#similarity-list .match-value').first().textContent()
     assert.match(firstBefore,/^\d+%$/)
@@ -126,7 +128,17 @@ async function check(browser, lang, width, height) {
     const box = await rail.boundingBox()
     await tap(first.locator('.tcg-art-window'))
     await first.locator('.flip-back:not([inert]) .tcg-card-name').waitFor()
-    assert.deepEqual(await rail.boundingBox(),box)
+    if (mobile) {
+      await first.locator('.tcg-quest-list li').first().waitFor()
+      const back = await rail.boundingBox()
+      assert.equal(back.width,box.width)
+      assert.equal(back.x,box.x)
+      assert(await rail.evaluate(el=>[...el.querySelectorAll("button")].every(b=>{
+        const r=b.getBoundingClientRect()
+        return r.height>=44 && r.width>=44 && b.scrollWidth<=b.clientWidth+1
+      })))
+      assert(await first.locator('.tcg-quest-list li').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16))
+    } else assert.deepEqual(await rail.boundingBox(),box)
     await tap(rail.locator('[id^="btn-save-"]'))
     assert.equal(await first.locator('.is-flipped').count(),1)
     await tap(rail.locator('[id^="btn-detail-"]'))

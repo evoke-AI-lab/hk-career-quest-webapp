@@ -1,4 +1,5 @@
 export { checkpoint } from "../engine/visitorJourney.ts";
+export { decodeProgress } from "../engine/progressFile.ts";
 export { ProfileGallery } from "./InterestProfile.tsx";
 export { InterestGuide, CharacterDirectory } from "./InterestGuide.tsx";
 export { ReportContents } from "./ReportContents.tsx";

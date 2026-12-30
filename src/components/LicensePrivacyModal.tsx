@@ -66,6 +66,7 @@ export function LicensePrivacyModal({ open, lang, onClose, quizHelp, individual,
           </button>
         </header>
         <div className="education-body">
+          <p className="build-label">{tc ? "版本" : "Build"} · {import.meta.env.HKCQ_BUILD}</p>
           {quizHelp ? <>
             <h3>{tc ? "想像自己正在做這件事" : "Picture yourself doing the activity"}</h3>
             <p>{tc ? "假設你有機會學習，想做就選。暫時放下成績、經驗和別人的期望。"
@@ -82,8 +83,8 @@ export function LicensePrivacyModal({ open, lang, onClose, quizHelp, individual,
               <input id="quiz-words-only" type="checkbox" checked={wordsOnly} onChange={e=>setWordsOnly(e.target.checked)}/>
               {tc ? "只顯示活動文字" : "Show activities without pictures"}
             </label>
-            <p>{tc ? "按「返回」可以改答案。暫停後可在這個分頁繼續，重新整理會清除答案。"
-              : "Use Back to change a choice. After pausing, resume in this tab. Reloading clears the answers."}</p>
+            <p>{tc ? "按「返回」可以改答案。重新整理或關閉分頁會清除答案。如要稍後繼續，請按「暫停」下載進度檔，再於首頁開啟。"
+              : "Use Back to change a choice. Refreshing or closing this tab clears the answers. To continue later, pause, save a file and reopen it on Home."}</p>
           </> : <>
           <p className="education-credit">{creator[lang]}</p>
           <h3>{reprint[lang]}</h3>
@@ -181,6 +182,8 @@ export function LicensePrivacyModal({ open, lang, onClose, quizHelp, individual,
           </>}
           <details>
             <summary>{tc ? "私隱與選用 AI 功能" : "Privacy and optional AI features"}</summary>
+            <p>{tc?"你可在暫停時或在報告中自行下載進度檔。檔案未經加密，只在本機讀取。要完全清除進度，請重設測驗，並刪除所有已下載的副本及清空垃圾桶內的副本。"
+              :"Saving is optional. Use Pause or your report to download an unencrypted file. This app reads it on your device. To erase progress, reset the quiz and delete any copies from Downloads and Trash."}</p>
             <p>
               {tc
                 ? "測驗答案與收藏保留在本頁的記憶體，重新載入後會重設。選用外部 AI 時，只會傳送這次的問題及你勾選的資料給指定供應商。請勿輸入學生姓名或其他個人資料。"

@@ -3,9 +3,11 @@ import { useDetails } from "../data/useCareers.ts";
 import { LoadNotice } from "./LoadNotice.tsx";
 import { ui } from "../../lib/i18n";
 import { InlineSimilarity } from "./InterestBadge.tsx";
+import { detailTrigger } from "./detailTrigger.ts";
 import { useCareerStage } from "./careerContext.ts";
 import { cardSkills, careerStep, skillNames } from "../engine/pathways.ts";
-import { skillLabel } from "../utils/cardCopy.ts";
+import "./compareArena.css";
+import { interestLabels, skillLabel } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
 import { useMemo, useState } from "react";
@@ -123,6 +125,13 @@ export function CompareArena({
 
   const common = picked.length > 1
     ? RIASEC_KEYS.filter(k => picked.every(c => onetCode(c).includes(k))) : [];
+  // All careers use the same 1–7 scale here. Show an observable
+  // difference between the selected careers, independent of quiz results.
+  const range=(key:RiasecKey)=>{
+    const values=picked.map(card=>card.riasec[key]);
+    return Math.max(...values)-Math.min(...values);
+  };
+  const gap=picked.length<2 ? null : RIASEC_KEYS.reduce((a,b)=>range(a)>=range(b) ? a : b);
   const groupCodes = new Set(picked.map(c => hkFacts(c).family?.group).filter(Boolean));
   const groupRepeated = groupCodes.size < picked.filter(c => c.hk.family).length;
   const missing = tc ? "暫無資料" : "Unavailable";
@@ -142,17 +151,34 @@ export function CompareArena({
     <section id="view-compare" className="cmp-arena">
       {/* TOP CONTROL HUB + INLINE 923-OCCUPATION PICKER */}
       <div className="quiz-shell cmp-hub">
-        <div className="cmp-hub-head">
-          <div>
-            <h2 className="cmp-title">
-              {tc ? "職業對比" : "Compare occupations"}
-              <span className="cmp-slot-pill tnum">{picked.length} / 3</span>
-            </h2>
-            <p className="cmp-sub">
-              {ui(lang)("compareInfo")}
-            </p>
+        <div>
+          <h2 className="cmp-title">
+            {tc ? "職業對比" : "Compare occupations"}
+            <span className="cmp-slot-pill tnum">{picked.length} / 3</span>
+          </h2>
+          {!gap && <p className="cmp-sub">{ui(lang)("compareInfo")}</p>}
+        </div>
+        {gap && <div className="cmp-winners-grid">
+          <div className="cmp-winner-card cmp-contrast">
+            <h3>{range(gap)===0 ? (tc ? "六項興趣評分相同" : "Identical interest ratings")
+              : (tc?"最大差異 · ":"Largest gap · ")+interestLabels[gap][lang]+" ("+gap+")"}</h3>
+            <small>{tc?"美國 O*NET 31.1 · 量表 1 至 7 分":"US O*NET 31.1 · scale of 1–7"}</small>
+            {picked.map(c=><button key={c.slug} type="button" {...detailTrigger(()=>onOpenDetail(c.slug))}>
+              <span>{tc?c.title_tc:c.title_en} <small>{onetCode(c)}</small></span>
+              {range(gap)>0 && <b className="tnum">{c.riasec[gap].toFixed(2)}</b>}<ArrowUpRight size={17} aria-hidden="true"/>
+            </button>)}
           </div>
-          <div className="cmp-hub-actions">
+          <div className="cmp-winner-card">
+            <h3>{tc ? "O*NET 代碼的共同興趣" : "Shared O*NET interests"}</h3>
+            <strong>{common.map(k=>interestLabels[k][lang]+" ("+k+")").join(" · ") || (tc ? "沒有共同代碼" : "No shared letters")}</strong>
+          </div>
+          <div className="cmp-winner-card">
+            <h3>{postSchool ? (tc ? "共通技能" : "Shared skills") : tc ? "共通科目靈感" : "Shared subject ideas"}</h3>
+            <strong>{sharedItems.map(id => postSchool ? skillLabel(id, tc) : elecMap.get(id)).join(" · ") || (tc ? "未找到共同項目" : "No common items identified")}</strong>
+            <small>{postSchool ? tc ? "各項重要程度均達 3/5" : "Importance ≥ 3/5 in every role" : tc ? "只供探索興趣" : "Ideas for exploration"}</small>
+          </div>
+        </div>}
+        <div className="cmp-hub-actions">
             {picked.length > 0 && (
               <>
                 <button
@@ -178,7 +204,6 @@ export function CompareArena({
             <button type="button" id="cmp-go-cards-btn" className="pill-btn" onClick={onGoCards}>
               {tc ? "瀏覽 923 張卡" : "Browse 923 cards"}
             </button>
-          </div>
         </div>
 
         {/* DIRECT 923-OCCUPATION SEARCH PICKER */}
@@ -293,19 +318,20 @@ export function CompareArena({
                 style={{ borderTopColor: COMPARE_COLORS[slotIdx] }}
               >
                 <div className="cmp-slot-art-wrap">
-                  <img
-                    {...getArtProps(card.art_key || card.slug, onetCode(card))}
-                    alt={tc ? card.title_tc : card.title_en}
-                    width={800}
-                    height={600}
-                    className="cmp-slot-art"
-                    onClick={() => onOpenDetail(card.slug)}
-                  />
+                  <button type="button" className="cmp-art-link" {...detailTrigger(() => onOpenDetail(card.slug))}>
+                    <img
+                      {...getArtProps(card.art_key || card.slug, onetCode(card))}
+                      alt={tc ? card.title_tc : card.title_en}
+                      width={800}
+                      height={600}
+                      className="cmp-slot-art"
+                    />
+                  </button>
                   <button
                     type="button"
                     className="cmp-slot-remove"
                     onClick={() => onUpdateComparison(card.slug)}
-                    aria-label={tc ? "移除對比" : "Remove from compare"}
+                    aria-label={tc ? "移除對比 · "+card.title_tc : "Remove from compare · "+card.title_en}
                   >
                     <X size={13} />
                   </button>
@@ -325,7 +351,7 @@ export function CompareArena({
                   <button
                     type="button"
                     className="cmp-slot-title-btn"
-                    onClick={() => onOpenDetail(card.slug)}
+                    {...detailTrigger(() => onOpenDetail(card.slug))}
                   >
                     <span>{tc ? card.title_tc : card.title_en}</span>
                     <ArrowUpRight size={14} />
@@ -364,20 +390,7 @@ export function CompareArena({
                 ))}
               </div>
 
-              {picked.length >= 2 ? (
-                <div className="cmp-winners-grid">
-                  <div className="cmp-winner-card">
-                    <span className="cmp-win-k">{tc ? "O*NET 代碼的共同興趣" : "Shared O*NET interests"}</span>
-                    <strong>{common.join(" · ") || (tc ? "沒有共同代碼" : "No shared letters")}</strong>
-                    <small>{tc ? "美國 O*NET 31.1 · 量表 1 至 7 分" : "US O*NET 31.1 · scale of 1–7"}</small>
-                  </div>
-                  <div className="cmp-winner-card">
-                    <span className="cmp-win-k">{postSchool ? (tc ? "共通技能" : "Shared skills") : tc ? "共通科目靈感" : "Shared subject ideas"}</span>
-                    <strong>{sharedItems.map(id => postSchool ? skillLabel(id, tc) : elecMap.get(id)).join(" · ") || (tc ? "未找到共同項目" : "No common items identified")}</strong>
-                    <small>{postSchool ? tc ? "各項重要程度均達 3/5" : "Importance ≥ 3/5 in every role" : tc ? "只供探索興趣" : "Ideas for exploration"}</small>
-                  </div>
-                </div>
-              ) : <p className="cmp-one-hint">{tc ? "可再加入一至兩個職業作比較。" : "Add one or two more occupations to compare."}</p>}
+              {picked.length===1 && <p className="cmp-one-hint">{tc ? "可再加入一至兩個職業作比較。" : "Add one or two more occupations to compare."}</p>}
             </div>
             <div className="cmp-radar-box">
               <RiasecRadar id="compare-arena-radar" series={radarSeries} lang={lang} />
@@ -396,14 +409,29 @@ export function CompareArena({
               <SourceLink href={table("210-06308A",lang)} label={tc ? "就業人數" : "Employment"} />
             </div>
           </div>
-          <div className="compare-table-wrap" tabIndex={0} role="region"
+          {picked.length>1 && <p id="cmp-scroll-hint">
+            {tc?"向左右掃動表格，或選取表格後按左右方向鍵，查看其他職業。"
+              :"Swipe the table sideways or focus it and use the left and right arrow keys to see other occupations."}
+          </p>}
+          <div className="compare-table-wrap" tabIndex={0} role="region" aria-describedby={picked.length>1?"cmp-scroll-hint":undefined}
+            onKeyDown={e=>{
+              // Leave arrow keys on controls inside the region alone.
+              if(e.target!==e.currentTarget || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+              if(e.key!=="ArrowRight" && e.key!=="ArrowLeft") return;
+              const el=e.currentTarget;
+              const column=el.querySelector(".cmp-col-head")?.getBoundingClientRect().width;
+              if(!column || el.scrollWidth<=el.clientWidth) return;
+              e.preventDefault();
+              const next=Math.round(el.scrollLeft/column)+(e.key==="ArrowRight" ? 1 : -1);
+              el.scrollLeft=next*column;
+            }}
             aria-label={tc ? "職業對比表" : "Career comparison table"}>
             <table className="compare-table" style={{ "--careers": picked.length } as React.CSSProperties}>
               <thead>
                 <tr>
-                  <th>{tc ? "比較項目" : "Compare"}</th>
+                  <th scope="col">{tc ? "比較項目" : "Compare"}</th>
                   {picked.map((c, i) => (
-                    <th key={c.slug} className="cmp-col-head">
+                    <th scope="col" key={c.slug} className="cmp-col-head">
                       <span
                         className="cmp-col-accent"
                         style={{ background: COMPARE_COLORS[i] }}
@@ -412,7 +440,7 @@ export function CompareArena({
                       <button
                         type="button"
                         className="cmp-th-link"
-                        onClick={() => onOpenDetail(c.slug)}
+                        {...detailTrigger(() => onOpenDetail(c.slug))}
                       >
                         {tc ? c.title_tc : c.title_en}
                       </button>

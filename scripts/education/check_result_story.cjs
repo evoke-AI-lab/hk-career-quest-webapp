@@ -108,6 +108,7 @@ async function testStory(browser, width, height, lang, motion) {
     assert.match(angles[0],tc?/竹條的彈性/:/bamboo flex/);
     const prompt=page.locator(".reflection-starts"), roles=prompt.getByRole("button");
     const ranks=()=>page.locator(".ranked-entry").evaluateAll(nodes=>nodes.map(n=>[n.dataset.career,n.dataset.rank,n.querySelector(".match-value").textContent]));
+    await click("#match-all");
     const before=await ranks();
     assert.equal(before.length,923);
     const followUps=new Set();

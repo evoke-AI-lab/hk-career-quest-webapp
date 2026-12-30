@@ -2,6 +2,7 @@ import { portraitQuote } from "../engine/characterInsights.ts";
 import { HollandCode, PossibleCodes } from "./HollandCode.tsx";
 import { interestScale } from "../data/onetCode.ts";
 import { useComparisons } from "./careerContext.ts";
+import { detailTrigger } from "./detailTrigger.ts";
 import { Bookmark, BookOpenText, Check, ChevronRight, Columns2, FileText, Play, RotateCcw } from "lucide-react";
 import { readingUrl } from "../utils/entrance.ts";
 import { currentPart, visitReportPart } from "./reportSession.ts";
@@ -28,6 +29,8 @@ import { RatingMethod, RatingRecord } from "./RatingEvidence.tsx";
 import { ActivityRecord, HybridMethod, OpenIdeas } from "./HybridEvidence.tsx";
 import { journeyFor } from "../engine/quizJourney.ts";
 import { Downloads } from "./Downloads.tsx";
+import { SaveProgress } from "./SaveProgress.tsx";
+import { SimilarityNote } from "./InterestReason.tsx";
 import { ReflectionReport } from "./Reflection.tsx";
 import "./careerReport.css";
 
@@ -131,7 +134,7 @@ function Interests({ report }: {report: ReportProps}) {
         ]}/>
         <p className="report-fine">{tc ? "圖中把 O*NET 的 1 至 7 分換算至 0 至 100，方便對照。" : "The chart rescales O*NET ratings from 1–7 to 0–100 for comparison."}</p>
         <div className="profile-key"><span>{tc ? "你" : "You"}</span><span>{tc ? "職業" : "Career"}</span></div>
-        <button type="button" className="report-btn" onClick={() => report.onOpenDetail(match.card.slug)}>
+        <button type="button" className="report-btn" {...detailTrigger(() => report.onOpenDetail(match.card.slug))}>
           {tc ? "興趣相似度" : "Interest similarity"} · {match.percent}%
         </button>
       </div>}
@@ -174,12 +177,12 @@ function NextSteps({ report }: {report: ReportProps}) {
           const code=onetCode(m.card);
           return <button type="button" className="plan-card" key={m.card.slug} data-interest={code[0]}
             aria-pressed={m===current} aria-controls="plan-action" onClick={()=>{report.reportSession.remember({choice:i});choose(i);}}>
+            <strong>{tc?m.card.title_tc:m.card.title_en}</strong>
+            <span className="plan-score"><b>{m.percent}%</b><span className="reader-only">{tc?"興趣相似度":"interest match"}</span>
+              <span>{code}</span></span>
             <span className="plan-art"><img src={getArtProps(m.card.art_key||m.card.slug).src} width={240} height={190} loading="lazy" alt=""/>
               {m===current && <i><Check size={16} strokeWidth={3} aria-hidden="true"/></i>}
             </span>
-            <span className="plan-score"><b>{m.percent}%</b><span className="reader-only">{tc?"興趣相似度":"interest match"}</span>
-              <span>{code}</span></span>
-            <strong>{tc?m.card.title_tc:m.card.title_en}</strong>
           </button>;
         })}
       </div>
@@ -193,7 +196,7 @@ function NextSteps({ report }: {report: ReportProps}) {
           <p>{careerStep(card,quiz.form,quiz.skillFocus??[],lang)}</p>
         </div>
         <div className="plan-actions">
-          <button type="button" id="plan-detail" className="report-btn filled" onClick={()=>report.onOpenDetail(card.slug,order)}>
+          <button type="button" id="plan-detail" className="report-btn filled" {...detailTrigger(()=>report.onOpenDetail(card.slug,order))}>
             <FileText aria-hidden="true" size={18}/>{tc?"查看職業卡":"Open career card"}</button>
           <button type="button" id="plan-save" className="report-btn" aria-pressed={saved} onClick={()=>report.onToggleSave(card.slug)}>
             <Bookmark size={18} aria-hidden="true" fill={saved?"currentColor":"none"}/>{saved?(tc?"已收藏":"Saved"):(tc?"收藏":"Save")}</button>
@@ -208,7 +211,7 @@ function NextSteps({ report }: {report: ReportProps}) {
           : `These jobs share a skill or interest with ${careerTitle(lead, lang)}.`}</p>
         <div className="discovery-jobs">
           {discoveries.map(({match, sharedSkill}) => (
-            <button type="button" key={match.card.slug} onClick={() => report.onOpenDetail(match.card.slug)}>
+            <button type="button" key={match.card.slug} {...detailTrigger(() => report.onOpenDetail(match.card.slug))}>
               <img src={getArtProps(match.card.art_key || match.card.slug).src} alt="" width={160} height={120} loading="lazy"/>
               <span><b>{report.comparisons.all.find(m => m.card.slug === match.card.slug)?.percent}%</b><strong>{careerTitle(match, lang)}</strong><small>{sharedSkill ? skillLabel(sharedSkill, tc) : interestLabels[lead.card.riasec_top3[0] as RiasecKey][lang]}</small></span>
             </button>
@@ -217,6 +220,28 @@ function NextSteps({ report }: {report: ReportProps}) {
       </>}
     </section>
   );
+}
+
+function MatchOverview({report}:{report:ReportProps}) {
+  const {comparisons,lang}=report;
+  const tc=lang==="tc";
+  const top=comparisons.picks.slice(0,3);
+  if (!top.length) return null;
+  return <div className="match-overview">
+    <h2>{top[0].tentative ? (tc?"興趣相似度 · 暫供參考":"Tentative interest similarities")
+      : (tc?"興趣最相近的職業":"Closest interest matches")}</h2>
+    <ol className="overview-jobs" role="list">
+      {top.map(({card,rank,percent})=><li key={card.slug}>
+        <button type="button" {...detailTrigger(()=>report.onOpenDetail(card.slug,top.map(m=>m.card.slug)))}>
+          <span className="overview-rank"><span className="reader-only">{tc?"排名":"Rank "}</span>{rank}</span>
+          <span>{tc ? card.title_tc : card.title_en} <small>{onetCode(card)}</small></span>
+          <b>{percent}%</b><ChevronRight size={15} aria-hidden="true"/>
+        </button>
+      </li>)}
+    </ol>
+    <p><SimilarityNote lang={lang}/>{comparisons.all[3]?.rank===top[2]?.rank &&
+      (tc?" 完整排名另有同分職業。":" The full list includes more tied careers.")}</p>
+  </div>;
 }
 
 function FullReport(props: ReportProps) {
@@ -309,30 +334,37 @@ function FullReport(props: ReportProps) {
           {tc?"開始我的測驗":"Take my own quiz"}</button>
       </div>}
       <header className="report-intro" data-characters={characters.length || undefined}>
+        <div className="report-summary">
+          <span className="report-small">{stageLabel(quiz,lang)} · {result.individual ? (tc ? "逐項評分" : "Individual ratings") : (tc ? "圖像配對" : "Picture pairs")}{characters.length===1 && " · "+characters[0].code}</span>
+          {provisional && !pending && <span className="provisional-label">{provisional.label}</span>}
+          <h1 id="report-cover-title" tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
+            : pending ? (tc ? `有 ${result.archetype.options.length} 個可能角色` : `${result.archetype.options.length} possible characters`)
+            : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
+          {guidance && <p className="profile-sentence">{guidance.explanation}</p>}
+          <MatchOverview report={props}/>
+        </div>
+        {!isSample && <div className="report-progress">
+          <strong className="progress-notice">{tc?"重新整理或關閉分頁會清除答案及報告。":"Refreshing or closing this tab clears your answers and report."}</strong>
+          <SaveProgress quiz={quiz} lang={lang} result={result}/>
+        </div>}
         <Downloads report={props} lang={lang} item={characters.length===1 ? characters[0] : undefined}/>
         <PaperScene sky="sunset">
           <ProfileCharacters items={characters} lang={lang}/>
         </PaperScene>
         <div className="report-cover">
-          <span className="report-small">{stageLabel(quiz,lang)} · {result.individual ? (tc ? "逐項評分" : "Individual ratings") : (tc ? "圖像配對" : "Picture pairs")} · {isSample ? (tc ? "示範報告" : "Sample report") : (tc ? "我的興趣報告" : "My interest report")}</span>
-          {provisional && !pending && <span className="provisional-label">{provisional.label}</span>}
-          <h1 id="report-cover-title" tabIndex={-1} ref={titleRef}>{guidance ? guidance.title
-            : pending ? (tc ? `有 ${result.archetype.options.length} 個可能角色` : `${result.archetype.options.length} possible characters`)
-            : tc ? result.archetype.title_tc : result.archetype.title_en}</h1>
           {characters.length===1 && <div data-report-category={characters[0].category.key}>
             <HollandCode code={characters[0].code} lang={lang} chosen={!!result.archetype.chosen}/>
             <blockquote className="heart-quote">{portraitQuote(characters[0].code,lang)}</blockquote>
           </div>}
           {pending && <PossibleCodes codes={result.archetype.options} lang={lang}/>}
-          <p className="profile-sentence">{guidance ? guidance.explanation
-            : pending ? <>{tc ? "有幾項興趣同分。" : "Some interests are tied. "}
+          {!guidance && <p className="profile-sentence">{pending ? <>{tc ? "有幾項興趣同分。" : "Some interests are tied. "}
               <button type="button" className="tie-jump" onClick={() => {
                 const title = document.getElementById("tie-title");
                 title?.parentElement?.scrollIntoView({block:"center"});
                 title?.focus({preventScroll:true});
               }}>{tc ? "選擇想先試的活動" : "Choose what to try first"}</button></>
             : provisional ? provisional.reason + (tc ? "" : " ") + provisional.summary
-            : <ProfileSummary text={tc ? result.archetype.summary_tc : result.archetype.summary_en} lang={lang}/>}</p>
+            : <ProfileSummary text={tc ? result.archetype.summary_tc : result.archetype.summary_en} lang={lang}/>}</p>}
           {!flat && <InterestTrail key={result.archetype.topCode} result={result} lang={lang} placement="report"/>}
           <div className="report-tools">
             <button type="button" className="report-btn filled" id="report-reflect" onClick={()=>{
@@ -388,8 +420,8 @@ function FullReport(props: ReportProps) {
           }}>
           <h2 id="report-restart-title">{tc ? "要開始新測驗嗎？" : "Start a new test?"}</h2>
           <p id="report-restart-warning">{tc
-            ? "開始新測驗會清除本次答案和報告，無法復原。"
-            : "Starting a new test will clear your answers and this report. You can’t undo this."}</p>
+            ? "開始新測驗會清除此分頁的答案和報告。已下載的檔案會保留。"
+            : "Starting a new test clears this tab’s answers and report. Any downloaded files will remain."}</p>
           <div className="report-tools">
             <button type="button" className="report-btn filled" id="report-keep"
               onClick={() => restartDialog.current?.close()}>

@@ -1187,6 +1187,40 @@ export function analyzeStudent(data: CareerDataset, rawInput: Partial<QuizInput>
   };
 }
 
+// Career records are immutable. Cache only public bilingual text, never the
+// search string or answers. A replaced dataset gets fresh entries by identity.
+const searchable = new WeakMap<CareerCard, {hay:string; titles:string[]}>();
+function careerText(card:CareerCard) {
+  const cached = searchable.get(card);
+  if (cached) return cached;
+  const { family, group, monthly, daily, job, post, count, workplace, survey, guides, rank, profile, dictionary } = hkFacts(card);
+  const hay = [
+    card.title_en,
+    card.title_tc,
+    card.onet_title,
+    card.soc,
+    card.hook_en,
+    card.hook_tc,
+    family?.en, family?.tc, group?.en, group?.tc,
+    monthly?.en, monthly?.tc, daily?.en, daily?.tc,
+    job?.en, job?.tc, post?.en, post?.tc, post?.deptEn, post?.deptTc,
+    workplace?.en, workplace?.tc, survey?.en, survey?.tc, count?.en, count?.tc,
+    ...(guides ?? []).flatMap(g => [g.en, g.tc]),
+    rank?.en, rank?.tc, profile?.en, profile?.tc, dictionary?.en, dictionary?.tc,
+    card.hk.family,
+    card.hk.post,
+    ...card.tags,
+    ...[...card.skills, ...card.tskills].flatMap((s) => [s.name, skillLabel(s.name, true)]),
+  ]
+    .join(" ")
+    .toLowerCase();
+
+  const titles = [card.title_en, card.title_tc, card.onet_title].map(t => t.toLowerCase());
+  const text = { hay, titles };
+  searchable.set(card, text);
+  return text;
+}
+
 /**
  * Job search across the full deck
  * understands both natural interests AND negations ("without biology", "不想見血").
@@ -1230,29 +1264,7 @@ export function conversationalSearch(
   for (const card of data.cards) {
     const penalty = nlp.penalties.get(card.slug) || 0;
     const boost = nlp.boosts.get(card.slug) || 0;
-    const { family, group, monthly, daily, job, post, count, workplace, survey, guides, rank, profile, dictionary } = hkFacts(card);
-    const hay = [
-      card.title_en,
-      card.title_tc,
-      card.onet_title,
-      card.soc,
-      card.hook_en,
-      card.hook_tc,
-      family?.en, family?.tc, group?.en, group?.tc,
-      monthly?.en, monthly?.tc, daily?.en, daily?.tc,
-      job?.en, job?.tc, post?.en, post?.tc, post?.deptEn, post?.deptTc,
-      workplace?.en, workplace?.tc, survey?.en, survey?.tc, count?.en, count?.tc,
-      ...(guides ?? []).flatMap(g => [g.en, g.tc]),
-      rank?.en, rank?.tc, profile?.en, profile?.tc, dictionary?.en, dictionary?.tc,
-      card.hk.family,
-      card.hk.post,
-      ...card.tags,
-      ...[...card.skills, ...card.tskills].flatMap((s) => [s.name, skillLabel(s.name, true)]),
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    const titles = [card.title_en, card.title_tc, card.onet_title].map(t => t.toLowerCase());
+    const { hay, titles } = careerText(card);
     let lexScore = titles.includes(q) ? 150 : titles.some(t => t.includes(q)) ? 44 : 0;
     if (hay.includes(q)) lexScore += 32;
     for (const w of rawWords) {

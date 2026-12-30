@@ -10,23 +10,27 @@ import { StagePicker } from "./StagePicker.tsx";
 import { ActivityPair, Practice } from "./ActivityPair.tsx";
 import { ratingScale, SKIP_RATING } from "../engine/individualRatings.ts";
 import { interestScale } from "../engine/choiceBank.ts";
-import { onRoute, scaleAnswer } from "../engine/choiceScoring.ts";
+import { onRoute, scaleAnswer, visiblePair } from "../engine/choiceScoring.ts";
 import { ProjectChoice } from "./ProjectChoice.tsx";
 import { CareerReport } from "./CareerReport.tsx";
 import { pauseQuiz, quickStart } from "../utils/entrance.ts";
 import { checkpoint } from "../engine/visitorJourney.ts";
 import { AnswerReview } from "./AnswerReview.tsx";
+import { RestoreProgress, type RestoreAction } from "./RestoreProgress.tsx";
+import { SaveProgress } from "./SaveProgress.tsx";
 import { QuizPreferences } from "./QuizPreferences.tsx";
 import { PaperScene } from "./PaperScene.tsx";
 import { ActivityScene, WelcomeCast } from "./QuestArt.tsx";
 import "./choices.css";
 import "./individual.css";
 import "./visitorJourney.css";
+import "./shortQuiz.css";
 import type { OpenGuide } from "../utils/entry.ts";
 
 import type { ReportMemory } from "./reportSession.ts";
 
 export interface QuizCompassProps {
+  onRestore: RestoreAction;
   reportSession:ReportMemory;
   onGuide: OpenGuide;
   storyPage: number;
@@ -72,7 +76,7 @@ function Expression({value}:{value: number}) {
   </svg>;
 }
 
-function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCards, onGuide}:QuizCompassProps) {
+function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCards, onGuide,onRestore}:QuizCompassProps) {
   const tc=lang==="tc";
   const [confirm,setConfirm] = useState(false);
   const resume=quiz.resumeAt;
@@ -97,12 +101,12 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
           <h1 id="hero-main-heading" ref={heading} tabIndex={-1}>{progress ? <>{progress.label}
             {progress.phase!=="ready" && <em> {progress.position} / {progress.total}</em>}</>
             : tc ? <>你想<em>怎樣作答？</em></> : <>How would you <em>like to answer?</em></>}</h1>
-          <p>{resume ? (tc ? "你可以在這個分頁繼續。重新整理或關閉分頁會清除答案。" : "Resume in this tab. Refreshing or closing it will clear your answers.")
+          <p>{resume ? (tc ? "可在此分頁繼續。重新整理或關閉分頁會清除答案。" : "Resume here. Refreshing or closing this tab clears your answers.")
             : direct ? (tc ? "逐一為 30 項活動評分，用 1 至 7 表示你有多喜歡每一項。" :
               "Rate 30 activities from 1 to 7 by how much you’d enjoy each one.")
             : extended ? (tc ? "30 題改編自 O*NET® Mini-IP，另有二選一活動。" : "30 activities adapted from O*NET® Mini-IP, plus a few comparisons.")
-            : tc ? "先為 6 項活動評分，再比較 18 至 20 組圖片。"
-              : "Rate six activities, then compare 18–20 pairs."}</p>
+            : tc ? "先為 6 項活動評分，再比較 15 組圖片及 3 至 5 組跟進題。"
+              : "Rate six activities, then compare 15 pairs and 3–5 follow-ups."}</p>
         </div>
         <div className="cover-actions">
         {!resume && <div className="quiz-formats">
@@ -118,11 +122,13 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
           </div>
         </div>}
         {!resume && <StagePicker quiz={quiz} lang={lang} onChange={onChangeQuiz} compact />}
-        <button type="button" id="hero-start-quiz-btn" className="journey-primary"
+        <button type="button" id="hero-start-quiz-btn" className="journey-primary" aria-describedby={resume?undefined:"quiz-privacy"}
           onClick={()=>onChangeQuiz(quickStart(quiz))}>
           <Play size={17} aria-hidden="true"/>{resume ? tc ? "繼續測驗" : "Resume quiz" : tc ? "開始測驗" : "Start quiz"}
         </button>
         {resume && direct && <AnswerReview quiz={quiz} lang={lang} onSelect={onChangeQuiz}/>}
+        {!resume && <strong id="quiz-privacy" className="progress-notice">{tc?"重新整理或關閉分頁會清除答案。":"Refreshing or closing this tab clears your answers."}</strong>}
+        {resume ? <SaveProgress quiz={quiz} lang={lang}/> : <RestoreProgress lang={lang} onRestore={onRestore}/>}
         <div className="start-secondary">
           {!resume && !direct && !extended ? <button id="practice-pair" type="button" onClick={()=>onChangeQuiz({...quiz,step:1,practice:true})}>
             {tc?"試玩 A/B":"Try a question"}</button> :
@@ -137,7 +143,7 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
           </details>}
         </div>
         {resume && confirm && <div className="launch-reset" role="group" aria-label={tc?"清除本次答案":"Reset activity"}>
-          <p>{tc?"清除這次的答案？":"Clear these answers?"}</p>
+          <p>{tc?"清除此分頁的答案？已下載的進度檔會保留。":"Clear answers from this tab? Downloaded files will remain."}</p>
           <button type="button" onClick={()=>setConfirm(false)}>{tc?"保留":"Keep"}</button>
           <button type="button" onClick={reset}>{tc?"清除":"Clear"}</button>
         </div>}
@@ -157,7 +163,7 @@ function FirstPage({data, quiz, lang, onChangeQuiz, onApplyPreset, onBrowseAllCa
 
 function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: finish}: QuizCompassProps) {
   const tc = lang === "tc";
-  const {step, phase, index, count, questions, legacy, pairs, preference, firstChoice, firstPreference,
+  const {step, phase, index, count, questions, legacy, pairs, preference, firstChoice, firstExtra, firstPreference,
     firstOptional, pendingPairStep, section, sections} = journeyFor(quiz);
   const direct = quiz.mode === "ratings";
   const rating = phase === "ratings";
@@ -176,7 +182,10 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
     : { ratings:direct ? "Activities" : "Warm-up", choice:"Choices", refine:"More pairs", style:"Style", ready:"Done", optional:"Extras" };
   const progress = ((index + 1) / count)*100;
   const optional = phase==="style" || phase==="optional";
+  const reviewTitle = tc ? (choice ? "核對配對" : "修改評分") : "Review";
   const coreComplete = phase==="style" && index===0 && !quiz.editing;
+  const skippedPairs = coreComplete ? pairs.flatMap((pair,i) =>
+    quiz.pairs?.[pair.id]==="skip" ? [{pair,position:firstChoice+i}] : []) : [];
   const stages = optional || ready ? [sections[section]] : sections.slice(0,-3);
   const active = rating ? quiz.riasecAnswers[item.id] : undefined;
   const go = (next: QuizInput, position: number) => update({...next,step:position,resumeAt:undefined});
@@ -223,7 +232,16 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
     advance(direct || isAdapted ? next : onRoute(next));
   };
   const graded = (v: ReturnType<typeof scaleAnswer>) => {
-    if (scene) advance(onRoute({...quiz, pairs:{...quiz.pairs,[scene.id]:v}}));
+    if (!scene) return;
+    const next=onRoute({...quiz, pairs:{...quiz.pairs,[scene.id]:v}});
+    if (quiz.reviewReturn || (phase==="refine" && pendingPairStep===step && !quiz.editing)) {
+      // Revising a core skip may replace, add or remove follow-up scenes.
+      // Ask only the gaps on this route. Keep ordinary Back and report
+      // editing sequential when the current pair already has an answer.
+      const route=journeyFor(next);
+      next.reviewReturn=route.pendingPairStep ?? route.firstPreference;
+    }
+    advance(next);
   };
   // A tap on a non-interactive illustration can move focus to the page.
   // Keep numeric shortcuts working in that case, without making the art a control.
@@ -257,7 +275,7 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
       <div className="journey-current">
         <button type="button" id="quiz-prev-btn" onClick={previous} disabled={locked}><Undo2 aria-hidden="true"/>{tc?"返回":"Back"}</button>
         <div className="journey-count" id={rating?"likert-answered-counter":choice?"duel-answered-counter":"pref-counter"}>
-          <span>{quiz.reviewReturn?(tc?"修改評分":"Review"):optional?(tc?"選填":"Optional"):titles[phase]}</span>{!ready && <><strong>{index+1}</strong><span>/ {count}</span></>}
+          <span>{quiz.reviewReturn?reviewTitle:optional?(tc?"選填":"Optional"):titles[phase]}</span>{!ready && <><strong>{index+1}</strong><span>/ {count}</span></>}
         </div>
         <button type="button" id="quiz-pause-btn" disabled={locked} onClick={pause}><Pause aria-hidden="true"/>{tc?"暫停":"Pause"}</button>
       </div>
@@ -282,6 +300,17 @@ function OneAtATime({quiz, lang, data, onChangeQuiz: update, onRunAnalysis: fini
               </button>
             </div>
             {direct && <AnswerReview lang={lang} quiz={quiz} disabled={locked} onSelect={update}/>}
+            {skippedPairs.length>0 && <details id="skipped-pair-list">
+              <summary>{tc?"核對已略過的配對":"Review skipped pairs"} · {skippedPairs.length}</summary>
+              <p>{tc?"按「返回」可保留原來的選擇。更改答案後，可能會有新的跟進題。"
+                :"Back keeps your original choice. Changing an answer may bring up new follow-ups."}</p>
+              {skippedPairs.map(({pair,position})=>
+                <button key={pair.id} type="button" disabled={locked}
+                  onClick={()=>go({...quiz,reviewReturn:firstPreference},position)}>
+                  <strong>{pair.revisit?titles.refine:titles.choice} {position-(pair.revisit?firstExtra:firstChoice)+1} · {pair[lang]}</strong>
+                  {visiblePair(pair,quiz.mirror).map(task=><span key={task.area}>{task[lang]}</span>)}
+                </button>)}
+            </details>}
           </div>}
           {rating ? <>
             <ActivityScene picture={activityPictures[item.id]}/>

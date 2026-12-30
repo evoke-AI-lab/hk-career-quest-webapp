@@ -223,8 +223,9 @@
 .entry-launch :is(a,button:not(.entry-start)):hover {background:#edf6ff;text-decoration:none}
 .entry-launch .entry-start {min-width:0}
 .entry-mode {max-width:462px;width:94%;justify-content:space-between}
-.entry-mode button {min-height:40px}
+.entry-mode button {min-height:44px}
 .entry-private {text-wrap:pretty}
+.entry-private strong {color:#203f5d}
 .entry-progress {max-width:455px;width:94%;margin:20px 0 16px}
 .entry-progress p {display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:1.04rem;font-weight:580}
 .entry-progress progress {margin-top:6px;display:block;width:100%;height:10px;accent-color:#057769;appearance:none;background:#dce9eb;border:none;border-radius:8px;overflow:hidden}
@@ -309,17 +310,30 @@
 @media(max-width:740px) and (max-height:740px) {
   .entry-copy .choice-group-lbl {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 }
-@media(max-width:740px) and (max-height:630px) {
-  .entry-scene {height:clamp(105px,21svh,132px)}
+@media(max-width:740px) and (max-height:800px) {
+  .entry-copy {display:flex;flex-direction:column;align-items:stretch}
   .entry-copy .entry-intro {order:1;margin-top:8px}
-  .entry-copy .entry-private {order:2;margin-top:8px}
+  .entry-copy .entry-private {margin-top:8px}
+}
+@media(max-width:740px) and (max-height:630px) {
+  .entry-scene {height:clamp(96px,calc(100svh - 501px),126px)}
   .entry-copy .entry-progress {margin:6px 0 0}
+}
+@media (max-width:500px) and (max-height:555px),
+       (orientation:portrait) and (min-width:355px) and (max-width:740px) and (max-height:600px) {
+  .entry-scene {order:1}
+  .entry-copy {padding-block:8px}
+  .entry-copy .entry-kicker {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .entry-copy h1:lang(zh),.entry-copy h1:lang(en) {font-size:1.36rem;margin:2px 0}
+  .entry-copy h1 br {display:none}
+  .entry-copy .stage-pick,.entry-copy .entry-launch {margin-top:5px}
 }
 
 /* Keep the first action and stage in reach on a phone held sideways.
    The picture shares just those rows, so expanding options never stretches it. */
 @media (orientation:landscape) and (min-width:501px) and (max-height:540px) {
-  #main.page-wrap:has(.entrance) {padding:9px max(12px,env(safe-area-inset-right)) 20px max(12px,env(safe-area-inset-left))}
+  /* The page width already excludes both side insets. */
+  #main.page-wrap:has(.entrance) {padding:9px 12px 20px}
   .entry-hero {display:grid;grid-template-columns:minmax(306px,55%) 1fr;border-radius:21px;padding-bottom:13px}
   .entry-copy {display:contents}
   .entry-copy .entry-kicker,.entry-copy h1,.entry-copy .stage-pick,.entry-launch,.entry-copy .entry-progress {
@@ -344,10 +358,10 @@
   .entry-copy .entry-mode,.entry-copy .entry-private,.entry-copy .entry-intro,#entry-formats {
     grid-column:1 / -1;order:0;margin:4px clamp(14px,2.8vw,26px) 0;max-width:none;width:auto
   }
-  .entry-copy .entry-mode {grid-row:5;justify-content:space-between}
-  .entry-copy #entry-formats {grid-row:6}
-  .entry-copy .entry-intro {grid-row:7;font-size:.97rem;line-height:1.45}
-  .entry-copy .entry-private {grid-row:8;font-size:.87rem}
+  .entry-copy .entry-private {grid-row:5;font-size:.9rem}
+  .entry-copy .entry-mode {grid-row:6;justify-content:space-between}
+  .entry-copy #entry-formats {grid-row:7}
+  .entry-copy .entry-intro {grid-row:8;font-size:.97rem;line-height:1.45}
 }
 @media (orientation:landscape) and (min-width:501px) and (max-width:740px) and (max-height:540px) {
   .entry-copy .stage-options button svg,.entry-launch svg {display:none}
@@ -358,6 +372,9 @@
 }
 
 /* Leave the portal's own return link and the entire start button in view. */
+@media (orientation:portrait) and (max-width:459px) and (min-height:801px) {
+  .portal-bar ~ main .entry-scene {max-height:max(112px,calc(100svh - 601px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+}
 @media (orientation:portrait) and (min-width:460px) and (max-width:740px) and (max-height:820px) {
   .portal-bar ~ main .entry-scene {height:clamp(122px,calc(100svh - 592px),224px)}
 }
@@ -365,11 +382,27 @@
   .portal-bar ~ main .entry-copy .entry-kicker {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .portal-bar ~ main .entry-copy h1:lang(zh),.portal-bar ~ main .entry-copy h1:lang(en) {margin-block:9px 5px}
 }
-@media (orientation:landscape) and (min-width:501px) and (max-height:365px) {
+@media (orientation:landscape) and (min-width:501px) and (max-height:405px) {
   .portal-bar ~ main .entry-hero {grid-template-columns:minmax(321px,59%) 1fr}
-  .portal-bar ~ main .entry-copy h1:lang(en),.portal-bar ~ main .entry-copy h1:lang(zh) {font-size:clamp(1.08rem,3.08vw,1.32rem)}
+  .portal-bar ~ main .entry-copy h1:lang(en),.portal-bar ~ main .entry-copy h1:lang(zh) {font-size:clamp(1.08rem,2.75vw,1.32rem)}
   .portal-bar ~ main .entry-copy h1 br {display:none}
   .portal-bar ~ main .entry-copy .stage-pick {margin-top:0}
   .portal-bar ~ main .entry-launch {margin-block:6px}
   .portal-bar ~ main .entry-scene {min-height:0}
+}
+/* On short portal windows, keep the loss warning and Start together.
+   In landscape, let the illustration follow the setup instead. */
+@media screen and (max-width:500px) and (max-height:405px) {
+  .portal-bar ~ main .entry-copy {padding-block:5px}
+  .portal-bar ~ main .entry-copy h1:is(:lang(zh),:lang(en)) {font-size:1.12rem;line-height:1.1}
+  .portal-bar ~ main .entry-copy .entry-private {margin-top:5px;line-height:1.3}
+  .portal-bar ~ main .entry-launch :is(a,button) {min-height:44px;padding-block:5px}
+}
+@media screen and (orientation:landscape) and (min-width:501px) and (max-height:365px) {
+  .portal-bar ~ main .entry-copy .entry-private {
+    grid-area:1/2/5/3;margin:6px 12px 0 0;align-self:center;align-items:start;
+    background:#eaf5f8;padding:10px;border-radius:12px
+  }
+  .portal-bar ~ main .entry-private svg {flex:none;margin-top:2px}
+  .portal-bar ~ main .entry-hero:has(#entry-privacy) .entry-scene {grid-area:9/1/10/-1;height:172px;border-radius:0;margin-top:12px}
 }

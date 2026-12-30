@@ -22,6 +22,8 @@ import { ProfileCharacters, ProfileSummary } from "./InterestProfile.tsx";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
 import { PaperScene } from "./PaperScene.tsx";
 import { InterestTrail } from "./InterestTrail.tsx";
+import { SimilarityNote } from "./InterestReason.tsx";
+import { detailTrigger } from "./detailTrigger.ts";
 import type { AIAnalysisResult, Lang, RiasecKey } from "../types/career.ts";
 import type { QuizCompassProps } from "./QuizCompass.tsx";
 import "./careerStory.css";
@@ -179,16 +181,15 @@ function JobFinale({report,heading}:Chapter) {
   const tc=lang==="tc", ranked=!!comparisons.all.length;
   const list=(ranked?comparisons.all:result.allScored).slice(0,3).map(x=>x.card);
   const moreTied=ranked && comparisons.all[2]?.rank===comparisons.all[3]?.rank;
-  const note=!ranked?(tc?"本次未有可靠的相似度。以下是三個例子，次序不分先後。":"There is no reliable percentage yet. Here are three unranked examples."):
-    moreTied?(tc?"另有職業同分，完整報告列出所有並列職業。":"More jobs share a rank. See the full report for all tied careers."):
-    (tc?"按六項興趣比較。點選職業，看看日常工作。":"Based on all six interests. Choose a job to see the daily tasks.");
   return <div className="story-finale">
     <div className="story-copy">
       <span className="story-label">{ranked ? (comparisons.all[0].tentative?(tc?"興趣相似度 · 暫供參考":"Tentative interest similarities"):(tc?"興趣相似度":"Interest similarity")):
         (tc?"自由探索":"Explore freely")}</span>
       <h1 ref={heading} tabIndex={-1}>{ranked?(tc?"與你興趣最相近的三個職業":"Your three closest matches"):
         (tc?"三個職業，三種體驗":"Three careers to explore")}</h1>
-      <p>{note}</p>
+      <p>{ranked ? <><SimilarityNote lang={lang}/>{moreTied &&
+        (tc?" 完整排名另有同分職業。":" The full list includes more tied careers.")}</>
+        : tc?"本次未有可靠的相似度。以下是三個例子，次序不分先後。":"There is no reliable percentage yet. Here are three unranked examples."}</p>
     </div>
     <ol className="finale-jobs" role="list">
       {list.map((card,i)=>{
@@ -197,16 +198,16 @@ function JobFinale({report,heading}:Chapter) {
         const saved=report.savedSlugs.has(card.slug);
         return <li key={card.slug} data-hue={key[0]} data-job={card.slug} data-rank={m?.rank}>
           <button type="button" className="job-peek" id={i?"story-detail-"+(i+1):"story-detail"}
-            onClick={()=>report.onOpenDetail(card.slug,list.map(c=>c.slug))}>
-            <span className="job-portrait">
-              <img src={getCardArtSrc(card.art_key||card.slug)} width={600} height={480} alt="" draggable={false}/>
-            </span>
+            {...detailTrigger(()=>report.onOpenDetail(card.slug,list.map(c=>c.slug)))}>
             <span className="job-name">
               <small>{m?(tc?"排名 "+m.rank:"Rank "+m.rank)+" · ":""}{key}</small>
               <strong>{title}</strong>
             </span>
             {m && <span className="story-meter"><strong className="tnum">{m.percent}%</strong>
               <span className="reader-only">{tc?"興趣相似度":"interest similarity"}</span></span>}
+            <span className="job-portrait">
+              <img src={getCardArtSrc(card.art_key||card.slug)} width={600} height={480} alt="" draggable={false}/>
+            </span>
             <ChevronRight size={18} aria-hidden="true"/>
           </button>
           <button type="button" id={i?"story-save-"+(i+1):"story-save"} className="job-bookmark" aria-pressed={saved}
@@ -243,7 +244,15 @@ export function CareerStory(props:ReportProps) {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-    heading.current?.focus({preventScroll: true});
+    const title=heading.current;
+    title?.focus({preventScroll:true});
+    // In a short window the sticky Next row can cover the heading that
+    // has just received keyboard focus. Keep the artwork in view when it fits.
+    const nav=title?.closest(".career-story")?.querySelector(".story-navigation");
+    if (title && nav) {
+      const overlap=title.getBoundingClientRect().bottom-nav.getBoundingClientRect().top;
+      if (overlap > -8) window.scrollBy({top:Math.ceil(overlap)+24,behavior:"instant"});
+    }
     function navigate(event: KeyboardEvent) {
       if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.defaultPrevented ||
         document.querySelector('[role="dialog"],dialog[open]') ||

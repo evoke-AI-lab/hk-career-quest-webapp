@@ -14,11 +14,15 @@ function place(id: string, x: number, y: number) {
 }
 
 function repeat(dx: number, dy: number, x: number, y: number, motif: string, stagger = 0) {
-  // Draw beyond all four edges so that even the offset rows are complete.
-  const row = copies(Math.ceil(across / dx) + 4, i => place("unit", (i - 2) * dx, 0));
-  const field = copies(Math.ceil(down / dy) + 4, i =>
-    place("row", x + (i % 2) * stagger, y + (i - 2) * dy));
-  return `<defs><g id="unit">${motif}</g><g id="row">${row}</g></defs>${field}`;
+  // Rasterise the overlapping marks once per repeat, including neighbours
+  // which project into the tile. Offset rows repeat after two bands.
+  const rows = stagger ? 2 : 1;
+  const row = copies(3, i => place("unit", (i - 1) * dx, 0));
+  const field = copies(rows + 2, i => place("row", ((i + 1) % 2) * stagger, (i - 1) * dy));
+  return `<defs><g id="unit">${motif}</g><g id="row">${row}</g>
+    <pattern id="repeat" patternUnits="userSpaceOnUse" width="${dx}" height="${rows * dy}"
+      patternTransform="translate(${x} ${y})">${field}</pattern></defs>
+    <rect width="${across}" height="${down}" fill="url(#repeat)"/>`;
 }
 
 // The two inks shade just the engraved marks. The paper beneath them keeps

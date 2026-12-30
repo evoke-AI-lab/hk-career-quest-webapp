@@ -97,6 +97,7 @@ async function check(browser, lang, width, height) {
     await page.waitForFunction(()=>document.querySelector("#plan-heading").getBoundingClientRect().top<innerHeight);
     await section("ranked-heading");
     await loc("#report-career-search").fill("ARE");
+    await loc('#report-career-search[aria-busy="false"]').waitFor();
     await tap("#index-mode");
     await tap("#index-next-top");
     const chosenPage=await loc("#index-page-top").inputValue();
@@ -106,6 +107,7 @@ async function check(browser, lang, width, height) {
     assert.equal(await loc("#report-career-search").inputValue(),"ARE","Return to the same results");
     assert.equal(await loc("#index-page-top").inputValue(),chosenPage);
     await loc("#report-career-search").fill("IA");
+    await loc('#report-career-search[aria-busy="false"]').waitFor();
     assert.notEqual(await loc("#index-page-top").inputValue(),chosenPage,"New searches start on the first page");
     for(const id of ["report-support","interest-heading","reflection-heading","report-cover-title"]) await section(id);
     await fits();

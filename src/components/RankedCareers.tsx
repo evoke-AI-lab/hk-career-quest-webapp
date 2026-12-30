@@ -1,5 +1,7 @@
+import { createCardObserver } from "./cardObserver.ts";
 import type { ReportMemory } from "./reportSession.ts";
 import { InterestBadge } from "./InterestBadge.tsx";
+import { InterestReason, SimilarityNote } from "./InterestReason.tsx";
 import { ArrowUp, ExternalLink, Search } from "lucide-react";
 import { createContext, memo, use, useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ui } from "../../lib/i18n";
@@ -12,21 +14,27 @@ import { careerStep } from "../engine/pathways.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import type { ReportProps } from "./CareerStory.tsx";
 import { CareerCard3D } from "./CareerCard3D.tsx";
+import { CareerSearch } from "./CareerSearch.tsx";
 
 // Only mounted faces and expanded tables need to subscribe to changes such as
 // saving, comparing or flipping a card. The other scores can stay untouched.
 const CardReport = createContext<ReportProps | null>(null);
 type MatchProps = {item: InterestComparison; lang: ReportProps["lang"]};
 
-function MatchDetails({item, lang}: MatchProps) {
+function MatchDetails({item, lang, active}: MatchProps & {active:boolean}) {
   const tc = lang === "tc";
   const { card, percent, correlation } = item;
   const [open,setOpen] = useState(false);
   const report = open ? use(CardReport) : null;
+  const label=tc ? "為何是這個百分比？" : "Why this percentage?";
+  // Avoid constructing 923 disclosure widgets while filtering the full list.
+  // Focus or proximity brings one into use. Keep open explanations in place.
+  if (!active && !open) return <div className="match-reserve" aria-hidden="true">{label}</div>;
   return (
     <details className="match-more" onToggle={event => setOpen(event.currentTarget.open)}>
-      <summary>{tc ? "比較六項興趣" : "Compare six interests"}</summary>
-      {report && <><table>
+      <summary>{label}
+        <span className="reader-only"> · {tc ? card.title_tc : card.title_en}</span></summary>
+      {report && <><InterestReason slug={card.slug} lang={lang}/><table>
         <caption>{tc ? "O*NET 職業興趣代碼" : "O*NET interest code"} · <b>{onetCode(card)}</b></caption>
         <thead><tr>
           <th scope="col">{tc ? "興趣" : "Interest"}</th>
@@ -52,26 +60,10 @@ function MatchDetails({item, lang}: MatchProps) {
   );
 }
 
-// Keep the whole ranking and every score in the document. Only the illustrated
-// faces near the viewport need their images, 3D layers and interactive controls.
-function createCardObserver() {
-  if (typeof IntersectionObserver === "undefined") return;
-  const listeners = new Map<Element, (near: boolean) => void>();
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) listeners.get(entry.target)?.(entry.isIntersecting);
-  }, {rootMargin: "1100px 0px"});
-  return (node: Element, update: (near: boolean) => void) => {
-    listeners.set(node, update);
-    observer.observe(node);
-    return () => {
-      observer.unobserve(node);
-      listeners.delete(node);
-    };
-  };
-}
-
-const MatchCard = memo(function MatchCard({item, lang, position, order, observe}: MatchProps & {
+const MatchCard = memo(function MatchCard({item, lang, position, order, observe, flipped, deferDetails}: MatchProps & {
   position: number;
+  flipped?: boolean;
+  deferDetails?: boolean;
   order?: string[];
   observe?: ReturnType<typeof createCardObserver>;
 }) {
@@ -84,13 +76,16 @@ const MatchCard = memo(function MatchCard({item, lang, position, order, observe}
     if (node && observe) return observe(node, setNear);
   }, [observe]);
   // Scrolling away must never remove the currently focused action.
-  const report = !observe || near || focused ? use(CardReport) : null;
+  const report = !observe || near || focused || flipped ? use(CardReport) : null;
   return (
     <li className="ranked-entry" id={"job-position-"+position} data-career={slug} data-rank={rank}
       aria-label={title} ref={register} tabIndex={report ? -1 : 0}
-      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+      onFocus={() => setFocused(true)} onBlur={e => {
+        if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setFocused(false);
+      }}>
       <div className="matched-card" data-rank={rank}>
         <InterestBadge item={item} lang={lang}/>
+        <MatchDetails item={item} lang={lang} active={!deferDetails || Boolean(report)}/>
         {report ? (
           <CareerCard3D card={card} cardIndex={card.id-1} totalCards={report.data.cards.length}
             lang={lang} electives={report.data.electives} selectedElectives={report.quiz.electives}
@@ -99,21 +94,18 @@ const MatchCard = memo(function MatchCard({item, lang, position, order, observe}
             onToggleSave={report.onToggleSave} onToggleCompare={report.onToggleCompare}
             onOpenDetail={selected => report.onOpenDetail(selected, order)} onAskAi={report.onOpenAdvisor} />
         ) : (
-          <div className="ranked-cover">
-            <strong>{title}</strong>
-            <span>HKHC {String(card.id).padStart(3,"0")} · {onetCode(card)}</span>
-          </div>
+          <div className="ranked-cover">HKHC {String(card.id).padStart(3,"0")}</div>
         )}
       </div>
-      <MatchDetails item={item} lang={lang}/>
     </li>
   );
 });
 
 const PAGE_SIZE = 24;
 
-const SimilarityIndex = memo(function SimilarityIndex({items, lang, paged, memory, listKey}: {
+const SimilarityIndex = memo(function SimilarityIndex({items, lang, paged, memory, listKey, flipped}: {
   memory:ReportMemory; listKey:string;
+  flipped:Set<string>;
   items: InterestComparison[]; lang: ReportProps["lang"]; paged: boolean;
 }) {
   const observe = useMemo(() => createCardObserver(), []);
@@ -177,7 +169,8 @@ const SimilarityIndex = memo(function SimilarityIndex({items, lang, paged, memor
     <ol className="card-grid ranking-grid" id="similarity-list" start={start+1} role="list">
       {visible.map((item,i) => (
         <MatchCard key={item.card.slug} item={item} lang={lang} position={start+i} order={order}
-          observe={visible.length > PAGE_SIZE && i >= SHORTLIST_SIZE ? observe : undefined}/>
+          flipped={flipped.has(item.card.slug)} deferDetails={visible.length>PAGE_SIZE}
+          observe={i >= 3 ? observe : undefined}/>
       ))}
     </ol>
     {controls("bottom")}
@@ -193,7 +186,7 @@ export function RankedCareers({ report }: { report: ReportProps }) {
   const [textOnly,setTextOnly]=useState(()=>memory.read().list?.textOnly ?? false);
   function reset() { setRules(noRules); setTextOnly(false); setQuery(""); setLimit(SHORTLIST_SIZE); }
   const [limit, setLimit] = useState(()=>memory.read().list?.limit ?? SHORTLIST_SIZE);
-  const [view, setView] = useState(()=>memory.read().list?.view ?? "all");
+  const [view, setView] = useState(()=>memory.read().list?.view ?? "paged");
   const listKey=JSON.stringify([view,query,rules,textOnly]);
   useEffect(()=>{
     memory.remember({list:{query,rules,textOnly,limit,view},...(view==="six"?{page:undefined}:{})});
@@ -220,19 +213,20 @@ export function RankedCareers({ report }: { report: ReportProps }) {
         </div>
         <label className="library-search report-search">
           <Search size={18} aria-hidden="true"/>
-          <input id="report-career-search" type="search" autoComplete="off" placeholder={searchLabel}
-            aria-label={searchLabel} value={query} onChange={e => {
+          <CareerSearch id="report-career-search" label={searchLabel} query={query}
+            onSearch={value => {
               setLimit(SHORTLIST_SIZE);
               setTextOnly(false);
-              setQuery(e.target.value);
+              setQuery(value);
             }} />
         </label>
       </div>
       <p className="score-notice">
         {aiResult.archetype.provisional && <strong>{tc ? "暫供參考。" : "Tentative results. "}</strong>}
         {found?.parsed?.code ? (tc?"現按代碼排序。百分比和排名仍來自你的完整報告。":"Sorted by code. Percentages and ranks still refer to your full report.") :
-         tc ? "按興趣相似度由高至低排列，同分並列。百分比不能預測能力或受聘機會。" :
-          "Highest similarity first. Ties share a rank. Scores predict neither ability nor hiring chances."}
+         tc ? "相似度由高至低排列，同分並列。" :
+          "Highest similarity first. Ties share a rank."}{" "}
+        <SimilarityNote lang={lang}/>
       </p>
       <details className="similarity-method">
         <summary>{tc ? "百分比怎樣計算？" : "How is this percentage calculated?"}</summary>
@@ -276,7 +270,8 @@ export function RankedCareers({ report }: { report: ReportProps }) {
       </div>}
       <CardReport value={report}>
         {expanded ? (
-          <SimilarityIndex key={listKey} listKey={listKey} memory={memory} paged={view==="paged"} lang={lang} items={results}/>
+          <SimilarityIndex key={listKey} listKey={listKey} memory={memory} paged={view==="paged"} lang={lang} items={results}
+            flipped={report.flippedSlugs}/>
         ) : (
           <ol id="report-grid" className="card-grid ranking-grid" role="list">
             {results.slice(0,limit).map((item,i) =>

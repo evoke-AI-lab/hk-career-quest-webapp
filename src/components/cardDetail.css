@@ -1,0 +1,34 @@
+.modal-secondary {font-size:.93rem;opacity:.94;display:block;line-height:1.4}
+dialog.modal-backdrop {
+  padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
+    max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+}
+.modal-sheet .modal-top-bar :is(button,.icon-act),.modal-sheet .scene-toggle,
+.modal-sheet .modal-tab {min-width:44px;min-height:44px;height:auto}
+.modal-sheet .modal-top-bar .icon-act svg {width:19px;height:19px}
+.modal-sheet .modal-tab {font-size:.96rem;line-height:1.3;padding:7px 10px}
+.modal-sheet .modal-body {overflow-wrap:anywhere;line-height:1.55}
+.modal-body .ksao-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.modal-body :is(.clean-bullet-list,.ksao-block h4,.hk-note,.hk-details,.hk-x table,.hk-open,.hk-source-title,.hk-task-list,.hk-knowl,.meter-head,.hk-link) {
+  font-size:1rem;line-height:1.5
+}
+.modal-body :is(.hk-open small,.hk-panel footer p,.hk-survey .hk-date,.hk-quartiles span,.hk-number span,.hk-quartiles small) {font-size:.94rem}
+.modal-body :is(.hk-link,summary) {min-height:44px;padding-block:9px}
+.modal-body .modal-lead {font-size:1.06rem;line-height:1.5}
+.modal-sheet .modal-top-bar button:focus-visible,.modal-sheet .scene-toggle:focus-visible {outline:3px solid #ffda6a;outline-offset:1px}
+@media screen and (max-width:740px), screen and (max-height:650px) {
+  dialog.modal-backdrop .modal-sheet {max-height:100%;border-radius:16px;overflow:auto;overscroll-behavior:contain;scroll-padding-block:8px}
+  .modal-sheet>.modal-body {flex:none;overflow:visible;padding:14px}
+  .modal-sheet .modal-banner {padding:9px;gap:8px;grid-template-columns:min(30%,126px) minmax(0,1fr)}
+  .modal-sheet .modal-banner-content {display:contents}
+  .modal-sheet .modal-top-bar {grid-area:1/1/auto/-1;gap:6px}
+  .modal-sheet .modal-top-bar>:last-child {display:flex;flex-wrap:wrap;gap:4px;flex:1;justify-content:space-between}
+  .modal-sheet .modal-top-bar .pill-btn {padding-inline:7px}
+  .modal-sheet .modal-illustration {align-self:center}
+  .modal-sheet .scene-toggle {font-size:.88rem;position:static;width:100%;justify-content:center;flex-wrap:wrap;gap:3px}
+  .modal-sheet #modal-career-title {font-size:1.2rem;line-height:1.27}
+  .modal-sheet .modal-tabs {gap:4px;padding:6px}
+  .modal-sheet .modal-tab {padding:7px;flex:auto}
+  .modal-sheet .modal-body .ksao-block {padding:12px}
+  .modal-sheet .hk-survey {padding:12px}
+}

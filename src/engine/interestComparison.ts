@@ -23,6 +23,25 @@ export function compareInterests(student: Profile, job: Profile) {
   return { correlation, percent: profileSimilarity(correlation,1) };
 }
 
+// Descriptive only. Compare positions within the two centred unit profiles
+// used by Pearson r, never raw differences between the two rating scales.
+export function patternHighlights(student: Profile, job: Profile) {
+  if (!compareInterests(student,job)) return null;
+  function describe(profile: Profile) {
+    const values=RIASEC_KEYS.map(key=>profile[key]);
+    const mean=values.reduce((sum,value)=>sum+value,0)/values.length;
+    const centred=values.map(v=>v-mean);
+    const length=Math.hypot(...centred);
+    return {peak:Math.max(...values),unit:centred.map(v=>v/length)};
+  }
+  const a=describe(student), b=describe(job);
+  const shared=RIASEC_KEYS.filter(k=>student[k]===a.peak && job[k]===b.peak);
+  const gaps=b.unit.map((v,i)=>v-a.unit[i]);
+  const largest=gaps.reduce((best,gap)=>Math.abs(gap)>Math.abs(best) ? gap : best);
+  if (Math.abs(largest)<1e-10) return {shared};
+  return {shared,difference:RIASEC_KEYS[gaps.indexOf(largest)],higher:largest>0 ? "career" : "student"};
+}
+
 export const SHORTLIST_SIZE = 6;
 export function reportComparisons(result: AIAnalysisResult) {
   const all: InterestComparison[] = [];
@@ -44,6 +63,6 @@ export function reportComparisons(result: AIAnalysisResult) {
     }
   }
   const picks = all.slice(0,SHORTLIST_SIZE);
-  return { all, picks, bySlug: new Map(all.map(m=>[m.card.slug,m])) };
+  return { all, picks, bySlug: new Map(all.map(m=>[m.card.slug,m])), student:result.studentRiasec };
 }
 export type ReportComparisons = ReturnType<typeof reportComparisons>;

@@ -206,7 +206,7 @@ export interface QuizInput {
   resumeAt?: number;
   /** Drawn once on a fresh start. Navigation and answer edits keep the same display order. */
   questionSeed?: number;
-  /** After checking a single rating, return here without replaying intervening questions. */
+  /** Return here after reviewing one rating or skipped pair. Recheck adaptive routes after a change. */
   reviewReturn?: number;
   editing?: boolean;
   practice?: boolean;

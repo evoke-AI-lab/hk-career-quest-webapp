@@ -54,6 +54,10 @@ async function run(browser,{lang,width,height,type,stage}) {
     if (shots) await page.screenshot({path:shots+"/"+[engine.name(),type,name].join("-")+".png", animations:"disabled"});
   };
   const verifySix=async scores=>{
+    if (await loc("#index-mode[aria-pressed=true]").count()) {
+      assert.equal(await loc("#similarity-list > li").count(),24);
+      await tap("#match-all");
+    }
     if (await loc("#match-all[aria-pressed=true]").count()) {
       const rows=await loc("#similarity-list > li").evaluateAll(nodes=>nodes.map(n=>[n.dataset.career,n.querySelector(".match-value").textContent]));
       assert.deepEqual(rows,expected(scores).map(x=>[x.slug,x.pct]));
@@ -238,13 +242,24 @@ async function run(browser,{lang,width,height,type,stage}) {
         if (i===1) await tap("#index-next-bottom");
         else if(i) await loc("#index-page-top").selectOption(String(i));
         await page.waitForFunction(n=>document.querySelector("#index-page-top")?.value===n,String(i));
-        const rows=await loc("#similarity-list > li").evaluateAll(ns=>ns.map(n=>({
-          slug:n.dataset.career, pct:n.querySelector(".match-value").textContent,
-          face:n.querySelector(".tcg-card")?.dataset.slug,
-          number:Number(n.querySelector(".serial-number b")?.textContent),
-          artwork:n.querySelector(".tcg-art-window")?.dataset.riasecArt,
-          controls:n.querySelectorAll(".card-actions button").length,
-        })));
+        // A distant card mounts on focus. Check all 923 real faces after
+        // bringing each one into the keyboard interaction path.
+        const rows=await loc("#similarity-list > li").evaluateAll(async ns=>{
+          const results=[];
+          for (const n of ns) {
+            n.focus({preventScroll:true});
+            await Promise.resolve();
+            if (!n.querySelector(".tcg-card")) await new Promise(requestAnimationFrame);
+            results.push({
+              slug:n.dataset.career, pct:n.querySelector(".match-value").textContent,
+              face:n.querySelector(".tcg-card")?.dataset.slug,
+              number:Number(n.querySelector(".serial-number b")?.textContent),
+              artwork:n.querySelector(".tcg-art-window")?.dataset.riasecArt,
+              controls:n.querySelectorAll(".card-actions button").length,
+            });
+          }
+          return results;
+        });
         assert.equal(rows.length,Math.min(24,list.length-24*i));
         for(const {slug,pct,face,number,artwork,controls} of rows){
           assert(!seen.has(slug),slug);

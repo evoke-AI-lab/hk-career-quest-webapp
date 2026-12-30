@@ -132,6 +132,36 @@ python3 scripts/evidence/verify_interest_profiles.py /tmp/career_interest_types.
 
 Each image in `public/activities` is a two-panel WebP. The slash suffix on an activity selects an original panel even when its on-screen position changes. Check the 15 main pairs, 15 follow-ups and practice pair, then the six warm-ups and 30 ratings. Both languages should use the same images. A report should show the exact activity in its choice history.
 
-Open a full report with scores. All 923 cards should appear below the six interests in descending order of similarity. Check that the rank and percentage stay visible on both sides. The illustration and controls load near the viewport. Jump to 901–923, flip and save the last card, scroll away and return. The page should keep its height, card face and saved state. Check the first and last pages in **24 per page**, search by number and switch to **Top 6**. Choosing another tied character should preserve the order, percentages and shared ranks.
+Open a full report with scores. Look for the first three occupations, their ranks and an explanation before the artwork. The ranking covers 923 careers in descending order of similarity, with **24 per page** selected by default. Check the first and last pages, search by number and switch to **Top 6**. Select **All 923** and jump to 901–923. Flip and save the last card, scroll away and return. Its percentage and rank should stay visible on either face. The illustration and controls load near the viewport. The page should keep its height, card face and saved state. Choosing another tied character should preserve the order, percentages and shared ranks.
 
 Open `?sample=mixed&chapter=report&lang=tc#similarity-list` and the same link with `lang=en`. The first two cards, Geographer and Prosthodontist, should each show 69% and share first place. Anthropologist follows with 68% in third place. These are synthetic example scores. Run `node scripts/education/check_interest_matches.cjs` against the offline build or set `CARD_APP_URL` to the preview.
+
+## Local review checks
+
+Use a local production preview, a separate context for each case and synthetic data only. Set `CARD_APP_URL` to the loopback URL including the trailing slash and base path. Use an existing environment with Playwright, WebKit and Chromium. Run browser checks one engine at a time when measuring timing.
+
+```sh
+for engine in webkit chromium; do
+  BROWSER=$engine node --experimental-strip-types scripts/education/check_review.cjs
+  (unset CARD_APP_URL; BROWSER=$engine node --experimental-strip-types scripts/education/check_review.cjs)
+  BROWSER=$engine node scripts/education/check_responsive.cjs
+  for width in 407 1280; do
+    WIDTH=$width BROWSER=$engine node scripts/education/bench_search.cjs
+    WIDTH=$width BROWSER=$engine FULL=1 node scripts/education/bench_search.cjs
+  done
+done
+DELAY_MS=120 REPEATS=3 WIDTH=407 BROWSER=webkit node scripts/education/bench_search.cjs
+```
+
+| Area | Reproduction and expected outcome |
+|---|---|
+| Individual ratings | Choose Neutral for Q1. Go back and check it, skip Q2, pause on Q3 and reopen Q2 through Review. Rate it Neutral. Check that Q3 returns unchanged after switching language. Finish with 30 neutral answers. Expect no skips, six 50s, a close-spread explanation and no character. Expand R for five ratings of 4/7. |
+| Picture pairs | Choose six neutral warm-ups. Choose Equal for Q1, go back, skip Q2 and choose Equal for the rest including all five follow-ups. At the optional style page, review the skipped pair. Back retains the skip. Pause, save, reopen and keep the skip. Expect 19 answered, one skipped and no character. Reopen Q2 while editing and confirm it remains skipped until answered. In another attempt, revise a skip and answer any new follow-up before returning to the report. |
+| File and privacy | Pause and save only after explicit selection. Verify the warning before download. Try invalid files and cancel a valid selection. Confirm the original question, skips and order on resume. Repeat from a personal report. Confirm the tab holds no cookies or stored answers. Remove test downloads and their copies from Trash. |
+| AIS example | Use 1–7 ratings of R 2, I 6, A 7, S 5, E 4 and C 1 except 2 for the receipts activity. Check R17 I83 A100 S67 E50 C3. Expect Creative Writer AI at 65% in first place and Graphic Designer AC at 43% in place 49. Read the full six-value table. This fixture tests the calculation, without assigning a single valid career to an individual. |
+| Cards and compare | Search for `graphic designer` (56), include A in any position (23), flip HKHC 047 and open Hong Kong data. Use Home, End and arrow keys on the tabs, then Escape. Compare 047 and 046. The shared A and the largest difference, E (3.43 and 2.62), precede the thumbnails. |
+| Layout | Check both languages, narrow desktop windows starting at 407×390, touch emulation at 320×568 and 667×375, desktop and 200% root text. Check Start and the refresh warning at 320×375, 375×390 and 568×320. Check all seven story controls above the dock. Test the landscape edges, top cutout and bottom indicator in the Chromium inset simulation. Compare the build label in the footer and help. |
+| Keyboard in the full list | Choose All 923. Check the names, ranks and percentages before approaching a card. Focus a distant row, press Tab and Enter to open its explanation, go to the top and jump back. The explanation should remain open. |
+| Physical devices | Repeat with iOS Safari and Android Chrome. Test actual taps, long titles, native input composition, rotation, pinch zoom, dynamic toolbars and file pickers. Check reading order and action names in VoiceOver and TalkBack. Confirm focus is visible, announcements are understandable and no navigation bar hides focused controls. Record browser, device, revision, language and size. |
+
+For performance comparisons, use the same machine, browser, viewport and query on each revision. Warm the library, type the complete query without added key delay, then clear it. Measure the first and last input events through the correct count and result elements, with two animation frames as a paint proxy. Record seven repetitions and the 95th percentile of input-to-frame samples. Run the default and **All 923** separately. Repeat at 120 ms per key to check paced typing. This test includes the typing interval in the total time. Screen and device latency require separate measurements.
