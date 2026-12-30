@@ -208,7 +208,8 @@ async function testQuiz(browser, { lang, stage, width, height, touch=true, kind,
     assert.equal(await page.locator(".profile-radar").count(),scored?1:0);
     if(scored){
       assert.equal(await page.locator(".report-bars summary b").first().textContent(),"A");
-      assert.equal(await page.locator("#similarity-list > li").count(),923);
+      assert.equal(await page.locator("#similarity-list > li").count(),24);
+      assert.equal(await page.locator("#index-page-top option").count(),39);
     } else {
       await page.locator(".report-intro .guide-figure").evaluate(img=>img.decode());
       assert.match(await page.innerText(".report-intro h1"),lang==="tc"?/未.*角色/:/no character match/i);

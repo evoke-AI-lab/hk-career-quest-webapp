@@ -1,6 +1,7 @@
 import type { QuizInput, QuizMode, RiasecKey } from "../types/career.ts";
 
 export const RIASEC_KEYS: RiasecKey[] = ["R", "I", "A", "S", "E", "C"];
+export const maxProgressBytes = 16 * 1024;
 
 export function createDefaultQuizInput(mode: QuizMode = "hybrid"): QuizInput {
   return {

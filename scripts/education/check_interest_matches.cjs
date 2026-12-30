@@ -61,6 +61,10 @@ async function check(browser, lang, width, sample) {
       return (plan ?? el).previousElementSibling.contains(document.querySelector(".report-bars"))
         && (!plan || (plan.nextElementSibling===el && plan.querySelectorAll(".plan-card").length===3));
     }));
+    assert.equal(await loc("#index-mode").getAttribute("aria-pressed"),"true");
+    assert.equal(await loc("#similarity-list > li").count(),24);
+    assert.equal(await loc("#index-page-top option").count(),39);
+    await tap("#match-all");
     assert.equal(await loc("#match-all").getAttribute("aria-pressed"),"true");
     const cards = loc("#similarity-list > li");
     assert.equal(await cards.locator(".match-banner").count(),923,"Every result needs its own card score");
@@ -200,6 +204,7 @@ async function check(browser, lang, width, sample) {
         await snap("back-"+number);
       }
       await loc("#report-career-search").fill("zzzznonexistent");
+      await loc('#report-career-search[aria-busy="false"]').waitFor();
       await loc(".lookup-state").waitFor();
       assert.deepEqual(await scores(),[]);
       await tap(".lookup-state button");

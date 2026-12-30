@@ -80,7 +80,8 @@ async function check(browser,lang,width,height) {
     assert.match(await page.innerText("#self-discovery header"),/43/);
     assert.match(await page.innerText("#self-discovery header"),tc?/最高.*一般/:/highest.*Neutral/i);
     assert.deepEqual(await reading.locator(".code-score").allTextContents(),["100","67","43"]);
-    assert.equal(await page.locator(".ranked-entry").count(),923);
+    assert.equal(await page.locator(".ranked-entry").count(),24);
+    assert.equal(await page.locator("#index-page-top option").count(),39);
     await fit();
     await page.evaluate(()=>document.fonts.ready);
     const visibleHeading=await page.evaluate(()=>{

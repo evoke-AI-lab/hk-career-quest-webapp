@@ -77,10 +77,16 @@ async function inspect(browser, width, height, locale) {
     const labels = await bar.innerText()
     await first.locator('.tcg-art-window').click()
     await first.locator('.flip-back:not([inert])').waitFor()
-    assert.deepEqual(await bar.boundingBox(),before)
+    if(width>780) assert.deepEqual(await bar.boundingBox(),before)
     await first.locator('.tcg-quest-list li').first().waitFor({state:'attached'})
     await first.locator('.tcg-local .hk-group').waitFor({state:'attached'})
-    assert.deepEqual(await bar.boundingBox(),before)
+    if(width>780) assert.deepEqual(await bar.boundingBox(),before)
+    else {
+      const list=first.locator('.tcg-quest-list')
+      assert(await list.evaluate(el=>parseFloat(getComputedStyle(el).fontSize)>=16))
+      assert(await first.locator('.tcg-back-scroll').evaluate(el=>el.scrollHeight<=el.clientHeight+1))
+      assert(await bar.locator('button').evaluateAll(ns=>ns.every(n=>n.offsetHeight>=44 && n.offsetWidth>=44)))
+    }
     assert.equal(await bar.innerText(),labels)
     await shot('back')
     await bar.locator('[id^="btn-save-"]').click()

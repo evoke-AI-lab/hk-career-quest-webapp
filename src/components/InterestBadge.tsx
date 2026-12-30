@@ -1,11 +1,13 @@
 import type { Lang } from "../types/career.ts";
 import type { InterestComparison } from "../engine/interestComparison.ts";
+import { onetCode } from "../data/onetCode.ts";
 import { ui } from "../../lib/i18n";
 import { useComparisons } from "./careerContext.ts";
 
 export function InterestBadge({item, lang}: {item: InterestComparison; lang: Lang}) {
   const {card, rank, percent} = item;
   return <div className="match-banner" data-career={card.slug} data-tentative={item.tentative || undefined}>
+    <strong className="match-job">{lang==="tc" ? card.title_tc : card.title_en} <small>{onetCode(card)}</small></strong>
     <div className="match-caption">
       <span className="match-rank">{ui(lang)("prefRank",{n:String(rank)})}
         {item.tentative && (lang==="tc" ? " · 暫供參考" : " · Tentative")}</span>

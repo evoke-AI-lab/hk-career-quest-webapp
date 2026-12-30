@@ -1,0 +1,117 @@
+@media screen {
+  /* Reserve the bottom bar for keyboard focus as well as scroll targets.
+     While answering, the dock is hidden and the quiz uses the full height. */
+  html:not(:has(.topbar-focus)) {scroll-padding-bottom:calc(var(--nav-space) + 6px)}
+  /* Keep tappable content clear of landscape cut-outs. The in-quiz column
+     has its own fit rules and should not lose the same space twice. */
+  #root .page-wrap:not(:has(.journey-frame)) {
+    width:calc(100% - 2 * max(env(safe-area-inset-left),env(safe-area-inset-right)));
+  }
+  #root .mobile-dock {padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right))}
+  #root .topbar :is(.brand-btn,.nav-btn,.top-actions button) {min-width:44px;min-height:44px}
+  /* The portal link already reserves the top inset. Keep the sticky header
+     just below the inset on scroll, without repeating that gap at the top. */
+  .portal-bar + .topbar {top:env(safe-area-inset-top)}
+  .portal-bar + .topbar .topbar-inner {
+    min-height:calc(var(--top-space) - env(safe-area-inset-top) - 1px);
+    padding-top:9px;
+  }
+}
+@media screen and (max-width:768px) {
+  .portal-bar + .topbar .topbar-inner {padding-top:7px}
+}
+@media screen and (min-width:769px) {
+  :root {--nav-space:env(safe-area-inset-bottom)}
+}
+@media screen and (min-width:769px) and (max-width:1090px) {
+  #root .topbar .topbar-inner {padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+}
+
+/* Respond to the available width in text units as well as CSS pixels.
+   A user who doubles the font needs a single readable column of choices. */
+@media screen and (max-width:768px) {
+  #root {container:quest / inline-size}
+  #root .site-footer {overflow-wrap:anywhere}
+  #root .site-footer>* {white-space:normal;min-width:0;max-width:100%}
+}
+@container quest (max-width:19rem) {
+  #root .topbar .brand-title,#root .top-actions :is(.coach-launch,#open-references) span {display:none}
+  #root .topbar .topbar-inner .top-actions {flex-wrap:wrap}
+  #root .topbar .topbar-inner .top-actions :is(button,a),#root .brand-btn {min-height:44px;min-width:44px}
+  #root .topbar .topbar-inner {padding-inline:8px;flex-wrap:nowrap}
+  #root .top-actions .report-contents {font-size:.76rem;white-space:normal}
+  #root .topbar .topbar-inner .top-actions button {padding-inline:5px}
+  #root .mobile-dock {grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+  #root .mobile-dock[data-welcome] {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #root .mobile-dock .dock-item {font-size:min(.77rem,5vw);white-space:normal;overflow-wrap:anywhere;line-height:1.12;min-height:50px;margin:0}
+  #root #main {--nav-space:calc(138px + env(safe-area-inset-bottom));overflow-wrap:anywhere}
+  #main:not(.journey-main) :is(button,a,summary,input,select) {scroll-margin-bottom:74px}
+  #root .site-footer {padding-bottom:calc(143px + env(safe-area-inset-bottom))}
+  #main .journey-current {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #main .journey-count {grid-column:1/-1;grid-row:2;justify-content:center;flex-wrap:wrap}
+  #main .journey-count span:last-child {white-space:nowrap}
+  #main .journey-frame[data-quiz-phase=ratings] .journey-page {display:block}
+  #main .journey-frame .journey-reply {display:block}
+  #main .journey-frame .activity-scene {margin:0 auto 16px;width:min(60%,250px)}
+  #main .journey-frame .feelings,#main .choice-scale {width:100%;margin:10px 0;grid-template-columns:1fr;gap:8px}
+  #main :is(.feelings,.choice-scale)::before,#main .feeling::after {display:none}
+  #main .journey-frame :is(.feeling,.scale-tap) {display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:12px;padding:6px;
+    background:white;border:1px solid var(--j-rule);border-radius:12px;font-size:.97rem;white-space:normal}
+  #main .journey-frame :is(.level-value,.expression,.scale-tap span) {flex:none;width:1.5rem;height:1.5rem;font-size:.88rem}
+  #main .journey-frame .feeling .level-label {max-width:none;width:auto}
+  #main .choice-stage {width:100%;max-width:none}
+  #main .choice-art {grid-template-columns:1fr}
+  #main .choice-art .action-ticket {flex-direction:column}
+  #main .choice-art .action-image {align-self:center;width:55%}
+  #main .choice-art .action-text {position:static;padding:6px;display:flex;gap:7px;text-align:left}
+  #main .choice-art .action-text b {position:static;transform:none;align-self:center}
+  #main :is(.stage-options,.quiz-formats .stage-options,#entry-formats [role=group],.entry-example) {display:flex;flex-direction:column}
+  #main .stage-options button {width:100%}
+  #main .entry-launch,#main .entry-mode {flex-wrap:wrap}
+  #main .entry-copy h1,#main .cover-copy h1,#main #report-cover-title {font-size:1.45rem;overflow-wrap:anywhere}
+  #main .entry-progress,#main .entry-copy,#main .quiz-cover {max-width:100%;min-width:0}
+  #main .story-top {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding-inline:8px}
+  #main .story-top .story-progress {width:100%;margin:0}
+  #main .story-top .story-short,#main .story-top .story-title {display:none}
+  #main .story-top .story-count {font-size:.72rem;letter-spacing:0}
+  #main .story-top #story-skip {min-width:0;white-space:normal}
+  #main .story-top .save-buttons {display:flex;flex-wrap:wrap}
+  #main .story-top .save-buttons span {display:none}
+  #main .story-navigation {padding:8px;display:grid;grid-template-columns:1fr 1.45fr}
+  #main .story-navigation :is(button,#story-next) {min-width:0;max-width:none;white-space:normal;padding-inline:5px}
+  #main .story-navigation svg {display:none}
+  #main .interest-cues li {display:block}
+  #main .report-bars:not([data-unranked]) summary {grid-template-columns:auto 1fr auto auto;gap:6px}
+  #main .report-bars summary .interest-bar {grid-area:2/1/3/-1}
+  #main .report-bars summary strong {min-width:0;overflow-wrap:anywhere}
+  #main .report-bars summary>span:empty {display:none}
+  #main .match-reason {padding:7px}
+  #main .report-summary .overview-jobs li {min-width:0}
+  #main .report-intro :is(.save-buttons,.report-tools),#main .report-paths>div {grid-template-columns:minmax(0,1fr)}
+  #main .match-view,#main .lookup-state,#main .complete-actions {flex-wrap:wrap}
+  #main .match-view button {white-space:normal;min-width:45%}
+  #main .overview-jobs button {grid-template-columns:auto minmax(0,1fr)}
+  #main .overview-jobs b {grid-area:2/2}
+  #main .overview-jobs svg {display:none}
+  #main .match-banner {grid-template-columns:1fr}
+  #main .match-more {overflow-x:auto}
+  #main .match-more td,#main .match-more th {padding:4px}
+  #main .tcg-card {--controls-h:calc(6rem + 18px)}
+  #main .tcg-card:not(:has(.is-flipped)) {aspect-ratio:auto;padding-top:calc(100% * 88 / 63 - 52px + var(--controls-h))}
+  #main .tcg-card .card-actions {grid-template-columns:1fr 1fr;gap:2px}
+  #main .tcg-card .card-actions .serial-number {grid-column:1/-1;flex-direction:row;border-right:0;gap:5px}
+  #main .card-actions button {font-size:.8rem;min-height:2rem;gap:4px}
+  #main .library-tools {display:flex;flex-direction:column;align-items:stretch}
+  #main .library-summary,#main .library-toolbar {flex-wrap:wrap;gap:6px}
+  #main .library-filters,#main .library-filter-grid {min-width:0;grid-template-columns:minmax(0,1fr)}
+  #main .cmp-slot-card:not(.is-empty) {grid-template-columns:minmax(0,1fr) 50px}
+  #main .cmp-slot-art-wrap {aspect-ratio:4/3;width:40%}
+  #main .cmp-slot-body {grid-area:2/1/auto/-1}
+  #main .cmp-slot-remove {top:12px;transform:none}
+}
+@media screen and (orientation:landscape) and (min-width:601px) and (max-height:400px) {
+  .portal-bar ~ #main .quiz-book:not([data-paused]) .cover-copy p {margin:12px 0 0}
+  .portal-bar ~ #main .quiz-book:not([data-paused]) .cover-copy {display:contents}
+  .portal-bar ~ #main .quiz-book:not([data-paused]) .cover-copy p {order:2}
+  .portal-bar ~ #main .quiz-book:not([data-paused]) .cover-copy h1 {margin:0}
+}

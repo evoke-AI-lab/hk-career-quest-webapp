@@ -33,8 +33,9 @@ import type {
 } from "./types/career.ts";
 import { createDefaultQuizInput } from "./engine/quizDefaults.ts";
 // Keep the shared header, card and dock metrics in the initial stylesheet.
-// Opening the reverse or a report must never move the card's footer.
+// Compact card backs can grow vertically to keep the text readable.
 import "./components/quizJourney.css";
+import "./components/textReflow.css";
 import "./components/hongKong.css";
 import { CardDeckGallery } from "./components/CardDeckGallery.tsx";
 import { codeGallery, type GallerySnapshot } from "./components/galleryState.ts";
@@ -43,6 +44,7 @@ import { ResearchLink } from "./components/ResearchLink.tsx";
 import { Entrance } from "./components/Entrance.tsx";
 import { useReportSession } from "./components/reportSession.ts";
 import { hasWork, leaveQuiz, pauseQuiz, quickStart } from "./utils/entrance.ts";
+import type { RestoredProgress } from "./engine/progressFile.ts";
 const ReadingRoom=lazy(()=>import("./components/ReadingRoom.tsx"));
 const ResearchLibrary=lazy(()=>import("./components/ResearchLibrary.tsx").catch(()=>({
   default:({initialLang}:{initialLang:Lang})=><main className="load-page">
@@ -391,6 +393,13 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
     if (home && !aiResult) setQuiz(quickStart(quiz));
     setView("quiz");
   }
+  function restoreProgress({quiz:next,result}:RestoredProgress) {
+    if (isSample || aiResult || quiz.step || quiz.resumeAt || hasWork(quiz)) return;
+    setQuiz(next);
+    setStoryPage(result ? STORY_LENGTH : 0);
+    setAiResult(result);
+    setView("quiz");
+  }
   function launchFromHome() {
     // The explicit report action skips to the cover. The navigation
     // and sample shortcut always resume an unfinished story.
@@ -473,6 +482,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
             <button
               type="button"
               id="nav-quiz-btn"
+              aria-describedby={home && !isSample?"entry-privacy":undefined}
               aria-current={view === "quiz" ? "page" : undefined}
               className={`nav-btn ${view === "quiz" ? "active" : ""}`}
               onClick={openQuiz}
@@ -554,7 +564,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
 
       <main id="main" data-words-only={quizHelp && wordsOnly || undefined} className={"page-wrap" + (view === "quiz" && !aiResult ? " journey-main" : "")}>
         {view==="home" && <Entrance lang={lang} quiz={quiz} onChange={setQuiz} hasResult={!!aiResult} isSample={isSample}
-          onOwnQuiz={startPersonal} onStart={launchFromHome} progress={progress} result={summary}
+          onOwnQuiz={startPersonal} onStart={launchFromHome} progress={progress} result={summary} onRestore={restoreProgress}
           chapter={storyPage<STORY_LENGTH ? storyPage+1 : undefined}
           onJob={(slug,order)=>{setPreviewOrder(order);setDetailSlug(slug);}}
           onContinueStory={()=>{
@@ -590,6 +600,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
           onStart={() => setView("quiz")} onGuide={setView} snapshot={directory} onSelect={code => setView("profiles",code)}/>}
         {view === "quiz" && other && (
           <other.QuizCompass
+            onRestore={restoreProgress}
             onGuide={setView}
             reportSession={reportSession}
             storyPage={storyPage}
@@ -694,6 +705,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         <div>
           <strong>{creator[lang]}</strong>
           <span>{reprint[lang]}</span>
+          <span className="build-label">{tc ? "版本" : "Build"} · {import.meta.env.HKCQ_BUILD}</span>
         </div>
         {home && <button type="button" className="pill-btn entry-coach" onClick={()=>openAdvisor()} aria-haspopup="dialog">
           <Sparkles size={18} aria-hidden="true"/>{t(locale,"coachButton")}
@@ -734,6 +746,7 @@ function Quest({ data: DATA, initialLang }: { data: CareerDataset; initialLang: 
         <button
           type="button"
           id="dock-quiz-btn"
+          aria-describedby={home && !isSample?"entry-privacy":undefined}
           aria-current={view === "quiz" ? "page" : undefined}
           className={`dock-item ${view === "quiz" ? "active" : ""}`}
           onClick={openQuiz}

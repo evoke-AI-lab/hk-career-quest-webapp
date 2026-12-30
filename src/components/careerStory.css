@@ -277,11 +277,11 @@
 .job-peek:hover {border-color:#1c659f;box-shadow:0 4px #124a8926}
 .job-portrait {display:flex;justify-content:center;align-items:end;height:clamp(124px,min(23.5svh,19vw),229px);background:linear-gradient(140deg,#ffffff2e,transparent),var(--paper)}
 .job-portrait img {width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 1px 5px #1e354420)}
-.job-name {display:flex;flex-direction:column;align-items:start;gap:3px;flex:1;padding:13px 17px 4px}
+.job-name {display:flex;flex-direction:column;align-items:start;gap:3px;flex:1;padding:13px 58px 4px 17px}
 .job-name small {font-weight:730;font-size:.92rem;color:var(--tone);font-variant-numeric:tabular-nums}
 .job-name strong {font:770 clamp(1.05rem,1.59vw,1.27rem)/1.25 var(--font-sans);overflow-wrap:anywhere}
 .job-peek .story-meter {font:800 clamp(1.8rem,3vw,2.42rem)/1.2 var(--font-display);color:#0b625b;padding:0 17px 10px;letter-spacing:-.026em}
-.job-peek>svg {position:absolute;right:14px;bottom:19px;color:#26619f}
+.job-peek>svg {position:absolute;right:12px;bottom:12px;color:#26619f;background:#fffe;border-radius:50%;padding:4px;width:28px;height:28px}
 .job-bookmark {position:absolute;right:9px;top:10px;display:grid;place-items:center;width:44px;height:44px;border:1px solid #e5edf5;color:#17334d;border-radius:50%;background:#fffe;box-shadow:0 1px 3px #1d3c552e}
 .job-bookmark[aria-pressed=true] {background:#0b625b;color:white}
 [data-open-profile] .job-name {padding-bottom:15px}
@@ -322,7 +322,7 @@
   .story-finale .story-copy p {font-size:.93rem;line-height:1.36}
   .finale-jobs {grid-template-columns:minmax(0,1fr);gap:10px}
   .job-peek {display:grid;grid-template-columns:min(25%,96px) 1fr;grid-template-rows:1fr auto;column-gap:12px;padding-right:46px;box-shadow:0 2px #19345711;min-height:clamp(90px,14svh,129px)}
-  .job-portrait {height:100%;min-height:0;position:relative;grid-row:1/3;overflow:hidden}
+  .job-portrait {height:100%;min-height:0;position:relative;grid-area:1/1/3/2;overflow:hidden}
   .job-portrait img {position:absolute;inset:0;object-fit:cover;object-position:center bottom}
   .job-name {align-self:end;gap:2px;padding:9px 0 0}
   .job-name small {font-size:.83rem}
@@ -357,9 +357,9 @@
   .story-finale .story-copy h1 {font-size:1.23rem}
   .story-finale .story-copy p {font-size:.85rem;line-height:1.27}
   .job-portrait {height:clamp(43px,14svh,69px)}
-  .job-name {padding:5px 10px}
-  .job-name small {font-size:.73rem}
-  .job-name strong {font-size:.84rem}
+  .job-name {padding:5px 50px 5px 10px}
+  .job-name small {font-size:.85rem}
+  .job-name strong {font-size:.96rem}
   .job-peek .story-meter {font-size:1.2rem;padding:0 10px 4px}
   .job-bookmark {top:2px;right:4px}
   .job-peek>svg {bottom:6px}
@@ -369,16 +369,16 @@
   .letter-answer .activity-illustration {width:18%}
 }
 
-@media (max-width:760px) and (max-height:675px),(max-width:355px) {
+@media (max-width:600px) and (max-height:675px),(max-width:355px) {
   .job-peek {min-height:63px;column-gap:7px;grid-template-columns:22% 1fr}
-  .job-peek .story-meter {position:absolute;top:5px;right:49px;font-size:1.05rem;line-height:1;padding:0}
-  .job-name,.career-story[data-open-profile] .job-name {padding:5px 0;align-self:center;grid-row:1/3;gap:3px}
-  .job-name small {font-size:.73rem;line-height:1.35}
-  .job-name strong {font-size:.88rem;line-height:1.16}
+  .job-peek .story-meter {font-size:1.12rem;line-height:1.15;padding:0 0 5px}
+  .job-name,.career-story[data-open-profile] .job-name {padding:5px 0 2px;align-self:center;gap:3px}
+  .job-name small {font-size:.84rem;line-height:1.35}
+  .job-name strong {font-size:1rem;line-height:1.2}
   .finale-jobs {gap:5px}
   .story-finale {padding:4px 8px}
   .story-finale .story-copy h1 {margin-block:3px}
-  .story-finale .story-copy p,.story-finale .story-copy p:lang(zh) {font-size:.81rem;line-height:1.3;text-wrap:pretty}
+  .story-finale .story-copy p,.story-finale .story-copy p:lang(zh) {font-size:.95rem;line-height:1.35;text-wrap:pretty}
   .recap-print {width:min(43cqw,72cqh)}
   .recap-print+.recap-print {margin-left:-3%}
 }
@@ -394,12 +394,17 @@
 @media (max-width:600px) and (max-height:630px) {
   .career-story .story-panel {grid-template-rows:minmax(66px,1fr) auto}
 }
-@media (max-height:630px), (max-width:760px) and (max-height:740px) {
+/* The portal's 44px return link and border sit above the usual app header.
+   Keep Next above the dock even on taller screens with long translated copy. */
+@media screen {
+  .portal-bar ~ .page-wrap .career-story {
+    min-height:min(760px,calc(100svh - var(--top-space) - var(--nav-space) - 45px - 2 * clamp(12px,3.5svh,34px)))
+  }
   .career-story .story-navigation {
-    position:sticky;bottom:var(--nav-space);background:var(--surface);z-index:3;
+    position:sticky;bottom:calc(var(--nav-space) + 4px);background:var(--surface);z-index:3;
     box-shadow:0 -6px 12px -8px #18395742
   }
-  .career-story .story-panel :is(button,a,summary) {scroll-margin-bottom:calc(65px + var(--nav-space))}
+  .career-story .story-panel :is(button,a,summary) {scroll-margin-bottom:calc(84px + var(--nav-space))}
 }
 @media (orientation:landscape) and (min-width:501px) and (max-height:540px) {
   .career-story .story-panel {grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:auto}

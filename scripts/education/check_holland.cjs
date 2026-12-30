@@ -98,9 +98,11 @@ async function scenario(browser,width,lang) {
     assert.ok((await slugs()).every(k=>compatible(codes.get(k))));
     await press("#gallery-reset-btn");
     await loc("#gallery-search-input").fill("r -a");
+    await loc('#gallery-search-input[aria-busy="false"]').waitFor();
     assert.ok((await slugs()).every(k=>compatible(codes.get(k))));
     await p.goto(base+"?lang="+lang+"&sample=varied&chapter=report");
     await loc("#report-career-search").waitFor();
+    await press("#match-all");
     const before=await loc(".ranked-entry").evaluateAll(list=>list.map(el=>[el.dataset.career,el.dataset.rank,el.querySelector(".match-value").textContent]));
     assert.equal(before.length,923);
     await loc("#report-career-search").fill("are");

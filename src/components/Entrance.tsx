@@ -6,12 +6,14 @@ import { interestLabels } from "../utils/cardCopy.ts";
 import { readingCovers } from "../engine/readingCovers.ts";
 import { concertScenes } from "../engine/concertScenes.ts";
 import { ReadingScene } from "./ReadingScene.tsx";
+import { detailTrigger } from "./detailTrigger.ts";
 import { areas } from "../engine/interestAreas.ts";
 import { changeStage, pastSchool } from "../engine/pathways.ts";
 import type { Checkpoint } from "../engine/visitorJourney.ts";
 import { exampleReport, readingUrl, sampleUrl, welcomeCast } from "../utils/entrance.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
 import { StagePicker } from "./StagePicker.tsx";
+import { RestoreProgress, type RestoreAction } from "./RestoreProgress.tsx";
 import { PaperFigure } from "./PaperFigure.tsx";
 import { ResearchLink } from "./ResearchLink.tsx";
 import type { Lang, QuizInput, RiasecKey } from "../types/career.ts";
@@ -24,6 +26,7 @@ type Props = {
   onChange:(quiz:QuizInput)=>void; onStart:()=>void; onSettings:()=>void; onOwnQuiz:()=>void;
   onCards:()=>void; onGuide:()=>void; onCharacters:(key?:RiasecKey)=>void; onProfile:(code:string)=>void;
   onContinueStory:()=>void;
+  onRestore:RestoreAction;
   onJob:(slug:string,order:string[])=>void;
 };
 
@@ -46,8 +49,8 @@ function Example({lang,href,onProfile,onJob}:Pick<Props,"lang"|"onProfile"|"onJo
       </button>
       <div className="example-matches">
         <strong>{tc?"示範配對 · 首三位":"Sample matches"}</strong>
-        {demo.jobs.map(job=><button key={job.slug} type="button" aria-haspopup="dialog"
-          onClick={()=>onJob(job.slug,demo.jobs.map(item=>item.slug))}>
+        {demo.jobs.map(job=><button key={job.slug} type="button"
+          {...detailTrigger(()=>onJob(job.slug,demo.jobs.map(item=>item.slug)))}>
           <img width="64" height="62" loading="lazy" src={getArtProps(job.slug).src} alt=""/>
           <span>{job[lang]}</span><b>{job.percent}%</b>
         </button>)}
@@ -56,7 +59,7 @@ function Example({lang,href,onProfile,onJob}:Pick<Props,"lang"|"onProfile"|"onJo
   </section>;
 }
 
-export function Entrance({lang,quiz,hasResult,isSample,progress,result,chapter,onChange,onStart,onSettings,onOwnQuiz,onGuide,onCards,onCharacters,onProfile,onContinueStory,onJob}:Props) {
+export function Entrance({lang,quiz,hasResult,isSample,progress,result,chapter,onChange,onStart,onSettings,onOwnQuiz,onGuide,onCards,onCharacters,onProfile,onContinueStory,onJob,onRestore}:Props) {
   const tc=lang==="tc";
   const [area,pick]=useState<RiasecKey>("R");
   const [formats,setFormats]=useState(false);
@@ -99,7 +102,8 @@ export function Entrance({lang,quiz,hasResult,isSample,progress,result,chapter,o
             tc?"重看你喜歡的活動，挑選有興趣的職業卡作比較，或下載完整報告。":"Revisit your favourite activities, compare career cards or download your full report."}</p>
         </>}
         <div className="entry-launch">
-          <button id="entry-start" type="button" className="entry-start" onClick={launch}>
+          <button id="entry-start" type="button" className="entry-start" onClick={launch}
+            aria-describedby={isSample?undefined:"entry-privacy"}>
             {hasResult&&!isSample?<FileText aria-hidden="true" size={21}/>:<Play size={18} fill="currentColor" aria-hidden="true"/>}{start}
           </button>
           {hasResult && (isSample?<button type="button" onClick={onStart}><Eye aria-hidden="true" size={18}/>{chapter?(tc?"繼續示範故事":"Resume sample story"):(tc?"返回示範":"View sample")}</button>
@@ -110,9 +114,13 @@ export function Entrance({lang,quiz,hasResult,isSample,progress,result,chapter,o
           {resume && <button type="button" id="entry-review" onClick={onSettings}>
             <ClipboardList aria-hidden="true" size={17}/>{tc?"查看進度":"Progress"}</button>}
         </div>
+        {!isSample && <p className="entry-private" id="entry-privacy"><LockKeyhole size={15} aria-hidden="true"/><span>
+          <strong>{tc?"重新整理或關閉分頁會清除答案。":"Refreshing or closing this tab clears answers."}</strong>{" "}
+          {hasResult ? tc?"可在報告下載進度檔。":"Save a progress file from your report."
+            : tc?"按「暫停」可下載進度檔。":"Pause to save a file."}</span></p>}
         {fresh && <>
           <div className="entry-mode">
-            <span>{pairs ? tc?"6 項暖身 · 18 至 20 組圖片":"6 warm-ups · 18–20 pairs"
+            <span>{pairs ? tc?"6 項暖身 · 15 組配對 + 3 至 5 組跟進題":"6 warm-ups · 15 pairs + 3–5 follow-ups"
               :tc?"30 項活動 · 7 級評分":"30 activities · 7-point scale"}</span>
             <button type="button" id="entry-settings" aria-expanded={formats} aria-controls="entry-formats" onClick={()=>setFormats(!formats)}><SlidersHorizontal size={16} aria-hidden="true"/>
               {tc?"作答方式":"Quiz options"}</button>
@@ -125,14 +133,13 @@ export function Entrance({lang,quiz,hasResult,isSample,progress,result,chapter,o
                 }}>
                 <span>{mode===quiz.mode && <Check size={16} aria-hidden="true"/>}
                   {mode==="ratings"?(tc?"逐項評分":"Individual ratings"):(tc?"圖像配對":"Picture pairs")}</span>
-                {mode==="ratings"?(tc?"逐一評分，表達喜歡程度。":"Rate how much you’d enjoy each activity."):(tc?"比較兩幅圖，也可以選一樣喜歡。":"Compare two pictures. You can like both equally.")}
+                {mode==="ratings"?(tc?"逐一評分，表達喜歡程度。":"Rate how much you’d enjoy each activity."):(tc?"先比較 15 組，再答 3 至 5 組。可選一樣喜歡。":"15 pairs, then 3–5 follow-ups. You can like both equally.")}
               </button>)}
             </div>
             <button id="entry-advanced" type="button" onClick={onSettings}>{tc?"查看詳細設定和示範":"More options and examples"}</button>
           </div>
         </>}
-        <p className="entry-private"><LockKeyhole size={15} aria-hidden="true"/>{hasResult&&!isSample?(tc?"關閉或重新整理前，請下載報告。":"Download your report before refreshing or closing this tab."):
-           (tc?"答案只留在這個分頁，重新整理後會清除。":"Answers stay in this tab and clear on refresh." )}</p>
+        {fresh && <RestoreProgress lang={lang} onRestore={onRestore}/>}
       </div>
       <div className="entry-scene">
         <img className="entry-harbour" alt="" src={base+"scenes/harbour.webp"} width="1536" height="1024" fetchPriority="high"/>

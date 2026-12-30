@@ -8,6 +8,10 @@ import { FIRST_BATCH as BATCH_SIZE } from "../data/split.ts";
 import { skillAreas, skillFit } from "../engine/pathways.ts";
 import { RIASEC_KEYS } from "../engine/quizDefaults.ts";
 import { LibraryCard } from "./CareerCard3D.tsx";
+import { CareerSearch } from "./CareerSearch.tsx";
+import { createCardObserver } from "./cardObserver.ts";
+import type { ComponentProps } from "react";
+import { flushSync } from "react-dom";
 import { CodeSummary, HollandFilters } from "./HollandFilters.tsx";
 import type { CareerDataset, CareerCard, Lang, RiasecKey } from "../types/career.ts";
 import "./artBackground.css";
@@ -50,6 +54,22 @@ const RIASEC_SHORT_TC: Record<RiasecKey, string> = {
   C: "C 秩序",
 };
 
+// Once visited, keep the card mounted for flip state, back navigation and
+// keyboard focus. Classroom selections retain their complete print layout.
+function GallerySlot({observe, ...props}: ComponentProps<typeof LibraryCard> & {
+  observe: ReturnType<typeof createCardObserver>;
+}) {
+  const [seen, setSeen] = useState(props.isFlipped);
+  const watch = useCallback((node: HTMLDivElement | null) => {
+    if (node && observe && !seen) return observe(node, near => { if (near) setSeen(true); });
+  }, [observe,seen]);
+  if (!observe) return <LibraryCard {...props}/>;
+  return <div ref={watch} className="gallery-slot" tabIndex={seen ? -1 : 0}
+    onFocus={() => setSeen(true)}>
+    <LibraryCard {...props} placeholder={!seen}/>
+  </div>;
+}
+
 export function CardDeckGallery({
   data, lang, motion, onMotion, snapshot, selectedElectives, flippedSlugs, savedSlugs, onGuide,
   compareSlugs, onToggleFlip, onToggleSave, onToggleCompare, onOpenDetail, onAskAi,
@@ -65,6 +85,18 @@ export function CardDeckGallery({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const observe = useMemo(() => selection.size ? undefined : createCardObserver(), []);
+  const [printing, setPrinting] = useState(false);
+  useEffect(()=>{
+    const before=()=>flushSync(()=>setPrinting(true));
+    const after=()=>setPrinting(false);
+    window.addEventListener("beforeprint",before);
+    window.addEventListener("afterprint",after);
+    return ()=>{
+      window.removeEventListener("beforeprint",before);
+      window.removeEventListener("afterprint",after);
+    };
+  },[]);
   const tc = lang === "tc";
   const label = ui(lang);
   const { query, searchMode, include, exclude, scopeFilter, socGroupFilter, riasecFilter, electiveFilter, evidenceFilter, sortMode } = filters;
@@ -178,9 +210,8 @@ export function CardDeckGallery({
       <div className="library-toolbar">
         <label className="library-search">
           <Search size={19} aria-hidden="true"/>
-          <input id="gallery-search-input" type="search" autoComplete="off"
-            value={query} onChange={e => update({query:e.target.value,searchMode:"auto"})}
-            aria-label={label("findCards")} placeholder={label("findCards")} />
+          <CareerSearch id="gallery-search-input" label={label("findCards")} query={query}
+            onSearch={value => update({query:value,searchMode:"auto"})}/>
         </label>
         <button type="button" id="gallery-toggle-filters-btn" className="library-toggle"
           aria-controls="gallery-filter-panel" aria-expanded={filtersOpen}
@@ -264,8 +295,9 @@ export function CardDeckGallery({
     </div>}
     {waiting ? <LoadNotice lang={lang} load={load} onRetry={retry} /> : filtered.length ? <div id="gallery-grid" className="card-grid"
       data-selection={scopeFilter === "selection" ? filtered.length : undefined}>
-      {filtered.slice(0,visibleCount).map(({card}) =>
-        <LibraryCard key={card.slug} card={card} totalCards={data.meta.card_count} lang={lang}
+      {filtered.slice(0,visibleCount).map(({card}, i) =>
+        <GallerySlot key={card.slug} observe={i < 3 || printing ? undefined : observe}
+          card={card} totalCards={data.meta.card_count} lang={lang}
           electives={data.electives} selectedElectives={selectedElectives}
           isFlipped={flippedSlugs.has(card.slug)} isSaved={savedSlugs.has(card.slug)}
           isCompared={compareSlugs.includes(card.slug)} onToggleFlip={onToggleFlip}

@@ -137,6 +137,8 @@ async function check(browser,c,lang) {
     assert.equal(await page.locator(".score-notice").count(),code ? 1 : 0);
     assert.equal(await page.locator(".report-bars .interest-bar").count(),code ? 6 : 0);
     if (!baseline) {
+      assert.equal(await page.locator("#similarity-list > li").count(),code ? 24 : 0);
+      if(code) await tap("#match-all");
       assert.equal(await page.locator("#similarity-list > li").count(),code ? 923 : 0);
       if (code) await tap("#match-six");
       assert.equal(await page.locator("#report-grid .match-value").count(),code ? 6 : 0);
@@ -154,7 +156,9 @@ async function check(browser,c,lang) {
     if (code === "RSC") {
       assert.match(await page.innerText(".report-intro"),/暫定|provisional/i);
       assert.deepEqual(await page.locator(".report-bars summary .tnum").allTextContents(),["72","55","51","45","42","36"]);
-      assert.doesNotMatch(await page.innerText(".report-intro"),/\d+%|未.*角色|no character match/i);
+      assert.doesNotMatch(await page.innerText(".report-intro"),/未.*角色|no character match/i);
+      assert.equal(await page.locator(".overview-jobs li").count(),3);
+      assert.match(await page.innerText(".match-overview h2"),/暫供參考|tentative/i);
       await tap("#topbar-lang-btn");
       assert.equal(await page.innerText(".report-intro h1"),interestName(code).title[tc ? "en" : "tc"]);
       await tap("#review-pairs");

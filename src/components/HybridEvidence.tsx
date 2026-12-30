@@ -2,6 +2,7 @@ import type { AIAnalysisResult, Lang, RiasecKey } from "../types/career.ts";
 import { interestScale, warmUps } from "../engine/choiceBank.ts";
 import { interestLabels } from "../utils/cardCopy.ts";
 import { ActivityIllustration } from "./ActivityIllustration.tsx";
+import { detailTrigger } from "./detailTrigger.ts";
 import { getArtProps } from "../utils/layeredArt.ts";
 
 // Display exactly the evidence a participant gave. Keep the six enjoyment
@@ -68,7 +69,7 @@ export function OpenIdeas({ result, lang, onDetail }: {
     <h2>{tc?"你會先試哪一樣？":"What would you try first?"}</h2>
     <p>{tc?"每個方向各有一個例子。點開看看工作內容。":"Here’s one example from each area. Tap one to see the work."}</p>
     <div>{result.allScored.slice(0,6).map(({card})=>
-      <button key={card.id} type="button" onClick={()=>onDetail(card.slug)}>
+      <button key={card.id} type="button" {...detailTrigger(()=>onDetail(card.slug))}>
         <img src={getArtProps(card.art_key||card.slug).src} loading="lazy" width={114} height={85} alt="" />
         <small>{interestLabels[card.riasec_top3[0] as RiasecKey][lang]}</small>
         <strong>{tc?card.title_tc:card.title_en}</strong>

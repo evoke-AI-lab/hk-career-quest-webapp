@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { careerData } from "./scripts/vite-career-data.ts";
 import { exportLicenses } from "./scripts/vite-export-licenses.ts";
+import { buildId } from "./scripts/revision.ts";
 
 // Where the app is served from: "/" by default; "/hk-career-quest-webapp/" under the portal (npm run build:365).
 // In a standalone build the PWA manifest's start_url and scope and the service worker's scope all follow it.
@@ -49,7 +50,10 @@ const viewsFile: Plugin = {
 export default defineConfig({
   base,
   // For src/components/PortalBar.tsx.
-  define: { "import.meta.env.BUILT_FOR_PORTAL": JSON.stringify(builtForPortal) },
+  define: {
+    "import.meta.env.BUILT_FOR_PORTAL": JSON.stringify(builtForPortal),
+    "import.meta.env.HKCQ_BUILD": JSON.stringify(buildId),
+  },
   build: {
     rolldownOptions: {
       output: {

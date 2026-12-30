@@ -4,12 +4,43 @@ import { readFileSync } from "node:fs";
 import fixtures from "../../scripts/education/characterCases.cjs";
 import { explorationSample } from "../utils/explorationSample.ts";
 import { analyzeStudent, DEMO_PRESETS, RIASEC_KEYS as keys } from "./aiEngine.ts";
-import { compareInterests, reportComparisons } from "./interestComparison.ts";
+import { compareInterests, reportComparisons, patternHighlights } from "./interestComparison.ts";
+import { createDefaultQuizInput } from "./quizDefaults.ts";
+import { journeyFor } from "./quizJourney.ts";
 import { interestScale, onetCode } from "../data/onetCode.ts";
 
 const data = JSON.parse(readFileSync(new URL("../data/careers_oss.json", import.meta.url)));
 const varying = () => analyzeStudent(data, explorationSample("varied"));
 const fromList = values => Object.fromEntries(keys.map((key, i) => [key, values[i]]));
+
+test("the same AIS character can give different job ranks because the six scores differ",()=>{
+  for(const [last,writer,designer,gap] of [[3,[1,65],[49,43],"C"],[50,[1,76],[30,49],"I"]]) {
+    const q=createDefaultQuizInput("ratings");
+    for(const item of journeyFor(q).questions) {
+      q.riasecAnswers[item.id]=({R:1,I:5,A:6,S:4,E:3,C:last===50 ? 3 : Number(item.id==="rate-C1")})[item.dim];
+    }
+    const result=analyzeStudent(data,q);
+    assert.equal(result.archetype.topCode,"AIS");
+    assert.deepEqual(result.studentRiasec,fromList([17,83,100,67,50,last]));
+    const matches=reportComparisons(result);
+    for(const [slug,code,pair] of [["poets_lyricists_creative_writers","AI",writer],["graphic_designer","AC",designer]]) {
+      const {card,rank,percent}=matches.bySlug.get(slug);
+      assert.equal(onetCode(card),code);
+      assert.deepEqual([rank,percent],pair);
+    }
+    const {card}=matches.bySlug.get("graphic_designer");
+    assert.deepEqual(patternHighlights(result.studentRiasec,card.riasec),
+      {shared:["A"],difference:gap,higher:last===3?"career":"student"});
+  }
+});
+
+test("explaining two patterns respects tied leaders, flat inputs and proportional scales",()=>{
+  const a=fromList([70,70,60,50,40,30]);
+  assert.deepEqual(patternHighlights(a,fromList([7,7,6,5,4,3])),{shared:["R","I"]});
+  assert.equal(patternHighlights(a,fromList([7,7,7,7,7,7])),null);
+  assert.equal(patternHighlights(fromList(keys.map(()=>50)),fromList([1,2,3,4,5,6])),null);
+  assert.deepEqual(patternHighlights(a,fromList([1,2,3,4,5,6])).shared,[]);
+});
 
 test("O*NET high points can have one, two or three letters, independent of the study deck's top three", () => {
   const counts = [0,0,0,0];

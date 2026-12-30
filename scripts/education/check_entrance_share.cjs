@@ -97,7 +97,9 @@ async function check(browser,lang,width) {
     await loc(".report-intro [data-export=report]").waitFor()
     await fit()
     assert.equal(await loc(".report-intro [data-holland-code]").getAttribute("data-holland-code"),"IAS")
-    assert.ok((await loc(".report-intro [data-export=report]").boundingBox()).y<260)
+    const downloadPosition=(await loc(".report-intro [data-export=report]").boundingBox()).y
+    assert.ok((await loc(".match-overview").boundingBox()).y<downloadPosition)
+    assert.ok(downloadPosition<(await loc(".report-intro>.paper-scene").boundingBox()).y)
     for(const url of await loc(".report-reading a").evaluateAll(links=>links.map(a=>a.href))){
       assert.doesNotMatch(url,/IAS|activity|sample|answers|profile|chapter/)
     }

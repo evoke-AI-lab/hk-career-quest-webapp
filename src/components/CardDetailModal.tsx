@@ -5,6 +5,8 @@ import { HongKongPanel, SourceLink } from "./HongKongPanel.tsx";
 import { hkeaa, hkFacts, localLinks, localStandards, onetURL } from "../utils/hongKong.ts";
 import { cardSkills, careerStep, skillNames } from "../engine/pathways.ts";
 import { InlineSimilarity } from "./InterestBadge.tsx";
+import { InterestReason } from "./InterestReason.tsx";
+import "./cardDetail.css";
 import { useCareerStage } from "./careerContext.ts";
 import { skillLabel } from "../utils/cardCopy.ts";
 import { hollandCode } from "../utils/education.ts";
@@ -262,7 +264,7 @@ export function CardDetailModal({
               <h2 id="modal-career-title">
                 {primaryTitle}
               </h2>
-              <span lang={tc ? "en" : "zh-HK"} style={{ fontSize: "0.81rem", opacity: 0.9 }}>
+              <span lang={tc ? "en" : "zh-HK"} className="modal-secondary">
                 {secondaryTitle} · {fmtCardNo(card.id - 1, data.cards.length)} · SOC {card.soc}
               </span>
             </div>
@@ -270,7 +272,7 @@ export function CardDetailModal({
         </div>
 
         <InlineSimilarity slug={card.slug} lang={lang}/>
-        <div className="modal-tabs" role="tablist">
+        <div className="modal-tabs" role="tablist" aria-label={tc?"職業詳情":"Career details"}>
           {tabs.map((lbl, idx) => (
             <button
               key={lbl}
@@ -280,9 +282,10 @@ export function CardDetailModal({
               aria-controls={tab === idx ? "modal-tabpanel" : undefined}
               tabIndex={tab === idx ? 0 : -1}
               onKeyDown={(e) => {
-                if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                if (["ArrowLeft","ArrowRight","Home","End"].includes(e.key)) {
                   e.preventDefault();
-                  const next = (tab + (e.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length;
+                  const next = e.key==="Home" ? 0 : e.key==="End" ? tabs.length-1 :
+                    (idx + (e.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length;
                   setTab(next);
                   document.getElementById("modal-tab-" + next)?.focus();
                 }
@@ -299,6 +302,7 @@ export function CardDetailModal({
         <div className="modal-body" key={card.slug + tab} id="modal-tabpanel" role="tabpanel" tabIndex={0} aria-labelledby={`modal-tab-${tab}`}>
           {tab === 0 && (
             <div className="modal-stack">
+              <InterestReason slug={card.slug} lang={lang}/>
               <p className="modal-lead">{tc ? card.hook_tc : card.hook_en}</p>
               <button type="button" className="hk-open" onClick={() => {
                 setTab(1);

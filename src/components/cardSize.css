@@ -354,7 +354,7 @@
   [data-art-bg="frame"] .tcg-card .card-actions {
     position:absolute; inset:auto 0 0; width:100%; margin:0; z-index:3;
     height:var(--controls-h); min-height:0;
-    padding:1cqw .8cqw; background:#000; color:white;
+    padding:min(1cqw,(var(--controls-h) - 44px) / 2) .8cqw; background:#000; color:white;
     display:grid; grid-template-columns:1.05fr .92fr 1.15fr .92fr 1fr;
     align-items:stretch; gap:.25cqw;
     border:0; border-radius:0 0 4.7cqw 4.7cqw;
@@ -632,6 +632,56 @@
   [data-art-bg="frame"] .tcg-card .tcg-tool-btn.active-save svg {animation:quest-save .26s ease-out;}
 }
 @keyframes quest-save { 50% {transform:scale(1.25) rotate(-9deg)} }
+
+/* Let long task lists and Hong Kong figures grow with the reader's text
+   size. The unflipped artwork and print trim keep their original geometry. */
+@media screen and (max-width:780px), screen and (max-width:960px) and (max-height:520px) {
+  [data-art-bg="frame"] #main .tcg-card {
+    --controls-h:clamp(max(48px,3rem),16cqw,max(54px,3.4rem));
+    scroll-margin-bottom:calc(var(--nav-space) + 10px);
+  }
+  [data-art-bg="frame"] #main .card-actions {
+    grid-template-columns:minmax(0,.76fr) minmax(0,.9fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);
+    padding:min(4px,(var(--controls-h) - 44px) / 2) 3px
+  }
+  #main .card-actions button {
+    min-height:44px;font-size:.89rem;white-space:normal;line-height:1.18;overflow-wrap:anywhere;
+    scroll-margin-bottom:calc(var(--nav-space) + 12px)
+  }
+  #main .card-actions .serial-number {font-size:.82rem}
+  [data-art-bg="frame"] #main .tcg-card:has(> .is-flipped) {
+    aspect-ratio:auto;
+    & .is-flipped {position:relative;inset:auto;grid-template-rows:auto}
+    & .flip-front {position:absolute;inset:0;max-height:calc(100cqw * 88 / 63 - var(--controls-h))}
+    & .card-actions {position:relative;inset:auto;height:auto;min-height:var(--controls-h)}
+    & .tcg-plate-back,& .tcg-back-scroll {flex:none;height:auto;overflow:visible}
+    & .tcg-plate-back {overflow:hidden}
+    & .tcg-nameplate {padding:10px 9px}
+    & .tcg-card-name {font-size:1.18rem;line-height:1.25;overflow-wrap:anywhere;white-space:normal;display:block}
+    & .tcg-card-sub {font-size:.9rem;line-height:1.28;white-space:normal}
+    & .tcg-back-panel {padding:12px 14px;overflow-wrap:anywhere}
+    & .tcg-back-label {font-size:1rem;line-height:1.35;margin-bottom:6px}
+    & .tcg-back-label small {font-size:.9rem}
+    & .tcg-quest-list {font-size:1rem;line-height:1.45;gap:6px}
+    & .tcg-quest-list li {gap:8px}
+    & .tcg-quest-list li::before {display:none}
+    & .tcg-step,& .tcg-hex-letter {width:1.34rem;height:1.34rem;font-size:.9rem}
+    & .tcg-riasec-hex-row {grid-template-columns:repeat(auto-fit,minmax(min(100%,4.9rem),1fr));gap:10px 15px;margin:2px 0 0}
+    & .tcg-hex-cell strong {font-size:1rem;letter-spacing:0}
+    & .tcg-rune-list {gap:6px;flex-wrap:wrap}
+    & .tcg-rune,& .hk-missing {font-size:.96rem;line-height:1.4;white-space:normal}
+    & .tcg-rune {padding:4px 8px}
+    & :is(.hk-strip,.hk-group) {padding-block:8px;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+    & :is(.hk-strip,.hk-group)>div {align-items:flex-start;text-align:left;max-width:none;gap:4px}
+    & :is(.hk-strip,.hk-group) :is(strong,span,small) {font-size:1rem;letter-spacing:0;line-height:1.35;white-space:normal}
+    & :is(.hk-strip,.hk-group) :is(.tcg-stat-lbl,small) {font-size:.92rem}
+  }
+}
+@media screen and (max-width:360px) {
+  [data-art-bg="frame"] #main .card-actions {grid-template-columns:14% 17% 26% 21% 21%}
+  #main .card-actions .serial-number {font-size:.72rem;letter-spacing:0;margin:0}
+  #main .card-actions button {font-size:.85rem}
+}
 
 /* Print the loaded gallery in pairs. Each side occupies one standard card
    page. Keeping the text live also preserves the bilingual type at print size. */

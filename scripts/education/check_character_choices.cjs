@@ -21,6 +21,7 @@ async function check(browser,sample,lang,width,height) {
   const tie = k => click('[data-tie="'+k+'"]');
   let initial;
   const rank = async () => {
+    if (await page.locator("#index-mode[aria-pressed=true]").count()) await click("#match-all");
     const rows=await page.locator("#similarity-list > li").evaluateAll(ns=>ns.map(n=>
       [n.dataset.career,n.dataset.rank,n.querySelector(".match-value").textContent]));
     assert.equal(rows.length,923);

@@ -17,6 +17,7 @@ import { ReliefArt, type Depth } from "./ReliefArt.tsx";
 import { tiltHandlers } from "../utils/tilt.ts";
 import type { CSSProperties } from "react";
 import { getArtProps, initialArtPack, usesStillArt, type ArtPack } from "../utils/layeredArt.ts";
+import { detailTrigger } from "./detailTrigger.ts";
 import {
 
   Bookmark, Columns2,
@@ -78,13 +79,16 @@ interface CareerCard3DProps {
   onAskAi: (slug: string) => void;
 }
 
-export function LibraryCard(props: CareerCard3DProps) {
+export function LibraryCard({placeholder,...props}: CareerCard3DProps & {placeholder?:boolean}) {
   const item = useComparisons()?.bySlug.get(props.card.slug);
-  if (!item) return <CareerCard3D {...props}/>;
+  const face=placeholder ? <article className="ranked-cover" data-slug={props.card.slug}>
+    {props.lang==="tc" ? props.card.title_tc : props.card.title_en}
+  </article> : <CareerCard3D {...props}/>;
+  if (!item) return face;
   return <div className="matched-card library-match" data-rank={item.rank ?? undefined}
     role="group" aria-label={props.lang === "tc" ? props.card.title_tc : props.card.title_en}>
     <InterestBadge item={item} lang={props.lang}/>
-    <CareerCard3D {...props}/>
+    {face}
   </div>;
 }
 
@@ -369,19 +373,21 @@ export function CareerCard3D({
         <span className="serial-number" aria-label={collectorNo} title={collectorNo}>
           <span>HKHC</span> <b>{String(card.id).padStart(3,"0")}</b>
         </span>
-        <button type="button" id={`btn-save-${instanceId}`} aria-pressed={isSaved}
+        <button type="button" id={`btn-save-${instanceId}`} aria-pressed={isSaved} aria-label={label("save")+" · "+primaryTitle}
           title={label(isSaved?"unsave":"save")} onClick={() => onToggleSave(card.slug)}>
           <Bookmark fill={isSaved ? "currentColor" : "none"} aria-hidden="true" />
           <span>{label("save")}</span>
         </button>
-        <button type="button" id={`btn-compare-${instanceId}`} aria-pressed={isCompared}
+        <button type="button" id={`btn-compare-${instanceId}`} aria-pressed={isCompared} aria-label={label("compare")+" · "+primaryTitle}
           title={label(isCompared?"dropCompare":"addCompare")} onClick={() => onToggleCompare(card.slug)}>
           <Columns2 aria-hidden="true" /><span>{label("compare")}</span>
         </button>
-        <button type="button" id={`btn-askai-${instanceId}`} aria-haspopup="dialog" onClick={() => onAskAi(card.slug)}>
+        <button type="button" id={`btn-askai-${instanceId}`} aria-label={label("askCard")+" · "+primaryTitle}
+          aria-haspopup="dialog" onClick={() => onAskAi(card.slug)}>
           <Sparkles aria-hidden="true" /><span>{label("askCard")}</span>
         </button>
-        <button type="button" id={`btn-detail-${instanceId}`} aria-haspopup="dialog" onClick={() => onOpenDetail(card.slug)}>
+        <button type="button" id={`btn-detail-${instanceId}`} aria-label={label("details")+" · "+primaryTitle}
+          {...detailTrigger(() => onOpenDetail(card.slug))}>
           <PanelsTopLeft aria-hidden="true" /><span>{label("details")}</span>
         </button>
       </footer>
