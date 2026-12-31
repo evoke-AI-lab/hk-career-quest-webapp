@@ -1,5 +1,9 @@
 # HK Career Quest · 香港職涯探索卡
 
+The cover is an AI-generated illustration of a fictional student showing the Graphic Designer card (HKHC 047) on a tablet. It uses the card from the app as a reference. No student was photographed.
+
+封面由人工智能生成，展示一名虛構學生在平板電腦上打開平面設計師卡（HKHC 047）。卡面參照程式內的職業卡，並無拍攝真實學生。
+
 Nine OpenStarling gallery captures from the bilingual app, using fictional answers. The activities, result and occupations are examples. Question order and individual results vary.
 
 這九張 OpenStarling 截圖來自中英文版程式，全部使用虛構答案。題目、興趣角色和職業配對只作示範，實際次序和結果因人而異。
