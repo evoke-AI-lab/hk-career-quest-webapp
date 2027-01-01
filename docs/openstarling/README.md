@@ -2,13 +2,13 @@
 
 [OpenStarling cover · OpenStarling 封面](00-ais-top-three.webp)
 
-A fictional student holds four cards from the walkthrough example. From left to right they show the AIS character Playful Dreamer, then Creative Writer (HKHC 391), Music Therapist (HKHC 413) and Actor (HKHC 375). These are the three closest matches for this set of answers. Other people with the same character can have different matches.
+The four cards on the cover come from the app itself. From left to right they show the AIS character Playful Dreamer, followed by Creative Writer (HKHC 391), Music Therapist (HKHC 413) and Actor (HKHC 375). These are the three closest matches in the walkthrough example. Other people with the same character can have different matches.
 
-示範學生手持四張卡，由左至右是 AIS 興趣角色「童心夢想家」，以及這次示範中興趣最相近的三個職業「創意寫作人」（HKHC 391）、「音樂治療師」（HKHC 413）和「演員」（HKHC 375）。即使得出相同的角色，不同答案也可以配對到不同的職業。
+封面沿用程式內的四張原版卡。由左至右是 AIS 興趣角色「童心夢想家」，以及教學示範中興趣最相近的三個職業「創意寫作人」（HKHC 391）、「音樂治療師」（HKHC 413）和「演員」（HKHC 375）。即使得出相同的角色，不同答案也可以配對到不同的職業。
 
-The cover uses AI to adapt the app’s original illustrations into a simplified card design. No student was photographed.
+The game’s CharacterCard and CareerCard3D components render the original card faces, including the in-game text, scores and artwork. The illustrated harbour background was generated with AI.
 
-封面以應用程式的原創插畫為參考，由人工智能生成。卡面為簡化設計，學生為虛構人物。
+角色卡和職業卡直接由程式顯示，保留原有文字、數值和插畫。維港夜景背景由人工智能生成。
 
 Nine OpenStarling gallery captures from the bilingual app, using fictional answers. The activities, result and occupations are examples. Question order and individual results vary.
 
