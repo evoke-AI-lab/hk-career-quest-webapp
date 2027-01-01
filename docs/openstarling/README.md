@@ -1,14 +1,10 @@
 # HK Career Quest · 香港職涯探索卡
 
-[OpenStarling cover · OpenStarling 封面](00-ais-top-three.webp)
+[OpenStarling cover · OpenStarling 封面](00-120-characters.webp)
 
-The four cards on the cover come from the app itself. From left to right they show the AIS character Playful Dreamer, followed by Creative Writer (HKHC 391), Music Therapist (HKHC 413) and Actor (HKHC 375). These are the three closest matches in the walkthrough example. Other people with the same character can have different matches.
+All 120 interest characters appear once on the cover. Each row runs from R to I, A, S, E and C. The six characters at the front represent the six interest groups. The illustrations and costume colours come directly from the app.
 
-封面沿用程式內的四張原版卡。由左至右是 AIS 興趣角色「童心夢想家」，以及教學示範中興趣最相近的三個職業「創意寫作人」（HKHC 391）、「音樂治療師」（HKHC 413）和「演員」（HKHC 375）。即使得出相同的角色，不同答案也可以配對到不同的職業。
-
-The game’s CharacterCard and CareerCard3D components render the original card faces, including the in-game text, scores and artwork. The illustrated harbour background was generated with AI.
-
-角色卡和職業卡直接由程式顯示，保留原有文字、數值和插畫。維港夜景背景由人工智能生成。
+封面集合了程式內全部 120 個興趣角色，每個角色只出現一次。每排由左至右依次為 R、I、A、S、E、C，最前排的六個角色各代表一類興趣。插畫和服飾配色均沿用程式原貌。
 
 Nine OpenStarling gallery captures from the bilingual app, using fictional answers. The activities, result and occupations are examples. Question order and individual results vary.
 
