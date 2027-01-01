@@ -1,8 +1,14 @@
 # HK Career Quest · 香港職涯探索卡
 
-The cover is an AI-generated illustration of a fictional student showing the Graphic Designer card (HKHC 047) on a tablet. It uses the card from the app as a reference. No student was photographed.
+[OpenStarling cover · OpenStarling 封面](00-ais-top-three.webp)
 
-封面由人工智能生成，展示一名虛構學生在平板電腦上打開平面設計師卡（HKHC 047）。卡面參照程式內的職業卡，並無拍攝真實學生。
+A fictional student holds four cards from the walkthrough example. From left to right they show the AIS character Playful Dreamer, then Creative Writer (HKHC 391), Music Therapist (HKHC 413) and Actor (HKHC 375). These are the three closest matches for this set of answers. Other people with the same character can have different matches.
+
+示範學生手持四張卡，由左至右是 AIS 興趣角色「童心夢想家」，以及這次示範中興趣最相近的三個職業「創意寫作人」（HKHC 391）、「音樂治療師」（HKHC 413）和「演員」（HKHC 375）。即使得出相同的角色，不同答案也可以配對到不同的職業。
+
+The cover uses AI to adapt the app’s original illustrations into a simplified card design. No student was photographed.
+
+封面以應用程式的原創插畫為參考，由人工智能生成。卡面為簡化設計，學生為虛構人物。
 
 Nine OpenStarling gallery captures from the bilingual app, using fictional answers. The activities, result and occupations are examples. Question order and individual results vary.
 
