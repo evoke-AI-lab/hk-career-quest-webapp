@@ -1,10 +1,16 @@
 # HK Career Quest · 香港職涯探索卡
 
-[OpenStarling cover · OpenStarling 封面](00-120-characters.webp)
+[OpenStarling cover · OpenStarling 封面](00-school-open-day.webp)
 
-All 120 interest characters from HK Career Quest appear once on the cover. In front, Nostalgic Dreamer (IAS) holds a camera, Playful Champion (ASR) performs a lion dance and Adaptable Trailblazer (EAI) holds a clapperboard. The other 117 characters stand in four rows behind them. The clapperboard illustration is mirrored so the character faces the centre.
+On school open day, three friends make a lion dance film. Nostalgic Dreamer (IAS) holds the camera, Playful Champion (ASR) dances and Adaptable Trailblazer (EAI) snaps the clapperboard. The cover was illustrated with OpenAI ImageGen using the three characters from HK Career Quest as references.
 
-封面集合了《香港職涯探索卡》全部 120 個興趣角色，每個角色只出現一次。前排由左至右是拿着相機的「懷舊夢想家」（IAS）、舞獅的「風趣鼓舞者」（ASR）和拿着拍板的「靈活先行者」（EAI）。其餘 117 個角色分成四排站在後面。右邊的角色以鏡像呈現，面向中間。
+學校開放日，三位朋友一起拍攝醒獅短片。「懷舊夢想家」（IAS）掌鏡，「風趣鼓舞者」（ASR）舞獅，「靈活先行者」（EAI）打板。封面以《香港職涯探索卡》的三個角色為藍本，由 OpenAI ImageGen 繪製。
+
+[All 120 interest characters · 120 個興趣角色合照](00-120-characters.webp)
+
+All 120 interest characters from HK Career Quest appear once in this group portrait. In front, Nostalgic Dreamer (IAS) holds a camera, Playful Champion (ASR) performs a lion dance and Adaptable Trailblazer (EAI) holds a clapperboard. The other 117 characters stand in four rows behind them. The clapperboard illustration is mirrored so the character faces the centre.
+
+這張合照集合了《香港職涯探索卡》全部 120 個興趣角色，每個角色只出現一次。前排由左至右是拿着相機的「懷舊夢想家」（IAS）、舞獅的「風趣鼓舞者」（ASR）和拿着拍板的「靈活先行者」（EAI）。其餘 117 個角色分成四排站在後面。右邊的角色以鏡像呈現，面向中間。
 
 Nine OpenStarling gallery captures from the bilingual app, using fictional answers. The activities, result and occupations are examples. Question order and individual results vary.
 
