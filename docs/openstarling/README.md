@@ -2,9 +2,9 @@
 
 [OpenStarling cover · OpenStarling 封面](00-120-characters.webp)
 
-All 120 interest characters appear once on the cover. Each row runs from R to I, A, S, E and C. The six characters at the front represent the six interest groups. The illustrations and costume colours come directly from the app.
+All 120 interest characters from HK Career Quest appear once on the cover. In front, Nostalgic Dreamer (IAS) holds a camera, Playful Champion (ASR) performs a lion dance and Adaptable Trailblazer (EAI) holds a clapperboard. The other 117 characters stand in four rows behind them. The clapperboard illustration is mirrored so the character faces the centre.
 
-封面集合了程式內全部 120 個興趣角色，每個角色只出現一次。每排由左至右依次為 R、I、A、S、E、C，最前排的六個角色各代表一類興趣。插畫和服飾配色均沿用程式原貌。
+封面集合了《香港職涯探索卡》全部 120 個興趣角色，每個角色只出現一次。前排由左至右是拿着相機的「懷舊夢想家」（IAS）、舞獅的「風趣鼓舞者」（ASR）和拿着拍板的「靈活先行者」（EAI）。其餘 117 個角色分成四排站在後面。右邊的角色以鏡像呈現，面向中間。
 
 Nine OpenStarling gallery captures from the bilingual app, using fictional answers. The activities, result and occupations are examples. Question order and individual results vary.
 
