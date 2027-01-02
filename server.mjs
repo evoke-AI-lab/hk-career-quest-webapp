@@ -249,7 +249,7 @@ function cacheControl(relPath) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The AI coach under the portal. The portal chooses the model, holds the key, and counts the call for the visitor.
+// The AI coach under the portal. The portal authorizes the model, holds the key, and counts the call for the visitor.
 // ---------------------------------------------------------------------------------------------------------------------
 
 const COACH_PATH = 'api/coach'
@@ -306,7 +306,7 @@ function readQuestion(text) {
 }
 
 /** Ask the portal's AI with the visitor's own token. Gives `{ reply }` or `{ code }`; never the portal's own message. */
-async function askPortal({ lang, question, context }, { token, portalUrl, fetchImpl, log, left }) {
+async function askPortal({ lang, question, context }, { token, portalUrl, fetchImpl, log, left, model }) {
   const failed = (why) => {
     log(`[career-quest] the coach got no answer: ${why}`)
     return { code: 'upstream_error' }
@@ -321,7 +321,7 @@ async function askPortal({ lang, question, context }, { token, portalUrl, fetchI
     const res = await fetchImpl(`${portalUrl}/api/ai/v1/chat/completions`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ messages, stream: false, max_completion_tokens: COACH_ANSWER_TOKENS }),
+      body: JSON.stringify({ ...(model ? { model } : {}), messages, stream: false, max_completion_tokens: COACH_ANSWER_TOKENS }),
       signal: AbortSignal.any([AbortSignal.timeout(COACH_TIMEOUT_MS), left]),
       redirect: 'error',
     })
@@ -440,6 +440,8 @@ function serveFile(req, res, distRoot, file, rel) {
 export function createServer({ distDir = join(dirname(fileURLToPath(import.meta.url)), 'dist'), env = process.env, now = Date.now, fetch: fetchImpl = globalThis.fetch, log = console.error } = {}) {
   const config = readConfig(distDir, env)
   const { slug, mode, portalUrl, basePath } = config
+  // Optional portal model name, only from the server. Leave it out to use the portal default.
+  const model = mode === 'portal' ? env.COACH_MODEL?.trim() : undefined
   let distRoot
   try {
     distRoot = realpathSync(distDir)
@@ -489,7 +491,7 @@ export function createServer({ distDir = join(dirname(fileURLToPath(import.meta.
           }),
         )
       }
-      if (isCoach) return askCoach(req, res, { token, portalUrl, fetchImpl, log })
+      if (isCoach) return askCoach(req, res, { token, portalUrl, fetchImpl, log, model })
     }
 
     if (rel === null || rel === BUILD_MARKER) return sendNotFound(req, res, isApi)
