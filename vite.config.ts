@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import { filesOnMain, guideMistakes } from "./lib/guide.ts";
 import { basename } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
@@ -16,8 +18,14 @@ if (!/^\/([A-Za-z0-9._~-]+\/)*$/.test(base)) {
 // A build for the portal (BUILT_FOR_PORTAL=1) records that in dist/365-build.json, so server.mjs refuses to run it
 // without PORTAL_URL instead of serving it open.
 const builtForPortal = process.env.BUILT_FOR_PORTAL === "1";
-if (builtForPortal && base === "/") {
-  throw new Error("BUILT_FOR_PORTAL=1 needs VITE_BASE_PATH set to the app's path under the portal");
+if (builtForPortal) {
+  const { slug, guide, repoUrl } = JSON.parse(readFileSync(new URL("./365.json", import.meta.url), "utf8"));
+  if (base !== `/${slug}/`) throw new Error("The portal build path must match the registered slug in 365.json");
+  const errors = guideMistakes(guide, repoUrl);
+  for (const file of filesOnMain(guide)) {
+    if (!existsSync(new URL(file, import.meta.url))) errors.push("Missing teaching material " + file);
+  }
+  if (errors.length) throw new Error(errors.join("\n"));
 }
 const portalBuildMarker: Plugin = {
   name: "365-build-marker",

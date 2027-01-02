@@ -3,6 +3,8 @@
 A Vite, React and TypeScript app that helps Hong Kong secondary students explore careers. It runs on any static host, or
 under the 365 portal behind `server.mjs`. `README.md` describes the app; `docs/365.md` the portal side.
 
+The 365 integration follows [365-app-template](https://github.com/evoke-AI-lab/365-app-template/tree/da6884f0b3df45772990ccb5b360b9d5a5482bb7). Keep `lib/guide.ts` aligned with the template. Check the linked print files with `npm test`. The optional portal model is a server setting only. This app deliberately keeps answers in memory and exports progress only on request.
+
 ## Commands
 
 | Command | When |

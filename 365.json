@@ -16,5 +16,65 @@
   "licence": "MIT",
   "repoUrl": "https://github.com/evoke-AI-lab/hk-career-quest-webapp",
   "author": "StarlingMind",
-  "screenshots": []
+  "screenshots": [],
+  "guide": {
+    "search": {
+      "zh-HK": ["職業興趣測驗", "職業性向測試", "霍蘭德", "荷倫", "何倫碼", "生涯規劃", "職業探索", "升學輔導", "就業輔導", "選科", "職業卡", "薪酬", "高中", "大學生"],
+      "en": ["Holland Code", "RIASEC", "career interest test", "career quiz", "careers lesson", "life planning", "careers guidance", "subject choice", "job cards", "salary"]
+    },
+    "classroom": {
+      "zh-HK": "適合中學的生涯規劃課、班主任課和升學就業輔導，也可讓高中生在選科前自行探索。測驗以霍蘭德職業興趣理論（RIASEC，又稱何倫碼）為基礎，把興趣分為實務、研究、藝術、社會、企業和常規六型。\n\n課前準備：每人一部可以上網的電腦、平板電腦或手機。老師可在首頁按「試看報告」，用虛構的答案投影一次，讓學生知道結果怎樣看。\n\n可以分兩節課進行：\n\n第一節　學生選擇「中學生」，為 30 項活動逐一評分，由「很不喜歡」到「很喜歡」。完成後看報告，用「為何是這個百分比？」核對六項興趣分數。下課前提醒學生下載報告或進度檔，因為關閉分頁會清除答案。\n\n第二節　每人從 923 張職業卡中收藏幾個職業，用「對比」並排比較工作內容、技能和香港參考資料。然後兩人一組討論：哪一項工作例子最吸引你？哪一項你從未想過？下一步想找誰或找甚麼資料了解？\n\n討論時請強調，分數只反映興趣相似程度，不代表能力，也不預測取錄或受聘機會。未能使用裝置的班別，可列印下面的五張職業卡作分組活動。",
+      "en": "For careers and life planning lessons, homeroom and careers guidance in secondary school, or before students choose subjects. The quiz draws on Holland’s six career interests (RIASEC, or Holland Code): Realistic, Investigative, Artistic, Social, Enterprising and Conventional.\n\nTo prepare: a computer, tablet or phone with internet access for each student. Project “Sample report” from the home page first: its answers are fictional and show how to read a result.\n\nIt can run over two lessons:\n\nLesson 1. Students pick their stage and rate 30 activities from “Dislike a lot” to “Like a lot”. They read the report and check their six scores under “Why this percentage?”. Before the lesson ends, remind them to download the report or a progress file: closing the tab clears the answers.\n\nLesson 2. Each student saves a few of the 923 career cards and compares tasks, skills and Hong Kong figures side by side. Then, in pairs: which task appeals most? Which job had you never thought of? What could you look up next?\n\nMake clear that a score shows similar interests only, not ability or the chance of admission or employment. A class without devices can print the five career cards below for group work."
+    },
+    "faq": [
+      {
+        "question": { "zh-HK": "這是能力測驗或性向測驗嗎？分數高是否代表適合做這份工作？", "en": "Is this an aptitude test? Does a high score mean the job suits me?" },
+        "answer": {
+          "zh-HK": "不是。這是職業興趣測驗，百分比比較你的六項興趣和該職業的六項興趣評分有多相似。它不評估能力，也不預測取錄或受聘機會。計分規則屬暫定，只供教育探索，宜作為討論的起點，不宜單憑結果選科或擇業。",
+          "en": "No. It is a career interest quiz. The percentage compares your six interest scores with the six interest ratings of an occupation. It does not measure ability or predict admission or employment. The scoring rules are provisional and for educational exploration, so use the result to start a conversation, not as the only reason to choose a subject or a job."
+        }
+      },
+      {
+        "question": { "zh-HK": "「逐項評分」和「圖像配對」應該選哪一種？", "en": "Should we use individual ratings or picture pairs?" },
+        "answer": {
+          "zh-HK": "預設是「逐項評分」：30 項活動，每項由 1 至 7 分，可以表達對每項活動有多喜歡。「圖像配對」有 6 題暖身、15 組圖像和 3 至 5 組跟進題，每次比較兩項活動。全班一起做的話，建議用同一種方式，方便討論。",
+          "en": "Individual ratings are the default: 30 activities, each rated from 1 to 7, to show how much you like each one. Picture pairs have 6 warm-ups, 15 pairs of pictures and 3 to 5 follow-ups, and compare two activities at a time. If the whole class takes part, use one format so that results are easier to discuss."
+        }
+      },
+      {
+        "question": { "zh-HK": "一節課做不完，下次可以繼續嗎？", "en": "Can students continue if they run out of time?" },
+        "answer": {
+          "zh-HK": "可以。按「暫停」，再選「儲存進度檔」下載檔案，下次在首頁選「從進度檔繼續」。重新整理或關閉分頁會清除答案，所以離開前必須儲存。進度檔沒有加密，請存放在學生自己的裝置或資料夾。",
+          "en": "Yes. Press Pause, then save your progress to a file. Next time, choose “Resume from a file” on the home page. Refreshing or closing the tab clears the answers, so save before leaving. The file is not encrypted: keep it on the student’s own device or in their own folder."
+        }
+      },
+      {
+        "question": { "zh-HK": "學生的答案會傳給老師或 AI 嗎？", "en": "Are students’ answers sent to the teacher or to an AI?" },
+        "answer": {
+          "zh-HK": "測驗答案和收藏只留在學生的分頁，不會傳給老師，測驗和職業卡都不使用 AI。職涯顧問預設在裝置上運作。學生自行選用「365 AI」並按傳送時，才會送出該條問題和他們勾選的摘要，並使用其 AI 額度。",
+          "en": "Quiz answers and saved cards stay in the student’s tab and are not sent to the teacher. The quiz and the cards use no AI. The career coach runs on the device by default. Only if a student chooses 365 AI and presses Send does it send that question and any summary they ticked, and use their AI credit."
+        }
+      },
+      {
+        "question": { "zh-HK": "職業和薪酬資料從哪裏來？", "en": "Where do the job and pay figures come from?" },
+        "answer": {
+          "zh-HK": "興趣、技能和工作內容取自美國勞工部的 O*NET 31.1 資料庫，由製作團隊翻譯和改編。香港參考資料取自政府統計處、職業訓練局、公務員事務局等機構，每張卡都列明來源和日期。有些數字屬於整個職業組別，並非該職位的薪酬，引用時請留意卡上的說明。",
+          "en": "Interests, skills and tasks come from the O*NET 31.1 Database of the U.S. Department of Labor, translated and adapted by the team. Hong Kong figures come from the Census and Statistics Department, the Vocational Training Council, the Civil Service Bureau and others, and each card names its source and date. Some figures cover a whole occupational group, not that one job, so read the note on the card before quoting them."
+        }
+      },
+      {
+        "question": { "zh-HK": "可以列印職業卡嗎？怎樣印？", "en": "Can I print career cards, and how?" },
+        "answer": {
+          "zh-HK": "可以列印下面的 PDF。它有烘焙及麵包師、野生動物學家、救護員、博物館策展人、音樂人及歌手五個職業，各有中英文卡，另附讀卡指南。用兩張 A4 紙以 100% 大小雙面列印，沿長邊翻頁，再沿標記剪開，每張卡 63 × 88 毫米。可免費複印作教育用途，請保留卡上的製作署名，並附上讀卡指南。",
+          "en": "Yes, with the PDF below. It has five careers (baker, wildlife biologist, paramedic, museum curator, musician and singer), each with a card in Chinese and one in English, and a card guide. Print it on two sheets of A4 at 100%, double-sided, flipped on the long edge, and cut along the marks. Each card is 63 × 88 mm. Copying for education is free: keep the creator credit on the cards and include the card guide."
+        }
+      }
+    ],
+    "materials": [
+      {
+        "url": "https://raw.githubusercontent.com/evoke-AI-lab/hk-career-quest-webapp/main/public/education/HKHC-5.pdf",
+        "name": { "zh-HK": "五張職業卡及讀卡指南，雙面列印（A4 PDF，中英文）", "en": "Five career cards and a card guide, double-sided (A4 PDF, Chinese and English)" }
+      }
+    ]
+  }
 }

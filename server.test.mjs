@@ -463,12 +463,12 @@ describe('the AI coach, by way of the portal', () => {
   const answered = (content) => Response.json({ choices: [{ message: { content } }] })
 
   /** The app with a stand-in for the portal's AI, and what that was asked. */
-  async function coach(answer) {
+  async function coach(answer, model = '') {
     const asked = []
     const logged = []
     const origin = await start({
       distDir: portalDist,
-      env: { PORTAL_URL: portalUrl },
+      env: { PORTAL_URL: portalUrl, COACH_MODEL: model },
       log: (line) => logged.push(line),
       fetch: async (url, init) => {
         if (!String(url).endsWith('/chat/completions')) return fetch(url, init)
@@ -485,6 +485,16 @@ describe('the AI coach, by way of the portal', () => {
       })
     return { origin, asked, logged, token, ask }
   }
+
+  test('only the server can request a portal model and an empty setting keeps the portal default', async () => {
+    for (const model of ['', '  ', '  classroom  ']) {
+      const { asked, ask } = await coach(() => answered('Yes'), model)
+      assert.equal((await ask({ ...question, model: 'from-page' })).status, 200)
+      assert.equal(asked.length, 1)
+      assert.equal(asked[0].body.model, model.trim() || undefined)
+      assert.equal(Object.hasOwn(asked[0].body, 'model'), Boolean(model.trim()))
+    }
+  })
 
   test("asks the portal as the visitor, with the rules apart from the visitor's words, and gives the answer", async () => {
     const { asked, token, ask } = await coach(() => answered(' 先做一個小專題。 '))
